@@ -1,38 +1,37 @@
 // SACSIM23 conversion -- transit geography, stage 2 of 2: add, merge, set Dir
 //
-// SIDE-EFFECTFUL: mutates TransitGeo.dbd under
-//   converted_model\scenarios\base_2020\input\networks\
+// SIDE-EFFECTFUL, FOR EVERY SCENARIO IN dataprep\scenarios.bin: mutates
+// <scen>\input\networks\TransitGeo.dbd.
 //
 // RUN ORDER
+//   0. scenarios.py
 //   1. geo1_topology.rsc       creates TransitGeo.dbd + base_topology.bin
 //   2. build_transit_nodes.py  splits step 11 into links_add / links_merge
 //   3. geo2_build.rsc          <- this file
 //
 // NOT RE-RUNNABLE ON ITS OWN. It adds nodes and links, so running it twice
 // would add them twice. Stage 1 recreates TransitGeo.dbd from Highway.dbd, so
-// the whole sequence is re-runnable and this file guards on the marker field
-// stage 1 does not create.
+// the whole sequence is re-runnable and this file guards per scenario on the
+// marker field stage 1 does not create.
 //
 // WHAT THIS REPRODUCES
 // Cube step 11 assembles transitbackground.net from the base network plus four
 // support inputs, merged with `merge record=true`. Three parts of that, in the
 // order this macro performs them:
 //
-//   ADD    links whose (A,B) pair is not already in the network. 450 of them.
+//   ADD    links whose (A,B) pair is not already in the network.
 //   MERGE  links whose pair IS already there. Cube collapses these onto the
 //          existing record rather than creating a second link; TransCAD would
-//          otherwise carry 271 parallel links the source model never had.
+//          otherwise carry parallel links the source model never had.
 //   DIR    step 10 dumps EVERY base link to templink.dbf and step 11 reads it
 //          back with A and B swapped, so the transit background network is
 //          two-way throughout. In TransCAD that is Dir = 0 on every link, not
-//          4,412 extra link records.
+//          thousands of extra link records.
 //
 // LENGTH2, NOT LENGTH
 // `Length` is a TransCAD system field, auto-populated from the geometry and
 // unable to carry a coded value. SACSIM's coded distances are modelling
-// assumptions rather than measurements: on the added links they diverge from
-// straight-line geometry by a median of 157%, because a walk connector's coded
-// distance encodes an access assumption. So the coded value goes in `Length2`
+// assumptions rather than measurements, so the coded value goes in `Length2`
 // and every routing network must minimise on `Length2`.
 //
 // For links inherited from the base network Length2 comes from Cube's coded
@@ -43,18 +42,40 @@
 
 Macro "SACSIM Geo 2 Build"
 
-    scen     = "C:\\projects\\SACOG\\converted_model\\scenarios\\base_2020\\input"
-    geo_db   = scen + "\\networks\\TransitGeo.dbd"
-    node_bin = scen + "\\transit\\new_nodes.bin"
-    add_bin  = scen + "\\transit\\links_add.bin"
-    mrg_bin  = scen + "\\transit\\links_merge.bin"
+    cfg = "C:\\projects\\SACOG\\converted_model\\dataprep\\scenarios.bin"
+    if GetFileInfo(cfg) = null then Throw("run scenarios.py first: " + cfg)
+
+    cf = CreateObject("Table", {FileName: cfg, ReadOnly: true})
+    n_scen = cf.GetRecordCount()
+    v_name = cf.NAME
+    v_dir  = cf.SCENDIR
+    cf = null
+
+    report = "PROBE SACSIM geo stage 2"
+    for i = 1 to n_scen do
+        report = report + "\n" + RunMacro("SACSIM Geo 2 One", v_name[i], v_dir[i])
+    end
+
+    ShowMessage(report, , {Caption: "Debug: SACSIM geo stage 2"})
+
+endMacro
+
+
+Macro "SACSIM Geo 2 One" (label, scen)
+
+    geo_db   = scen + "\\input\\networks\\TransitGeo.dbd"
+    node_bin = scen + "\\input\\transit\\new_nodes.bin"
+    add_bin  = scen + "\\input\\transit\\links_add.bin"
+    mrg_bin  = scen + "\\input\\transit\\links_merge.bin"
 
     lnk_lyr = "Highway"
     nde_lyr = "Nodes"
 
-    if GetFileInfo(geo_db) = null then Throw("run geo1_topology.rsc first: " + geo_db)
+    if GetFileInfo(geo_db) = null
+        then Throw(label + ": run geo1_topology.rsc first: " + geo_db)
     for f in {node_bin, add_bin, mrg_bin} do
-        if GetFileInfo(f) = null then Throw("run build_transit_nodes.py first: " + f)
+        if GetFileInfo(f) = null
+            then Throw(label + ": run build_transit_nodes.py first, missing " + f)
     end
 
     // Opening the .dbd brings BOTH its layers into the map; calling AddLayer
@@ -66,8 +87,8 @@ Macro "SACSIM Geo 2 Build"
     // Re-run guard. Stage 1 leaves FromNode/ToNode but never Length2, so a
     // Length2 already present means this macro has run against this .dbd.
     if ArrayPosition(tbl.GetFieldNames(), {"Length2"}, ) > 0
-        then Throw("TransitGeo.dbd already has Length2 -- re-run geo1_topology.rsc " +
-                   "to rebuild it from Highway.dbd before running this macro")
+        then Throw(label + ": TransitGeo.dbd already has Length2 -- re-run " +
+                   "geo1_topology.rsc to rebuild it from Highway.dbd first")
 
     // ---- add the nodes the base network does not have (S-02) -------------
     // Coord() takes MILLIONTHS OF A DEGREE as integers, not projected units,
@@ -131,11 +152,10 @@ Macro "SACSIM Geo 2 Build"
          Description: "Coded link length in miles, after Cube step 11's "      +
                       "distance chain. REQUIRED because the TransCAD system "  +
                       "field Length is auto-populated from geometry and "      +
-                      "cannot hold a coded value: on the added links the two " +
-                      "diverge by a median of 157%. Build every routing "      +
-                      "network to minimise on Length2, never on Length. For "  +
-                      "inherited links this is Cube's coded [AB DISTANCE], "   +
-                      "which step 11 reads as li.1.distance."},
+                      "cannot hold a coded value. Build every routing network " +
+                      "to minimise on Length2, never on Length. For inherited " +
+                      "links this is Cube's coded [AB DISTANCE], which step "  +
+                      "11 reads as li.1.distance."},
         {FieldName: "TransitSpeed", Type: "Real", Width: 8, Decimals: 2,
          Description: "Coded speed (mph) from transit_links.csv, which step "  +
                       "11 uses to override the travel time outright. 0 on "    +
@@ -157,6 +177,7 @@ Macro "SACSIM Geo 2 Build"
     // semantics entirely.
     v_id  = tbl.ID
     n_lnk = v_id.length
+
     // A column read hands back REALS even when every value is whole, and both
     // `dim` sizes and array subscripts must be INTEGER. Hence r2i() at every
     // subscript below; without it the failure is a runtime "Array size must be
@@ -206,7 +227,7 @@ Macro "SACSIM Geo 2 Build"
     dim o_l2[n_lnk], o_sp[n_lnk], o_md[n_lnk], o_src[n_lnk]
     dim o_fn[n_lnk], o_tn[n_lnk]
 
-    n_merged = 0
+    n_coded = 0
     for i = 1 to n_lnk do
         k = r2i(v_id[i])
         if k_src[k] <> null then do
@@ -214,7 +235,7 @@ Macro "SACSIM Geo 2 Build"
             o_sp[i]  = k_sp[k]
             o_md[i]  = k_md[k]
             o_src[i] = k_src[k]
-            n_merged = n_merged + 1
+            n_coded = n_coded + 1
         end
         else do
             o_l2[i]  = nz(v_base[i])
@@ -249,17 +270,17 @@ Macro "SACSIM Geo 2 Build"
     n_still = tbl.SelectByQuery({SetName: "chk", Query: "Dir <> 0"})
     tbl.ChangeSet()
 
-    report = "PROBE SACSIM geo stage 2"
-    report = report + "\nnodes added   : " + String(n_nodes) + "   (target 73)"
-    report = report + "\nlinks added   : " + String(n_added) + " of " + String(n_add)
-    report = report + "\nlinks merged  : " + String(n_mrg)
-    report = report + "\nlinks carrying coded values: " + String(n_merged)
-    report = report + "\nlinks total   : " + String(n_lnk)
-    report = report + "\nDir <> 0 before: " + String(n_oneway) + "   after: " + String(n_still)
-
     tbl  = null
     maps = null
 
-    ShowMessage(report, , {Caption: "Debug: SACSIM geo stage 2"})
+    line = label + ": nodes +" + String(n_nodes) + "  links +" +
+           String(n_added) + " of " + String(n_add) +
+           "  merged " + String(n_mrg) + "  total " + String(n_lnk) +
+           "  coded " + String(n_coded) +
+           "  one-way " + String(n_oneway) + " -> " + String(n_still)
+    if n_added <> n_add or n_still <> 0
+        then line = line + "   *** MISMATCH ***"
+
+    Return(line)
 
 endMacro

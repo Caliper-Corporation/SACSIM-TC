@@ -194,22 +194,39 @@ for errors.
 delivery, and no further data is being requested. Without it the 2020
 transit geography would have no walk access to any light rail station.
 
-**Substitution**: use `2035_station_links.csv`, keeping only records
-whose BOTH endpoints already exist in the 2020 network. That is **415 of
-532** records (78%).
+**Substitution**: keep only station-link records whose BOTH endpoints
+exist in the finished geography. That is **480 of 532** records, in every
+scenario. For 2020 the file itself is also borrowed, because `base_2020`
+has no `station_links.csv` anywhere in the delivery; 2035 and 2050 use
+their own, which are byte-identical to each other.
 
-**Counts revised 2026-08-12** from 384 of 493. The file always held 532
-records; the earlier reader dropped 39 of them because it treated two
-Cube ASCII conventions as parse failures:
+**What stays dropped, and why it cannot be converted**: 52 records
+reference 36 nodes that exist in NO scenario network and in no transit
+alignment -- 7011, 7012, 7013, 7314, 7521, 7523, 7525, 7527 and 28 more.
+Cube carries them as coordinate-free topological nodes, which its merge
+tolerates. TransCAD is a GIS and cannot, and unlike the S-02 nodes there
+is no coded-distance chain to place them along: they are referenced only
+by station links, which give no alignment to interpolate on. So 52 walk
+connectors present in Cube are absent here. This is the substitution's
+real cost and it should be stated in the delivery.
 
-- **`;` starts a comment** that runs to the end of the line. 12 records
-  annotate the distance in place (`8773,3641,0.03; Horn Station`), and
-  the file's own header line is a commented-out `;station,ground,...`.
-- **A blank numeric field is zero**, not an error. 27 records leave the
-  distance empty; they still declare a link.
+**The count has been corrected TWICE, and the second one lost real
+access.** Both errors were in the conversion, not the source:
 
-Both classes were silently absent from the geography. `read_csv_links`
-in `build_transit_nodes.py` now strips comments and reads blanks as zero.
+| Reading | Kept | What was wrong |
+|---|---|---|
+| original | 384 of 493 | reader treated Cube's `;` comments and blank numerics as parse failures |
+| 2026-08-12 first fix | 415 of 532 | filter tested endpoints against the BASE network only |
+| 2026-08-12 second fix | **480 of 532** | correct: base network PLUS the placed S-02 nodes |
+
+The second error is the instructive one. The filter ran BEFORE node
+placement, so any station link whose station node was one of the 73 nodes
+created from `transit_links.csv` failed the test and was dropped. Those
+are precisely the light rail stations, so the conversion was removing
+walk access at the stations where transit path building is most
+sensitive, while reporting a plausible-looking 78% retention. 65 records
+per scenario. The fix moves the filter after placement and tests against
+`placed`.
 
 **Evidence it is sound**: `2020_transit_links.csv` and
 `2035_transit_links.csv` are byte-identical, so the light rail alignment

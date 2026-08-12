@@ -1,39 +1,50 @@
-// SACSIM23 conversion -- route system, verification
+// SACSIM23 conversion -- route system verification, every scenario
 //
-// READ-ONLY. Opens the route system and the input links table and compares
-// them link for link.
+// READ-ONLY. Opens each scenario's route system and its input links table and
+// compares them link for link.
 //
-// WHY A SEPARATE, STRONGER CHECK THAN THE BUILD'S OWN COUNTS
-// The stage 3 build reported every target count correctly -- 356 routes,
-// 22,716 hops, 7,801 stops, 2,042 physical stops, no .err file -- while its
-// route-link companion TransitRoutesL.bin came back holding UNINITIALIZED
-// BYTES: 22,716 records of the right shape whose Route_ID column spans
-// -2147305175 to 2147324935 across 22,380 distinct values instead of 1 to 356.
-// TransCAD's own Table read agrees with an outside read of the file, so the
-// file really is garbage rather than a reader problem, and the sibling
-// TransitRoutesR.bin reads perfectly through the same reader.
+// THIS IS THE REAL CHECK. Stage 3's counts cannot see a wrong link ID or a
+// wrong traverse direction, and the route-link companion is written with a
+// garbage Route_ID column so it cannot stand in either (DEFECT_REGISTER S-03).
+// GetRouteLinks reads the route system's own topology, which is the only thing
+// worth comparing. Each element is {Link ID, traverse direction as 1 or -1,
+// side, start milepost, end milepost, unused}.
 //
-// That matters because ReloadRouteSystem rebuilds the support files FROM the
-// route, link and stop tables. If the L companion is the authority, this route
-// system is already corrupt and any reload destroys it. If the support files
-// are the authority and L is scratch, the route system is sound.
-//
-// GetRouteLinks reads the route system's own topology, so it settles which.
-// Each element is {Link ID, traverse direction as 1 or -1, side, start
-// milepost, end milepost, unused}.
+// Run it in a freshly launched TransCAD, after rts3_build.rsc.
 
 Macro "SACSIM RTS 4 Verify"
 
-    scen   = "C:\\projects\\SACOG\\converted_model\\scenarios\\base_2020\\input"
-    rs_dir = scen + "\\transit\\rts\\"
+    cfg = "C:\\projects\\SACOG\\converted_model\\dataprep\\scenarios.bin"
+    if GetFileInfo(cfg) = null then Throw("run scenarios.py first: " + cfg)
+
+    cf = CreateObject("Table", {FileName: cfg, ReadOnly: true})
+    n_scen = cf.GetRecordCount()
+    v_name = cf.NAME
+    v_dir  = cf.SCENDIR
+    cf = null
+
+    report = "PROBE SACSIM rts verify"
+    for i = 1 to n_scen do
+        report = report + "\n" + RunMacro("SACSIM RTS 4 One", v_name[i], v_dir[i])
+    end
+
+    ShowMessage(report, , {Caption: "Debug: SACSIM rts verify"})
+
+endMacro
+
+
+Macro "SACSIM RTS 4 One" (label, scen)
+
+    rs_dir = scen + "\\input\\transit\\rts\\"
     rts    = rs_dir + "TransitRoutes.rts"
     src    = rs_dir + "RouteLinks.bin"
 
-    if GetFileInfo(rts) = null then Throw("no route system at " + rts)
+    if GetFileInfo(rts) = null then Throw(label + ": no route system at " + rts)
     if GetFileInfo(src) = null
-        then Throw("no input links table at " + src + " -- re-run rts2_build_tables.py")
+        then Throw(label + ": no input links table at " + src +
+                   " -- re-run rts2_build_tables.py")
 
-    // ---- the input, which the build left intact ---------------------------
+    // ---- the input, which the build leaves intact -------------------------
     // Rows are contiguous and in order per route, so a start offset and a
     // count per route is enough to address any route's slice.
     in_tbl = CreateObject("Table", {FileName: src, ReadOnly: true})
@@ -56,6 +67,8 @@ Macro "SACSIM RTS 4 Verify"
     // ---- the route system's own topology ---------------------------------
     objLyrs = CreateObject("AddRSLayers", {FileName: rts})
     rlyr = objLyrs.RouteLayer
+    if rlyr = null
+        then Throw(label + ": AddRSLayers returned a null layer name for " + rts)
 
     rt = CreateObject("Table", rlyr)
     n_routes = rt.GetRecordCount()
@@ -63,10 +76,7 @@ Macro "SACSIM RTS 4 Verify"
     v_rtid = rt.Route_ID
 
     n_ok = 0
-    n_nolinks = 0
-    n_badcount = 0
-    n_badlink = 0
-    n_baddir = 0
+    n_bad = 0
     total_hops = 0
     first_bad = ""
 
@@ -75,39 +85,33 @@ Macro "SACSIM RTS 4 Verify"
         r  = r2i(v_rtid[i])
         links = GetRouteLinks(rlyr, nm)
         if links = null then do
-            n_nolinks = n_nolinks + 1
-            if first_bad = "" then first_bad = nm + ": no links at all"
+            n_bad = n_bad + 1
+            if first_bad = "" then first_bad = nm + " has no links"
             continue
         end
         total_hops = total_hops + links.length
         if links.length <> r_cnt[r] then do
-            n_badcount = n_badcount + 1
+            n_bad = n_bad + 1
             if first_bad = ""
                 then first_bad = nm + ": " + String(links.length) +
                                  " links, input has " + String(r_cnt[r])
             continue
         end
-        bad_l = 0
-        bad_d = 0
+        bad = 0
         for k = 1 to links.length do
             one = links[k]
             want_l = r2i(v_lid[r_start[r] + k - 1])
             want_d = v_dir[r_start[r] + k - 1]
-            if r2i(one[1]) <> want_l then bad_l = bad_l + 1
+            if r2i(one[1]) <> want_l then bad = bad + 1
             // GetRouteLinks reports the traverse direction as 1 or -1; the
             // input table carries the same thing as "+" or "-".
             if (one[2] > 0 and want_d <> "+") or (one[2] < 0 and want_d <> "-")
-                then bad_d = bad_d + 1
+                then bad = bad + 1
         end
-        if bad_l > 0 then do
-            n_badlink = n_badlink + 1
+        if bad > 0 then do
+            n_bad = n_bad + 1
             if first_bad = ""
-                then first_bad = nm + ": " + String(bad_l) + " link IDs differ"
-        end
-        else if bad_d > 0 then do
-            n_baddir = n_baddir + 1
-            if first_bad = ""
-                then first_bad = nm + ": " + String(bad_d) + " directions differ"
+                then first_bad = nm + ": " + String(bad) + " link/direction mismatches"
         end
         else n_ok = n_ok + 1
     end
@@ -116,17 +120,11 @@ Macro "SACSIM RTS 4 Verify"
     in_tbl = null
     objLyrs = null
 
-    report = "PROBE SACSIM rts verify"
-    report = report + "\ninput hops    : " + String(n_in)
-    report = report + "\nroutes        : " + String(n_routes)
-    report = report + "\nhops in the route system: " + String(total_hops)
-    report = report + "\nroutes matching link for link: " + String(n_ok)
-    report = report + "\n  no links     : " + String(n_nolinks)
-    report = report + "\n  wrong count  : " + String(n_badcount)
-    report = report + "\n  wrong link ID: " + String(n_badlink)
-    report = report + "\n  wrong direction: " + String(n_baddir)
-    if first_bad <> "" then report = report + "\nfirst problem : " + first_bad
+    line = label + ": " + String(n_ok) + "/" + String(n_routes) +
+           " routes match, hops " + String(total_hops) + "/" + String(n_in)
+    if n_bad > 0 or total_hops <> n_in
+        then line = line + "   *** " + String(n_bad) + " BAD: " + first_bad + " ***"
 
-    ShowMessage(report, , {Caption: "Debug: SACSIM rts verify"})
+    Return(line)
 
 endMacro

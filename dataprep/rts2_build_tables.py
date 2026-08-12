@@ -77,18 +77,31 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ffb import read_ffb, write_ffb, Field  # noqa: E402
 from lin_parse import parse_lin              # noqa: E402
 
-SCEN = r"C:\projects\SACOG\converted_model\scenarios\base_2020\input"
-LINKS_BIN = SCEN + r"\transit\rts_links.bin"
-NODES_BIN = SCEN + r"\transit\rts_nodes.bin"
-LIN_DECK = (r"C:\projects\SACOG\from_client\SACSIM net\inputs"
-            r"\2020_tranline.lin")
+from scenarios import selected      # noqa: E402
 
-BUILD_DIR = SCEN + r"\transit\rts"
 RS_BASE = "TransitRoutes"          # -> TransitRoutes.rts + R / L / S / C
 
-EXPECTED_ROUTES = 356              # the one hard external target: the .LIN deck
-                                   # is all ONEWAY=T, and SKIPBADLINES=Y means
-                                   # Cube drops a failed line silently
+REVERSE_SUFFIX = "_R"
+# ONEWAY=F MEANS A SECOND ROUTE. Bentley, LINE keyword ONEWAY: "F -- Coded
+# line is a two-way line. The reverse direction is treated as a separate line
+# for processing." So each such record yields the coded route plus its reverse,
+# and the scenario's route target is LINE records + ONEWAY=F records.
+#
+# Beware that the PT reference defines ONEWAY TWICE. The definition the keyword
+# index anchors belongs to GENERATE and concerns nontransit legs ("permits
+# one-way links to be traversed in both directions"); reading that one instead
+# would mean no expansion at all. The LINE-level definition has no anchor and
+# is reachable only by grepping the corpus.
+#
+# The reverse carries the same nodes and stop flags in reverse order. Its
+# per-segment attributes are NOT reversed here because the route system does
+# not consume them; TF and friends matter to run times, which the transit
+# network build handles, and reversing them correctly needs the arriving-versus
+# -leaving convention settled first.
+#
+# No ONEWAY=F record in any of the three decks is CIRCULAR, and no name
+# collides with an existing name once suffixed (checked 2026-08-12), so the
+# suffix is safe and the reversal has no wrap-around case.
 
 # WRITE THE DICTIONARIES BARE, WITH NO DESCRIPTIONS.
 #
@@ -120,11 +133,22 @@ TABLE_DESCR = "Route system input, built by rts2_build_tables.py" \
     if WRITE_DESCRIPTIONS else ""
 
 
-def main(limit=None, out_dir=None):
-    """limit: keep only the first N routes, for a reduced-sample test run.
-    out_dir: write somewhere other than BUILD_DIR, so a reduced run cannot
-    clobber the real inputs."""
-    build_dir = out_dir or BUILD_DIR
+def main(scen, limit=None, out_dir=None):
+    """Build one scenario's four route-system input tables.
+
+    limit: keep only the first N routes, for a reduced-sample test run.
+    out_dir: write somewhere other than the scenario's build folder, so a
+    reduced run cannot clobber the real inputs."""
+    inp = os.path.join(scen["scen_dir"], "input")
+    LINKS_BIN = os.path.join(inp, "transit", "rts_links.bin")
+    NODES_BIN = os.path.join(inp, "transit", "rts_nodes.bin")
+    LIN_DECK = scen["lin_deck"]
+    EXPECTED_ROUTES = scen["expected_routes"]
+    build_dir = out_dir or os.path.join(inp, "transit", "rts")
+
+    print("=" * 70)
+    print("scenario %s   target %d routes" % (scen["name"], EXPECTED_ROUTES))
+    print("=" * 70)
 
     # ---- geometry ---------------------------------------------------------
     _, lrows = read_ffb(LINKS_BIN)
@@ -145,12 +169,33 @@ def main(limit=None, out_dir=None):
     lonlat = {r["ID"]: (r["NodeLon"], r["NodeLat"]) for r in nrows}
     print("nodes            : %d" % len(nrows))
 
-    # ---- the deck ---------------------------------------------------------
-    recs = parse_lin(LIN_DECK)
-    print("LINE records     : %d   (target %d)" % (len(recs), EXPECTED_ROUTES))
+    # ---- the deck, with ONEWAY=F expanded ---------------------------------
+    coded = parse_lin(LIN_DECK)
+    recs = []
+    n_rev = 0
+    for r in coded:
+        recs.append(r)
+        if r["attrs"].get("ONEWAY", "T").strip().upper() not in ("F", "FALSE"):
+            continue
+        # A two-way line: Cube processes the reverse as a separate line.
+        rev = dict(r)
+        rev["name"] = r["name"] + REVERSE_SUFFIX
+        rev["nodes"] = list(reversed(r["nodes"]))
+        rev["stops"] = list(reversed(r["stops"]))
+        rev["seg_attrs"] = [{} for _ in r["nodes"]]
+        recs.append(rev)
+        n_rev += 1
+    print("LINE records     : %d coded + %d reversed = %d   (target %d)"
+          % (len(coded), n_rev, len(recs), EXPECTED_ROUTES))
     if len(recs) != EXPECTED_ROUTES:
         raise SystemExit("route count %d does not match the target %d"
                          % (len(recs), EXPECTED_ROUTES))
+
+    names = [r["name"] for r in recs]
+    if len(set(names)) != len(names):
+        dup = [n for n, c in collections.Counter(names).items() if c > 1]
+        raise SystemExit("duplicate route names: %s" % dup[:5])
+
     if limit:
         recs = recs[:limit]
         print("REDUCED SAMPLE   : first %d routes only" % len(recs))
@@ -347,16 +392,42 @@ def main(limit=None, out_dir=None):
         Field("Latitude", "R", 50, 8, 8, descr="DEGREES"),
     ]), phys_rows, description=TABLE_DESCR)
 
+    # The counts the build must reproduce, written beside the tables so
+    # rts3_build.rsc can assert against them instead of carrying per-scenario
+    # constants of its own. Deliberately OUTSIDE build_dir: that folder holds
+    # nothing but the four inputs, and the build consumes what is in it.
+    exp_path = os.path.join(inp, "transit", "rts_expected.bin")
+    write_ffb(exp_path, [
+        Field("ROUTES", "I", 1, 4, descr="Routes, ONEWAY=F expanded"),
+        Field("HOPS", "I", 5, 4, descr="Route-link rows"),
+        Field("STOPS", "I", 9, 4, descr="Stop visits"),
+        Field("PHYS", "I", 13, 4, descr="Distinct stop nodes"),
+    ], [{"ROUTES": len(route_rows), "HOPS": len(link_rows),
+         "STOPS": len(stop_rows), "PHYS": len(phys_rows)}],
+        description="")
+
     print("\nwrote into %s" % build_dir)
     for f in sorted(os.listdir(build_dir)):
         print("   %-24s %8d bytes" % (f, os.path.getsize(out(f))))
+    print("expected counts -> %s" % exp_path)
 
 
 if __name__ == "__main__":
-    # python rts2_build_tables.py [N [folder]]
-    #   N       keep only the first N routes -- a reduced-sample test run, used
-    #           to bisect the CreateRouteSystemFromTables failure in S-03
-    #   folder  write there instead of BUILD_DIR
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else None
-    d = sys.argv[2] if len(sys.argv) > 2 else None
-    main(limit=n, out_dir=d)
+    # python rts2_build_tables.py [scenario ...] [--limit N] [--dir FOLDER]
+    #   scenario  one or more scenario names; default is every scenario
+    #   --limit   keep only the first N routes, a reduced-sample test run
+    #   --dir     write there instead of the scenario's build folder
+    argv = sys.argv
+    n = None
+    d = None
+    if "--limit" in argv:
+        n = int(argv[argv.index("--limit") + 1])
+    if "--dir" in argv:
+        d = argv[argv.index("--dir") + 1]
+    consumed = set()
+    for flag in ("--limit", "--dir"):
+        if flag in argv:
+            consumed.add(argv[argv.index(flag) + 1])
+    names = [a for a in argv[1:] if not a.startswith("-") and a not in consumed]
+    for _s in selected([argv[0]] + names):
+        main(_s, limit=n, out_dir=d)

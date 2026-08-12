@@ -103,16 +103,8 @@ GISDK_SCRIPTS = r"C:\Users\kyle\.claude\skills\gisdk\scripts"
 sys.path.insert(0, GISDK_SCRIPTS)
 from ffb import read_ffb, write_ffb, Field  # noqa: E402
 
-SCEN = r"C:\projects\SACOG\converted_model\scenarios\base_2020\input"
-NODE_BIN = SCEN + r"\networks\Highway_.bin"
-OUT_DIR = SCEN + r"\transit"
-BASE_TOPO = OUT_DIR + r"\base_topology.bin"
-
-TRANSIT_LINKS = (r"C:\projects\SACOG\from_client\SACSIM net\inputs"
-                 r"\2020_transit_links.csv")
-STATION_LINKS = (r"C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035"
-                 r"\run_folder\2035_station_links.csv")
-PNR_DBF = r"C:\projects\SACOG\from_client\SACSIM net\inputs\2020_PNR.dbf"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scenarios import selected  # noqa: E402
 
 PNR_MAX_MILES = 0.10        # step 11: links ending at a park-and-ride
 FEET_PER_MILE = 5280.0
@@ -271,7 +263,20 @@ def place_nodes(need, adj, xy):
 
 # --------------------------------------------------------------------------
 
-def main():
+def main(scen):
+    """Build one scenario's step-11 node and link tables."""
+    inp = os.path.join(scen["scen_dir"], "input")
+    NODE_BIN = os.path.join(inp, "networks", "Highway_.bin")
+    OUT_DIR = os.path.join(inp, "transit")
+    BASE_TOPO = os.path.join(OUT_DIR, "base_topology.bin")
+    TRANSIT_LINKS = scen["transit_links"]
+    STATION_LINKS = scen["station_links"]
+    PNR_DBF = scen["pnr_dbf"]
+
+    print("=" * 70)
+    print("scenario %s   %s" % (scen["name"], scen["scen_dir"]))
+    print("=" * 70)
+
     # ---- base network -----------------------------------------------------
     _, nrows = read_ffb(NODE_BIN)
     xy = {r["ID"]: (r["X"], r["Y"]) for r in nrows}
@@ -296,11 +301,10 @@ def main():
     print("transit link records   : %d   REV values %s"
           % (len(tl), dict(rev_values)))
 
+    # Station links are filtered AFTER node placement, further down, because
+    # the test is "does this endpoint exist in the finished geography" and 73
+    # of those nodes do not exist until placement creates them.
     sl_all = read_csv_links(STATION_LINKS, [2])
-    # S-01: keep only station links whose BOTH endpoints already exist, so no
-    # 2035-only station is injected into a 2020 network.
-    sl = [r for r in sl_all if r[0] in known and r[1] in known]
-    print("station link records   : %d of %d kept (S-01)" % (len(sl), len(sl_all)))
 
     pnr_rows = read_dbf(PNR_DBF)
     pnr = []
@@ -331,6 +335,31 @@ def main():
     missing = sorted(x for x in need if x not in method)
     print("  interpolated %d, extrapolated %d, unplaced %d %s"
           % (n_int, n_ext, len(missing), missing[:10]))
+
+    # ---- NOW filter the station links (S-01) ------------------------------
+    # Keep a record only when BOTH endpoints exist in the finished geography,
+    # which is the base network PLUS the nodes just placed.
+    #
+    # Testing against the base network ALONE, as this did until 2026-08-12,
+    # drops 65 records per scenario whose endpoints are perfectly real: they
+    # are the walk connectors serving the light rail stations, and those
+    # stations are exactly the nodes that live only in transit_links.csv and
+    # therefore only exist after placement. Losing them removes walk access at
+    # the stations where transit path building is most sensitive.
+    #
+    # The records that remain dropped reference nodes present in NO scenario
+    # network and in no transit alignment, so there is nothing to place them
+    # against. Cube would carry them as coordinate-free topological nodes;
+    # TransCAD is a GIS and cannot. Registered as S-01.
+    sl = [r for r in sl_all if r[0] in placed and r[1] in placed]
+    unplaceable = [r for r in sl_all if r not in sl]
+    bad_nodes = sorted({n for r in unplaceable for n in (r[0], r[1])
+                        if n not in placed})
+    print("station link records   : %d of %d kept (S-01)"
+          % (len(sl), len(sl_all)))
+    if unplaceable:
+        print("  dropped %d records referencing %d nodes that exist nowhere: %s"
+              % (len(unplaceable), len(bad_nodes), bad_nodes[:8]))
 
     # PNR endpoints have to exist too; report rather than silently drop.
     pnr_bad = [(a, b) for a, b, _ in pnr if a not in placed or b not in placed]
@@ -539,4 +568,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # python build_transit_nodes.py [scenario ...]   default: every scenario
+    for _s in selected(sys.argv):
+        main(_s)
