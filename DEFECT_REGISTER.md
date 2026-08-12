@@ -89,6 +89,63 @@ can be flagged to SACOG as a documentation correction.
 
 ---
 
+## Conversion substitutions
+
+Not source defects. Places where the delivery forced a choice, recorded
+so the delivery can state them and a future session does not mistake them
+for errors.
+
+### S-01 -- 2020 station links borrowed from 2035, filtered
+
+**Status**: DECIDED (D6) | **Module**: transit geography
+
+`base_2020` has no `station_links.csv`; none exists anywhere in the
+delivery, and no further data is being requested. Without it the 2020
+transit geography would have no walk access to any light rail station.
+
+**Substitution**: use `2035_station_links.csv`, keeping only records
+whose BOTH endpoints already exist in the 2020 network. That is **384 of
+493** records (78%), serving 238 of 291 station nodes.
+
+**Evidence it is sound**: `2020_transit_links.csv` and
+`2035_transit_links.csv` are byte-identical, so the light rail alignment
+is unchanged between the two years. The dropped 109 records reference
+stations that do not exist in 2020, so keeping them would inject 2035
+infrastructure into a 2020 network.
+
+**What it costs**: 53 station nodes present in the 2035 file get no walk
+access in 2020. Those are 2035-only stations, so their absence is correct
+rather than a loss.
+
+**Applies to the 2020 scenario only.** 2035 and 2050 use their own files.
+
+### S-02 -- 73 transit nodes are given synthesized coordinates
+
+**Status**: DECIDED | **Module**: transit geography
+
+`2020_transit_links.csv` references 73 nodes that `base.net` does not
+contain. Cube tolerates this: step 11 merges with `merge record=true` and
+a Cube network holds topological nodes with no coordinates. TransCAD is a
+GIS and requires geometry.
+
+Confirmed a property of the source, not of our import: two independent
+imports of `base.net` both yield exactly 13,757 nodes.
+
+**Substitution**: create the 73 nodes, placing each by chaining along the
+alignment from an existing anchor node using the coded link distances.
+All 73 are reachable this way (17 directly adjacent, the rest out to 14
+hops); none is isolated.
+
+**Why it should not change results**: `transit_links.csv` carries an
+explicit `DIST` and `SPEED` per link, and the model uses those coded
+values rather than geometric length. The converted link `Length` is
+populated from coded `DIST`.
+
+**The risk to verify**: if any TransCAD pathfinder or route-system
+operation falls back on geometric length, synthesized coordinates would
+leak into results. Check explicitly after the build and record the
+outcome here.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not

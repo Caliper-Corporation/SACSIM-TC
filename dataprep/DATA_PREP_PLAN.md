@@ -169,12 +169,64 @@ This is not a workaround. The route system belongs on the geography the
 transit chain runs on, and building it on `base.net` would have been
 wrong even if it had produced routes.
 
-**This sharpens D6.** `base_2020` has no `station_links.csv` at all, so
-its transit background geography will be missing walk access to every
-light rail station. That is more serious than the earlier reading of
-"transit skims will differ": without station links, LRT stations may have
-no walk access whatsoever. The 2035 substitution check moves from
-nice-to-have to necessary for any 2020 transit work.
+### Building the transit background geography -- what it costs
+
+Measured 2026-08-12 against the imported 2020 network.
+
+**Node creation is unavoidable, and it is not an artifact of D6.**
+`2020_transit_links.csv` alone references **73 nodes that `base.net` does
+not contain**. This is inherent to the model's design: Cube's step 11
+uses `merge record=true`, and a Cube network tolerates topological nodes
+with no coordinates. TransCAD is a GIS, so those nodes need geometry.
+
+Both imports of `base.net` agree on the node count, so this is a property
+of the source and not of our import: the prototype's node table is
+398,953 bytes at 29 bytes per record and ours is 385,196 at 28, and both
+divide to exactly **13,757** nodes.
+
+**D6 resolves better than expected.** `2020_transit_links.csv` and
+`2035_transit_links.csv` are **byte-identical** (md5
+`d723543bc85e1754...`), so the light rail alignment does not change
+between the two years. That is strong support for borrowing the 2035
+station links.
+
+**Refined D6 rule**: keep only the station links whose BOTH endpoints
+already exist in the 2020 network, and drop the rest. That keeps **384 of
+493** records (78%), serving 238 of 291 station nodes, and it introduces
+**zero** 2035-only stations into a 2020 network. Cleanly defensible: we
+keep walk access for stations that exist in 2020 and invent nothing.
+
+Under that rule the node arithmetic is entirely tractable:
+
+| | |
+|---|---|
+| New nodes required | **73**, all from 2020's own transit links |
+| Directly adjacent to an existing node | 17 |
+| Placeable by chaining along coded link distances | **73 of 73** |
+| Fully isolated (unplaceable) | **0** |
+
+The chains run out to 14 hops, which is the shape of a linear rail
+alignment extending from an anchor point.
+
+**The geometry is representational, and that needs care.**
+`transit_links.csv` carries an explicit `DIST` and `SPEED` per link, and
+Cube uses those coded values rather than geometric length. So synthesized
+coordinates do not change model behaviour PROVIDED the converted link
+`Length` is populated from the coded `DIST` and never recomputed from
+geometry. If TransCAD's pathfinder or route system falls back on
+geometric length anywhere, synthesized coordinates would leak into
+results. **Verify that explicitly after the build, and register the
+synthesis either way.**
+
+### Corrected build sequence
+
+1. Copy `Highway.dbd` to `TransitGeo.dbd`.
+2. Create the 73 nodes, placed by chaining along the alignment from
+   existing anchors using coded link distances.
+3. Add the link sets: 235 transit links, 384 station links (the D6
+   subset), the PNR connectors, and the reversed one-ways.
+4. Populate `Length` from coded `DIST`, not from geometry.
+5. Build the route system against `TransitGeo.dbd`. Target 356 routes.
 
 Use the full `tranline.lin`, **not** `tranlinesmall.lin`. The Cube script
 reads `?_tranline.lin`.
