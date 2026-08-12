@@ -223,75 +223,64 @@ rather than a loss.
 
 **Applies to the 2020 scenario only.** 2035 and 2050 use their own files.
 
-### S-03 -- `CreateRouteSystemFromTables` reads a buffer it never filled
+### S-03 -- The route system build, and a misdiagnosis worth recording
 
-**Status**: OPEN | **Module**: transit route system
+**Status**: RESOLVED | **Module**: transit route system
 
-Not a source defect and not a conversion choice: a TransCAD defect that
-currently blocks the route system build. Recorded here so the next
-session does not re-derive it.
+`CreateRouteSystemFromTables` works. The 2020 route system builds and
+verifies on **both TransCAD 10.0 and Dev 20.0**: 356 routes, 22,716
+route-link hops, 7,801 stops, 2,042 physical stops, zero `.err` files,
+and `rts4_verify.rsc` confirms all 356 routes match the input link for
+link with directions correct.
 
-**What happens**: the call reports 22,692 of 22,716 route-link hops as
+This entry survives because most of a session was spent concluding the
+opposite, and the way that happened is the reusable part.
 
-```
-Link ID 1503265687 on route ID 1530759850 cannot be found in the line database.
-```
+**What actually broke it.** A "repair" step added between the build and
+the load, overwriting `TransitRoutesL.bin` with the build's own input
+table. That CORRUPTS THE ROUTE SYSTEM. `AddRSLayers` then returns null
+layer names, and after the copy every route fails to resolve ("Cannot
+find route 1"). It corrupts even when done in a fresh process with
+nothing open, so it is not a file-locking problem: **the support files
+are bound to that companion exactly as the build wrote it.**
 
-into `TransitRoutesl.err`, and writes the same values into the
-`TransitRoutesL` companion.
+**Why it looked like a TransCAD defect for so long.** The corrupted
+build writes `<base>l.err` and TransCAD KEEPS THE HANDLE OPEN. Nothing
+can delete it, TransCAD included, until the process exits. So the next
+run's wipe silently failed on that one file and every later inspection
+read a STALE `.err` as fresh evidence. That is why the reported link and
+route IDs were byte-identical across runs, across route counts, and
+across two TransCAD versions: it was literally the same file every time.
+Reading it as a fresh uninitialized-memory read was the error, and it
+survived nine "ruled out" experiments because every one of them ended by
+consulting the same stale artifact.
 
-**Why it is a TransCAD defect and not our inputs**: those link and route
-IDs appear in **no file anywhere in the scenario tree**, searched byte by
-byte for each reported value. They also repeat **identically across
-runs**, which is what reading an uninitialized buffer looks like when the
-allocation pattern is deterministic. The input is provably fine from two
-directions: a raw byte decode of `RouteLinks.bin` gives record 1 as
-`(Route_ID 1, Link_ID 18996, "+")`, and the GISDK `Table` class reads the
-whole table as Route_ID 1 to 356, Link_ID 5765 to 39803, with types
-Integer, Integer, String.
+**The lesson, stated plainly**: an error file that cannot be deleted is
+not evidence about the run that just finished. Verify the freshness of a
+diagnostic before reasoning from its contents -- a timestamp check would
+have ended this in one step.
 
-**It has worked once.** The first build produced a route system that
-`rts4_verify.rsc` confirmed correct against the input link for link,
-direction included, on all 356 routes and 22,716 hops. Nothing has
-reproduced it since.
+**What IS real and reproducible, on both versions:**
 
-**Ruled out**, one run each:
+- The build writes `TransitRoutesL.bin` with a `Route_ID` column
+  spanning the full int32 range across 22,380 distinct values instead of
+  1 to 356, while the sibling `TransitRoutesR.bin`, written by the same
+  call from the same kind of input, comes out perfect. **Leave it
+  alone.** Do not aggregate it as a check and do not repair it. The
+  route system is correct regardless; treat the file as opaque.
+- **The DBF path does not work.** With `RouteLinks.dbf` and
+  `RoutesIn.dbf`, the call returns a plausible `{"Routes", "<path>.rts"}`
+  and creates NO FILES AT ALL -- no `.rts`, no companions, no `.err`.
+  Silent and total.
+- **`Table.Export` cannot write DBF.** It rejects `.dbf` with "Export:
+  Not supported file type. 'FileName' must be either FFB (.bin), CSV
+  (.csv) or Excel (.xls, .xlsx)". `route_system_build.md` is wrong on
+  this. The legacy `ExportView(vw + "|", "dBASE", path, null, null)` is
+  the only DBF writer, and it uppercases field names.
 
-1. stale workspace views -- fails from a freshly launched TransCAD
-2. opening the links table before the build -- replaced the record-count
-   pre-check with a file-size check
-3. the geography open as a `Map`
-4. the geography open via `AddDBLayers`
-5. the geography not opened at all
-6. `.DCB` descriptions -- rewritten bare, matching the dictionaries
-   TransCAD writes for the same tables
-7. the build directory recreated versus emptied
-8. running the full stage order inside one session
-9. a stale line database -- `TransitGeo.dbd` rebuilt from `Highway.dbd`
-   through the whole geography pipeline, then the route system rebuilt
-   against it. Byte-identical failure.
-
-**The DBF path is WORSE, not a workaround.** With `RouteLinks.dbf` and
-`RoutesIn.dbf` (converted by `rts2b_links_to_dbf.rsc`, which GISDK reads
-back correctly as `ROUTE_ID(Integer) LINK_ID(Integer) DIRECTION(String)`,
-22,716 records, first record `1 18996 '+'`), the call returns a
-plausible-looking `{"Routes", "<path>.rts"}` and creates **no files at
-all** -- no `.rts`, no companions, no `.err`. A silent, total no-op.
-
-Note also that `route_system_build.md` is wrong about how to produce the
-DBF: `Table.Export` rejects `.dbf` outright ("Export: Not supported file
-type. 'FileName' must be either FFB (.bin), CSV (.csv) or Excel"). The
-legacy `ExportView(vw + "|", "dBASE", path, null, null)` is the only DBF
-writer, and it uppercases field names.
-
-**This is one for Caliper.** The reproduction is small: four tables and
-one call, with the inputs provably readable by TransCAD's own `Table`
-class immediately beforehand.
-
-**Related operational trap**: a failed build writes `<base>l.err` and
-holds the handle open. Nothing can delete it, TransCAD included, until
-the process restarts, so a wipe-and-regenerate script must tolerate the
-leftover rather than abort part-way.
+**Standing operational rule**: build in a freshly launched TransCAD, and
+if a build ever does fail, restart the process before the next attempt so
+the `.err` lock clears and the next diagnosis is not reading history.
 
 ### S-02 -- 73 transit nodes are given synthesized coordinates
 

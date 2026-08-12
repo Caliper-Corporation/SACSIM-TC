@@ -120,7 +120,12 @@ TABLE_DESCR = "Route system input, built by rts2_build_tables.py" \
     if WRITE_DESCRIPTIONS else ""
 
 
-def main():
+def main(limit=None, out_dir=None):
+    """limit: keep only the first N routes, for a reduced-sample test run.
+    out_dir: write somewhere other than BUILD_DIR, so a reduced run cannot
+    clobber the real inputs."""
+    build_dir = out_dir or BUILD_DIR
+
     # ---- geometry ---------------------------------------------------------
     _, lrows = read_ffb(LINKS_BIN)
     link_of = {}
@@ -146,6 +151,9 @@ def main():
     if len(recs) != EXPECTED_ROUTES:
         raise SystemExit("route count %d does not match the target %d"
                          % (len(recs), EXPECTED_ROUTES))
+    if limit:
+        recs = recs[:limit]
+        print("REDUCED SAMPLE   : first %d routes only" % len(recs))
 
     route_rows, link_rows, stop_rows, phys_rows = [], [], [], []
     phys_of_node = {}                       # node -> Physical_Stop_ID
@@ -267,17 +275,17 @@ def main():
     # Remove the DIRECTORY and recreate it, not just its contents. Falls back
     # to a per-file sweep only when a lock makes that impossible.
     survivors = []
-    if os.path.isdir(BUILD_DIR):
+    if os.path.isdir(build_dir):
         try:
-            shutil.rmtree(BUILD_DIR)
+            shutil.rmtree(build_dir)
         except OSError:
-            for name in os.listdir(BUILD_DIR):
+            for name in os.listdir(build_dir):
                 try:
-                    os.unlink(os.path.join(BUILD_DIR, name))
+                    os.unlink(os.path.join(build_dir, name))
                 except OSError:
                     survivors.append(name)
-    if not os.path.isdir(BUILD_DIR):
-        os.makedirs(BUILD_DIR)
+    if not os.path.isdir(build_dir):
+        os.makedirs(build_dir)
     if survivors:
         print("\nLOCKED LEFTOVERS, could not remove %d file(s):" % len(survivors))
         for s in survivors:
@@ -287,7 +295,7 @@ def main():
         print("   stage 3's .err count as suspect until you do.")
 
     def out(name):
-        return os.path.join(BUILD_DIR, name)
+        return os.path.join(build_dir, name)
 
     # Links table -- passed POSITIONALLY as the first argument
     write_ffb(out("RouteLinks.bin"), dcb([
@@ -339,10 +347,16 @@ def main():
         Field("Latitude", "R", 50, 8, 8, descr="DEGREES"),
     ]), phys_rows, description=TABLE_DESCR)
 
-    print("\nwrote into %s" % BUILD_DIR)
-    for f in sorted(os.listdir(BUILD_DIR)):
+    print("\nwrote into %s" % build_dir)
+    for f in sorted(os.listdir(build_dir)):
         print("   %-24s %8d bytes" % (f, os.path.getsize(out(f))))
 
 
 if __name__ == "__main__":
-    main()
+    # python rts2_build_tables.py [N [folder]]
+    #   N       keep only the first N routes -- a reduced-sample test run, used
+    #           to bisect the CreateRouteSystemFromTables failure in S-03
+    #   folder  write there instead of BUILD_DIR
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else None
+    d = sys.argv[2] if len(sys.argv) > 2 else None
+    main(limit=n, out_dir=d)
