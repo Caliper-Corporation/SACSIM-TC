@@ -46,3 +46,7 @@ working/
 scenarios/*/input/networks/
 scenarios/*/input/transit/
 scenarios/*/output/
+
+# Python bytecode from the dataprep scripts
+__pycache__/
+*.pyc
