@@ -89,72 +89,94 @@ can be flagged to SACOG as a documentation correction.
 
 ---
 
-## D-04 -- Duplicate node-pair links in the transit support files
+## D-04 -- Duplicate node pairs within `station_links.csv`
 
-**Status**: OPEN | **Priority**: 2 | **Module**: transit geography
+**Status**: OPEN | **Priority**: 3 | **Module**: transit geography
 
-**Where**: `2035_station_links.csv` and its overlap with
-`2020_transit_links.csv`.
+**Where**: `2035_station_links.csv`. Eight unordered node pairs appear on
+more than one record; `3483-11489` appears three times.
 
-**What the source contains**: 9 link records duplicate an (A,B) node pair
-that another record already covers, across 8 pairs. `11489-3483` appears
-three times.
+**Why it matters**: a Cube link record is keyed by its (A,B) pair, and
+Bentley states that "duplicate records from the same file may not occur in
+the MERGE phase" -- so the behaviour is undefined rather than documented.
+Seven of the eight duplicates carry the same distance and the choice is
+immaterial. One does not.
 
-**Why it matters**: a Cube network keys links by their node pair, so a
-duplicate cannot exist and step 11's merge necessarily collapses it.
-TransCAD holds parallel links happily, so a naive conversion carries 619
-links where Cube has 610, adding connections the source model never had.
-Every extra one is a redundant walk connector at a station, which is
-exactly where transit path building is most sensitive.
+**Reproduced as**: first record wins, matching sequential record
+processing. Implemented in `build_transit_nodes.py` (`first_wins`).
 
-**Reproduced as**: dedup in `build_transit_nodes.py`, keeping one record
-per unordered node pair by this precedence:
+**Why this stays OPEN**: one pair carries conflicting coded distances, so
+the choice changes a real value.
 
-1. `TRANSIT_LINK` over `STATION_LINK`, matching Cube's read order
-   (`linki[7]` is transit links, `linki[8]` is station links).
-2. Within one source, the **shortest** coded distance, mirroring the
-   documented `GENERATE` tie-break (lowest cost, then lowest distance),
-   which is the closest analogue Cube states.
-
-**Why this stays OPEN**: rule 2 is an assumption. Two pairs carry
-CONFLICTING coded distances, so the choice changes a real value:
-
-| Pair | Kept | Dropped | Note |
+| Pair | Kept (first) | Dropped | Effect |
 |---|---|---|---|
-| `5700-8573` | 0.07 (transit) | 0.03 (station) | resolved by rule 1 |
-| `8312-14526` | 0.02 | 0.05 | resolved by rule 2, **assumption** |
+| `8312-14526` | 0.05 | 0.02 | a walk connector 2.5x longer |
 
-Settling `8312-14526` needs a Cube run, which the no-more-data decision
-rules out. The walk connector is either 0.02 or 0.05 miles; we chose the
-shorter. State it in the delivery.
+Settling it needs a Cube run, which the no-more-data decision rules out.
+State it in the delivery.
 
-**The fix, if it is ever settled**: change the tie-break in
-`build_transit_nodes.py` and rebuild. One line.
+**The fix, if it is ever settled**: change `first_wins` in
+`build_transit_nodes.py` and re-run the three geography stages.
+
+**Rewritten 2026-08-12. The previous entry was wrong in two ways** and is
+kept here because the reasoning is the instructive part:
+
+1. It claimed transit links take precedence over station links, from
+   `linki[7]` preceding `linki[8]`. **LINKI number is read order, not
+   evaluation order.** Step 11's COMP statements run in written order and
+   the last assignment wins:
+
+   ```
+   if (li.7.distance>0) distance=li.7.distance    ; transit
+   if (li.8.distance>0) distance=li.8.distance    ; station -- wins
+   ```
+
+   So station overrides transit. Pair `5700-8573` therefore takes 0.03,
+   not 0.07, and it is not a duplicate at all: two different files
+   describing one link is exactly what `merge record=true` is for.
+
+2. It counted cross-file overlaps as duplicates. Under the merge they are
+   not; only within-file repeats are.
 
 ---
 
 ## D-05 -- Station walk connectors coded at zero length
 
-**Status**: REPRODUCED | **Priority**: 3 | **Module**: transit geography
+**Status**: RETIRED | **Priority**: 3 | **Module**: transit geography
 
-**Where**: `2035_station_links.csv`, 13 records.
+**Where**: `2035_station_links.csv`. 13 records code a distance of `0.00`
+and a further 27 leave the field blank.
 
-**What the source does**: codes a station walk connector with a distance
-of `0.00` miles. None is a self-loop; each joins two distinct nodes.
+**Retired: Cube never uses those zeros.** The step 11 override is guarded
+on a positive value:
 
-**Why it may be a defect**: a zero-length walk connector is free access
-to the station, so any zone reaching that node walks in at no cost. That
-may be deliberate (the station IS the node, and the connector is
-bookkeeping) or a coding slip.
+```
+if (li.8.distance>0) distance=li.8.distance
+```
 
-**Reproduced as**: carried through at 0.00. `CodedLength` is 0, which is
-a value and not a null, so these links are present and free.
+A record coded `0.00` (or blank, which Cube reads as 0) therefore
+overrides nothing. Distance falls through the rest of the chain and
+reaches the final fallback, which computes a straight-line distance from
+the endpoint coordinates:
 
-**Risk to watch**: TransCAD pathfinders can behave badly on zero-length
-links in a way Cube does not. If transit paths look implausible around
-stations, check these 13 first. If they need a floor, use a small
-positive value and register the change here rather than editing the
-input.
+```
+if (distance=0)
+    _dx=b.x-a.x
+    _dy=b.y-a.y
+    distance=sqrt(_dx*_dx + _dy*_dy)/5280
+endif
+```
+
+So these connectors have real lengths in Cube. Carrying them at 0.00 was
+a conversion error, not a reproduced defect: it gave 40 station
+connectors free walk access the source model never granted.
+
+**Reproduced as**: the full chain in `build_transit_nodes.py`, straight
+line fallback included. The rebuilt geography has **zero** links with
+`Length2 = 0`.
+
+**Retired 2026-08-12.** The original entry read the `0.00` values without
+reading the guard that consumes them.
 
 ---
 
@@ -173,8 +195,21 @@ delivery, and no further data is being requested. Without it the 2020
 transit geography would have no walk access to any light rail station.
 
 **Substitution**: use `2035_station_links.csv`, keeping only records
-whose BOTH endpoints already exist in the 2020 network. That is **384 of
-493** records (78%), serving 238 of 291 station nodes.
+whose BOTH endpoints already exist in the 2020 network. That is **415 of
+532** records (78%).
+
+**Counts revised 2026-08-12** from 384 of 493. The file always held 532
+records; the earlier reader dropped 39 of them because it treated two
+Cube ASCII conventions as parse failures:
+
+- **`;` starts a comment** that runs to the end of the line. 12 records
+  annotate the distance in place (`8773,3641,0.03; Horn Station`), and
+  the file's own header line is a commented-out `;station,ground,...`.
+- **A blank numeric field is zero**, not an error. 27 records leave the
+  distance empty; they still declare a link.
+
+Both classes were silently absent from the geography. `read_csv_links`
+in `build_transit_nodes.py` now strips comments and reads blanks as zero.
 
 **Evidence it is sound**: `2020_transit_links.csv` and
 `2035_transit_links.csv` are byte-identical, so the light rail alignment
@@ -253,6 +288,28 @@ correspondence with the source. Do not build legs for them.
 so a later run can skip it, but this model always re-enumerates.
 
 Omit the route output. See D-02.
+
+### I-06 -- A transit link is disabled by blanking its A node
+
+`2020_transit_links.csv` line 32 reads:
+
+```
+,6054,0.22,37,2,1,,Only for No Horn Alt
+```
+
+The A node is empty, so Cube reads it as node 0 and the record cannot
+form a link. The note says what it is for: the link belongs to an
+alternative that this scenario does not run, and blanking the A node is
+how it was switched off. The neighbouring records (`8007-8773` Butterfield
+to Horn, `8773-6054` Horn to Mather Mills) carry the alignment that IS
+active, and they route around the same pair of nodes.
+
+Dropping the record is the faithful behaviour, and `read_csv_links` does
+so because A will not parse as a node number. **Do not "repair" it** by
+inferring the missing node from the surrounding records: that would add a
+link to the 2020 network which the source model does not have.
+
+The other 235 records are unaffected.
 
 ### I-04 -- The sixth transit loop pass is a cluster artifact
 
