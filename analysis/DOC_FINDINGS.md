@@ -28,9 +28,14 @@ against the `.S` script.
 | n11 | Late Evening / Early Morning | 20:00 | 6:59 | 11 |
 
 The period codes encode the hour count: `md5` is 5 hours, `ev2` is 2,
-`n11` is 11. Hours match the capacity factors in the prior prototype
-(`{1,1,1,5,1,1,1,2,5.3}`) except `n11`, where the prototype uses 5.3
-against 11 hours. Resolve against the Cube `CAPFAC` per period in R1.1.
+`n11` is 11.
+
+**Resolved in R1.1**: the capacity factor is NOT the hour count. Cube
+lines 3604-3607 set `capfac` to 1.0 by default, 5.00 for `md5`, 2.00 for
+`ev2` and **5.30** for `n11`. So `n11` spans 11 clock hours but is
+factored as 5.30, deliberately, because night demand does not use all 11
+hours of capacity. The prior prototype's `{1,1,1,5,1,1,1,2,5.3}` matches
+the source exactly.
 
 ### The 12 assignment classes (doc section 3.5.3)
 
@@ -52,18 +57,19 @@ with a Frank-Wolfe (conditional gradient) step. Controls tighten across
 feedback iterations: increasing maximum iterations, decreasing relative
 gap.
 
-### The 5 transit periods -- and a doc contradiction
+### The 5 transit periods -- doc contradiction, RESOLVED
 
-Section 3.6.1 gives: morning peak (start of service to **10:00AM**),
-midday (10:00AM-3:00PM), afternoon peak (3:00-6:00PM), early evening
-(6:00-8:00PM), night (8:00-11:00PM).
+Section 3.6.1 says period 1 runs to **10:00AM**; section 3.5.1 says
+**9:00am**. **R1.1 settled it from the source: 3.5.1 is correct and
+3.6.1 is wrong.** The binning code at lines 4363-4380 uses a 9:00
+boundary, and the period names encode their own durations (`am4` 4 hours,
+`md6` 6, `pm3` 3, `ev2` 2, `ni9` 9, summing to 24).
 
-Section 3.5.1 gives the same five periods but says period 1 runs to
-**9:00am** and period 2 from **9:00am**.
+Actual boundaries: `am4` 05:00-09:00, `md6` 09:00-15:00, `pm3`
+15:00-18:00, `ev2` 18:00-20:00, `ni9` 20:00-05:00. See `BLOCK_MAP.md`.
 
-**The two sections contradict each other.** Resolve from the `.S` script
-when converting the transit chain, not from the doc. This is exactly the
-carried-forward-prose failure the conversion skill warns about.
+Exactly the carried-forward-prose failure the conversion skill warns
+about, caught by going to the source.
 
 ### Transit modes and operators (doc tables 3-23, 3-24)
 
