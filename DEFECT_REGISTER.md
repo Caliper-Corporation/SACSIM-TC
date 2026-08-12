@@ -387,6 +387,27 @@ operation falls back on geometric length, synthesized coordinates would
 leak into results. Check explicitly after the build and record the
 outcome here.
 
+### I-07 -- A timed-transfer pulse node that exists in no network
+
+`PTfactor.txt` sets a 5-minute pulse wait curve at node 6325, annotated
+`;glenn`:
+
+```
+XWAITCURVE=105,NODES=6104,3551,6325       ;glenn
+```
+
+Node 6325 is absent from the 2020, 2035 AND 2050 networks. The other two
+nodes on that line are present, so the line is not wholly dead.
+
+Inert rather than wrong: Cube applies a wait-curve override by node, and
+an override at a node no path can reach simply never fires. 109 of the
+110 pulse nodes resolve.
+
+Carry it through as coded. Do not drop it from the converted table and do
+not attempt to repair it: if a later network adds node 6325, the source
+model would start applying the override there, and so should the
+conversion.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
