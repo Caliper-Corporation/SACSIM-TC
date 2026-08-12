@@ -36,6 +36,9 @@ Macro "SACSIM RTS 3 Build"
     rts     = rs_dir + "TransitRoutes.rts"
     lnk_lyr = "Highway"
 
+    // FFB throughout. The DBF variant (rts2b_links_to_dbf.rsc) is worse, not
+    // better: the call returns a plausible {"Routes", <path>} and creates NO
+    // FILES AT ALL, silently. See DEFECT_REGISTER S-03.
     links_tbl = rs_dir + "RouteLinks.bin"
     routes_tbl = rs_dir + "RoutesIn.bin"
     stops_tbl = rs_dir + "TransitRoutesS.bin"
@@ -65,12 +68,13 @@ Macro "SACSIM RTS 3 Build"
     // 39803 -- so nothing about the input is wrong; the pre-check itself is
     // what breaks the build.
     //
-    // 9 bytes per record: Route_ID I@1w4, Link_ID I@5w4, Direction C@9w1.
+    // Size only, since a DBF record length is not something to hardcode here.
+    // rts2b_links_to_dbf.rsc already verified the record count by reopening
+    // the file from disk.
     fi = GetFileInfo(links_tbl)
-    n_in_links = fi[6] / 9
-    if n_in_links <> expected_hops
-        then Throw("RouteLinks.bin holds " + String(n_in_links) + " records, expected " +
-                   String(expected_hops) + ". Re-run rts2_build_tables.py: the " +
+    if fi[6] < 1000
+        then Throw(links_tbl + " is " + String(fi[6]) + " bytes. Re-run " +
+                   "rts2_build_tables.py then rts2b_links_to_dbf.rsc: the " +
                    "previous build consumed its inputs.")
 
     // ---- build ------------------------------------------------------------

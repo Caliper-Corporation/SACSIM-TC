@@ -255,16 +255,38 @@ Integer, Integer, String.
 direction included, on all 356 routes and 22,716 hops. Nothing has
 reproduced it since.
 
-**Ruled out**, one run each: stale workspace views; opening the links
-table before the build; the geography open as a Map, via `AddDBLayers`,
-or not at all; `.DCB` descriptions (rewritten bare to match TransCAD's
-own dictionaries); the build directory recreated versus emptied; running
-the full stage order inside one session.
+**Ruled out**, one run each:
 
-**Next thing to try**: the DBF path, which
-`route_system_build.md` documents as still supported and which goes
-through a different reader. If that also fails, this is one for Caliper,
-and the reproduction is small: four FFB tables and one call.
+1. stale workspace views -- fails from a freshly launched TransCAD
+2. opening the links table before the build -- replaced the record-count
+   pre-check with a file-size check
+3. the geography open as a `Map`
+4. the geography open via `AddDBLayers`
+5. the geography not opened at all
+6. `.DCB` descriptions -- rewritten bare, matching the dictionaries
+   TransCAD writes for the same tables
+7. the build directory recreated versus emptied
+8. running the full stage order inside one session
+9. a stale line database -- `TransitGeo.dbd` rebuilt from `Highway.dbd`
+   through the whole geography pipeline, then the route system rebuilt
+   against it. Byte-identical failure.
+
+**The DBF path is WORSE, not a workaround.** With `RouteLinks.dbf` and
+`RoutesIn.dbf` (converted by `rts2b_links_to_dbf.rsc`, which GISDK reads
+back correctly as `ROUTE_ID(Integer) LINK_ID(Integer) DIRECTION(String)`,
+22,716 records, first record `1 18996 '+'`), the call returns a
+plausible-looking `{"Routes", "<path>.rts"}` and creates **no files at
+all** -- no `.rts`, no companions, no `.err`. A silent, total no-op.
+
+Note also that `route_system_build.md` is wrong about how to produce the
+DBF: `Table.Export` rejects `.dbf` outright ("Export: Not supported file
+type. 'FileName' must be either FFB (.bin), CSV (.csv) or Excel"). The
+legacy `ExportView(vw + "|", "dBASE", path, null, null)` is the only DBF
+writer, and it uppercases field names.
+
+**This is one for Caliper.** The reproduction is small: four tables and
+one call, with the inputs provably readable by TransCAD's own `Table`
+class immediately beforehand.
 
 **Related operational trap**: a failed build writes `<base>l.err` and
 holds the handle open. Nothing can delete it, TransCAD included, until
