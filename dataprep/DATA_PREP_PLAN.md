@@ -124,13 +124,57 @@ after the first import rather than assuming.
 Preflight each with `GetTPPlusInfo` first: read-only, and its link count
 cross-checks our own parse.
 
-### Transit -- `ImportTPPlus` with the line file
+### Transit -- REVISED after the 2020 attempt failed
 
-| Source | Target |
+**The original plan here was wrong and has been corrected.** Importing the
+route system against `<Y>_base.net` produces a route system with the
+correct schema and **zero routes**. Verified 2026-08-12, twice: once with
+`[Time Period] = 1` and once with the key omitted entirely, so the option
+is not the cause.
+
+Evidence gathered:
+
+- All **4,324** distinct nodes referenced by `2020_tranline.lin` ARE
+  present in the imported network. So this is not the documented
+  "highway-only `.NET` trap", where the nodes themselves are missing.
+- The highway import itself is sound: 22,137 links, 13,757 nodes, 2,315
+  zone centroids.
+- `Routes.rts` is created with a full attribute schema
+  (`RoutesR.DCB` is 1,979 bytes) but all three `.bin` files are 0 bytes.
+
+The nodes exist; the **links between them** do not. Cube never runs PT on
+`base.net`. Step 11 assembles `transitbackground.net` first, merging five
+sources:
+
+| `linki` | Source |
 |---|---|
-| `2020_base.net` + `2020_tranline.lin` | `base_2020\input\transit\Routes.rts` |
-| `2035_base.net` + `2035_tranline.lin` | `mtp_2035\input\transit\Routes.rts` |
-| `2050_base.net` + `2050_tranline.lin` | `mtp_2050\input\transit\Routes.rts` |
+| 6 | `?_base.net` |
+| 7 | `?_transit_links.csv` -- exclusive transit links (light rail track) |
+| 8 | `?_station_links.csv` -- walk access to stations on exclusive ROW |
+| 9 | `templink.dbf` -- REVERSED direction of every one-way link |
+| 10 | `?_pnr.dbf` -- zone to park-and-ride short links |
+
+Light rail runs on track that only exists in `transit_links.csv`, so a
+route traversing it has no link to follow in the base geography.
+
+**Corrected sequence**, which also matches what the model actually does:
+
+1. Import the highway network (done).
+2. Build the transit background **geography**: copy the highway `.dbd`,
+   then add the links from `transit_links.csv`, `station_links.csv`, the
+   PNR connectors, and the reversed one-ways. Preserve existing link IDs.
+3. Build the route system against THAT geography.
+
+This is not a workaround. The route system belongs on the geography the
+transit chain runs on, and building it on `base.net` would have been
+wrong even if it had produced routes.
+
+**This sharpens D6.** `base_2020` has no `station_links.csv` at all, so
+its transit background geography will be missing walk access to every
+light rail station. That is more serious than the earlier reading of
+"transit skims will differ": without station links, LRT stations may have
+no walk access whatsoever. The 2035 substitution check moves from
+nice-to-have to necessary for any 2020 transit work.
 
 Use the full `tranline.lin`, **not** `tranlinesmall.lin`. The Cube script
 reads `?_tranline.lin`.

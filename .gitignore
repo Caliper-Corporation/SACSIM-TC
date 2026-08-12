@@ -41,3 +41,8 @@ desktop.ini
 
 # Extracted source and scratch live outside the repo, but guard anyway
 working/
+
+# Imported model data lives on disk, not in git
+scenarios/*/input/networks/
+scenarios/*/input/transit/
+scenarios/*/output/
