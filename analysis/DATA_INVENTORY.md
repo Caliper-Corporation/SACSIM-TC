@@ -1,0 +1,142 @@
+# Data provenance screen -- R1.4
+
+Every delivered data file classified as **genuine model input**,
+**prototype output**, or **reference output**. The conversion converts
+only the first class. The conversion skill flags this exact trap: a file
+sitting in an inputs folder is not necessarily an input, and converting a
+prior run's saved output is wasted work.
+
+Method: for each candidate, check whether the Cube master script ever
+names it. `grep -ic` against `RUN_sacsim23_2035_AO181_pricing.s`.
+
+---
+
+## Prototype output -- DO NOT CONVERT
+
+`from_client\SACSIM net\SkimmingAndAssignment\` is roughly 7 GB and is
+almost entirely output from the earlier TransCAD prototype
+(`process_sacog.rsc`, assessed in `PRIOR_WORK_ASSESSMENT.md`).
+
+**The Cube model references none of it.** Reference counts in the master
+script: `ODTrips` 0, `sacog_DA*` 0, `sacog_S2*` 0, `sacog_S3*` 0,
+`sacog_flow*` 0, `LinkID` 0, `acname` 0, `_trip_sorted` 0.
+
+| File(s) | Size | What it is |
+|---|---|---|
+| `sacog_{DA,S2,S3}{1,2,3}.mtx`, `sacog_{DA,S2,S3}_VOT{1,2,3}.mtx` | 18 files, ~1.3 GB | Prototype auto skims, 3 modes x 3 VOT, written twice under two naming schemes |
+| `ODTrips.mtx` | 83 MB | Prototype demand matrix assembled from DaySim trips |
+| `sacog_flow_<per>.bin`, `sacog_flow_<per>_iter.bin` | 18 files | Prototype assignment flow tables and iteration logs |
+| `_trip.bin`, `_trip_sorted.bin`, `_trip.txt` | ~5.6 GB | DaySim trip file converted to TransCAD FFB and sorted |
+| `sacsim_2020.net` | 6.2 MB | Prototype TransCAD **routing** network, built by `Network.Create`. Not a Cube file despite the `.net` extension |
+| `LinkID.bin`, `acname.bin`, `tp.bin` | small | Prototype lookup tables |
+| `~ffb1.bin` | | TransCAD scratch |
+
+**One exception worth keeping.** `capclass.bin` is a genuine lookup table
+the prototype joined to get capacity per capacity class. The Cube source
+supplies the same values inline via `SPDCAP CAPACITY[...]` statements, so
+the table is not needed as an input, but it is a useful cross-check when
+converting the capacity logic. Verify it against the `SPDCAP` values
+rather than trusting it.
+
+## Reference output -- compare against, do not convert
+
+| File(s) | Size | Notes |
+|---|---|---|
+| `DaySim Outs\_household.tsv` | 62 MB | 910,298 records, **exactly matching `2020_raw_household.txt`** |
+| `DaySim Outs\_person.tsv`, `_person_day.tsv`, `_tour.tsv`, `_trip.tsv` | ~1.9 GB | The 2020 DaySim run output set |
+| `DaySim Outs\_trip.bin`, `_trip.DCB` | 1.77 GB | Prototype FFB conversion of the above, not client data |
+
+This is the Phase 7 reference. See ROADMAP Phase 7 for why it is a strong
+target despite being a microsimulation output.
+
+## Genuine model input
+
+### Shared across scenarios
+
+`RAD_UserFee.csv`, `TAZ21.dbf`, `TAZ21RAD07.txt`, `sacsim_roster_mat.csv`,
+`transit_lanes.csv`, and the whole `input\` set (`PTsystem.txt`,
+`PTfactor.*.txt` x4, `PTfare.txt`, `airportsurvey.dbf`,
+`todfactors*.txt`, `sacfftpp.txt`, `PTfare_old.txt`).
+
+`tolls.csv` sits in the run folder alongside these but **differs between
+2035 and 2050**, so treat it as scenario-specific, not shared.
+
+### Per scenario
+
+| Input | 2020 | 2035 | 2050 |
+|---|---|---|---|
+| `<Y>_base.net` highway network | yes | yes | yes |
+| `<Y>_raw_parcel` | yes (`.csv`) | yes (`.txt`) | yes |
+| `<Y>_raw_household.txt` | yes | yes | yes |
+| `<Y>_raw_person.txt` | yes | yes | yes |
+| `<Y>_tranline.lin` | yes | yes | yes |
+| `<Y>_transit_links.csv` | yes | yes | yes |
+| `<Y>_PNR.dbf` | yes | yes | yes |
+| `<Y>_station_links.csv` | **NO** | yes | yes |
+| `<Y>_ixxi.dbf` | **NO** | yes | yes |
+| `<Y>_thru.dbf` | **NO** | yes | yes |
+| `tolls.csv` | **NO** | yes | yes |
+
+## The 2020 package is incomplete, and it matters
+
+Four scenario inputs have no 2020 version anywhere in the delivery. A
+`find` across all of `from_client` for `*station*`, `*ixxi*` and `*thru*`
+returns nothing at all.
+
+| Missing | Consumed by | Effect of absence |
+|---|---|---|
+| `2020_station_links.csv` | TransitSkimming, TransitAssignment | **Walk access to light rail and other exclusive-ROW stops.** Without it, transit skims lose station access and transit levels of service are wrong |
+| `2020_ixxi.dbf` | ExternalModel, AirportModel, AuxiliaryDemand | The external trip model cannot run |
+| `2020_thru.dbf` | AuxiliaryDemand | Through (X-X) trips absent from assignment |
+| `tolls.csv` for 2020 | Initialization, HighwayAssignment | Toll network undefined; the 2035 file may or may not apply |
+
+**Consequence for Phase 3 (the DaySim seam proof).** The seam still
+works: network, parcels, households and persons are all present, so we
+can produce skims, run DaySim, and compare against `DaySim Outs`. But
+**transit skims will differ from the ones that produced the reference**,
+because station access is missing. So the comparison is clean for auto
+trips and contaminated for transit trips. Say so when reporting Phase 3
+results rather than treating a transit mismatch as a conversion error.
+
+**Consequence for Phase 7 (full run).** A complete 2020 run is not
+possible from the delivery as given.
+
+Options, in order of preference:
+
+1. **Borrow the 2035 files.** Station locations are built infrastructure
+   and change slowly, so `2035_station_links.csv` may reference nodes
+   that exist in the 2020 network. Testable: once the 2020 network is in
+   TransCAD (R2.1), check what fraction of the 2035 station-link nodes
+   are present. If coverage is high, use it and register the
+   substitution. External and thru matrices are forecast-year specific
+   and borrowing them introduces more error, but their absence is total.
+2. **Validate the seam on 2020, the full run on 2035.** Accept that the
+   full 2035 run has no external reference at all, which the no-more-data
+   decision already established for volumes and skims.
+3. Reconstruct `station_links` from the network by finding walk
+   connections to LRT stop nodes. Rebuilding an input we were given for
+   other years is a poor trade, and it makes the comparison test our
+   reconstruction rather than the conversion.
+
+**This is now decision D6.** Recommendation is option 1 for station
+links, with the node-coverage check as the deciding evidence, and option
+2 for external and thru.
+
+## Loose ends
+
+- `SACSIM net\inputs\2020_PNR.dbf` and `PNR_2020.dbf` are **different
+  files**, not duplicates (different MD5). Determine which the model
+  wants. The Cube script reads `?_pnr.dbf`, which resolves to
+  `2020_pnr.dbf`, so `2020_PNR.dbf` is the match and `PNR_2020.dbf` is
+  probably a stale variant.
+- `2020_tranline.lin` (6,304 lines) and `2020_tranlinesmall.lin` (6,183
+  lines) are two transit decks. The script reads `?_tranline.lin`, so the
+  full one is the input. Confirm the "small" deck is not the one the
+  reference run used, since a 121-line difference is a real service
+  difference.
+- `SacramentoHere\` is HERE street data with no reference anywhere in the
+  Cube model. Not a model input. Probably supplied for map background or
+  a geocoding exercise. Ignore unless a display need appears.
+- The 2020 parcel file is `.csv` while 2035 and 2050 use `.txt`. Same
+  content type; the DaySim config sets `RawParcelDelimiter=44` (comma)
+  regardless, so the extension is cosmetic.
