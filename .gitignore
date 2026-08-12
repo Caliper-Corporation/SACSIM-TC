@@ -38,3 +38,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Extracted source and scratch live outside the repo, but guard anyway
+working/
