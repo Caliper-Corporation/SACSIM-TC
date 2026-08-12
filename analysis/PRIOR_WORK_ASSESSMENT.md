@@ -73,17 +73,23 @@ alphas, so the author read the source and mapped the parameter, then fed
 it to the wrong functional form. Reproducing SACSIM assignment needs this
 conical function, the ceiling, and the ramp term.
 
-### 2. Assignment is missing 6 of 15 classes (blocking)
+### 2. Assignment omits the commercial vehicle streams (blocking)
 
-The prototype declares 9 classes: 3 modes (DA, S2, S3) x 3 VOT. The Cube
-assignment carries **15**: five vehicle types x 3 VOT. From the `V=`
-accumulator at line 3827 and the `FUNCTION COST` block, the five are
-`DA, C2, C3, S2, S3`, where C2 and C3 are 2-axle and 3+axle commercial
-vehicles carrying `C2PCE` and `C3PCE` passenger-car equivalents. Confirmed
-independently by `veh.aux.<per>.mat, mo=11-15, name=DA,S2,S3,C2,C3`.
+The prototype declares 9 classes: 3 modes (DA, S2, S3) x 3 VOT. It has no
+commercial vehicles at all.
 
-Note also that C2 is charged the `tollda` rate while C3 is charged
-`tollcv`. The two commercial classes do not share a toll field.
+The Cube assignment carries **15 demand streams grouped into 12
+classes**. Five vehicle types (`DA, C2, C3, S2, S3`) x 3 VOT gives 15
+streams; SOV and 2-axle commercial share a class within each VOT because
+they share the `tollda` impedance, which collapses 15 to 12. Confirmed
+three ways: the `V=` accumulator at Cube line 3827, the `FUNCTION COST`
+block at 3853 (`(time + (li.tollda + lw.AOcost)*ivot1) * (v1 + v2*C2PCE)`
+groups v1 and v2 under one impedance), and the model documentation
+section 3.5.3, which lists all 12 classes explicitly.
+
+C2 and C3 do NOT share a toll field: C2 is charged `tollda`, C3 is
+charged `tollcv`. C2 and C3 carry `C2PCE` and `C3PCE` passenger-car
+equivalents.
 
 ### 3. `CostDA` multiplies where the source adds
 
