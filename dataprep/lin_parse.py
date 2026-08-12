@@ -25,7 +25,20 @@ is the stop flag, so topology takes abs() while the stop list keeps the sign.
 import re
 
 NUM = re.compile(r'^-?\d+$')
-KV = re.compile(r'^([A-Za-z_]\w*)\s*=\s*(.*)$', re.S)
+
+# A LINE keyword may carry a BRACKETED TIME-PERIOD INDEX, and the index is part
+# of the name: HEADWAY is period 1, HEADWAY[2] is period 2, and so on across
+# the model's five transit periods.
+#
+# Without `(?:\[\d+\])?` this pattern does not match "HEADWAY[3]" at all. The
+# token then fails the numeric test too, so it is silently discarded -- no
+# error, no warning, and an attrs dict that looks complete. Measured on the
+# three delivered decks before the fix: every TIMEFAC[2..5] was lost (356, 376
+# and 399 records each carry all four) along with 723, 1013 and 1088 indexed
+# headways. Routes whose only headway is an indexed one, such as 2020's
+# AMTRCC_A with just HEADWAY[3]=180, came out with no headway at all and would
+# be filtered out of every period's transit network by a "Headway > 0" filter.
+KV = re.compile(r'^([A-Za-z_]\w*(?:\[\d+\])?)\s*=\s*(.*)$', re.S)
 
 
 def parse_lin(path):
