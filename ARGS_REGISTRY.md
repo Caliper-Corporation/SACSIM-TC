@@ -1,0 +1,533 @@
+# Args Registry -- SACSIM23 TransCAD conversion
+
+**This is the single source of truth for every `Args.X` parameter name.**
+Phase 2 must use these names exactly. If a file needs an Args not listed
+here, add an `// UNLISTED ARGS:` comment at the end of that file and
+raise it. Do NOT invent a name and use it.
+
+Built in R1.2 from `analysis\BLOCK_MAP.md`, which lists the `FILEI` and
+`FILEO` of all 64 `RUN PGM` blocks, plus the `*copy` shell operations the
+block parser cannot see (see "Files created by shell copy" below).
+
+Naming follows the gisdk skill's `references/modeling/standard_args.md`:
+CamelCase, no spaces. `Args.[Model Folder]` and `Args.[Base Folder]` keep
+their framework-reserved bracketed spelling; nothing else does.
+
+---
+
+## Conventions
+
+### No master tier
+
+SACSIM ships as self-contained scenario folders, and R0.1 proved the two
+delivered scenarios differ only in data plus one constant. So the model
+uses the **two-tier** collapse of the standard three-tier scheme:
+scenario `input` is never written during a run, and the run copies to
+`output` and mutates only there. There is no regionwide master.
+
+Bare names (`Args.Links`, `Args.Routes`, `Args.TAZs`) are the **output
+working copies**. `Input*` names are read only by the run-start copy step.
+
+### Period and class families
+
+Cube parameterizes filenames by substituting loop variables. The
+converted model declares each member explicitly and accesses them
+dynamically in loops with `Args.(name)`, the same pattern the delivered
+prototype used for field names (`jv.("AB_" + per + "_Capacity")`).
+
+| Family | Members | Count |
+|---|---|---|
+| `Args.periods` | `h07 h08 h09 md5 h15 h16 h17 ev2 n11` | 9 |
+| `Args.transitPeriods` | `am4 md6 pm3 ev2 ni9` | 5 |
+| `Args.votClasses` | `1 2 3` | 3 |
+| `Args.transitClasses` | `OnlyLoc MustRail MustComm All` | 4 |
+
+Suffix convention for declared names: period code in Pascal case
+(`H07`, `Md5`, `Am4`), VOT class as `V1` `V2` `V3`. So
+`Args.HwySkimH07V2` is the 7am, medium-VOT auto skim, and
+`Args.TranSkimAm4MustRail` is the AM must-rail transit skim.
+
+**Never merge names that differ only by a period, VOT or class suffix.**
+They are distinct parameters even where their current values coincide.
+
+### The year prefix
+
+Cube's `?` resolves the scenario year from the catalog, so `?_base.net`
+is `2035_base.net` in the 2035 run. In the converted model the year is
+`Args.ScenarioYear` and the files live under `Args.InputFolder`; the
+prefix disappears rather than being reproduced as string surgery.
+
+---
+
+## Global parameters
+
+```
+Args.[Base Folder]      Folder   %Model Folder%                    (reserved spelling)
+Args.ScenariosFolder    Folder   %Base Folder%\scenarios
+Args.ScenarioFolder     Folder   %ScenariosFolder%\<name>
+Args.InputFolder        Folder   %ScenarioFolder%\input
+Args.OutputFolder       Folder   %ScenarioFolder%\output
+Args.NetworkFolder      Folder   %OutputFolder%\networks
+Args.SkimFolder         Folder   %OutputFolder%\skims
+Args.DemandFolder       Folder   %OutputFolder%\demand
+Args.SummaryFolder      Folder   %OutputFolder%\_summaries
+Args.DaySimFolder       Folder   %Base Folder%\daysim
+
+Args.ScenarioYear       int      2020 | 2035 | 2050
+Args.periods            hidden   {"h07","h08","h09","md5","h15","h16","h17","ev2","n11"}
+Args.transitPeriods     hidden   {"am4","md6","pm3","ev2","ni9"}
+Args.votClasses         hidden   {1,2,3}
+Args.transitClasses     hidden   {"OnlyLoc","MustRail","MustComm","All"}
+Args.periodCapFactor    hidden   {1,1,1,5,1,1,1,2,5.3}     see DOC_FINDINGS, n11 is 5.3 NOT 11
+Args.transitPeriodNet   hidden   {am4:"h07", md6:"md5", pm3:"h15", ev2:"ev2", ni9:"n11"}
+
+Args.FeedbackIterations int      3
+Args.AssignIterations   int      300
+Args.AssignConvergence  array    {0.0006, 0.0003, 0.0002}   relative gap, TIGHTENS per iteration
+Args.AutoCostPerMile    double   0.1810 (2035) | 0.1856 (2050)
+Args.UserFeePerMile     double   0.008
+Args.VOTBreak1          double   7.25
+Args.VOTBreak2          double   16.85
+Args.VOTBreak3          double   38.80
+Args.HOV2Divisor        double   1.0
+Args.HOV3Divisor        double   1.0
+Args.C2PCE              double   1.5
+Args.C3PCE              double   2.0
+Args.TollClasses        int      3
+```
+
+---
+
+## Initialization.rsc
+
+Cube steps 0-7, lines 100-620. Eight blocks.
+
+```
+# Inputs
+Args.InputLinks           DATABASE  Scenario highway network (.dbd), from ?_base.net
+Args.InputTAZs            DATABASE  Zone layer
+Args.RawParcels           Table     ?_raw_parcel.txt
+Args.RawHouseholds        Table     ?_raw_household.txt
+Args.TollTable            Table     tolls.csv
+Args.TransitLanes         Table     transit_lanes.csv
+Args.PNRLots              Table     ?_pnr.dbf
+Args.TAZRAD               Table     TAZ21RAD07.txt
+Args.TAZData              Table     TAZ21.dbf
+Args.ZonalHHSums          Table     tazhhsums.txt
+Args.CapClassLookup       Table     Capacity by capclass (from prototype capclass.bin)
+
+# Outputs
+Args.Links                DATABASE  Working highway network, copied from InputLinks
+Args.TAZs                 DATABASE  Working zone layer
+Args.TollSegLength        Table     tollseg_length.csv
+Args.HwyNet@Per@          NETWORK   9 built networks: HwyNetH07 .. HwyNetN11
+Args.VehAvg@Per@          Matrix    9 MSA demand matrices, initialized to zero
+Args.DistanceSkim         Matrix    skim.auto.distance.mat
+Args.ZonalEmployment      Table     Zonal housing and employment compilation
+Args.ZoneCount            int       Logged from the network (Cube `log var=_zones`)
+```
+
+**Note**: one Cube `NETI` becomes TWO Args, a `.dbd` and a built `.net`.
+See the conversion skill's file-format mapping.
+
+---
+
+## HighwaySkimming.rsc
+
+Cube steps 8-9, lines 692-883. Two blocks, inside the feedback loop,
+looping 9 periods x 3 VOT classes.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.HwyNet@Per@          NETWORK   9
+Args.Veh@Per@             Matrix    9, from HighwayAssignment (prior iteration)
+Args.HwySkim@Per@V@N@Old  Matrix    27, prior-iteration copy for convergence stats
+Args.RADUserFee           Table     RAD_UserFee.csv
+
+# Outputs
+Args.HwySkim@Per@V@N@     Matrix    27: HwySkimH07V1 .. HwySkimN11V3
+Args.HwySkimOMX@Per@V@N@  File      27 OMX exports for DaySim (see D1)
+Args.SkimDeltaLog         File      skimdeltas.txt
+```
+
+---
+
+## TransitSkimming.rsc
+
+Cube steps 10-12, lines 934-1174. Three blocks. Loops 5 transit periods
+(the source loops to 6; the sixth is a cluster artifact, see I-04).
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.InputRoutes          DATABASE  ?_tranline.lin as a route system (.rts)
+Args.HwyLoaded@Per@       NETWORK   5 loaded nets: h07, md5, h15, ev2, n11 only
+Args.TransitLinks         Table     ?_transit_links.csv
+Args.StationLinks         Table     ?_station_links.csv
+Args.PNRLots              Table     ?_pnr.dbf
+Args.PTSystem             File      PTsystem.txt (modes, operators, wait curves)
+Args.PTFactorOnlyLoc      File      PTfactor.onlyloc.txt
+Args.PTFactorMustRail     File      PTfactor.mustlrt.txt
+Args.PTFactorMustComm     File      PTfactor.mustcom.txt
+Args.PTFactorAll          File      PTfactor.txt
+Args.PTFare               File      PTfare.txt
+
+# Outputs
+Args.Routes               DATABASE  Working route system
+Args.TransitBackgroundNet NETWORK   transitbackground.net
+Args.TempLinkTable        Table     templink.dbf (reversed-direction walk links)
+Args.TranSkim@TrPer@@Cls@ Matrix    20: TranSkimAm4OnlyLoc .. TranSkimNi9All
+```
+
+`Args.HwyLoaded@Per@` deliberately covers only the five representative
+periods (see BLOCK_MAP: the mapping is a representative hour, not an
+average). Route-set output is omitted; see D-02 and I-05.
+
+---
+
+## BikeAndDailyVolume.rsc
+
+Cube steps 13-15, lines 1239-1468. Five blocks.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.HwyLoadedAll         NETWORK   all 9 loaded networks, for daily volume
+
+# Outputs
+Args.DailyVolumeNet       NETWORK
+Args.BikeNet              NETWORK   bike07.net
+Args.BikeLinkTable        Table     bike07l.dbf
+Args.BikeNodeTable        Table     bike07n.dbf
+Args.BikeSkim             Matrix    skim.bike.mat (7 cores incl. WALKDIST)
+```
+
+---
+
+## ExternalModel.rsc
+
+Cube steps 17-22, lines 1471-1774. Six blocks.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.HwySkimH08V1         Matrix
+Args.HwySkimMd5V1         Matrix
+Args.ExternalIXXI         Table     ?_ixxi.dbf
+Args.WorkPA               Table     workpa.txt
+Args.ZonalSummary15       Table     tazsumdata_15.txt
+
+# Outputs
+Args.WorkerGravityDist    Matrix    workers.gravitydist.mat
+Args.TripsExternal1       Matrix    trips.external1.mat (6 cores)
+Args.TripsExternal        Matrix    trips.external.mat (4 cores: xwk,xpb,xsh,xsr)
+Args.IXXIMatrixText       File      ixximat.txt
+Args.WorkerIXXIFractions  File      worker_ixxifractions.dat  -> DaySim
+```
+
+`Args.WorkerIXXIFractions` is the file `CalculateIXXIFractions.exe` used
+to produce. That program is retired; step 19 computes it inline. See
+I-01.
+
+---
+
+## DaySim.rsc
+
+Cube step 23, lines 1782-1840. No `RUN PGM` block: this is the shell-out
+region, and it converts to a step macro that launches the engine.
+
+```
+# Inputs
+Args.DaySimExe            File      %DaySimFolder%\software\DaySim.exe
+Args.DaySimConfigWksLoc   File      config.sacsim.wkscloc.properties
+Args.DaySimConfigTrips    File      config.sacsim.trips.properties
+Args.SkimRoster           File      sacsim_roster_mat.csv
+Args.RosterCombinations   File      sacog_roster.combinations.csv
+Args.TAZIndexes           File      sacog_taz_indexes.dat
+Args.WorkerIXXIFractions  File      from ExternalModel
+Args.PNRNodes             File      p_r_Nodes.dat
+Args.RawParcelPNR         Table     ?_raw_parcel_pnr.txt
+Args.HwySkimOMX@Per@V@N@  File      27, from HighwaySkimming
+Args.ShadowPriceIters     int       4  (Cube `loop spiter=1,4`)
+
+# Outputs
+Args.DaySimTrips          Table     _trip.tsv
+Args.DaySimPersons        Table     _person.tsv
+Args.DaySimHouseholds     Table     _household.tsv
+Args.DaySimTours          Table     _tour.tsv
+Args.DaySimPersonDays     Table     _person_day.tsv
+Args.DaySimHouseholdDays  Table     _household_day.tsv
+Args.ShadowPrices         File      working\shadow_prices.txt
+Args.ShadowPricesSave     File      working\shadow_prices_save.txt
+Args.PNRShadowPrices      File      working\park_and_ride_shadow_prices.txt
+Args.DaySimLog            File      last-run.log
+```
+
+The shadow-price sequence is order-dependent and must be reproduced
+exactly: seed from `shadow_prices_start.txt` on iteration 1, loop the
+work/school-location config 4 times, save, run the trips config, then
+restore the save. See the copy chain under "Files created by shell copy".
+
+---
+
+## DaySimOutputs.rsc
+
+Cube steps 24-29, lines 1846-2332. Six blocks.
+
+```
+# Inputs
+Args.DaySimTrips          Table
+Args.DaySimPersons        Table
+Args.Links                DATABASE
+
+# Outputs
+Args.WorkersStudentsByTAZ Table     workers and students by zone
+Args.AllTripsTable        Table     alltrips.dbf
+Args.AutoTrips@Per@Table  Table     9 dbf, autotrips.<per>.dbf
+Args.AutoTrips@Per@       Matrix    9, autotrips.<per>.mat
+Args.PNRTrips             Table     pnrtrips.dbf
+Args.PersonTripsLog       File      persontripslog.txt
+Args.VehTripsLog          File      vehtripslog.txt
+```
+
+---
+
+## AirportModel.rsc
+
+Cube steps 30-40, lines 2360-3244. Ten blocks, the largest group.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.HwySkim@Per@V1       Matrix
+Args.TranSkim@TrPer@All   Matrix
+Args.AirportSurvey        Table     airportsurvey.dbf
+Args.AirportMC            File      airportmc.txt (mode choice, 13 zdati fields)
+Args.AirportHBTG          File      airporthbtg.txt
+Args.AirportTripEnds      Table     tripends.airport.dbf
+Args.PNRTransitPerSkim    File      pnrtranperskj.airport.txt
+Args.RawHouseholds        Table
+Args.ExternalIXXI         Table
+Args.ZonalSummary15       Table
+Args.PNRLots              Table
+
+# Outputs
+Args.PNRAirportSkim       Matrix    skim.pnr.airport.mat
+Args.ExpUtilTransitSkim   Matrix    exputil.Tskim.mat
+Args.AirportAllocCompat   Matrix    airportalloccompatibility.mat
+Args.AirportAllocWeight   Matrix    airportallocweight.mat
+Args.TripsAirport         Matrix    trips.airport.mat (13 cores)
+Args.PNRAutoPersonIK      Matrix    pnrautopersik.airport.mat
+Args.TransitTripsAirport  Matrix    transittrips.airport.mat
+```
+
+**Note the case collision**: the source writes `exputil.Tskim.mat` and
+reads `exputil.tskim.mat`. Windows does not care; a case-sensitive
+platform would. One Args name covers both.
+
+---
+
+## AuxiliaryDemand.rsc
+
+Cube steps 41-46, lines 3253-3448. Six blocks: commercial vehicles, thru
+trips, and the auxiliary compilation.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.HwySkim@Per@V1       Matrix
+Args.CVTripEnds           Table     tripends.cv.dbf
+Args.ThruTrips            Table     ?_thru.dbf
+Args.ExternalIXXI         Table
+Args.ZonalSummary15       Table
+Args.TODFactors           File      todfactors.txt
+Args.TripsExternal        Matrix    from ExternalModel
+Args.TripsAirport         Matrix    from AirportModel
+Args.PNRAutoPersonIK      Matrix    from AirportModel
+
+# Outputs
+Args.TripsCV              Matrix    trips.cv.mat (CV2X, CV3X)
+Args.TripsThru            Matrix    trips.thru.mat (auxx, c3xx)
+Args.VehAux@Per@          Matrix    9, veh.aux.<per>.mat, 5 cores each (DA,S2,S3,C2,C3)
+```
+
+---
+
+## HighwayAssignment.rsc
+
+Cube steps 47-50 plus the toll loop, lines 3470-4216. Six blocks.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.HwyNet@Per@          NETWORK
+Args.AutoTrips@Per@       Matrix    from DaySimOutputs
+Args.VehAux@Per@          Matrix    from AuxiliaryDemand
+Args.VehAvg@Per@Previous  Matrix    9, prior-iteration MSA state
+Args.TollTable            Table     tolls.csv
+Args.TollSegLength@Per@   Table     9
+Args.RADUserFee           Table     RAD_UserFee.csv
+Args.PrevToll             Table     prev_toll.csv
+
+# Outputs
+Args.Veh@Per@             Matrix    9, veh.<per>.mat, 15 cores
+Args.VehAvg@Per@          Matrix    9, MSA-averaged demand
+Args.HwyLoadedIn@Per@     NETWORK   9, vi.<per>.net
+Args.HwyLoadedOut@Per@    NETWORK   9, vo.<per>.out.net
+Args.HwyLoaded@Per@       NETWORK   9, vo.<per>.net -- the renamed output
+Args.NextToll@Per@        Table     nextToll.<per>.<loop>.csv
+Args.ConvergenceStats     File      convergencestats.txt
+Args.GapStats             File      gapstats.txt
+```
+
+**15 demand streams, 12 assignment classes.** SOV and CV2 share a class
+per VOT band because they share the `tollda` impedance. See
+`DOC_FINDINGS.md` and `PRIOR_WORK_ASSESSMENT.md`.
+
+The volume-delay function is a customized **conical**, three variants by
+link class, with a ceiling term and an additive ramp delay. It is NOT
+BPR and NOT `emme2.vdf`.
+
+---
+
+## TransitDemand.rsc
+
+Lines 4232-4536. Six blocks: bin DaySim trips into the 5 transit periods,
+build the airport transit matrices, combine.
+
+```
+# Inputs
+Args.DaySimTrips          Table     _trip.tsv
+Args.TranSkim@TrPer@All   Matrix
+Args.TransitTripsAirport  Matrix    from AirportModel
+Args.TODFactors           File
+
+# Outputs
+Args.TripTable            Table     ?_trip.dbf
+Args.TransitTrips@TrPer@Tab Table   5, transittrips.<trper>.dbf
+Args.TransitTrips@TrPer@  Matrix    5, transittrips.<trper>.mat, 4 cores
+Args.TransitTripsAirportOD Matrix   transittrips.airportod.mat
+Args.TransitTripsAll      Table     transittrips.all.dbf
+```
+
+**Period binning uses arrival time on the outbound half tour and
+departure time on the return**, plus two undocumented overrides that
+force drive-access work trips into the peaks. See BLOCK_MAP section 2.
+
+---
+
+## TransitAssignment.rsc
+
+Lines 4547-4779. Three blocks: rebuild the background network from the
+final loaded networks, then the PT assignment run.
+
+```
+# Inputs
+Args.Links                DATABASE
+Args.Routes               DATABASE
+Args.HwyLoaded@Per@       NETWORK   5 representative periods
+Args.TransitTrips@TrPer@  Matrix    from TransitDemand
+Args.PTSystem             File
+Args.PTFactorOnlyLoc      File
+Args.PTFactorMustRail     File
+Args.PTFactorMustComm     File
+Args.PTFactorAll          File
+Args.PTFare               File
+Args.TransitLinks         Table
+Args.StationLinks         Table
+Args.PNRLots              Table
+
+# Outputs
+Args.TransitBackgroundNet NETWORK   rebuilt
+Args.TransitLoaded@TrPer@ NETWORK   5, trans.load.<trper>.net
+Args.TransitLinkFlow@TrPer@ Table   5, trans.link.<trper>.dbf
+Args.TransitReport@TrPer@ File      5, trans.load.<trper>.prn
+```
+
+---
+
+## PostProcess.rsc
+
+Lines 4817-5127 plus the three companion `.S` scripts.
+
+```
+# Inputs
+Args.TransitLinkFlow@TrPer@ Table   5
+Args.HwyLoaded@Per@       NETWORK   9
+Args.Routes               DATABASE
+Args.TAZRAD               Table
+Args.DaySimTrips          Table
+Args.HwySkim@Per@V@N@     Matrix
+
+# Outputs
+Args.TransitLinkFlowAll   Table     trans.link.all.dbf
+Args.LineSummary          Table     line_summary.dbf
+Args.DailyNet             NETWORK   ?day_ghg.net
+Args.DailyVMTTable        Table     ?daynet_vmt.dbf
+Args.TripsWithSkims       Table     DaySim trips with skim values attached
+```
+
+Covers `sacsim23 DayNet vmt_new.s` (RAD to county, see D-01),
+`sacsim23 attach skims to trips_MTP_181.s`, and
+`sacsim23_ixxi_cveh_taz.s`.
+
+---
+
+## Files created by shell copy
+
+The block parser sees only `FILEI` and `FILEO`. These files are created
+by `*copy` and are invisible to it. **Split into two classes, because
+they convert very differently.**
+
+### Functional -- reproduce these, they carry data
+
+| Copy | Purpose |
+|---|---|
+| `vo.@per@.out.net` -> `vo.@per@.net` | **Closes the assignment loop.** The output network becomes the next iteration's input, and the source for transit background and bike skims |
+| `veh.avg.@per@.mat` -> `veh.avg.@per@.previous.mat` | MSA previous state |
+| `skim.auto.@per@.@votcl@.mat` -> `*.old.mat` | Prior skim, for convergence statistics |
+| `nextToll.@per@.@toll_loop@.csv` -> `prev_toll.csv` | Toll optimization feedback |
+| `tollseg_length.csv` -> `tollseg_length.@per@.csv` | Per-period toll segment lengths |
+| `config.sacsim.wkscloc.properties` -> `config.run1.properties` | Selects the DaySim work/school config |
+| `config.sacsim.trips.properties` -> `config.run2.properties` | Selects the DaySim trips config |
+| `shadow_prices_start.txt` -> `working\shadow_prices.txt` | Seeds shadow prices, iteration 1 only |
+| `working\shadow_prices.txt` -> `..._save.txt` | Saves converged shadow prices |
+| `working\shadow_prices_save.txt` -> `..._shadow_prices.txt` | Restores them after the trips run |
+| `working\park_and_ride_shadow_prices.txt` -> `..._save.txt` | Same, for park-and-ride |
+
+In TransCAD most of these become ordinary Args distinctions rather than
+file copies. The `vo.out -> vo` rename in particular should be an
+explicit two-Args pattern (`HwyLoadedOut@Per@` written, `HwyLoaded@Per@`
+read), not a literal copy.
+
+### Archival -- diagnostics with no downstream consumer
+
+`vo.@per@_@iter.i@.net`, `trans@trper@_@iter.i@.prn`,
+`skim.tran.{am4,pm3}.{mustrail,mustcomm}_@iter.i@.mat`,
+`pnrtrips_@iter.i@.dbf`, `pnr_tot_load_@iter.i@.txt`,
+`last-run.wkscloc@spiter@.@iter.i@.log`,
+`park_and_ride_shadow_prices@iter.i@.txt`, `shadow_prices_@spiter@.txt`,
+`shadow_prices_0.txt`.
+
+Nothing reads any of these. They exist so a modeler can inspect a
+per-iteration snapshot. Reproduce them if useful for debugging the
+conversion, but they are not part of the data flow and their absence
+changes no result.
+
+---
+
+## Data-flow summary
+
+87 distinct file families, once period and class expansions are
+collapsed: **36 true inputs, 33 intermediates, 18 write-only or
+terminal**.
+
+Two normalization notes for anyone re-deriving this from the block map:
+
+- The transit demand block reuses the Cube loop variable `@per@` for
+  **transit** periods, so `transittrips.@per@.dbf` and
+  `transittrips.am4.dbf` are the same family. Do not treat them as two.
+- `skim.auto.@perau@.1.mat` is the VOT-class-1 member of the auto skim
+  family, not a separate input. Airport, auxiliary and external models
+  all read only the low-VOT skim.
