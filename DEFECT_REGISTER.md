@@ -299,6 +299,67 @@ have ended this in one step.
 if a build ever does fail, restart the process before the next attempt so
 the `.err` lock clears and the next diagnosis is not reading history.
 
+### S-04 -- Transit link times stand at free flow, and the networks are unconfigured
+
+**Status**: OPEN | **Module**: transit network
+
+Two limits carried by every `.tnw` this conversion currently builds. Both
+are missing INPUTS, not modelling choices, and both close on their own
+once the named files exist.
+
+**1. The congested term has no source.** Cube step 11 derives each
+period's transit time from the congested times in five assignment output
+networks: `vo.h07.net`, `vo.md5.net`, `vo.h15.net`, `vo.ev2.net`,
+`vo.n11.net`. **None is in the delivery** -- only the base networks are.
+The script itself says they "are result of an assignment-only model run
+following main model run", so they are intermediates rather than inputs.
+
+Reproduced as: the whole of step 11's chain, with the congested time
+standing at free flow. That is exact rather than approximate under no
+congestion, because the chain is
+
+```
+am4time = max(fftime, 0.35*fftime + 0.65*li.1.time_1)
+```
+
+and substituting `li.1.time_1 = fftime` returns `fftime`. The
+`transit_links.csv` speed override and the 15 mph floor for disabled
+links are reproduced as coded. Measured on 2020: 235 links take the speed
+override and 3,217 take the floor.
+
+**The fix**: when the converted assignment produces the equivalent of
+`vo.*.net`, swap the congested term into `tnw2_prepare.rsc`. Nothing else
+in the chain changes. Until then transit times are uncongested and every
+transit skim built on them is optimistic.
+
+**2. The networks are built but NOT configured, and are transit-only.**
+`Network.CreatePublic` and `Network.SetPublicPathFinder` are one
+operation split by history. A built network that has not had the
+pathfinder run over it sits on platform defaults, and for travel-demand
+work all of them are wrong: walk-only trips permitted, **zero centroids
+designated** so the path builder routes straight through zones, max cost
+999, max transfers 5. Nothing errors, and a skim over such a network
+returns numbers.
+
+`IncludeWalkLinks` and `IncludeDriveLinks` are both off for the same
+reason. Cube generates its nontransit legs with `GENERATE` statements
+governed by `PTsystem.txt` and the `PTfactor` variants, and the fares and
+weights the pathfinder needs live in `PTfare.txt`. **None of those is
+converted yet** (R2.2's remainder), so any walk or drive filter or
+pathfinder setting written today would be invented policy rather than a
+conversion.
+
+**Treat the current `.tnw` files as a structural result only.** They
+prove the route systems compile into networks with the right routes per
+period; they are not a usable supply model and must not be skimmed for
+anything anyone will read. The walk speed of 3 mph on `WalkTime` is a
+placeholder for the same reason.
+
+**The fix**: convert the PT support files, then add the nontransit legs
+and run `Network.SetPublicPathFinder`. Re-apply the pathfinder after
+EVERY rebuild -- the settings live in the network file and
+`CreatePublic` silently reverts them.
+
 ### S-02 -- 73 transit nodes are given synthesized coordinates
 
 **Status**: DECIDED | **Module**: transit geography
