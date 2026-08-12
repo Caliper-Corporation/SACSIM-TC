@@ -50,3 +50,6 @@ scenarios/*/output/
 # Python bytecode from the dataprep scripts
 __pycache__/
 *.pyc
+
+# Route system build scratch: regenerated every run by rts2_build_tables.py
+scenarios/*/input/transit/rts/

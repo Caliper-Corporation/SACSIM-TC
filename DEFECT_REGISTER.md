@@ -223,6 +223,54 @@ rather than a loss.
 
 **Applies to the 2020 scenario only.** 2035 and 2050 use their own files.
 
+### S-03 -- `CreateRouteSystemFromTables` reads a buffer it never filled
+
+**Status**: OPEN | **Module**: transit route system
+
+Not a source defect and not a conversion choice: a TransCAD defect that
+currently blocks the route system build. Recorded here so the next
+session does not re-derive it.
+
+**What happens**: the call reports 22,692 of 22,716 route-link hops as
+
+```
+Link ID 1503265687 on route ID 1530759850 cannot be found in the line database.
+```
+
+into `TransitRoutesl.err`, and writes the same values into the
+`TransitRoutesL` companion.
+
+**Why it is a TransCAD defect and not our inputs**: those link and route
+IDs appear in **no file anywhere in the scenario tree**, searched byte by
+byte for each reported value. They also repeat **identically across
+runs**, which is what reading an uninitialized buffer looks like when the
+allocation pattern is deterministic. The input is provably fine from two
+directions: a raw byte decode of `RouteLinks.bin` gives record 1 as
+`(Route_ID 1, Link_ID 18996, "+")`, and the GISDK `Table` class reads the
+whole table as Route_ID 1 to 356, Link_ID 5765 to 39803, with types
+Integer, Integer, String.
+
+**It has worked once.** The first build produced a route system that
+`rts4_verify.rsc` confirmed correct against the input link for link,
+direction included, on all 356 routes and 22,716 hops. Nothing has
+reproduced it since.
+
+**Ruled out**, one run each: stale workspace views; opening the links
+table before the build; the geography open as a Map, via `AddDBLayers`,
+or not at all; `.DCB` descriptions (rewritten bare to match TransCAD's
+own dictionaries); the build directory recreated versus emptied; running
+the full stage order inside one session.
+
+**Next thing to try**: the DBF path, which
+`route_system_build.md` documents as still supported and which goes
+through a different reader. If that also fails, this is one for Caliper,
+and the reproduction is small: four FFB tables and one call.
+
+**Related operational trap**: a failed build writes `<base>l.err` and
+holds the handle open. Nothing can delete it, TransCAD included, until
+the process restarts, so a wipe-and-regenerate script must tolerate the
+leftover rather than abort part-way.
+
 ### S-02 -- 73 transit nodes are given synthesized coordinates
 
 **Status**: DECIDED | **Module**: transit geography
