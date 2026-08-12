@@ -1,0 +1,40 @@
+# TransCAD model outputs and run artifacts
+Output/
+output/
+*.log
+*.err
+*.lst.txt
+
+# Compiled GISDK
+*.dbd.dcb.bak
+Compiled/
+*.rsc.err
+
+# TransCAD scratch / lock / index files
+~*
+*.lok
+*.r0
+*.CSXU
+*.BXU
+
+# Large binaries -- keep these out of git unless deliberately added with -f.
+# Model inputs live on disk; the repo holds code and config.
+*.mtx
+*.omx
+*.mat
+*.net
+*.dbd
+*.dcb
+*.DCB
+*.bin
+*.BIN
+*.dbf
+*.rts
+*.7z
+*.zip
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
