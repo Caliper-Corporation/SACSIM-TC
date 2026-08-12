@@ -257,19 +257,64 @@ def main():
         Field("MODES", "I", 41, 4, descr="Coded mode from transit_links.csv"),
         Field("SOURCE", "C", 45, 14, descr="TRANSIT_LINK or STATION_LINK"),
     ]
-    link_rows = []
+    # DEDUP (D-04). A Cube network keys links by their (A,B) node pair, so a
+    # duplicate pair cannot exist: the step 11 merge necessarily collapses it.
+    # TransCAD happily holds parallel links, so without this the converted
+    # geography carries connections Cube never had.
+    #
+    # Precedence, in order:
+    #   1. TRANSIT_LINK over STATION_LINK, matching Cube's read order
+    #      (linki[7] is transit_links, linki[8] is station_links).
+    #   2. Within one source, the SHORTEST coded distance. That mirrors the
+    #      documented GENERATE tie-break (lowest cost, then lowest distance),
+    #      which is the closest stated analogue Cube gives us.
+    # The second rule is an assumption -- see D-04, registered as OPEN.
+    best = {}
+    dropped = []
     for src, recs in (("TRANSIT_LINK", tl), ("STATION_LINK", sl_keep)):
+        rank = 0 if src == "TRANSIT_LINK" else 1
         for a, b, d, spd, mode in recs:
             if a not in placed or b not in placed:
                 continue
-            alo, ala = microdeg(*placed[a])
-            blo, bla = microdeg(*placed[b])
-            link_rows.append({
-                "A": a, "B": b, "ALON": alo, "ALAT": ala,
-                "BLON": blo, "BLAT": bla, "DIST": d,
-                "SPEED": spd if src == "TRANSIT_LINK" else 0.0,
-                "MODES": mode if src == "TRANSIT_LINK" else 0,
-                "SOURCE": src})
+            key = (a, b) if a <= b else (b, a)
+            cand = (rank, d, a, b, spd, mode, src)
+            if key not in best:
+                best[key] = cand
+            else:
+                keep = best[key]
+                if (cand[0], cand[1]) < (keep[0], keep[1]):
+                    best[key] = cand
+                    dropped.append((keep, "superseded"))
+                else:
+                    dropped.append((cand, "duplicate"))
+
+    if dropped:
+        print("\nDEDUP (D-04): dropped %d duplicate node-pair links" % len(dropped))
+        for (rank, d, a, b, spd, mode, src), why in dropped:
+            kept = best[(a, b) if a <= b else (b, a)]
+            note = ""
+            if abs(kept[1] - d) > 1e-9:
+                note = "  <-- CONFLICTING coded distance, kept %.2f dropped %.2f" % (kept[1], d)
+            print("   %-7d %-7d %-13s %s%s" % (a, b, src, why, note))
+
+    link_rows = []
+    for (rank, d, a, b, spd, mode, src) in sorted(
+            best.values(), key=lambda c: (c[0], c[2], c[3])):
+        alo, ala = microdeg(*placed[a])
+        blo, bla = microdeg(*placed[b])
+        link_rows.append({
+            "A": a, "B": b, "ALON": alo, "ALAT": ala,
+            "BLON": blo, "BLAT": bla, "DIST": d,
+            "SPEED": spd if src == "TRANSIT_LINK" else 0.0,
+            "MODES": mode if src == "TRANSIT_LINK" else 0,
+            "SOURCE": src})
+
+    # D-05: zero-length walk connectors, reported not altered.
+    zl = [r for r in link_rows if r["DIST"] == 0]
+    if zl:
+        print("\nD-05: %d links carry a coded length of 0.00 miles "
+              "(all %s). Reproduced as coded."
+              % (len(zl), ", ".join(sorted({r["SOURCE"] for r in zl}))))
     lk_path = os.path.join(OUT_DIR, "transit_geo_links.bin")
     write_ffb(lk_path, link_fields, link_rows,
               description="Transit and station links to add (S-01, S-02)")

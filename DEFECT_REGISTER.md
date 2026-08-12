@@ -89,6 +89,75 @@ can be flagged to SACOG as a documentation correction.
 
 ---
 
+## D-04 -- Duplicate node-pair links in the transit support files
+
+**Status**: OPEN | **Priority**: 2 | **Module**: transit geography
+
+**Where**: `2035_station_links.csv` and its overlap with
+`2020_transit_links.csv`.
+
+**What the source contains**: 9 link records duplicate an (A,B) node pair
+that another record already covers, across 8 pairs. `11489-3483` appears
+three times.
+
+**Why it matters**: a Cube network keys links by their node pair, so a
+duplicate cannot exist and step 11's merge necessarily collapses it.
+TransCAD holds parallel links happily, so a naive conversion carries 619
+links where Cube has 610, adding connections the source model never had.
+Every extra one is a redundant walk connector at a station, which is
+exactly where transit path building is most sensitive.
+
+**Reproduced as**: dedup in `build_transit_nodes.py`, keeping one record
+per unordered node pair by this precedence:
+
+1. `TRANSIT_LINK` over `STATION_LINK`, matching Cube's read order
+   (`linki[7]` is transit links, `linki[8]` is station links).
+2. Within one source, the **shortest** coded distance, mirroring the
+   documented `GENERATE` tie-break (lowest cost, then lowest distance),
+   which is the closest analogue Cube states.
+
+**Why this stays OPEN**: rule 2 is an assumption. Two pairs carry
+CONFLICTING coded distances, so the choice changes a real value:
+
+| Pair | Kept | Dropped | Note |
+|---|---|---|---|
+| `5700-8573` | 0.07 (transit) | 0.03 (station) | resolved by rule 1 |
+| `8312-14526` | 0.02 | 0.05 | resolved by rule 2, **assumption** |
+
+Settling `8312-14526` needs a Cube run, which the no-more-data decision
+rules out. The walk connector is either 0.02 or 0.05 miles; we chose the
+shorter. State it in the delivery.
+
+**The fix, if it is ever settled**: change the tie-break in
+`build_transit_nodes.py` and rebuild. One line.
+
+---
+
+## D-05 -- Station walk connectors coded at zero length
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: transit geography
+
+**Where**: `2035_station_links.csv`, 13 records.
+
+**What the source does**: codes a station walk connector with a distance
+of `0.00` miles. None is a self-loop; each joins two distinct nodes.
+
+**Why it may be a defect**: a zero-length walk connector is free access
+to the station, so any zone reaching that node walks in at no cost. That
+may be deliberate (the station IS the node, and the connector is
+bookkeeping) or a coding slip.
+
+**Reproduced as**: carried through at 0.00. `CodedLength` is 0, which is
+a value and not a null, so these links are present and free.
+
+**Risk to watch**: TransCAD pathfinders can behave badly on zero-length
+links in a way Cube does not. If transit paths look implausible around
+stations, check these 13 first. If they need a floor, use a small
+positive value and register the change here rather than editing the
+input.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded

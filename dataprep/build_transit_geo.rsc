@@ -157,7 +157,7 @@ Macro "SACSIM Build Transit Geo"
 
     report = "PROBE SACSIM transit geography"
     report = report + "\nnodes added: " + String(n_added) + "  (target 73)"
-    report = report + "\nlinks added: " + String(l_added) + "  (target 619)"
+    report = report + "\nlinks added: " + String(l_added) + "  (target 610)"
     report = report + "\nmax base link ID: " + String(max_base_id)
     report = report + "\nlinks given coded Length2: " + String(n_coded)
 
