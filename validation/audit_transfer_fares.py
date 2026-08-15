@@ -24,7 +24,10 @@ Reports the free pairs separately, since a Cube-free transfer is where the
 enabler's cent is the entire charge, and reports what a residual would cost a
 one-transfer trip so the number is comparable to the score's $0.11.
 
-Reads only. Run:  python audit_transfer_fares.py [report-name]
+Reads only. Run:  python audit_transfer_fares.py <report-name>
+
+The report name is an argument and an existing report is never overwritten;
+see `report_out.py` for why. Omit the name and the report is dated today.
 """
 
 import os
@@ -33,7 +36,9 @@ from collections import Counter, defaultdict
 
 GISDK_SCRIPTS = r"C:\Users\kyle\.claude\skills\gisdk\scripts"
 sys.path.insert(0, GISDK_SCRIPTS)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ffb import read_ffb  # noqa: E402
+from report_out import report_path, write_report  # noqa: E402
 
 SCEN = r"C:\projects\SACOG\converted_model\scenarios\base_2020\input\transit"
 OUT_DIR = r"C:\projects\SACOG\converted_model\validation"
@@ -78,8 +83,7 @@ def fare_delta_distribution():
 
 
 def main():
-    tag = sys.argv[1] if len(sys.argv) > 1 else "transfer_fare_audit"
-    out, add = [], None
+    out_path = report_path(OUT_DIR, "transfer_fare_audit")
     out = []
     add = out.append
 
@@ -277,12 +281,7 @@ def main():
             add("   %s -> %s  ours %.2f  Cube %.2f  delta %+0.2f"
                 % (ma["name"], mb["name"], o, t, d))
 
-    text = "\n".join(out)
-    print(text)
-    p = os.path.join(OUT_DIR, tag + ".txt")
-    with open(p, "w") as fh:
-        fh.write(text + "\n")
-    print("\nwritten to %s" % p)
+    write_report(out_path, "\n".join(out))
 
 
 if __name__ == "__main__":

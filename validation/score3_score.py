@@ -59,6 +59,7 @@ sys.path.insert(0, GISDK_SCRIPTS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ffb import read_ffb            # noqa: E402
 from score1_pairs import CLASS_MAP  # noqa: E402
+from report_out import report_path, write_report  # noqa: E402
 
 REF = r"C:\projects\SACOG\working\analysis\daysim_transit_reference.csv"
 DIR = r"C:\projects\SACOG\working\analysis\score"
@@ -70,6 +71,9 @@ OUT_DIR = r"C:\projects\SACOG\converted_model\validation"
 # because the second run overwrote the first and was then copied to the new
 # name. A dated report that silently becomes a copy of a later one is worse
 # than no report -- it reads as evidence that nothing changed.
+#
+# The naming and the refuse-to-overwrite live in `report_out.py` now, shared
+# with the three audit scripts, so the discipline has ONE implementation.
 DEFAULT_TAG = "skim_score"
 
 
@@ -134,14 +138,9 @@ def summarize(name, ratios, out):
 
 
 def main():
-    tag = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_TAG
-    out_path = os.path.join(OUT_DIR, tag + ".txt")
-    if os.path.exists(out_path):
-        raise SystemExit(
-            "%s already exists.\n"
-            "Pass a NEW report name so the earlier one survives for "
-            "comparison:\n    python score3_score.py skim_score_<date>_<what "
-            "changed>" % out_path)
+    out_path = report_path(OUT_DIR, DEFAULT_TAG,
+                           "Name it for WHAT CHANGED, e.g. "
+                           "skim_score_<date>_timefac.")
 
     ours = load_ours()
     out = []
@@ -301,11 +300,7 @@ def main():
     zero_ref = sum(1 for _, _, ref, _, _ in fare_pairs if ref <= 0)
     out.append("(fare rows with a zero reference cost, excluded: %d)" % zero_ref)
 
-    text = "\n".join(out)
-    print(text)
-    with open(out_path, "w") as fh:
-        fh.write(text + "\n")
-    print("\nwritten to %s" % out_path)
+    write_report(out_path, "\n".join(out))
 
 
 if __name__ == "__main__":

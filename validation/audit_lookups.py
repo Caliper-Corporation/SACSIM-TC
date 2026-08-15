@@ -28,7 +28,10 @@ Four tables, four checks, all computable from delivered data with no run:
                        contains it. That is a delivery gap to register, same
                        class as the vo.*.net files (S-04).
 
-Run:  python audit_lookups.py [report-name]
+Run:  python audit_lookups.py <report-name>
+
+The report name is an argument and an existing report is never overwritten;
+see `report_out.py` for why. Omit the name and the report is dated today.
 """
 
 import csv
@@ -36,6 +39,9 @@ import os
 import struct
 import sys
 from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from report_out import report_path, write_report  # noqa: E402
 
 ROOT = r"C:\projects\SACOG"
 RUN35 = os.path.join(ROOT, "working", "SACSIM23.00.01.beta.02_2035", "run_folder")
@@ -91,8 +97,7 @@ def fnum(s, default=0.0):
 
 
 def main():
-    tag = sys.argv[1] if len(sys.argv) > 1 else "lookup_audit"
-    out_path = os.path.join(OUT_DIR, tag + ".txt")
+    out_path = report_path(OUT_DIR, "lookup_audit")
     out = []
     add = out.append
     add("LOOKUP key-coverage audit -- the five silent-miss declarations")
@@ -255,11 +260,7 @@ def main():
     add("conversion should read the ONE delivered mapping in both steps and")
     add("register the substitution.")
 
-    text = "\n".join(out)
-    print(text)
-    with open(out_path, "w") as fh:
-        fh.write(text + "\n")
-    print("\nwritten to %s" % out_path)
+    write_report(out_path, "\n".join(out))
 
 
 if __name__ == "__main__":

@@ -23,7 +23,10 @@ they are identical everywhere, the two-column trap cannot fire on this model
 and that is worth stating once. If they diverge, every join in the conversion
 has to name which one it uses.
 
-Reads only. Run:  python audit_zone_numbering.py [report-name]
+Reads only. Run:  python audit_zone_numbering.py <report-name>
+
+The report name is an argument and an existing report is never overwritten;
+see `report_out.py` for why. Omit the name and the report is dated today.
 """
 
 import csv
@@ -35,6 +38,7 @@ sys.path.insert(0, GISDK_SCRIPTS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ffb import read_ffb              # noqa: E402
 from audit_lookups import dbf_rows, fnum  # noqa: E402
+from report_out import report_path, write_report  # noqa: E402
 
 ROOT = r"C:\projects\SACOG"
 IDX = os.path.join(ROOT, "working", "SACSIM23.00.01.beta.02_2035", "daysim",
@@ -48,7 +52,8 @@ OUT_DIR = os.path.join(ROOT, "converted_model", "validation")
 
 
 def main():
-    tag = sys.argv[1] if len(sys.argv) > 1 else "zone_numbering_audit"
+    # Default tag matches the kept report's stem, `zone_numbering_<date>`.
+    out_path = report_path(OUT_DIR, "zone_numbering")
     out = []
     add = out.append
     add("R2.5 -- zone numbering across every file that carries a zone id")
@@ -148,12 +153,7 @@ def main():
         if data_extra:
             add("  undefined zones in data files: %s" % data_extra[:12])
 
-    text = "\n".join(out)
-    print(text)
-    p = os.path.join(OUT_DIR, tag + ".txt")
-    with open(p, "w") as fh:
-        fh.write(text + "\n")
-    print("\nwritten to %s" % p)
+    write_report(out_path, "\n".join(out))
 
 
 if __name__ == "__main__":
