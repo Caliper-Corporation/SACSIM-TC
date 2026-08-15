@@ -91,7 +91,29 @@ is per link), and the source's route-enumeration wait clamps are
 deliberately not carried because they do not act on the reported skim
 values. Both are detailed in the register.
 
+**S-12. One airport-model input is absent and nothing produces it.** Step 35
+reads a per-scenario TAZ table that is neither in the delivery nor written by
+any delivered script. The conversion substitutes the delivered `TAZ21.dbf`,
+which makes the two airport steps consistent with each other; see D-06 below
+for why that consistency is itself a judgment call.
+
 ## Source behavior investigated and kept as found
+
+**D-06. The model uses two different TAZ-to-district mappings.** The airport
+model and the VMT reporting read different TAZ-to-RAD files, and the two agree
+on only 142 of 2,315 zones (both are internally sane; they appear to be
+different vintages of the district system). Each step is converted reading its
+own file, exactly as the source does. Flagging because a reader assuming one
+district system spans the model will misread one of the two outputs.
+
+**D-07. A zero or sub-minute travel time gets the maximum friction factor.**
+The external, airport and commercial vehicle gravity models read friction
+factors keyed 1 to 200 minutes; below-range times return 999999 (the most
+attractive value in the table) and above-range times return 0. A zero skim
+time means "no service" elsewhere in the model but "maximally attractive"
+here. The conversion reproduces the boundary rules exactly and logs how many
+zone pairs take each boundary branch, so the behavior is preserved but no
+longer silent.
 
 **D-01. County VMT summaries silently drop external stations.** The
 source's county mapping leaves the external-station district unmapped.
@@ -128,7 +150,8 @@ register records each choice.
 
 ## Register statistics
 
-26 items: 5 source defects (4 retired after investigation, 1 open), 11
-conversion substitutions, 10 inert mechanisms. Priority 1 items: S-09 (the
-per-line time factor mechanism, implemented and validated) and S-11 (the
-route-set averaging difference above). The open item is D-04.
+29 items: 7 source defects (4 retired after investigation, 2 pending
+conversion of their modules, 1 open), 12 conversion substitutions, 10 inert
+mechanisms. Priority 1 items: S-09 (the per-line time factor mechanism,
+implemented and validated) and S-11 (the route-set averaging difference
+above). The open item is D-04.

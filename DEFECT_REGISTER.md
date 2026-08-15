@@ -180,6 +180,63 @@ reading the guard that consumes them.
 
 ---
 
+## D-06 -- The delivery carries TWO different TAZ-to-RAD mappings
+
+**Status**: PENDING | **Priority**: 2 | **Module**: airport model / PostProcess
+
+**Where**: `TAZ21.dbf` (read by step 34, the airport model's `rad` lookup)
+against `TAZ21RAD07.txt` (read by the DayNet VMT post-process, D-01's file).
+
+**The two mappings agree on 142 of 2,315 TAZs.** Both carry 73 distinct RAD
+codes and both put the externals (TAZ 1-30) at RAD 97, so each is internally
+sane -- they are two different vintages of the district system, not a corrupt
+copy of one. Spot checks: TAZ 32 is RAD 85 in the dbf and 18 in the txt; TAZ
+500 is 71 against 30; TAZ 1000 is 18 against 72.
+
+**Why it matters**: the airport model spreads representative survey records
+across "compatible" zones, and RAD is the compatibility grouping -- so which
+mapping is read changes which zones the airport trips spread over. The VMT
+report groups by the other mapping. The two steps therefore aggregate the
+region differently, and a reader assuming one district system spans the model
+is wrong.
+
+**Reproduce as**: each step reading ITS OWN file, exactly as coded. Do not
+unify them. Found by the LOOKUP coverage audit
+(`validation/audit_lookups.py`), not by either step failing -- with
+`FAIL=0,0,0` neither could fail.
+
+Also settled by the same audit: `TAZ21.dbf` has NO gaps in 1..2315, so the
+step-34 lookup cannot miss on any real TAZ. D-01's loose end about TAZs 10
+and 14 is a property of the TXT file alone.
+
+---
+
+## D-07 -- A sub-minute or zero skim time gets the MAXIMUM friction factor
+
+**Status**: PENDING | **Priority**: 2 | **Module**: external / airport / CV distribution
+
+**Where**: steps 18 and 43, `LOOKUP FAIL=999999,0,0 ... INTERPOLATE=Y` over
+`sacfftpp.txt`, whose keys run 1..200 minutes with no gaps.
+
+A key BELOW 1 returns 999999 -- at or above the largest value anywhere in the
+table (the cv2 column's key-1 entry is literally 999999, hbw's is 488,290).
+Cube skims carry ZERO on the diagonal and for unconnected pairs, so any pair
+the auto skim leaves at zero, and any intrazonal under a minute, enters these
+gravity models with the most attractive friction in the system. A key ABOVE
+200 returns 0, excluding the pair.
+
+Whether a zero ever reaches the lookup depends on the h08 / md5 auto skims,
+which are not in the delivery; the converted skims settle it when they exist.
+Until then this is a boundary rule to REPRODUCE exactly: below-range maps to
+999999, above-range to 0, and the converted friction lookup must implement
+Cube's FAIL semantics rather than a join's null.
+
+**Reproduce as**: explicit boundary handling in the converted distribution
+steps, with a count of how many O-D pairs took each boundary branch logged
+per run, so the silent case is silent no longer.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -772,6 +829,26 @@ to avoid. The number to watch is in-vehicle time, not the cap.
 This is the fourth of the five structural gaps under D4 and the first one
 shown to carry a measurable cost. See also I-10, which rules out the walk
 WEIGHT as an explanation, and ROADMAP 4.8.
+
+### S-12 -- `?_taz.dbf` is absent and nothing in the delivery writes it
+
+**Status**: PENDING | **Priority**: 3 | **Module**: airport model (step 35)
+
+Step 35 (the airport compatibility matrix) reads `?_taz.dbf` for its
+taz-to-RAD lookup. No file matching `*_taz.dbf` exists anywhere in the
+delivery, and no delivered script writes one -- every `.s` was searched for a
+producing FILEO / RECO / print target and only the consumer exists. Same
+class as the missing `vo.*.net` assignment networks (S-04).
+
+**Substitution**: read `TAZ21.dbf` in step 35, as step 34 already does. Its
+intended content is almost certainly a per-scenario copy of the same
+taz-to-RAD mapping, and using the one delivered mapping makes steps 34 and 35
+consistent with each other. Note the risk explicitly: if the real
+`?_taz.dbf` carried the OTHER mapping (the `TAZ21RAD07.txt` vintage, D-06),
+the substitution changes which zones the airport model treats as compatible,
+and nothing in the delivery can settle which was intended.
+
+Found by the LOOKUP coverage audit (`validation/audit_lookups.py`).
 
 ### S-11 -- Cube's skims are route-set AVERAGES; a pathfinder skim is not
 

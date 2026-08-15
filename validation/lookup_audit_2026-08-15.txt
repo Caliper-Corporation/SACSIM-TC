@@ -1,0 +1,56 @@
+LOOKUP key-coverage audit -- the five silent-miss declarations
+Flagged by cube_review.py; a miss returns the FAIL value with no
+message on BOTH platforms, so coverage is a fact to establish, not
+an error to fix.
+
+== A. sacfftpp.txt (steps 18 and 43, FAIL=999999,0,0, INTERPOLATE=Y) ==
+keys: 200 rows, 1..200 minutes, contiguous: True
+
+Coverage inside 1..200 is therefore total, and the exposure is the
+BOUNDARIES. Below 1 minute the lookup returns 999999 -- and Cube
+skims carry ZERO for the diagonal and for unconnected pairs, so any
+pair the h08/md5 auto skim leaves at zero enters the gravity model
+with the MAXIMUM friction factor in the table's own units (the cv2
+column's key-1 value is literally 999999). Above 200 minutes the
+factor is 0, excluding the pair. Both are the source's own coded
+behaviour; the conversion must reproduce the same boundary rules
+(a <1-minute or missing skim value maps to 999999, >200 to 0) and
+the delivery should state the zero-skim consequence, since an auto
+skim zero is 'no service' downstream but 'irresistible' here.
+
+== B. p_r_lookup.dat (step 29, FAIL=0,0,0) ==
+The file is the model's own intermediate; its content is determined
+by ?_pnr.dbf and the max real parcel id. Reconstruction below uses
+the 2035 PNR file; the 2020 one is not in the delivery (S-01 class).
+
+2035_PNR.dbf byte-identical to 2050_PNR.dbf: True
+max real parcel id (parcelid column), 2020_raw_parcel.csv: 230400300
+qualifying PNR rows (pnr_node>0, zone>0, pnrcap>0): 76
+reconstructed lot parcel block: 230400301..230400376
+distinct lot parcels used by the 2020 run's change-mode trips: 61
+of them NOT in the reconstructed lookup: 0
+Every lot parcel the delivered run used resolves. The lookup is
+covered on the only keys that ever reach it.
+
+== C. TAZ21.dbf (step 34, FAIL=0,0,0) ==
+rows 2315, taz 1..2315
+gaps in 1..2315: none
+agreement with TAZ21RAD07.txt: 142 of 2315 TAZs (73 distinct RAD codes
+in each; externals at 97 in both)
+externals 1..30 at RAD 97 in both: True
+
+If agreement is far below total, the delivery carries TWO DIFFERENT
+taz->RAD mappings: the airport model (step 34, this dbf) and the VMT
+post-process (DayNet script, the txt) group zones into different
+district systems. Reproduce each step reading ITS OWN file; do not
+unify them, and register the divergence.
+
+== D. ?_taz.dbf (step 35, FAIL=0,0,0) ==
+files matching ?_taz.dbf in the delivery: NONE
+and no delivered script writes one (searched every .s for a FILEO/
+RECO/print target named *_taz.dbf; only consumers found). Step 35's
+rad lookup therefore reads a file the delivery neither contains nor
+produces -- the same class as the vo.*.net gap, S-04. Its intended
+content is almost certainly the taz->rad mapping of TAZ21.dbf; the
+conversion should read the ONE delivered mapping in both steps and
+register the substitution.
