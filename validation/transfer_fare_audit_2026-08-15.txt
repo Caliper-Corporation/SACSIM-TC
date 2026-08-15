@@ -1,0 +1,123 @@
+S-06 -- mode-transfer fare audit, 2020
+Our charge is MODEXFARE[to] + pair Fare; Cube's is FAREFROMFS.
+
+mode_transfer rows        : 1225
+transit modes in the table: 35
+MODEXFARE on transit modes: 0.01 (the S-07 enabler)
+
+== EVERY PAIR: ours vs Cube ==
+rows priced EXACTLY as Cube : 1149
+rows that differ            : 76
+rows not resolvable         : 0
+
+differences, by amount:
+   +0.01 on 76 rows
+
+== THE FREE PAIRS (Cube charges nothing) ==
+A Cube-free transfer is where S-07's enabler is the WHOLE charge.
+rows where Cube is free and ours is too      : 0
+rows where Cube is free and ours is NOT      : 76
+   C_PCTCom_118 -> C_PCTCom_118  ours 0.01
+   C_PCTCom_118 -> C_PCTCom_201  ours 0.01
+   C_PCTCom_118 -> L_PCTCom_118  ours 0.01
+   C_PCTCom_118 -> L_PCTCom_162  ours 0.01
+   C_PCTCom_118 -> L_PCTLoc_118  ours 0.01
+   C_PCTCom_118 -> L_PCTLoc_162  ours 0.01
+   C_PCTCom_118 -> L_PCTLoc_201  ours 0.01
+   C_PCTCom_201 -> C_PCTCom_118  ours 0.01
+   C_PCTCom_201 -> C_PCTCom_201  ours 0.01
+   C_PCTCom_201 -> L_PCTCom_118  ours 0.01
+   C_PCTCom_201 -> L_PCTCom_162  ours 0.01
+   C_PCTCom_201 -> L_PCTLoc_118  ours 0.01
+
+== THE S-09 SPLIT: pairs sharing a (Cube mode, fare system) ==
+These exist ONLY because S-09 split modes on TIMEFAC. Cube sees a
+same-system reboarding here and charges its diagonal; the question
+is whether we charge the same thing.
+
+such rows: 73
+of them priced as Cube's diagonal: 55
+   cube mode 1 / fare system 1  : ours 0.25, Cube 0.25
+   cube mode 2 / fare system 2  : ours 0.25, Cube 0.25
+   cube mode 2 / fare system 3  : ours 0.58, Cube 0.58
+   cube mode 2 / fare system 5  : ours 2.27, Cube 2.27
+   cube mode 2 / fare system 7  : ours 3.15, Cube 3.15
+   cube mode 2 / fare system 9  : ours 3.50, Cube 3.50
+   cube mode 2 / fare system 11 : ours 0.01, Cube 0.00
+   cube mode 2 / fare system 14 : ours 8.75, Cube 8.75
+   cube mode 2 / fare system 15 : ours 2.27, Cube 2.27
+   cube mode 2 / fare system 16 : ours 0.50, Cube 0.50
+   cube mode 3 / fare system 2  : ours 0.25, Cube 0.25
+   cube mode 3 / fare system 4  : ours 0.58, Cube 0.58
+   cube mode 3 / fare system 6  : ours 1.05, Cube 1.05
+   cube mode 3 / fare system 8  : ours 0.70, Cube 0.70
+   cube mode 3 / fare system 10 : ours 1.05, Cube 1.05
+   cube mode 3 / fare system 11 : ours 0.01, Cube 0.00
+   cube mode 3 / fare system 12 : ours 0.01, Cube 0.00
+   cube mode 3 / fare system 13 : ours 0.01, Cube 0.00
+   cube mode 3 / fare system 15 : ours 2.27, Cube 2.27
+   cube mode 3 / fare system 17 : ours 0.50, Cube 0.50
+
+== THE PER-TRIP DIFFERENCE, full-fare riders, by transfer count ==
+A table error would show as ONE repeated amount. A path difference
+steps by whole coded fares. An AVERAGING difference lands between
+coded values, because Cube's FARE core is a route-set mean (S-11).
+
+0 transfer(s), n=16132
+    +0.00    9686   60.0%   exact
+    +0.01    1556    9.6%   the S-07 enabler cent
+    -0.25     465    2.9%   a whole coded TRANSFER fare
+    +0.88     441    2.7%   between coded values -- an average
+    +0.12     300    1.9%   between coded values -- an average
+    -0.12     116    0.7%   between coded values -- an average
+    +0.14     115    0.7%   between coded values -- an average
+    -0.02     113    0.7%   between coded values -- an average
+   exact or the S-07 cent: 69.7%
+
+1 transfer(s), n=3925
+    -0.00    1232   31.4%   exact
+    +0.25     658   16.8%   a whole coded TRANSFER fare
+    +0.12     169    4.3%   between coded values -- an average
+    +0.01     137    3.5%   the S-07 enabler cent
+    +0.14      61    1.6%   between coded values -- an average
+    +0.17      60    1.5%   between coded values -- an average
+    +0.13      59    1.5%   between coded values -- an average
+    +0.38      53    1.4%   between coded values -- an average
+   exact or the S-07 cent: 34.9%
+
+2 transfer(s), n=701
+    +0.00      64    9.1%   exact
+    +0.25      64    9.1%   a whole coded TRANSFER fare
+    +0.50      47    6.7%   a whole coded TRANSFER fare
+    +0.58      38    5.4%   a whole coded TRANSFER fare
+    +0.02      20    2.9%   between coded values -- an average
+    +0.26      18    2.6%   between coded values -- an average
+    +0.31      17    2.4%   between coded values -- an average
+    +0.38      15    2.1%   between coded values -- an average
+   exact or the S-07 cent: 11.0%
+
+== WHAT THIS EXPLAINS ==
+The table is CORRECT. Every one of its 76 differences is exactly
+the +$0.01 S-07 enabler, on exactly the pairs Cube prices free.
+So the largest error the table can contribute to a one-transfer
+trip is ONE CENT, and the score's median overcharge is $0.11 --
+eleven times larger. The table is not the cause.
+
+The per-trip distribution above says what is:
+  * STEPS AT WHOLE CODED TRANSFER FARES (+0.25 on 16.8% of
+    one-transfer trips, +0.25/+0.50/+0.58 at two) are transfers
+    WE make that the path Cube priced did not. Our path differs.
+  * VALUES BETWEEN CODED FARES (+0.12, +0.14, +0.17, +0.88) can
+    only come from an AVERAGE. Cube's FARE core is a
+    probability-weighted mean over its enumerated route set, so
+    it lands between the discrete fares any single path can pay.
+
+Both are S-11 seen through the fare core rather than the time
+cores, and neither is a new defect. Note the corroboration: at
+ZERO transfers, where our path has the least freedom, 69.7% of
+trips price exactly or to the enabler cent; at one transfer that
+falls to 34.9% and at two to 11.0%. Agreement decays exactly as
+the number of routes Cube could have averaged over grows.
+
+DISPOSITION: fold this into S-11, keep S-07 as the only fare
+defect of our own, and do NOT tune the transfer table.

@@ -522,7 +522,8 @@ lets a pedestrian walk along.
 
 ### S-06 -- A TransCAD mode is a (Cube mode, fare system) pair
 
-**Status**: DECIDED | **Module**: transit network
+**Status**: DECIDED, and the transfer-fare question CLOSED 2026-08-15 |
+**Priority**: 3 | **Module**: transit network
 
 Cube declares three transit modes -- Guideway, Commuter, Local -- and
 prices transfers with `FAREFROMFS`, a 20x20 matrix over FARE SYSTEMS.
@@ -613,20 +614,51 @@ really does charge a quarter for an RT-to-RT reboarding -- and
 one-cent enabler subtracted. The larger values (1.74, 2.26) are full fares
 from unrelated systems, also correct.
 
-**Two candidate causes, and the second is ours.** Either a mode pair is
-mapped with a nonzero fare where the source codes 0, or -- more likely, and
-introduced by S-09 -- splitting a Cube mode on `TIMEFAC` means a rider who
-stays on one (Cube mode, fare system) but crosses a `TIMEFAC` boundary now
-registers a MODE CHANGE and is charged for it, where Cube sees no transfer at
-all. S-09 was necessary and correct; this would be its side effect.
+**THE FREE-PAIR TEST IS RUN AND THE TABLE IS EXONERATED (2026-08-15).**
+`validation/audit_transfer_fares.py` prices every row of `mode_transfer.bin`
+against Cube's own `FAREFROMFS`, resolving each row's endpoints to their fare
+systems through the mode table, and comparing our full charge
+(`MODEXFARE[to] + pair Fare`) to Cube's cell:
 
-**The next test, and it is cheap:** take the free pairs out of the source
-`farefromfs` vectors directly (e.g. position 14 of the `faresystem 1` vector
-is 0), join them to `mode_transfer.bin`, and confirm every one is 0.00 in our
-table. If they all are, the cause is the `TIMEFAC` split and the fix is to
-zero the fare on mode pairs sharing a (Cube mode, fare system).
-**Do NOT tune the table to close the ratio**, and note the residual is now
-small enough that registering it is a defensible outcome.
+| | |
+|---|---|
+| rows priced EXACTLY as Cube | **1,149 of 1,225** |
+| rows differing | 76 |
+| rows unresolvable | 0 |
+| every difference is | **exactly +$0.01** |
+
+And all 76 are precisely the pairs Cube prices FREE -- so the differences are
+S-07's enabler cent and nothing else. **The largest error this table can
+contribute to a one-transfer trip is one cent, against a measured median
+overcharge of $0.11.** The table is not the cause, and the S-09 `TIMEFAC`
+hypothesis is refuted with it: of the 73 rows whose endpoints share a (Cube
+mode, fare system) -- the pairs that exist ONLY because of the split -- 55
+carry Cube's diagonal exactly and the other 18 are free pairs at the same
+cent.
+
+**What the residual actually is.** The per-trip difference on full-fare
+riders has two shapes, and both are S-11 rather than a fare defect:
+
+| transfers | exact or the S-07 cent | commonest nonzero difference |
+|---|---|---|
+| 0 | **69.7%** | +0.88, +0.12 (between coded values) |
+| 1 | 34.9% | **+0.25 on 16.8%** (a whole coded transfer fare) |
+| 2 | 11.0% | +0.25, +0.50, +0.58 (whole coded fares) |
+
+- **Steps at whole coded transfer fares** are transfers WE make that the path
+  Cube priced did not. Our path differs from Cube's.
+- **Values between coded fares** (+0.12, +0.14, +0.17, +0.88) cannot be paid
+  by any single path. They can only come from an AVERAGE -- Cube's `FARE`
+  core is a probability-weighted mean over its enumerated route set, exactly
+  as its time cores are.
+
+The corroboration is the gradient: agreement runs 69.7% at zero transfers,
+34.9% at one, 11.0% at two. It decays exactly as the number of routes Cube
+could have averaged over grows.
+
+**Disposition: S-06 closes as a table question. The fare residual folds into
+S-11**, S-07 remains the only fare defect of our own, and the transfer table
+is NOT to be tuned.
 
 **The lesson, and it is bigger than the fare.** The first pass built its
 classifier out of our OWN data -- the coded fare set -- and got an answer that
@@ -915,6 +947,20 @@ strongest statement the validation supports about the rest of the
 conversion: the network, the link times, the fares, the wait curves and the
 transfer machinery are all good enough to reproduce Cube to within a few
 percent whenever the path choice is not the free variable.
+
+**The FARE core is an average too, and it decays the same way.** The
+mode-transfer table was audited exhaustively against Cube's own `FAREFROMFS`
+(S-06) and prices 1,149 of 1,225 pairs exactly, the other 76 being S-07's
+enabler cent on Cube-free pairs -- so the table can contribute at most one
+cent to a trip. Yet on full-fare riders the share of trips priced exactly
+runs **69.7% at zero transfers, 34.9% at one, 11.0% at two**, and the
+differences are of two kinds: whole coded transfer fares (transfers we make
+that Cube's priced path did not) and values BETWEEN coded fares (+0.12,
++0.14, +0.88) that no single path can pay. A value between the discrete
+fares is only producible by an average. So Cube's `FARE` core averages over
+the route set exactly as its time cores do, and agreement decays as the
+number of routes available to average over grows. Same mechanism, third
+core.
 
 **The independent check: our paths DO physically cover the trip.** Everything
 above is measured on time, and all of it comes from our own skim, so it

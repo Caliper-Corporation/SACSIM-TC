@@ -70,15 +70,23 @@ trade coverage for fit (at a 10-minute cap, a quarter of observed transit
 trips become unservable), so the coded value stands and the difference is
 stated.
 
-**Transfer behavior differs in three bounded ways.** The source's transfer
-cap adapts per origin-destination pair and its transfer walk legs are
+**Transfer behavior differs in two bounded ways.** The source's transfer cap
+adapts per origin-destination pair and its transfer walk legs are
 count-limited per stop; TransCAD has a single flat cap and no count limit
 (register: D4 structural gaps). Expect the conversion to connect somewhat
-more transfer-heavy paths than the source. And transfer fares are keyed by
-mode change rather than by boarding (S-06), which on full-fare riders
-leaves direct trips priced exactly and overcharges transferring trips by
-about eleven cents at the median; the boarding fare itself matches the
-source to the cent.
+more transfer-heavy paths than the source.
+
+**Fares are correct; the fare comparison inherits the route-set difference.**
+The transfer fare table was audited exhaustively against the source: 1,149 of
+1,225 mode pairs are priced identically, and the 76 that differ do so by
+exactly one cent, on exactly the pairs the source prices free (S-07 below).
+A direct full-fare trip is priced exactly. Transferring trips read high
+against the source's reported fare by about eleven cents at one transfer --
+but that is the same route-set averaging as S-11: the source's fare is a
+probability-weighted mean over its route set, so it lands between the discrete
+fares any single path can pay, and agreement falls from 70% of trips at zero
+transfers to 11% at two as the number of routes available to average over
+grows.
 
 **S-07. Zero-fare transfer pairs are carried at one cent.** The
 transfer-fare mechanism requires a non-negative fare column with at least
