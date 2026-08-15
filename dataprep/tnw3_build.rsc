@@ -16,27 +16,27 @@
 //
 // WHAT THIS NETWORK IS, AND IS NOT
 //
-// It is a TRANSIT-ONLY network: IncludeWalkLinks and IncludeDriveLinks are
-// both off. That is deliberate, not an oversight. Cube generates its
-// nontransit legs with GENERATE statements governed by PTsystem.txt and the
-// PTfactor files, none of which is converted yet, so any walk or drive filter
-// written today would be invented access policy rather than a conversion.
-// Adding them is R2.2's remainder.
+// It carries transit routes AND a walk network, and no drive network. All
+// three follow the delivered Cube script rather than a judgement: step 12
+// codes two walk GENERATE blocks and none for park-and-ride. The block near
+// IncludeWalkLinks below carries the detail.
 //
-// IT IS ALSO NOT CONFIGURED. Network.CreatePublic and
+// IT IS NOT CONFIGURED WHEN THIS MACRO FINISHES. Network.CreatePublic and
 // Network.SetPublicPathFinder are effectively one operation split by history:
 // a built network that has not had the pathfinder run over it is on PLATFORM
 // DEFAULTS, and for travel-demand work every one of those defaults is wrong --
 // walk-only trips permitted, ZERO centroids designated so the path builder
 // routes straight through zones, max cost 999, max transfers 5. Nothing
-// errors; a skim over it returns numbers. The pathfinder needs the fare,
-// weight and transfer settings out of PTfare.txt and the PTfactor files, so it
-// waits on the same conversion. Until then these networks are a structural
-// result, not a usable supply model.
+// errors; a skim over it returns numbers.
 //
-// REBUILDING REVERTS PATHFINDER SETTINGS. Once the pathfinder does run, any
-// re-run of this macro silently discards its configuration, because the
-// settings live in the network file. Re-apply it after every rebuild.
+// RUN tnw4_pathfinder.rsc IMMEDIATELY AFTER THIS. Splitting build from config
+// across two files is deliberate -- a behavioural parameter change should not
+// force a network rebuild -- but it makes the ORDER a hard dependency rather
+// than a convention.
+//
+// REBUILDING REVERTS PATHFINDER SETTINGS. Any re-run of this macro silently
+// discards the configuration, because the settings live in the network file.
+// Re-apply it after every rebuild, every time.
 //
 // See DEFECT_REGISTER S-04 for the link-time substitution these networks carry.
 
@@ -70,10 +70,12 @@ endMacro
 Macro "SACSIM TNW 3 One" (label, scen, period, pname)
 
     rts     = scen + "\\input\\transit\\rts\\TransitRoutes.rts"
+    tfacs   = scen + "\\input\\transit\\timefac_fields.bin"
     out_dir = scen + "\\output\\transit\\"
     tnw     = out_dir + "transit_" + pname + ".tnw"
 
     if GetFileInfo(rts) = null then Throw(label + ": no route system at " + rts)
+    if GetFileInfo(tfacs) = null then Throw(label + ": no " + tfacs)
     if GetDirectoryInfo(out_dir, "Directory") = null then CreateDirectory(out_dir)
 
     hw = "Headway" + String(period)
@@ -88,8 +90,19 @@ Macro "SACSIM TNW 3 One" (label, scen, period, pname)
     // Without UseModes the network carries no mode information and the
     // pathfinder's ModeTable throws, taking every per-mode skim core with it.
     // TransitModeField reads the ROUTE layer, NonTransitModeField the LINE
-    // layer, where TransitMode is the coded mode from transit_links.csv.
-    o.UseModes({TransitModeField: "Mode", NonTransitModeField: "TransitMode"})
+    // layer.
+    //
+    // BOTH POINT AT TN_ FIELDS, NOT AT CUBE'S OWN MODE NUMBERS. A TransCAD mode
+    // here stands for one (Cube mode, fare system) pair, because Cube prices
+    // transfers over twenty fare systems and TransCAD's only per-transfer fare
+    // mechanism is keyed by mode. tnw1d_mode_table.py assigns the ids and
+    // tnw2_prepare attaches them. The route layer keeps `Mode` as Cube coded it,
+    // and nothing reads it.
+    //
+    // An earlier version pointed NonTransitModeField at `TransitMode`, which is
+    // the transit_links.csv SPEED-override mode and has nothing to do with walk
+    // legs.
+    o.UseModes({TransitModeField: "TN_MODE", NonTransitModeField: "TN_LINKMODE"})
 
     // A route enters this period's network only if it runs in it.
     o.RouteFilter = hw + " > 0"
@@ -98,6 +111,27 @@ Macro "SACSIM TNW 3 One" (label, scen, period, pname)
     o.AddRouteField({Name: "TimeFac", Field: "TimeFac" + String(period)})
     o.AddRouteField({Name: "FareSystem", Field: "FareSystem"})
     o.AddRouteField({Name: "Operator", Field: "Operator"})
+
+    // The initial-wait override, which tnw4_pathfinder binds as
+    // RouteTimeFields({InitialWaitOverride: iw}). Registered here because a
+    // field-taking pathfinder setter validates against the NETWORK's attribute
+    // lists, not against the route layer, and its error names the OPTION rather
+    // than the missing build step -- so the failure points at the wrong file.
+    //
+    // The network name deliberately KEEPS the period suffix even though each
+    // .tnw carries exactly one period, unlike Headway and TimeFac above. The
+    // class data describes InitialWaitOverride as a "Route layer field" while
+    // every sibling option in that same setter is a "Network route field", so
+    // which side it resolves against is unsettled. Identical names on both
+    // sides make the question moot.
+    iw = "TN_IWAIT" + String(period)
+    o.AddRouteField({Name: iw, Field: iw})
+
+    // The flat boarding fare, bound by Fare({Type: "Flat", RouteFareField:}).
+    // Same reason as above: a fare field on the route layer alone draws
+    // "'RouteFareField' is not in the route network", which reads as a wrong
+    // option name.
+    o.AddRouteField({Name: "TN_FARE", Field: "TN_FARE"})
 
     // REQUIRED. CanRun throws "PT: Missing stop to node tag information"
     // without it. tnw2_prepare populated Node_ID with TagRouteStopsWithNode.
@@ -109,10 +143,43 @@ Macro "SACSIM TNW 3 One" (label, scen, period, pname)
     o.AddLinkField({Name: "TransitTime",
                     TransitFields: "TransitTime", NonTransitFields: "WalkTime"})
 
-    // Transit-only, deliberately. See the header: the nontransit-leg rules
-    // live in PT support files that are not converted yet, so a walk or drive
-    // filter here would be invented policy.
-    o.IncludeWalkLinks  = false
+    // ---- one link field per distinct Cube TIMEFAC (S-09) ------------------
+    // TransitTime above stays as the global LinkImpedance. These carry the
+    // SCALED times that ModeTable({TimeByMode:}) reads per mode, which is how
+    // Cube's per-LINE time factor reaches a per-LINK network. The non-transit
+    // spec is WalkTime on every one of them: TIMEFAC applies to transit lines,
+    // and a walk leg's time must not be scaled by it.
+    tfl = CreateObject("Table", {FileName: tfacs, ReadOnly: true})
+    n_tf = tfl.GetRecordCount()
+    f_name = tfl.FieldName
+    tfl = null
+    for i = 1 to n_tf do
+        nm = Trim(f_name[i])
+        o.AddLinkField({Name: nm, TransitFields: nm,
+                        NonTransitFields: "WalkTime"})
+    end
+
+    // ---- the nontransit legs ----------------------------------------------
+    // WALK IS ON. Cube's step 12 codes two GENERATE blocks, one for zonal
+    // access/egress and one for stop-to-stop transfers, and both admit the same
+    // links: everything except capclass mod 10 in {1,6,8,9}. tnw2_prepare
+    // transcribes that test into WalkOK, so the filter here is a transcription
+    // rather than invented access policy.
+    //
+    // The two blocks differ in their cost cap -- 40 minutes to reach a stop
+    // from a zone, 10 minutes between stops -- and that difference has no home
+    // on a link. It lives in tnw4_pathfinder's TimeGlobals instead, as
+    // MaxAccessWalk / MaxEgressWalk / MaxTransferWalk.
+    //
+    // DRIVE IS OFF, and that is faithful rather than unfinished. PTsystem.txt
+    // declares mode 15 (PNRS, park-and-ride zone to stop) but NO GENERATE block
+    // in the delivered script emits legs for it, so Cube builds no drive access
+    // either. Turning it on here would add supply the source does not have.
+    // Registered as I-03. Note that IncludeDriveLinks without a DriveLinkFilter
+    // builds a broken drive-link reference, so if it is ever turned on it needs
+    // the filter in the same edit.
+    o.IncludeWalkLinks  = true
+    o.WalkLinkFilter    = "WalkOK = 1"
     o.IncludeDriveLinks = false
 
     ok = o.CanRun()
@@ -139,6 +206,7 @@ Macro "SACSIM TNW 3 One" (label, scen, period, pname)
     sz = GetFileInfo(tnw)
 
     Return(label + " " + pname + ": routes with service " + String(n_run) +
+           "   timefac link fields " + String(n_tf) +
            "   .tnw " + String(sz[6]) + " bytes")
 
 endMacro

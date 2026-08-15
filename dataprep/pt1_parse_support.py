@@ -70,6 +70,15 @@ FACTOR_FILES = {
 
 # Cube's repeat notation: `3*6.13` means three values of 6.13.
 REPEAT = re.compile(r"^(\d+)\s*\*\s*(-?[\d.]+)$")
+# Cube's INCLUSIVE RANGE inside a value list. `INLIST(32, '10-15,25,31-35')` in
+# the vendor's own general-syntax reference is the statement of the form, and
+# DELMODE is a value-list keyword (`|IKV999|`), so `delmode=1-2` means modes 1
+# AND 2, not 1 minus 2 and not mode 0.
+#
+# Both sides must be unsigned digits. A negative literal is `-2`, which floats
+# cleanly and never reaches this pattern, so honouring the range here cannot
+# swallow a legitimate negative value.
+RANGE = re.compile(r"^(\d+)\s*-\s*(\d+)$")
 
 
 def live(text):
@@ -98,6 +107,13 @@ def expand(value_text):
         m = REPEAT.match(tok)
         if m:
             out.extend([float(m.group(2))] * int(m.group(1)))
+            continue
+        m = RANGE.match(tok)
+        if m:
+            lo, hi = int(m.group(1)), int(m.group(2))
+            if lo > hi:
+                raise ValueError("descending range %r in a Cube value list" % tok)
+            out.extend(float(v) for v in range(lo, hi + 1))
         else:
             try:
                 out.append(float(tok))
@@ -217,11 +233,28 @@ def parse_fare(path):
         mm = re.search(r"iboardfare\s*=\s*(-?[\d.]+)", line, re.I)
         if mm:
             cur["IBoardFare"] = float(mm.group(1))
-        mm = re.search(r"farefromfs\s*\[\s*\d+\s*\]\s*=\s*(.+)$", line, re.I)
+        # FAREFROMFS READS INWARD, NOT OUTWARD, AND THE DIRECTION IS NOT
+        # COSMETIC. The statement sits inside `faresystem number=N` and Cube
+        # defines it as the fare charged on boarding N having come FROM system
+        # i. So the block's own system is the DESTINATION of the transfer and
+        # the slot index is the ORIGIN, which is the opposite of how it reads.
+        #
+        # An earlier version of this parser wrote the block's system as FromFS
+        # and the slot as ToFS, and the table it produced was well formed and
+        # wrong. The matrix is asymmetric, so the swap is worth real money: on
+        # SACSIM, RT light rail (system 1) charges 1.75 to board from Yolobus
+        # commuter (3) while Yolobus commuter charges 2.27 to board from RT.
+        # Under the swap each pair got the other's fare.
+        #
+        # The bracketed index is the STARTING slot, not decoration. Every
+        # SACSIM statement writes [1], but honouring it costs one line and a
+        # deck that starts elsewhere would otherwise shift the whole vector.
+        mm = re.search(r"farefromfs\s*\[\s*(\d+)\s*\]\s*=\s*(.+)$", line, re.I)
         if mm:
-            for i, v in enumerate(expand(mm.group(1)), start=1):
+            start = int(mm.group(1))
+            for i, v in enumerate(expand(mm.group(2)), start=start):
                 if isinstance(v, float):
-                    fromfs.append({"FromFS": cur["FareSystem"], "ToFS": i,
+                    fromfs.append({"FromFS": i, "ToFS": cur["FareSystem"],
                                    "Fare": v})
     return fares, fromfs
 
@@ -274,9 +307,16 @@ def main():
               "has a short farefromfs vector" % (n_cells, len(defined)))
     boards = sorted({f["IBoardFare"] for f in fares})
     print("   boarding fares present: %s" % boards)
-    subm = {c["Class"]: (c["Control"], c["Value"]) for c in controls
-            if c["Control"] in ("MUSTUSEMODE", "DELMODE")}
-    print("   submode selection by path type: %s" % subm)
+    # Collect ALL slots per (class, control). A dict comprehension keyed on the
+    # class keeps only the last slot, which is exactly how `delmode=1-2` read as
+    # a single mode 2 and hid the inclusive-range bug this parser had.
+    subm = {}
+    for c in controls:
+        if c["Control"] in ("MUSTUSEMODE", "DELMODE"):
+            subm.setdefault((c["Class"], c["Control"]), []).append(int(c["Value"]))
+    print("   submode selection by path type:")
+    for (cls, ctl), vals in sorted(subm.items()):
+        print("     %-8s %-11s modes %s" % (cls, ctl, ",".join(map(str, sorted(vals)))))
 
     out_dir = os.path.join(SCENARIOS[0]["scen_dir"], "input", "transit", "pt")
     for s in SCENARIOS:
@@ -338,9 +378,16 @@ def write(d, modes, operators, curves, controls, pulses, fares, fromfs):
     ], fares, description="")
 
     write_ffb(os.path.join(d, "pt_farefromfs.bin"), [
-        Field("FromFS", "I", 1, 4, descr="Boarding from this fare system"),
-        Field("ToFS", "I", 5, 4, descr="Transferring to this fare system"),
-        Field("Fare", "R", 9, 8, 4, descr="Cube FAREFROMFS transfer fare"),
+        Field("FromFS", "I", 1, 4,
+              descr="Fare system ALIGHTED from. The slot index in FAREFROMFS."),
+        Field("ToFS", "I", 5, 4,
+              descr="Fare system BOARDED. The faresystem block the statement "
+                    "sits in. Cube reads this vector inward, so this is the "
+                    "destination of the transfer, not its origin."),
+        Field("Fare", "R", 9, 8, 4,
+              descr="Cube FAREFROMFS: the fare charged on boarding ToFS "
+                    "having come from FromFS. For a FLAT system this is the "
+                    "WHOLE fare paid at that boarding, not a surcharge."),
     ], fromfs, description="")
 
 

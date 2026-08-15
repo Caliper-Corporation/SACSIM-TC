@@ -1,0 +1,117 @@
+SACSIM23 transit skim -- is the residual ADDITIVE or PROPORTIONAL?
+2020 scenario, tier 1 rows only, NO-TRANSFER stratum unless stated.
+`ours` is ivtt + iwait + xwait; `ref` is travtime minus the two
+DaySim walk terms. deficit = ref - ours, in minutes.
+
+tier 1 rows        : 75829
+of them 0-transfer : 56642
+
+== WHAT OUR SUM IS MADE OF (0-transfer) ==
+quantity                    p10      p25   MEDIAN      p75      p90
+in-vehicle time            1.54     3.10     6.29    13.25    21.93
+initial wait               3.50     5.07     6.72    10.12    12.40
+our sum                    6.82     9.56    14.15    22.85    32.39
+REFERENCE sum             10.33    14.25    21.69    31.98    45.31
+DEFICIT (ref-ours)         0.11     0.80     3.88    10.66    19.38
+
+Initial wait is 47.5% of our no-transfer sum at the median.
+
+== THE DISCRIMINATING TEST: deficit by trip length (0-transfer) ==
+A WAIT shortfall holds `median deficit` FLAT and lets `median ratio`
+climb toward 1.0. An IN-VEHICLE shortfall holds `median ratio` flat
+and lets `median deficit` grow with the trip.
+
+ref band (min)          n    med ref  med defic  med ratio  med iwait
+0 - 10               5065       8.52       0.80      0.901       4.13
+10 - 15             11306      12.86       2.01      0.843       6.20
+15 - 20              9355      17.37       3.18      0.827       6.20
+20 - 25              8032      22.53       4.41      0.801       7.00
+25 - 30              6545      27.25       5.93      0.784       7.00
+30 - 40              7914      33.99       8.60      0.748       7.33
+40 - 50              4322      43.87      13.72      0.683       7.93
+50 - 70              3184      56.89      20.62      0.647       8.76
+70 - 100              804      78.25      31.94      0.601      11.00
+100 +                 115     112.39      61.02      0.467      11.00
+
+== THE CEILING: how far can a wait parameter reach? ==
+Every knob under review (the hyperpath combination factor, the
+initial-wait override) moves INITIAL WAIT and nothing else.
+
+0 transfers    n  56642
+    already at or above the reference        :   4348  (7.7%)
+    still short if initial wait were DOUBLED :  23194  (40.9%)
+    still short if initial wait were TRIPLED :  11817  (20.9%)
+    median ratio now                         :  0.789
+    median ratio with initial wait DOUBLED   :  1.091
+
+ALL tier 1     n  75829
+    already at or above the reference        :   9098  (12.0%)
+    still short if initial wait were DOUBLED :  28754  (37.9%)
+    still short if initial wait were TRIPLED :  14483  (19.1%)
+    median ratio now                         :  0.851
+    median ratio with initial wait DOUBLED   :  1.094
+
+== WHAT THE COMPARED SUM CANNOT SEE: WALK (0-transfer) ==
+`our walk` is access + egress walk out of our own skim. `DaySim walk`
+is the term the reference subtracted, from DaySim's own parcel data.
+The two are not the same quantity, so read the MAGNITUDES, not a ratio.
+
+quantity                    p10      p25   MEDIAN      p75      p90
+our access walk            1.73     3.32     5.84    11.36    18.09
+our egress walk            1.95     3.77     6.66    12.28    21.54
+our walk, both ends        6.42     9.57    15.19    23.62    30.91
+DaySim walk term           3.20     5.20     8.80    13.00    17.80
+
+== DEFICIT AGAINST OUR OWN WALK (0-transfer) ==
+If we are buying a short ride with a long walk, the deficit rises
+with our walk. If walk is irrelevant to it, these rows are flat.
+
+our walk (min)          n    med ref   med ours  med defic  med ratio
+0 - 5                2517      17.10      14.43       1.34      0.918
+5 - 10              12889      18.64      15.16       1.85      0.894
+10 - 15             12518      20.84      14.93       3.81      0.805
+15 - 20              9689      20.87      14.07       3.89      0.825
+20 - 30             12132      22.38      13.96       4.88      0.727
+30 - 40              5311      27.60      14.24      12.18      0.558
+40 +                 1586      44.66      18.65      22.36      0.459
+
+== IN-VEHICLE SPEED, distance over time (0-transfer) ==
+The check on whether a short in-vehicle time is a short ride or a
+fast one. A local bus averages roughly 10-15 mph door to door.
+
+quantity                    p10      p25   MEDIAN      p75      p90
+in-vehicle miles           0.39     0.81     1.68     3.75     6.65
+mph                       12.88    14.36    15.85    17.99    23.88
+
+by reference band:
+ref band (min)          n  med miles    med mph   med ivtt   med walk
+0 - 10               5065       0.48      13.96       1.91       9.54
+10 - 15             11306       1.04      14.75       4.34      16.21
+15 - 20              9355       1.32      15.70       5.17      13.35
+20 - 25              8032       2.11      15.84       8.03      14.71
+25 - 30              6545       2.89      16.22      10.98      15.65
+30 - 40              7914       4.04      16.48      14.30      16.88
+40 - 50              4322       5.29      16.38      18.50      17.81
+50 - 70              3184       6.99      16.73      24.00      21.88
+70 - 100              804      10.90      19.51      34.37      31.49
+100 +                 115      13.21      20.42      39.00      35.28
+
+== IS OUR INITIAL WAIT QUANTISED? ==
+A LOW combination factor combines almost nothing, so wait lands on
+single-route curve points. A high one spreads it between them.
+
+iwait                 n    share
+6.20               8355    14.8%
+7.00               6671    11.8%
+12.40              5986    10.6%
+11.00              1973     3.5%
+4.13               1269     2.2%
+22.00              1197     2.1%
+4.84               1156     2.0%
+7.93                844     1.5%
+4.47                689     1.2%
+5.99                675     1.2%
+3.10                583     1.0%
+3.50                556     1.0%
+the 12 commonest values cover 52.9% of no-transfer rows
+distinct values: 622

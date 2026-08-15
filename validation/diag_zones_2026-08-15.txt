@@ -1,0 +1,51 @@
+SACSIM23 transit skim residual -- is it concentrated by ZONE?
+2020, tier 1 rows. Ratio is ours / reference on ivtt + iwait + xwait.
+
+trips scored : 75829
+overall median ratio : 0.851
+
+== BETWEEN-ZONE SPREAD AGAINST WITHIN-ZONE SPREAD ==
+`between` is the p10-p90 range of the ZONE MEDIANS. `within` is the
+median zone's own p10-p90 range. If between is much the SMALLER, the
+residual does not live in particular places and a zone list is noise.
+
+end            zones       med   between    within     ratio
+origin           689     0.853     0.286     0.546      0.52
+destination      670     0.860     0.298     0.556      0.54
+
+== HOW MUCH OF THE SHORTFALL SITS IN THE WORST ZONES ==
+If a small share of origins carried most of it, fixing those places
+would fix the score. This says whether that is on offer.
+
+origin zones                     trips     share
+worst   5% (  34 zones), median 0.550      2189      3.5%
+worst  10% (  68 zones), median 0.618      5148      8.1%
+worst  25% ( 172 zones), median 0.693     17197     27.1%
+worst  50% ( 344 zones), median 0.731     30971     48.8%
+
+for comparison, the BEST 25% of origins: median 0.944
+
+== THE TWENTY WORST ORIGIN ZONES ==
+Read this ONLY if the spread block above says place matters.
+
+zone          trips    median       p90
+2038             33     0.445     0.936
+1250             35     0.454     0.934
+1101             52     0.464     0.977
+2209             53     0.506     0.846
+1981            243     0.506     0.954
+1636             33     0.524     0.970
+2040             48     0.525     0.865
+651              53     0.527     0.833
+483              53     0.530     0.960
+1935            143     0.534     0.952
+642              50     0.542     0.930
+1340             74     0.543     0.982
+1223             49     0.545     0.937
+633              82     0.554     0.987
+1564             31     0.560     0.990
+1415             60     0.561     0.931
+2045             42     0.561     1.048
+636              46     0.562     0.929
+493              46     0.563     0.968
+2028             77     0.566     1.084

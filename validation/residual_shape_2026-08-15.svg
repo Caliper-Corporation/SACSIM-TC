@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 760" width="980" height="760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="980" height="760" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="19" font-weight="600" fill="#12263a">SACSIM23 transit skim against the DaySim trip reference, 2020</text>
+  <text x="30" y="56" font-size="13" fill="#5a6b7b">Ratio is ours / reference on ivtt + iwait + xwait. No-transfer stratum, 56,642 tier-1 trips.</text>
+
+  <!-- ============ PANEL A: ratio and deficit vs trip length ============ -->
+  <text x="30" y="96" font-size="15" font-weight="600" fill="#12263a">A. The shortfall grows as a SHARE of the trip, which no wait parameter can produce</text>
+
+  <!-- plot frame: x 80..600, y 120..330 -->
+  <line x1="80" y1="330" x2="600" y2="330" stroke="#2b3a48" stroke-width="1.4"/>
+  <line x1="80" y1="120" x2="80" y2="330" stroke="#2b3a48" stroke-width="1.4"/>
+
+  <!-- y grid: ratio 0.4 .. 1.0 -> y 330 .. 120 -->
+  <g stroke="#e3e8ec" stroke-width="1">
+    <line x1="80" y1="330" x2="600" y2="330"/>
+    <line x1="80" y1="295" x2="600" y2="295"/>
+    <line x1="80" y1="260" x2="600" y2="260"/>
+    <line x1="80" y1="225" x2="600" y2="225"/>
+    <line x1="80" y1="190" x2="600" y2="190"/>
+    <line x1="80" y1="155" x2="600" y2="155"/>
+    <line x1="80" y1="120" x2="600" y2="120"/>
+  </g>
+  <g font-size="11" fill="#5a6b7b" text-anchor="end">
+    <text x="72" y="334">0.4</text>
+    <text x="72" y="299">0.5</text>
+    <text x="72" y="264">0.6</text>
+    <text x="72" y="229">0.7</text>
+    <text x="72" y="194">0.8</text>
+    <text x="72" y="159">0.9</text>
+    <text x="72" y="124">1.0</text>
+  </g>
+  <text x="26" y="230" font-size="12" fill="#5a6b7b" transform="rotate(-90 26 230)" text-anchor="middle">median ratio</text>
+
+  <!-- ratio 1.0 target line -->
+  <line x1="80" y1="120" x2="600" y2="120" stroke="#9aa7b2" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="606" y="124" font-size="11" fill="#9aa7b2">match</text>
+
+  <!-- x categories: 10 bands, step 52, centres at 106,158,...,574 -->
+  <g font-size="10.5" fill="#5a6b7b" text-anchor="middle">
+    <text x="106" y="349">0-10</text>
+    <text x="158" y="349">10-15</text>
+    <text x="210" y="349">15-20</text>
+    <text x="262" y="349">20-25</text>
+    <text x="314" y="349">25-30</text>
+    <text x="366" y="349">30-40</text>
+    <text x="418" y="349">40-50</text>
+    <text x="470" y="349">50-70</text>
+    <text x="522" y="349">70-100</text>
+    <text x="574" y="349">100+</text>
+  </g>
+  <text x="340" y="368" font-size="12" fill="#5a6b7b" text-anchor="middle">reference trip length, minutes</text>
+
+  <!-- ratio series: 0.901 .843 .827 .801 .784 .748 .683 .647 .601 .467 -->
+  <!-- y = 330 - (r-0.4)/0.6*210 -->
+  <polyline fill="none" stroke="#b8332e" stroke-width="2.6"
+    points="106,154.6 158,175.0 210,180.6 262,189.6 314,195.6 366,208.2 418,225.0 470,237.6 522,253.7 574,306.6"/>
+  <g fill="#b8332e">
+    <circle cx="106" cy="154.6" r="4"/><circle cx="158" cy="175.0" r="4"/>
+    <circle cx="210" cy="180.6" r="4"/><circle cx="262" cy="189.6" r="4"/>
+    <circle cx="314" cy="195.6" r="4"/><circle cx="366" cy="208.2" r="4"/>
+    <circle cx="418" cy="225.0" r="4"/><circle cx="470" cy="237.6" r="4"/>
+    <circle cx="522" cy="253.7" r="4"/><circle cx="574" cy="306.6" r="4"/>
+  </g>
+  <text x="112" y="146" font-size="11" fill="#b8332e" font-weight="600">0.901</text>
+  <text x="556" y="326" font-size="11" fill="#b8332e" font-weight="600">0.467</text>
+
+  <!-- what a wait shortfall would look like: flat 3.9 min deficit added back -->
+  <!-- ratio_wait(band) = 1 - 3.9/ref ; ref = 8.52 12.86 17.37 22.53 27.25 33.99 43.87 56.89 78.25 112.39 -->
+  <!-- = .542 .697 .775 .827 .857 .885 .911 .931 .950 .965 -->
+  <polyline fill="none" stroke="#2f7d8f" stroke-width="2.2" stroke-dasharray="7 4"
+    points="106,280.3 158,226.1 210,198.8 262,180.6 314,169.9 366,160.1 418,151.0 470,144.0 522,137.4 574,132.2"/>
+  <text x="112" y="296" font-size="11" fill="#2f7d8f">what a flat 3.9-minute wait shortfall would look like</text>
+
+  <!-- legend A -->
+  <g font-size="11.5">
+    <rect x="620" y="140" width="330" height="86" fill="#f7f9fa" stroke="#dde4e9"/>
+    <line x1="634" y1="162" x2="662" y2="162" stroke="#b8332e" stroke-width="2.6"/>
+    <text x="670" y="166" fill="#2b3a48">measured</text>
+    <line x1="634" y1="186" x2="662" y2="186" stroke="#2f7d8f" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <text x="670" y="190" fill="#2b3a48">a wait shortfall, for comparison</text>
+    <text x="634" y="212" fill="#5a6b7b">The two run in OPPOSITE directions.</text>
+  </g>
+
+  <!-- ============ PANEL B: the sweep ============ -->
+  <text x="30" y="426" font-size="15" font-weight="600" fill="#12263a">B. Every case that improves the ratio, and what each one costs</text>
+  <text x="30" y="446" font-size="12.5" fill="#5a6b7b">One cell, 2020 md6 onlyloc. Bars are the median ratio.</text>
+  <text x="800" y="466" font-size="11" fill="#5a6b7b">joined trips</text>
+
+  <!-- the 1.0 reference, drawn FIRST so no value label is struck through -->
+  <line x1="760" y1="466" x2="760" y2="690" stroke="#c9d2d9" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+  <!-- bar chart: x 250..760 maps ratio 0.4..1.0 -->
+  <g font-size="12">
+    <!-- helper: w = (r-0.4)/0.6*510 -->
+
+    <!-- base -->
+    <text x="242" y="486" text-anchor="end" fill="#2b3a48">base (production)</text>
+    <rect x="250" y="472" width="363.8" height="19" fill="#4a6b82"/>
+    <text x="621" y="486" fill="#2b3a48" font-weight="600">0.828</text>
+    <text x="800" y="486" fill="#5a6b7b">20,547</text>
+
+    <!-- comb 0.5 -->
+    <text x="242" y="513" text-anchor="end" fill="#2b3a48">CombinationFactor 0.5</text>
+    <rect x="250" y="499" width="434.3" height="19" fill="#6b8ea6"/>
+    <text x="692" y="513" fill="#2b3a48" font-weight="600">0.911</text>
+    <text x="800" y="513" fill="#5a6b7b">20,547</text>
+
+    <!-- comb 0.1 -->
+    <text x="242" y="540" text-anchor="end" fill="#2b3a48">CombinationFactor 0.1</text>
+    <rect x="250" y="526" width="467.5" height="19" fill="#6b8ea6"/>
+    <text x="725" y="540" fill="#2b3a48" font-weight="600">0.950</text>
+    <text x="800" y="540" fill="#5a6b7b">20,548</text>
+
+    <!-- maxwalk 20 -->
+    <text x="242" y="567" text-anchor="end" fill="#2b3a48">MaxAccessWalk 20</text>
+    <rect x="250" y="553" width="419.1" height="19" fill="#c98a3c"/>
+    <text x="677" y="567" fill="#2b3a48" font-weight="600">0.893</text>
+    <text x="800" y="567" fill="#5a6b7b">20,247</text>
+
+    <!-- maxwalk 10 -->
+    <text x="242" y="594" text-anchor="end" fill="#2b3a48">MaxAccessWalk 10</text>
+    <rect x="250" y="580" width="455.6" height="19" fill="#c98a3c"/>
+    <text x="713" y="594" fill="#2b3a48" font-weight="600">0.936</text>
+    <text x="800" y="594" fill="#b8332e" font-weight="600">14,967</text>
+
+    <!-- maxwalk 5 -->
+    <text x="242" y="621" text-anchor="end" fill="#2b3a48">MaxAccessWalk 5</text>
+    <rect x="250" y="607" width="495.6" height="19" fill="#c98a3c"/>
+    <text x="753" y="621" fill="#2b3a48" font-weight="600">0.983</text>
+    <text x="800" y="621" fill="#b8332e" font-weight="600">9,521</text>
+
+    <!-- no modeweights -->
+    <text x="242" y="648" text-anchor="end" fill="#2b3a48">ModeWeights dropped</text>
+    <rect x="250" y="634" width="112.2" height="19" fill="#8e8e8e"/>
+    <text x="370" y="648" fill="#2b3a48" font-weight="600">0.532</text>
+    <text x="800" y="648" fill="#5a6b7b">20,547</text>
+
+    <!-- wtf -->
+    <text x="242" y="675" text-anchor="end" fill="#2b3a48">WalkTimeFactor 2.0 or 3.0</text>
+    <rect x="250" y="661" width="363.8" height="19" fill="#8e8e8e"/>
+    <text x="621" y="675" fill="#2b3a48" font-weight="600">0.828</text>
+    <text x="800" y="675" fill="#5a6b7b">inert</text>
+  </g>
+
+  <!-- axis for panel B -->
+  <line x1="250" y1="690" x2="760" y2="690" stroke="#2b3a48" stroke-width="1.2"/>
+  <g font-size="11" fill="#5a6b7b" text-anchor="middle">
+    <text x="250" y="706">0.4</text>
+    <text x="335" y="706">0.5</text>
+    <text x="420" y="706">0.6</text>
+    <text x="505" y="706">0.7</text>
+    <text x="590" y="706">0.8</text>
+    <text x="675" y="706">0.9</text>
+    <text x="760" y="706">1.0</text>
+  </g>
+
+  <text x="30" y="736" font-size="12" fill="#5a6b7b">The access-cap cases buy their gain with coverage: at a 10-minute cap, 27% of the reference trips can no longer be served at all.</text>
+  <text x="30" y="752" font-size="12" fill="#5a6b7b">Cube codes 40 minutes, so the cap stays at 40. The combination factor stays at 1.0: it closes the median by inflating wait, on a residual that is not wait-shaped.</text>
+</svg>

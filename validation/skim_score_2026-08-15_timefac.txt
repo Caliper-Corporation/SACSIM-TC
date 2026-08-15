@@ -1,0 +1,54 @@
+SACSIM23 transit skim vs the DaySim trip reference
+2020 scenario, ivtt + iwait + xwait against travtime minus the
+two DaySim walk terms. Ratio is OURS / REFERENCE.
+
+rows joined and scored (tier 1, exact walk term) : 75829
+rows we could not serve at all (IVT = 0)         : 669
+rows whose reference residual was <= 0           : 0
+rows with no matching pair extracted             : 0
+
+TIER 2, interval rows: inside the interval 4033 of 14555 (27.7%)
+
+== BY TRANSFER COUNT (ours). Read this block FIRST. ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+0 transfers                    56642    0.383   0.548   0.789   0.950   0.994
+1 transfers                    16112    0.718   0.815   0.911   0.984   1.084
+2 transfers                     2756    0.770   0.876   0.982   1.082   1.190
+3+ transfers                     319    0.792   0.886   0.990   1.043   1.119
+ALL                            75829    0.432   0.618   0.851   0.963   1.002
+
+== BY PATH TYPE ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+mustcom                         3385    0.548   0.739   0.923   1.056   1.167
+mustlrt                        19521    0.512   0.785   0.937   1.000   1.062
+onlyloc                        52923    0.408   0.573   0.799   0.937   0.988
+
+== BY PERIOD ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+am4                            19500    0.456   0.635   0.827   0.960   1.022
+ev2                             5572    0.393   0.573   0.831   0.969   1.018
+md6                            28173    0.437   0.618   0.875   0.967   1.000
+ni9                             3343    0.327   0.491   0.769   0.958   1.009
+pm3                            19241    0.436   0.628   0.854   0.951   1.001
+
+== BY PATH TYPE x TRANSFER COUNT ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+mustcom / 0 xfer                2384    0.477   0.668   0.877   1.021   1.134
+mustcom / 1 xfer                 683    0.763   0.884   0.997   1.098   1.200
+mustcom / 2 xfer                 264    0.822   0.906   1.040   1.140   1.256
+mustcom / 3 xfer                  54    0.857   0.890   0.936   1.084   1.622
+mustlrt / 0 xfer               10015    0.386   0.611   0.908   0.965   1.000
+mustlrt / 1 xfer                7386    0.746   0.872   0.962   1.019   1.129
+mustlrt / 2 xfer                1925    0.809   0.906   0.996   1.093   1.198
+mustlrt / 3 xfer                 195    0.846   0.934   1.014   1.044   1.110
+onlyloc / 0 xfer               44243    0.377   0.533   0.749   0.938   0.987
+onlyloc / 1 xfer                8043    0.692   0.785   0.863   0.934   0.999
+onlyloc / 2 xfer                 567    0.712   0.793   0.891   1.000   1.089
+onlyloc / 3 xfer                  70    0.760   0.792   0.862   0.984   1.058
+
+== FARE, ours vs travcost (undiscounted tier) ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+mustcom                         2597    0.949   1.000   1.213   2.000   2.153
+mustlrt                        15590    1.000   1.038   2.000   2.000   2.161
+onlyloc                        40374    1.000   1.816   2.000   2.019   2.286
+(fare rows with a zero reference cost, excluded: 17268)

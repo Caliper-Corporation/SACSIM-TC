@@ -333,32 +333,244 @@ in the chain changes. Until then transit times are uncongested and every
 transit skim built on them is optimistic.
 
 **2. The networks are built but NOT configured, and are transit-only.**
-`Network.CreatePublic` and `Network.SetPublicPathFinder` are one
-operation split by history. A built network that has not had the
-pathfinder run over it sits on platform defaults, and for travel-demand
-work all of them are wrong: walk-only trips permitted, **zero centroids
-designated** so the path builder routes straight through zones, max cost
-999, max transfers 5. Nothing errors, and a skim over such a network
-returns numbers.
+**CLOSED IN CODE 2026-08-14, NOT YET RUN.** `tnw4_pathfinder.rsc` now
+carries the full `Network.SetPublicPathFinder` configuration, walk links
+are on with Cube's own `EXCLUDELINK` rule transcribed into `WalkOK`, and
+the walk speed is Cube's coded 4 mph rather than the 3 mph placeholder.
+Drive links stay off, which is faithful and not unfinished: `PTsystem.txt`
+declares mode 15 (PNRS) and no `GENERATE` block in the delivered script
+emits legs for it, so Cube builds no drive access either. See I-03.
 
-`IncludeWalkLinks` and `IncludeDriveLinks` are both off for the same
-reason. Cube generates its nontransit legs with `GENERATE` statements
-governed by `PTsystem.txt` and the `PTfactor` variants, and the fares and
-weights the pathfinder needs live in `PTfare.txt`. **None of those is
-converted yet** (R2.2's remainder), so any walk or drive filter or
-pathfinder setting written today would be invented policy rather than a
-conversion.
+Until `tnw2` / `tnw3` / `tnw4` have actually been RUN against a live
+TransCAD, the `.tnw` files on disk are still the old unconfigured,
+transit-only ones. Treat them as a structural result only. The order is a
+hard dependency, and `CreatePublic` silently reverts the pathfinder
+settings, so every rebuild must be followed by `tnw4`.
 
-**Treat the current `.tnw` files as a structural result only.** They
-prove the route systems compile into networks with the right routes per
-period; they are not a usable supply model and must not be skimmed for
-anything anyone will read. The walk speed of 3 mph on `WalkTime` is a
-placeholder for the same reason.
+### S-09 -- Cube's LINE `TIMEFAC` is not applied to in-vehicle time
 
-**The fix**: convert the PT support files, then add the nontransit legs
-and run `Network.SetPublicPathFinder`. Re-apply the pathfinder after
-EVERY rebuild -- the settings live in the network file and
-`CreatePublic` silently reverts them.
+**Status**: FIXED 2026-08-15, ratio 0.644 -> 0.851 | **Module**: transit skim
+
+**The fix, as built.** `TIMEFAC` is per LINE and a link time is per LINK, so
+the MODE dimension carries it: the mode key is the triple (Cube mode, fare
+system, TIMEFAC), and the TIMEFAC component is the WHOLE PER-PERIOD VECTOR
+rather than one period's value. That second point is not a refinement -- 16
+routes in 2035 and 18 in 2050 carry `[2.01, 2.01, 2.01, 2.01, 1.62]`, and an
+earlier attempt keyed on period 1 with an ASSERTION of period-invariance, which
+fired on 2035 and is the only reason this is right. Modes go 20/25/26 to
+35/46/49, at most 53 ids with the non-transit rows.
+
+`tnw1d` emits `timefac_fields.bin` and per-period `IMP_FLD1..5`; `tnw2` builds
+one `TT_<n>` link field per distinct factor as `TransitTime x n/100`; `tnw3`
+registers them; `tnw4` binds `ModeTable({TimeByMode: "IMP_FLD" + period})`;
+`tnw5` requests per-mode cores qualified by each mode's own field, since
+`"<mode>.TransitTime"` would return the UNFACTORED time and reintroduce this
+defect where it would look correct.
+
+**Result**, over 75,829 trip rows: median ratio 0.644 -> **0.851**, with the
+transferring strata now essentially exact (1 transfer 0.911, 2 transfers 0.982,
+3+ 0.990). Unserved reference pairs 1,076 -> 669.
+
+**The residual is initial wait, and it is a different open item.** The
+0-transfer stratum sits at 0.789 while the transferring ones are near 1.0, and
+a no-transfer trip's compared sum is `ivtt + iwait` with no `xwait` -- so
+initial wait is a far larger share of it. The mechanism is known: the hyperpath
+combination factor is 1.0 and `InitialWaitOverride` does not pin the reported
+value, so the two must be swept together against the reference. See `TODO.md`.
+
+---
+
+**Original entry, for the reasoning that found it:**
+
+Found 2026-08-14 by the first external check: scoring the skims against the
+DaySim trip reference. Our `ivtt + iwait + xwait` is a **median 0.644** of
+Cube's over 75,425 trip rows.
+
+**The period breakdown is what identifies it.** Medians run 0.635 / 0.658 /
+0.636 / 0.645 / 0.637 across am4 / md6 / pm3 / ev2 / ni9 -- flat to within
+0.02. The free-flow link times of S-04 would show as a peak-period gap and
+almost nothing at night, so S-04 is not the cause.
+
+Bentley defines `TIMEFAC` as the "time factor applied to the travel time of
+all links the line traverses", i.e. it scales the RUN TIME, so Cube's
+`timea()` includes it. SACSIM codes it on nearly every route -- period 1:
+1.00 x 11, 1.18 x 16, 1.62 x 41, **2.01 x 194**, 2.20 x 6, weighted mean
+**1.86**. `1 / 1.86 = 0.54`, and the measured 0.644 sits between that and 1.0
+because the wait terms in the sum are unfactored on both sides.
+
+The value was extracted, attached to the route layer and registered on the
+network from the beginning. Nothing ever read it.
+
+**`RouteWeights({Time:})` is NOT the fix**, measured rather than assumed:
+binding it moved 2020 am4 onlyloc's in-vehicle total from 72,722,860 to
+67,210,190, DOWN and in the wrong direction. It is a perception weight that
+re-chooses paths and never scales the reported core -- the same actual-versus
+perceived split as `RUNFACTOR` against `TIMEFAC` on the Cube side.
+
+**The fix.** `TIMEFAC` is per ROUTE and a link time is per LINK, so the mode
+dimension is the only place the distinction can live. It does not fit the
+current keying -- TIMEFAC varies within a mode on 10 of the 20 -- but two
+measured facts make the split work:
+
+- TIMEFAC never varies by period for a route (0 of 356), so the split is
+  period-invariant and one mode table still serves all five networks
+- splitting on the TRIPLE (Cube mode, fare system, TIMEFAC) gives 35 transit
+  modes against 20 today, 39 ids with the non-transit rows, which stays inside
+  the keep-ids-small rule
+
+Then five link fields, each `TransitTime` scaled by one distinct TIMEFAC
+value, `IMP_FLD` naming the right one per mode, and
+`ModeTable({TimeByMode: "IMP_FLD"})` finally reading the column that was built
+for this and has so far been documentation.
+
+**Until it is fixed, every transit skim understates in-vehicle time by roughly
+a factor of 1.86 on the routes that carry a 2.01**, and any mode choice
+calibrated on these skims would absorb the error into its constants.
+
+### S-05 -- The walk-link exclusion cannot be directional
+
+**Status**: DECIDED | **Module**: transit network
+
+Cube's two `GENERATE` blocks in step 12 both exclude the same links:
+
+```
+EXCLUDELINK = ((li.capclass-(10.0*int(li.capclass*0.1))) = 1,6,8,9)
+```
+
+which is `capclass mod 10` in {1,6,8,9}. Our link table splits `CAPCLASS`
+into `AB CAPCLASS` and `BA CAPCLASS`, because that is how `ImportTPPlus`
+reads the Cube network, and TransCAD's `WalkLinkFilter` is a link-level
+selection set that cannot express a per-direction exclusion.
+
+**Substitution**: take `AB CAPCLASS` where it is coded and fall back to
+`BA CAPCLASS`. Measured on 2020, 22,650 links:
+
+| | links |
+|---|---|
+| the two directions agree | 18,130 |
+| one direction only is coded, so the fallback resolves it exactly | 4,412 |
+| both coded and DIFFERENT, same exclusion verdict either way | 12 |
+| both coded and different, **verdict differs** | **96** |
+
+So the substitution is exact on 22,554 links and picks the AB value on 96,
+which is 0.4%. The count is printed by `tnw2_prepare.rsc` on every run, so
+a scenario where it grows is visible as a number rather than as a skim
+difference.
+
+A link with no `capclass` at all stays IN the walk network, which is
+Cube's own answer rather than a choice: a blank numeric is zero and zero
+mod 10 is not in the excluded set. In 2020 that is the 513 added transit
+links, 162 miles of guideway and station connectors that Cube likewise
+lets a pedestrian walk along.
+
+### S-06 -- A TransCAD mode is a (Cube mode, fare system) pair
+
+**Status**: DECIDED | **Module**: transit network
+
+Cube declares three transit modes -- Guideway, Commuter, Local -- and
+prices transfers with `FAREFROMFS`, a 20x20 matrix over FARE SYSTEMS.
+TransCAD's only per-transfer fare mechanism is the mode-transfer table,
+which is keyed by MODE. Three modes cannot carry twenty fare systems, so
+the fare split has to happen in the mode dimension.
+
+Splitting on fare system alone does not work either, and the delivery says
+so outright: fare system 1 (RT light rail) carries Cube mode 1 routes AND
+Cube mode 3 routes in both horizon years, and fare system 2 (RT bus)
+carries Cube modes 2 and 3 in all three. A `MODEUSED_LRT` column keyed on
+fare system could not then say "Guideway only", which is that column's
+whole job.
+
+**Substitution**: one TransCAD mode per distinct (Cube mode, fare system)
+pair present in the scenario's own deck -- 20 in 2020, 25 in 2035, 26 in
+2050, plus the four non-transit rows. `CUBE_MODE` and `FARESYS` are both
+columns in the mode table, so every row still traces back to a line in the
+deck with no reinterpretation, and both dimensions survive.
+
+Ids are assigned per scenario and therefore differ between them.
+**`Mode_Name` is the stable key**, derived from the pair as
+`<G|C|L>_<fare system name>`, so per-mode skim cores line up across
+scenarios even where the numbering does not.
+
+**What this still does not reproduce**: TransCAD charges a mode-transfer
+fare at MODE CHANGES only. A route-to-route transfer within one
+(Cube mode, fare system) pair -- RT bus to RT bus, which Cube charges at
+0.25 -- is the same TransCAD mode at both ends. The diagonal rows are
+written anyway, because Caliper's own shipped
+`Tutorial\ModeTransferTable.bin` carries a `1 -> 1` row with a penalty on
+it, so whether they fire is a measurable question rather than a settled
+one. The uniform-fare test answers it. Update this entry with the result.
+
+### S-07 -- The transfer-fare enabler costs one cent on a zero fare
+
+**Status**: DECIDED | **Module**: transit network
+
+TransCAD's transfer-fare stage runs only when all three of these hold: a
+mode-table transfer-fare column that is nonzero SOMEWHERE, a `FareMethod`
+on `ModeTransfers`, and a pair-fare column with no negative anywhere. A
+column of zeros is read as the option being absent, and a single negative
+silently disables the whole stage. There is no way to say "enabled,
+charging nothing".
+
+The charge is `MODEXFARE[to] + pair_fare[from][to]`, so `MODEXFARE` is set
+to 0.01 on every transit row and `tnw1e_mode_transfer.py` subtracts it back
+out of every pair cell, clamped at zero.
+
+**Substitution**: where Cube codes a transfer fare of exactly 0.00, the
+conversion charges 0.01, because the pair cell cannot go negative without
+disabling the stage. 18 of 400 cells in 2020, 20 of 625 in 2035, 21 of 676
+in 2050. Not worth fighting; recorded so it is never mistaken for a
+rounding error.
+
+### S-08 -- Cube's enumeration wait clamps are deliberately not bound
+
+**Status**: DECIDED | **Module**: transit network
+
+`PTfactor.txt` codes `REWAITMIN = 5` and `REWAITMAX = 30`, and the obvious
+mapping is `TimeGlobals({MinInitialWait, MaxInitialWait, MinTransferWait,
+MaxTransferWait})`. That mapping is wrong twice over and is not made.
+
+Cube applies these during route ENUMERATION, and enumeration does not use
+the wait curves at all -- it uses `(60/frequency)/2`. Route EVALUATION,
+which is what produces the skim, reads the curves unclamped. TransCAD's
+`Min`/`Max` wait globals clamp the evaluated wait that lands in the skim.
+
+Binding 5 and 30 there would clip `IWAITCURVE 1` at both ends (it runs 2.33
+minutes at a 5-minute headway to 45 minutes at 240) and would override the
+`InterArrival: 0.5` that reproduces `XWAITCURVE 2` exactly. In other words
+it would corrupt the two wait mechanisms this conversion went to some
+trouble to get right, in order to transcribe a numeral.
+
+**CORRECTED 2026-08-14, after reading the configuration back off a built
+network. NOT BINDING AN OPTION IS NOT THE SAME AS THE BEHAVIOUR BEING
+ABSENT.** This entry originally concluded that the cost of leaving the
+clamps out was a less bounded search. That was wrong. The platform has its
+own defaults, and the first `tnw4` run baked them:
+
+```
+MINIW = 2    MAXIW = 60      initial wait clamped to [2, 60]
+MINXW = 2    MAXXW = 60      transfer wait clamped to [2, 60]
+```
+
+So the "unclamped" behaviour was never in place. Curve 1 was floored at 2
+minutes below roughly a four-minute headway, and transfer wait was capped
+at 60 above a two-hour one. Getting Cube's actual behaviour required
+SAYING SO: `MinInitialWait: 0, MaxInitialWait: 999, MinTransferWait: 0,
+MaxTransferWait: 999`, now explicit in `tnw4_pathfinder.rsc` and verified
+on the rebuilt networks.
+
+**The general lesson is worth more than the entry.** A decision to "leave
+an option at its default" is only meaningful once the default is READ. Four
+other platform defaults with no SACSIM counterpart were found in the same
+pass and are now zeroed explicitly: a 3-minute global transfer penalty
+(`XPENT`, against an uncoded `XFERPEN`), a 5-minute layover, 0.25-minute
+dwell on and off, and a 0.40 global transfer fare. A 240-minute cap on
+total modal impedance (`MAXTT`) was widened to 9,999, since Cube's
+equivalent `RECOSTMAX` is uncoded and defaults to effectively nothing.
+
+**What is still given up**: a less bounded path search than Cube's, since
+Cube does clamp during enumeration and we clamp nowhere. That is a SPEED
+risk, not a correctness one. If a skim will not finish, these are the first
+numbers to try, with the cost to the wait cores measured and recorded here.
 
 ### S-02 -- 73 transit nodes are given synthesized coordinates
 
@@ -408,6 +620,77 @@ not attempt to repair it: if a later network adds node 6325, the source
 model would start applying the override there, and so should the
 conversion.
 
+**Extended 2026-08-13, and the count is larger than "1 of 110".** The
+original check asked whether the node exists in the NETWORK. The question
+that decides whether the override ever fires is whether any route STOPS
+there, and that is a stricter test:
+
+| scenario | pulse nodes coded | with a route stopping there | dead |
+|---|---|---|---|
+| 2020 | 110 | 91 | **19** |
+| 2035 | 110 | 105 | 5 |
+| 2050 | 110 | 105 | 5 |
+
+2020's 19 dead overrides are mostly a service-coverage artifact rather
+than a coding error: the pulse node list is shared across scenarios (the
+PT support files are byte-identical, S-01), and 2020 runs fewer routes,
+so stations that later scenarios serve are simply not served yet. Node
+6325 is dead in all three and remains the one genuine orphan.
+
+Same disposition: carry every coded override through to the transfer wait
+table and let the ones with no route generate no rows. Do not prune the
+source list, and log the resolved count per scenario per run so a future
+network change is visible as a change in coverage.
+
+### S-10 -- The access catchment is wider than Cube's, and the score cannot see it
+
+Cube caps a generated access leg at forty minutes of walking
+(`COST=li.distance*15` is four miles an hour, `MAXCOST[1]=10*40`), and we
+set `TimeGlobals({MaxAccessWalk: 40, MaxEgressWalk: 40})` to match. The
+cap therefore converts exactly. What does NOT convert is the second half
+of Cube's rule: `MAXNTLEGS=10*5` generates only the five NEAREST access
+legs to each of ten target modes, so in any area with more than a handful
+of stops within walking distance, Cube's effective catchment is a small
+fraction of forty minutes. TransCAD has no per-stop access-leg count, so
+the forty-minute cap is the only thing bounding the catchment, and it
+binds far less often.
+
+**Why it matters more than it looks.** The transit level-of-service
+comparison is against `ivtt + iwait + xwait`, and that sum contains NO
+walk term -- the DaySim reference substitutes its own walk for Cube's, so
+walking is invisible on both sides. A path that walks a long way to a
+faster ride is therefore scored as a SHORT trip rather than as a long one,
+and the wider catchment shows up not as excess walk but as a shortfall in
+in-vehicle time.
+
+Measured 2026-08-15 on 2020 md6 `onlyloc`, the largest reference cell
+(13,254 O-D pairs, 20,547 joined trips), varying `MaxAccessWalk` and
+`MaxEgressWalk` alone:
+
+| cap | joined | median ratio | med in-vehicle | med walk | p90 walk |
+|---|---|---|---|---|---|
+| 40 (Cube's coded value) | 20,547 | 0.828 | 7.22 | 14.20 | 28.13 |
+| 20 | 20,247 | 0.893 | 8.40 | 13.46 | 23.38 |
+| 10 | 14,967 | 0.936 | 9.70 | 9.25 | 13.70 |
+| 5 | 9,521 | 0.983 | 11.16 | 6.35 | 8.35 |
+
+Tightening the cap does exactly what the mechanism predicts: it forces
+paths off the long walk and onto the ride, and in-vehicle time rises by
+more than half between 40 and 5. **It is not a fix.** The gain is bought
+with coverage -- at a ten-minute cap more than a quarter of the reference
+trips can no longer be served at all, and those are trips DaySim really
+made. A ratio that improves while the denominator shrinks is selection,
+not accuracy.
+
+**Disposition: keep 40, which is what Cube codes, and register the gap.**
+Tightening below the source's own coded value would be inventing a
+parameter to fit a reference, which is the failure this project is built
+to avoid. The number to watch is in-vehicle time, not the cap.
+
+This is the fourth of the five structural gaps under D4 and the first one
+shown to carry a measurable cost. See also I-10, which rules out the walk
+WEIGHT as an explanation, and ROADMAP 4.8.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -438,6 +721,21 @@ The `GENERATE` statements stamp only modes 12 and 13.
 
 Declaring them in the converted mode table is harmless and keeps the
 correspondence with the source. Do not build legs for them.
+
+**Two consequences settled 2026-08-14.** Mode 15 carrying no legs is why
+`tnw3_build.rsc` leaves `IncludeDriveLinks` off: there is no park-and-ride
+access in the source to reproduce, so turning it on would ADD supply
+rather than convert it.
+
+And mode 12 (`XFER`) joins 14 and 15 as inert, for a different reason.
+Cube's two `GENERATE` blocks stamp mode 13 on access legs and mode 12 on
+transfer legs, but they admit exactly the same links, and TransCAD's walk
+network takes its mode from a LINK field -- one value per link, with no
+way to vary it by the role the leg is playing. Both modes carry the same
+`RUNFACTOR` of 2.0 and their only real difference is the cost cap, which
+lives in `TimeGlobals` as `MaxAccessWalk` versus `MaxTransferWalk` and is
+reproduced exactly. So `TN_LINKMODE` is a constant naming the `WACC` row,
+and the `XFER` row is present, correct, and reached by nothing.
 
 ### I-05 -- Enumerated route sets are written and never read
 
@@ -476,3 +774,88 @@ The other 235 records are unaffected.
 for Cube Cluster synchronization and has no modelling content.
 
 Converts to nothing. The converted loop runs five periods.
+
+### I-08 -- Five agency customization DLLs ship and none is selected
+
+`daysim\software\` carries `PSRC.dll`, `BKR.dll`, `DVRPC.dll`,
+`Fresno.dll`, `SFCTA.dll`, `JAX.dll`, `Nashville.dll` and
+`Copenhagen.dll` with their `.config` and `.pdb` companions.
+`config.sacsim.trips.properties` and `config.sacsim.wkscloc.properties`
+set no `CustomizationDll` key, so DaySim runs its DEFAULT
+`PathTypeModel` and every one of these is inert.
+
+Worth stating rather than deleting, for two reasons. Their presence
+invites the assumption that a region-specific path model is in play,
+which changes how `travtime` must be read. And the default
+`PathTypeModel` already carries SACOG-specific handling -- the comment
+`// for sacog, use pathtype-specific time skims and weights` sits above
+the `lrttime` / `comtime` block -- so SACOG's requirements were
+upstreamed into the default rather than isolated into a DLL.
+
+Status: INERT. Verified 2026-08-13 by grep of both properties files and
+by reading `DaySim/PathTypeModels/PathTypeModel.cs`.
+
+### I-09 -- DaySim and Cube walk at different speeds, and never compare
+
+Cube's PT `GENERATE` blocks cost walk legs at `COST = li.distance*15`,
+which is 4 mph. DaySim's `GetTransitWalkTime` uses
+`PathImpedance_WalkMinutesPerMile = 20.0`, which is 3 mph.
+
+This is not a defect and not a conversion substitution, because the two
+numbers never meet. Cube's speed builds the walk legs inside the PT
+network and feeds the `walk` skim core. DaySim's speed converts a
+PARCEL-to-stop distance into an access time, and DaySim never reads
+Cube's `walk` core at all -- `sacsim_roster_mat.csv` declares no walk
+variable for transit.
+
+Recorded because the discrepancy looks alarming when first noticed, and
+because it constrains the level-of-service reference: the walk component
+of a DaySim `travtime` is not comparable to our skim's walk core, and
+must be reconstructed and subtracted before the remainder is compared.
+See ROADMAP 4.8.1.
+
+### I-10 -- `GlobalWeights({WalkTimeFactor:})` does not bind on this model
+
+`tnw4_pathfinder.rsc` sets `GlobalWeights({WalkTimeFactor: 1.0})`, with a
+comment saying it removes a platform default of 3 that has no Cube
+counterpart, and warning that the default might COMPOUND with the walk
+weight the mode table carries. Reading the built network back confirmed
+the value was stored (`WKLTW = 1`), which is what made the concern look
+live.
+
+**It is stored and it does nothing.** Measured 2026-08-15 on 2020 md6
+`onlyloc`: skims at `WalkTimeFactor` 1.0, 2.0 and 3.0 are identical --
+identical median ratio to three decimals, identical median walk, identical
+median in-vehicle time, and matrix sizes within six bytes of each other on
+145 MB files. Tripling a weight that binds cannot leave a path set
+unchanged.
+
+The companion measurement says where the walk weighting really comes from.
+Dropping `ModeWeights({Time: "RUNFACTOR"})` in the same sweep moved
+median walk from 14.20 to 20.30 minutes, median in-vehicle time from 7.22
+to 3.86, and the median ratio from 0.828 to 0.532. So the MODE-table
+weight binds, does substantial work, and is the whole of the walk
+perception weighting. Since `RUNFACTOR` is 1.0 on every transit row and
+2.0 only on the walk rows, that probe can change nothing except walk,
+which is what makes it decisive.
+
+Two consequences:
+
+- **The effective walk weight is 2.0, and it is CORRECT.** Cube codes
+  `runfactor[12]=4*2.0` on modes 12-15, the non-transit leg modes. The
+  conversion carries it, once, through the mode table. The doubling
+  concern is closed: nothing compounds, because only one of the two ever
+  applied.
+- **The platform default of 3 was never applied either.** The setting
+  that was believed to cancel it does not reach the walk links, so
+  removing the line would change nothing. It stays, because a stated
+  intention is worth more than a line whose absence happens to be
+  harmless, but the comment claiming it cancels a default is now wrong and
+  has been corrected.
+
+Recorded as inert rather than as a defect: the option exists, is accepted,
+and is reported back by the network -- it simply has no effect on a
+pathfinder skim in build 10.0.40755. Do not spend the walk-weight question
+again. If a future build makes it bind, the mode weight would then double
+and the tell is a walk core roughly twice what the walk distance implies
+at four miles an hour.
