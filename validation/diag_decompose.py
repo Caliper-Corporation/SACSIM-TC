@@ -289,6 +289,44 @@ def main():
                statistics.median([t[7] + t[8] for t in b])))
     add("")
 
+    # ---- the alternatives test ---------------------------------------------
+    # Cube's TIMEA / IWAITA / XWAITA are AVERAGE SKIMS: "because multiple routes
+    # might connect zone pairs, average skims weighting each route according to
+    # its probability of use" (Bentley PT theory). So Cube reports a
+    # probability-weighted mean over every route inside its spread band, which
+    # is at or above the best route, while a pathfinder skim reports the
+    # hyperpath. The more alternatives a pair has, the further Cube's mean sits
+    # above the minimum.
+    #
+    # That predicts something the length gradient alone does not: AT THE SAME
+    # TRIP LENGTH, the path type with the most alternatives should be the worst.
+    # `onlyloc` admits every local route; `mustlrt` and `mustcom` restrict to a
+    # handful of rail and commuter services. Length is controlled for by
+    # comparing within a band, which matters because the restricted path types
+    # carry the LONGER trips and length pushes the other way.
+    add("== THE ALTERNATIVES TEST: path type within a length band ==")
+    add("Cube's skims are probability-weighted averages over every route in")
+    add("its spread band; ours is a hyperpath. The more alternatives a pair")
+    add("has, the higher Cube's average sits above the best route.")
+    add("`onlyloc` admits every local route. `mustlrt` and `mustcom` admit a")
+    add("handful. If that is the mechanism, onlyloc is WORSE at equal length.")
+    add("")
+    add("%-16s %10s %10s %10s"
+        % ("ref band (min)", "onlyloc", "mustlrt", "mustcom"))
+    for i in range(len(edges) - 1):
+        lo, hi = edges[i], edges[i + 1]
+        cells = []
+        for c in ("onlyloc", "mustlrt", "mustcom"):
+            b = [t for t in zero if lo <= t[6] < hi and t[0] == c]
+            cells.append("%.3f (%d)" % (statistics.median(
+                [(t[3] + t[4] + t[5]) / t[6] for t in b]), len(b))
+                if len(b) >= 30 else "--")
+        if all(x == "--" for x in cells):
+            continue
+        label = "%d - %d" % (lo, hi) if hi < 10 ** 9 else "%d +" % lo
+        add("%-16s %10s %10s %10s" % (label, cells[0], cells[1], cells[2]))
+    add("")
+
     # ---- is initial wait quantised? ----------------------------------------
     # A combination factor near zero shows up as wait values sitting exactly on
     # single-route curve points rather than spread between them.

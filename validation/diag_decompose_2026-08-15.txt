@@ -96,6 +96,25 @@ ref band (min)          n  med miles    med mph   med ivtt   med walk
 70 - 100              804      10.90      19.51      34.37      31.49
 100 +                 115      13.21      20.42      39.00      35.28
 
+== THE ALTERNATIVES TEST: path type within a length band ==
+Cube's skims are probability-weighted averages over every route in
+its spread band; ours is a hyperpath. The more alternatives a pair
+has, the higher Cube's average sits above the best route.
+`onlyloc` admits every local route. `mustlrt` and `mustcom` admit a
+handful. If that is the mechanism, onlyloc is WORSE at equal length.
+
+ref band (min)      onlyloc    mustlrt    mustcom
+0 - 10           0.876 (3579) 0.915 (1263) 0.788 (223)
+10 - 15          0.775 (9159) 0.930 (1774) 0.868 (373)
+15 - 20          0.786 (7712) 0.950 (1447) 0.756 (196)
+20 - 25          0.738 (6400) 0.962 (1453) 0.790 (179)
+25 - 30          0.762 (5275) 0.868 (1089) 0.794 (181)
+30 - 40          0.745 (6052) 0.712 (1576) 0.966 (286)
+40 - 50          0.661 (3332) 0.652 (689) 0.969 (301)
+50 - 70          0.629 (2240) 0.486 (545) 0.932 (399)
+70 - 100         0.516 (433) 0.497 (163) 0.862 (208)
+100 +            0.251 (61)         -- 0.722 (38)
+
 == IS OUR INITIAL WAIT QUANTISED? ==
 A LOW combination factor combines almost nothing, so wait lands on
 single-route curve points. A high one spreads it between them.

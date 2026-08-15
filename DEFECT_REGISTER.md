@@ -691,6 +691,87 @@ This is the fourth of the five structural gaps under D4 and the first one
 shown to carry a measurable cost. See also I-10, which rules out the walk
 WEIGHT as an explanation, and ROADMAP 4.8.
 
+### S-11 -- Cube's skims are route-set AVERAGES; a pathfinder skim is not
+
+This is the largest single structural difference in the transit conversion,
+and it is not a parameter.
+
+**Cube.** `TIMEA`, `IWAITA` and `XWAITA` are AVERAGE SKIMS. Bentley's PT
+theory states the rule outright: "Because multiple routes might connect zone
+pairs, average skims weighting each route according to its probability of
+use." The route set being averaged is everything the enumeration admitted
+inside the spread band, `max(SPREADFACT x GCost, GCost + SPREADCONST)`, which
+SACSIM codes as `max(1.10 x GCost, GCost + 10)` with `BESTPATHONLY` left at
+its default of false. Cube's own alternative, `BESTTRIPSKIMS`, computes "the
+actual time for the best route" and SACSIM does not use it.
+
+Bentley's own traced example makes the size of the effect concrete. Two
+routes from 1129 to 757, in-vehicle 45.85 and 37.70 minutes at probabilities
+0.5248 and 0.4752, give a reported skim of 41.98 against a best route of
+37.70 -- 11.3% above the minimum, on two routes.
+
+**TransCAD.** `Network.PublicTransportSkims` offers exactly two methods, `PF`
+and `SP`, and we use `PF`. A pathfinder skim reports the HYPERPATH: at each
+stop the traveller boards whichever attractive line comes first, so it does
+average, but over the attractive line set at a node rather than over a set of
+complete enumerated routes inside a cost band. `Combination({CombinationFactor:})`
+widens that attractive set and is already at its maximum of 1.0; measured, in
+-vehicle time moves only from 6.85 to 7.22 minutes across factors 0.1, 0.5 and
+1.0, so the control exists and cannot reach far enough. There is no option to
+average over a route set.
+
+**Why it shows up as a walk problem and an in-vehicle problem at once.**
+Generalized cost weights walk at Cube's `RUNFACTOR` of 2.0, so inside a
+ten-percent band a route that walks thirty-five minutes and rides ten can be
+just as attractive as one that walks nine and rides thirty-five. Cube
+averages the two and reports an in-vehicle time between them. We report one
+strategy's, and it is the short-ride end. That is the same observation as
+S-10 seen from the other side: our walk is high and our in-vehicle time is
+low because those are the two halves of one substitution, and the compared
+sum can see only the second.
+
+**The evidence that it is this and not the supply.** Stratified by path type
+WITHIN a trip-length band, so length is controlled for:
+
+| reference band | onlyloc | mustlrt | mustcom |
+|---|---|---|---|
+| 15 - 20 | 0.786 | 0.950 | 0.756 |
+| 30 - 40 | 0.745 | 0.712 | 0.966 |
+| 40 - 50 | 0.661 | 0.652 | 0.969 |
+| 50 - 70 | 0.629 | 0.486 | 0.932 |
+| 70 - 100 | 0.516 | 0.497 | 0.862 |
+| 100 + | 0.251 | -- | 0.722 |
+
+`mustcom` restricts to a sparse commuter deck that is close to
+point-to-point, so an O-D pair has few substitutable routes and little to
+average. It holds between 0.86 and 0.97 on every long band. `onlyloc` admits
+every local route and collapses to 0.25 on the same trips. `mustlrt` behaves
+like `onlyloc` on long trips because requiring light rail at some point in
+the trip leaves the feeder legs unrestricted.
+
+**So where alternatives are few we essentially match Cube.** That is the
+strongest statement the validation supports about the rest of the
+conversion: the network, the link times, the fares, the wait curves and the
+transfer machinery are all good enough to reproduce Cube to within a few
+percent whenever the path choice is not the free variable.
+
+**Disposition: register, do not tune.** No pathfinder parameter reproduces a
+probability-weighted mean over an enumerated route set, and every parameter
+that moves the reported number in the right direction does so by inflating a
+component that is not the one that is wrong -- the combination factor by
+raising wait, the access cap by discarding pairs. Both were measured and both
+were rejected on those grounds. See S-10 and the sweep table in `LOG.md`.
+
+**What would close it**, and it is a scope decision rather than a fix: skim
+the four path types, then form the reported cores as a probability-weighted
+blend across a set of restricted skims chosen to span the same substitution
+Cube averages over. That is building a route-set average out of pathfinder
+runs, it has no basis in anything SACOG delivered, and it should not be
+started without a decision to do so.
+
+This is the fifth structural gap under D4 and it subsumes the cost-band half
+of it.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
