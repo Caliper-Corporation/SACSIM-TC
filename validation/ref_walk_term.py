@@ -115,7 +115,35 @@ from collections import Counter
 ROOT = r"C:\projects\SACOG"
 TRIP_BIN = os.path.join(ROOT, "from_client", "DaySim Outs", "_trip.bin")
 PARCEL_CSV = os.path.join(ROOT, "from_client", "SACSIM inputs", "2020_raw_parcel.csv")
+PERSON_TSV = os.path.join(ROOT, "from_client", "DaySim Outs", "_person.tsv")
 OUT_CSV = os.path.join(ROOT, "working", "analysis", "daysim_transit_reference.csv")
+
+# `_trip.bin` is not the only delivered DaySim output, and the rest of them are
+# oracles too. `_person.tsv` carries `pptyp`, the person type, which is what
+# decides whether a trip paid a discounted fare -- and the fare comparison is
+# uninterpretable without it, because `travcost` records what THAT PERSON paid.
+# Joining it costs one pass over 2.5M rows, about seven seconds.
+#
+# The type CODES are deliberately not hardcoded to a discount rule here. Which
+# types SACSIM discounts is derived from the fare comparison itself, in
+# score3_score.py, so the reference stays a statement of what DaySim recorded
+# rather than an assumption about what it meant.
+PNO_MAX = 20  # pno runs 1..16 in this run; 20 keeps the packed key unambiguous
+
+
+def load_person_types():
+    """(hhno, pno) packed -> pptyp, for every person in the run."""
+    types = {}
+    with open(PERSON_TSV, newline="") as fh:
+        rd = csv.DictReader(fh, delimiter="\t")
+        for r in rd:
+            pno = int(r["pno"])
+            if pno >= PNO_MAX:
+                raise SystemExit(
+                    "pno %d meets the packing bound of %d; raise PNO_MAX"
+                    % (pno, PNO_MAX))
+            types[int(r["hhno"]) * PNO_MAX + pno] = int(r["pptyp"])
+    return types
 
 # ------------------------------------------- config, from the delivered run
 # config.sacsim.trips.properties. Every one of these is read, not assumed.
@@ -136,6 +164,8 @@ DEFAULT_VALUE = -1.0  # DaySim Constants.DEFAULT_VALUE
 # Offsets are 1-based in the paired _trip.DCB; these are 0-based.
 REC = 187
 OFF = {
+    "hhno": 8,       # I4  with pno, the join key into _person.tsv
+    "pno": 12,       # I4  1..16 in this run
     "half": 24,      # I4  1 = OriginToDestination, 2 = DestinationToOrigin
     "dpurp": 40,     # I4  10 = ChangeMode, the park-and-ride transfer
     "opcl": 52,      # I4
@@ -268,6 +298,10 @@ def main(argv):
 
     print("loading parcels ...", flush=True)
     parcels = load_parcels(PARCEL_CSV)
+
+    print("loading person types ...", flush=True)
+    person_types = load_person_types()
+    print(f"  {len(person_types):,} persons", flush=True)
     print(f"  {len(parcels):,} parcels")
 
     n_records = os.path.getsize(TRIP_BIN) // REC
@@ -298,6 +332,8 @@ def main(argv):
                     stat["park_and_ride_changemode"] += 1
                     continue
 
+                hhno = struct.unpack_from("<i", blk, i + OFF["hhno"])[0]
+                pno = struct.unpack_from("<i", blk, i + OFF["pno"])[0]
                 half = struct.unpack_from("<i", blk, i + OFF["half"])[0]
                 opcl = struct.unpack_from("<i", blk, i + OFF["opcl"])[0]
                 dpcl = struct.unpack_from("<i", blk, i + OFF["dpcl"])[0]
@@ -366,6 +402,7 @@ def main(argv):
                         f"{travtime:.4f}", f"{travcost:.4f}", f"{travdist:.4f}",
                         f"{walk_lo:.4f}", f"{walk_hi:.4f}", int(ambiguous),
                         f"{resid_lo:.4f}", f"{resid_hi:.4f}", trexpfac,
+                        person_types.get(hhno * PNO_MAX + pno, -1),
                     ))
 
     # ------------------------------------------------------------- report
@@ -416,7 +453,7 @@ def main(argv):
             w.writerow(["otaz", "dtaz", "opcl", "dpcl", "pathtype", "cube_class", "period",
                         "deptm", "travtime", "travcost", "travdist",
                         "walk_lo", "walk_hi", "ambiguous",
-                        "resid_lo", "resid_hi", "trexpfac"])
+                        "resid_lo", "resid_hi", "trexpfac", "pptyp"])
             w.writerows(rows)
         print()
         print(f"wrote {len(rows):,} rows to {OUT_CSV}")

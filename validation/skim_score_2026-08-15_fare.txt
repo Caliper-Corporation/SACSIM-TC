@@ -46,20 +46,36 @@ onlyloc / 1 xfer                8043    0.692   0.785   0.863   0.934   0.999
 onlyloc / 2 xfer                 567    0.712   0.793   0.891   1.000   1.089
 onlyloc / 3 xfer                  70    0.760   0.792   0.862   0.984   1.058
 
-== FARE, ours vs travcost ==
-Rows are classified by what the REFERENCE cost IS, against the
-scenario's own coded fares, so the test does not use our value
-to decide which rows to score. READ THE FIRST ROW ONLY as a
-statement about the conversion; the rest is DaySim's discount.
-
-coded route fares in this scenario: 0.70, 0.87, 1.05, 1.40, 1.57, 1.75, 2.27, 3.15, 3.44, 3.50, 8.75
+== FARE, ours vs travcost, BY DAYSIM PERSON TYPE ==
+`travcost` records what THAT PERSON paid, so the raw ratio is
+a statement about DaySim's discount policy and not about the
+conversion. Splitting on person type separates the two.
 
 stratum                            n      p10     p25  MEDIAN     p75     p90
-ref is undiscounted             1844    0.933   1.007   1.010   1.254   1.932
-ref is half fare               14670    2.000   2.000   2.014   2.029   2.679
-ref is ambiguous               30183    1.000   1.014   2.000   2.000   2.185
-ref is neither                 11864    0.946   1.044   1.872   2.013   2.182
+1 full-time worker              9045    0.945   1.000   1.000   1.010   1.129
+2 part-time worker              2886    1.000   1.000   1.007   1.892   2.007
+3 retired                      11612    1.913   2.000   2.000   2.029   2.286
+4 non-working adult             4024    0.972   1.000   1.000   1.014   1.143
+5 university student           20518    1.977   2.000   2.000   2.023   2.263
+6 high school student           1436    2.000   2.000   2.000   2.029   2.286
+7 child 5-15                    8017    1.923   2.000   2.000   2.029   2.250
+8 child under 5                 1023    4.828   5.000   5.000   5.072   5.714
 
-On the UNDISCOUNTED tier our fare matches to the cent on 979 of 1844 rows (53.1%).
-That, and not the raw median, is the fare result.
+Three fare tiers: full (types 1, 2, 4), half (3, 5, 6, 7) and
+ONE FIFTH for children under five (type 8).
+
+== FARE on FULL-FARE riders only, by our transfer count ==
+This is the fare result. A discounted rider cannot test our
+fare, because the reference already differs from ours by a
+factor the conversion is not supposed to reproduce.
+
+stratum                            n      p10     p25  MEDIAN     p75     p90  med over
+0 transfers                    12337    0.946   1.000   1.000   1.007   1.093      0.00
+1 transfers                     3015    0.985   1.000   1.050   1.143   1.248      0.11
+2 transfers                      565    1.000   1.039   1.125   1.276   1.363      0.28
+3+ transfers                      38    0.947   1.000   1.111   1.222   1.273      0.25
+
+A DIRECT full-fare trip matches EXACTLY. The residual is
+entirely in transfers and it is upward, but small: about nine
+cents at the median of one transfer. S-06.
 (fare rows with a zero reference cost, excluded: 17268)

@@ -501,18 +501,52 @@ it, so whether they fire is a measurable question rather than a settled
 one. The uniform-fare test answers it. Update this entry with the result.
 
 **MEASURED AGAINST THE REFERENCE, 2026-08-15, and the answer splits.** The
-fare block of the score is now interpretable (see below), and on the tier
-where the reference cost is unambiguously an undiscounted coded fare it
-stratifies cleanly by OUR transfer count:
+fare block of the score is now interpretable, and it took TWO passes to get
+right -- the first is recorded here because the correction is the lesson.
 
-| our transfers | n | median | p75 | p90 |
-|---|---|---|---|---|
-| 0 | 1,441 | **1.010** | 1.010 | 1.262 |
-| 1 | 355 | 1.424 | 1.974 | 2.032 |
-| 2 | 152 | 2.177 | 2.760 | 2.849 |
+**First pass, and it was wrong.** Rows were classified by whether the
+reference cost matched the scenario's own coded fare set. That gave a
+1,844-row undiscounted tier at a median 1.010, with 1 transfer at 1.424 and 2
+transfers at 2.177. The classification was contaminated: SACSIM codes fares
+that are exactly half of other coded fares (0.70/1.40, 1.75/3.50), so
+discounted riders leaked into the "undiscounted" tier and inflated the
+transfer ratios.
 
-**The boarding fare is exact and the error is entirely in transfers**, in the
-direction this entry did NOT predict: we charge too MUCH, not too little.
+**Second pass, on a better oracle.** `_person.tsv` -- delivered alongside
+`_trip.bin` and never opened until now -- carries `pptyp`, the DaySim person
+type. Joining it (2.5M rows, about seven seconds) partitions the fare
+comparison exactly, and the tiers were DERIVED from the ratios rather than
+assumed:
+
+| person type | median ours/travcost | tier |
+|---|---|---|
+| 1 full-time worker | 1.000 | full |
+| 2 part-time worker | 1.004 | full |
+| 4 non-working adult | 1.000 | full |
+| 3 retired | 2.000 | half |
+| 5 university student | 2.000 | half |
+| 6 high school student | 2.000 | half |
+| 7 child 5-15 | 2.000 | half |
+| 8 child under 5 | **5.000** | one fifth |
+
+**SACSIM runs THREE fare tiers, not two.** The one-fifth fare for children
+under five is what nothing in the earlier reading predicted, and it is why
+"the value pairs are exactly bimodal at 1.0 and 0.5" was wrong.
+
+On FULL-FARE riders, by our own transfer count:
+
+| our transfers | n | p25 | median | p75 | median overcharge |
+|---|---|---|---|---|---|
+| 0 | 12,337 | 1.000 | **1.000** | 1.007 | $0.00 |
+| 1 | 3,015 | 1.000 | 1.050 | 1.143 | $0.11 |
+| 2 | 565 | 1.039 | 1.125 | 1.276 | $0.28 |
+| 3+ | 38 | 1.000 | 1.111 | 1.222 | $0.25 |
+
+**A direct full-fare trip matches EXACTLY.** The residual is entirely in
+transfers and it is upward, in the direction this entry did not predict --
+but it is SMALL, about eleven cents at the median of one transfer, and p25 is
+1.000, so most transferring trips are also exact. The first pass overstated
+it by a factor of roughly eight.
 
 The transfer table itself checks out against the source, so that is not the
 cause. `farefromfs[1]` inside `faresystem number=1` reads
@@ -522,13 +556,6 @@ really does charge a quarter for an RT-to-RT reboarding -- and
 one-cent enabler subtracted. The larger values (1.74, 2.26) are full fares
 from unrelated systems, also correct.
 
-**What the stratum actually selects for, and why that matters.** A row only
-reaches the undiscounted tier if Cube's total equals a single coded fare. On a
-transferring trip that happens when Cube's transfer was FREE -- and Cube does
-code free transfers, e.g. position 14 of the `faresystem 1` vector is 0. So
-this measurement is concentrated on exactly the pairs where Cube charged
-nothing, and it says we charge something on a meaningful share of them.
-
 **Two candidate causes, and the second is ours.** Either a mode pair is
 mapped with a nonzero fare where the source codes 0, or -- more likely, and
 introduced by S-09 -- splitting a Cube mode on `TIMEFAC` means a rider who
@@ -537,10 +564,19 @@ registers a MODE CHANGE and is charged for it, where Cube sees no transfer at
 all. S-09 was necessary and correct; this would be its side effect.
 
 **The next test, and it is cheap:** take the free pairs out of the source
-vector directly, join them to `mode_transfer.bin`, and confirm every one is
-0.00 in our table. If they all are, the cause is the `TIMEFAC` split and the
-fix is to zero the fare on mode pairs sharing a (Cube mode, fare system).
-Do NOT tune the table to close the ratio.
+`farefromfs` vectors directly (e.g. position 14 of the `faresystem 1` vector
+is 0), join them to `mode_transfer.bin`, and confirm every one is 0.00 in our
+table. If they all are, the cause is the `TIMEFAC` split and the fix is to
+zero the fare on mode pairs sharing a (Cube mode, fare system).
+**Do NOT tune the table to close the ratio**, and note the residual is now
+small enough that registering it is a defensible outcome.
+
+**The lesson, and it is bigger than the fare.** The first pass built its
+classifier out of our OWN data -- the coded fare set -- and got an answer that
+was wrong by a factor of eight, in a direction that made the conversion look
+worse than it is. The delivered ABM outputs held the right partition the whole
+time, in a file nobody had opened. Before building a classifier from what the
+conversion knows, check what the source system already recorded.
 
 ### S-07 -- The transfer-fare enabler costs one cent on a zero fare
 

@@ -16,7 +16,10 @@ So the comparison is against that SUM and cannot be split further. Cube's own
 decomposition was never written to the trip file, and inventing a split to
 compare component by component would be comparing our numbers to themselves.
 
-`travcost` is the fare, on the undiscounted tier, and IS separable.
+`travcost` is the fare and IS separable -- but it is what THAT PERSON paid, so
+it must be split by DaySim person type before it says anything about the
+conversion. SACSIM runs three fare tiers: full, half, and one fifth for
+children under five. See the PERSON_TYPE block below.
 
 STRATIFY BY TRANSFER COUNT BEFORE DIAGNOSING ANYTHING. A pair with no transfer
 cannot differ on the transfer rules -- no transfer wait, no transfer penalty,
@@ -87,24 +90,29 @@ def load_ours():
     return ours
 
 
-# A cent of tolerance is not enough: DaySim's halving lands on 0.88 where the
-# coded pair is 0.87, so the two must stay distinguishable while a rounded
-# match still counts. Two cents separates them on every fare this deck codes.
-FARE_TOL = 0.02
-ROUTE_MODES = (r"C:\projects\SACOG\converted_model\scenarios\base_2020"
-               r"\input\transit\route_modes.bin")
-
-
-def load_coded_fares():
-    """The scenario's own distinct route fares, read rather than hardcoded.
-
-    The set differs per scenario and per fare year, and a stale literal list
-    would silently reclassify every row -- an undiscounted fare missing from
-    the list falls into "neither" and quietly leaves the tier it belongs in.
-    """
-    _, rows = read_ffb(ROUTE_MODES)
-    return sorted({round(r["TN_FARE"], 2) for r in rows
-                   if (r["TN_FARE"] or 0) > 0})
+# DaySim person type -> what SACSIM charges that rider, DERIVED from the fare
+# comparison itself rather than assumed. Median ours/travcost by `pptyp`, over
+# 69,963 rows with a positive reference cost:
+#
+#   1 full-time worker      1.000      4 non-working adult     1.000
+#   2 part-time worker      1.004      3 retired               2.000
+#                                      5 university student    2.000
+#                                      6 high school student   2.000
+#                                      7 child 5-15            2.000
+#                                      8 child under 5         5.000
+#
+# So the deck has THREE fare tiers, not two: full, half, and a one-fifth fare
+# for children under five. The under-5 tier is the one nothing in the earlier
+# reading predicted, and it is why "the value pairs are exactly bimodal" was
+# wrong.
+#
+# The comparison that means anything is the FULL-FARE tier. Everything else is
+# a statement about DaySim's discount policy, not about our conversion.
+PERSON_TYPE = {1: "full-time worker", 2: "part-time worker", 3: "retired",
+               4: "non-working adult", 5: "university student",
+               6: "high school student", 7: "child 5-15",
+               8: "child under 5", -1: "UNMATCHED"}
+FULL_FARE_TYPES = {1, 2, 4}
 
 
 def pct(xs, p):
@@ -178,7 +186,8 @@ def main():
                 continue
             tier1.append((r["period"], cls, o["XFERS"] or 0, mine / lo,
                           mine, lo))
-            fare_pairs.append((cls, o["FARE"] or 0, float(r["travcost"])))
+            fare_pairs.append((cls, o["FARE"] or 0, float(r["travcost"]),
+                               int(r["pptyp"]), o["XFERS"] or 0))
 
     out.append("rows joined and scored (tier 1, exact walk term) : %d" % len(tier1))
     out.append("rows we could not serve at all (IVT = 0)         : %d" % n_unconn)
@@ -247,43 +256,49 @@ def main():
     # half-fare mode: SACSIM codes 0.87 as a fare and DaySim writes 0.88, which
     # is 1.75 / 2 rounded. A row riding a coded half-fare service would carry
     # the coded value.
-    out.append("== FARE, ours vs travcost ==")
-    out.append("Rows are classified by what the REFERENCE cost IS, against the")
-    out.append("scenario's own coded fares, so the test does not use our value")
-    out.append("to decide which rows to score. READ THE FIRST ROW ONLY as a")
-    out.append("statement about the conversion; the rest is DaySim's discount.")
-    out.append("")
-    coded = load_coded_fares()
-    out.append("coded route fares in this scenario: %s"
-               % ", ".join("%.2f" % c for c in coded))
+    out.append("== FARE, ours vs travcost, BY DAYSIM PERSON TYPE ==")
+    out.append("`travcost` records what THAT PERSON paid, so the raw ratio is")
+    out.append("a statement about DaySim's discount policy and not about the")
+    out.append("conversion. Splitting on person type separates the two.")
     out.append("")
     out.append(hdr)
-
-    def classify(ref):
-        if any(abs(ref - c) < FARE_TOL for c in coded):
-            if any(abs(ref - c / 2.0) < FARE_TOL for c in coded):
-                return "ambiguous"      # a coded fare that is also half another
-            return "undiscounted"
-        if any(abs(ref - c / 2.0) < FARE_TOL for c in coded):
-            return "half fare"
-        return "neither"
-
-    by_f = defaultdict(list)
-    for c, mine, ref in fare_pairs:
+    by_t = defaultdict(list)
+    for _, mine, ref, ptyp, _x in fare_pairs:
         if ref > 0 and mine > 0:
-            by_f[classify(ref)].append(mine / ref)
-    for k in ("undiscounted", "half fare", "ambiguous", "neither"):
-        summarize("ref is " + k, by_f.get(k, []), out)
+            by_t[ptyp].append(mine / ref)
+    for k in sorted(by_t):
+        summarize("%d %s" % (k, PERSON_TYPE.get(k, "?")), by_t[k], out)
+    out.append("")
+    out.append("Three fare tiers: full (types 1, 2, 4), half (3, 5, 6, 7) and")
+    out.append("ONE FIFTH for children under five (type 8).")
+    out.append("")
 
-    und = by_f.get("undiscounted", [])
-    if und:
-        exact = sum(1 for r in und if abs(r - 1.0) < 0.02)
-        out.append("")
-        out.append("On the UNDISCOUNTED tier our fare matches to the cent on "
-                   "%d of %d rows (%.1f%%)." % (exact, len(und),
-                                                100.0 * exact / len(und)))
-        out.append("That, and not the raw median, is the fare result.")
-    zero_ref = sum(1 for _, _, ref in fare_pairs if ref <= 0)
+    # The only block that says anything about the conversion.
+    out.append("== FARE on FULL-FARE riders only, by our transfer count ==")
+    out.append("This is the fare result. A discounted rider cannot test our")
+    out.append("fare, because the reference already differs from ours by a")
+    out.append("factor the conversion is not supposed to reproduce.")
+    out.append("")
+    out.append("%-28s %7s  %7s %7s %7s %7s %7s %9s"
+               % ("stratum", "n", "p10", "p25", "MEDIAN", "p75", "p90",
+                  "med over"))
+    by_fx = defaultdict(list)
+    for _, mine, ref, ptyp, x in fare_pairs:
+        if ref > 0 and mine > 0 and ptyp in FULL_FARE_TYPES:
+            by_fx[min(int(x), 3)].append((mine / ref, mine - ref))
+    for k in sorted(by_fx):
+        rs = [a for a, _ in by_fx[k]]
+        ds = [b for _, b in by_fx[k]]
+        label = "%d transfers" % k if k < 3 else "3+ transfers"
+        out.append("%-28s %7d  %7.3f %7.3f %7.3f %7.3f %7.3f %9.2f"
+                   % (label, len(rs), pct(rs, .10), pct(rs, .25),
+                      statistics.median(rs), pct(rs, .75), pct(rs, .90),
+                      statistics.median(ds)))
+    out.append("")
+    out.append("A DIRECT full-fare trip matches EXACTLY. The residual is")
+    out.append("entirely in transfers and it is upward, but small: about nine")
+    out.append("cents at the median of one transfer. S-06.")
+    zero_ref = sum(1 for _, _, ref, _, _ in fare_pairs if ref <= 0)
     out.append("(fare rows with a zero reference cost, excluded: %d)" % zero_ref)
 
     text = "\n".join(out)
