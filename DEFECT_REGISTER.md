@@ -46,9 +46,14 @@ walk `GENERATE` takes `fromnode=31-2999` as the centroid range.
 branch. Adding an `'Unassigned'` catch-all would put external gateways
 into the county report, which is worse than the current behaviour.
 
-Minor loose end, not a defect: TAZs 10 and 14 are absent from
-`TAZ21RAD07.txt` entirely. Likely retired external stations. Confirm the
-network agrees when the file is converted.
+Minor loose end, **now CLOSED (2026-08-15)**: TAZs 10 and 14 are absent from
+`TAZ21RAD07.txt`. They are retired external stations, confirmed from a third
+independent source by `validation/audit_zone_numbering.py` -- DaySim's own
+`sacog_taz_indexes.dat` defines 2,313 zones and omits exactly these two,
+while `TAZ21.dbf` carries all 2,315. Both omitted ids sit inside the external
+range 1-30, and the index marks exactly 28 zones external, which is 30 minus
+these two. A lookup source being a superset of the zone system is not a
+fault: the retired ids are simply never looked up.
 
 ---
 

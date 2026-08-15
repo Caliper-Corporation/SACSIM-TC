@@ -42,10 +42,20 @@ desktop.ini
 # Extracted source and scratch live outside the repo, but guard anyway
 working/
 
-# Imported model data lives on disk, not in git
-scenarios/*/input/networks/
-scenarios/*/input/transit/
+# Imported model data lives on disk, not in git.
+#
+# EVERY subdirectory of a scenario's input tree, not a list of the ones that
+# existed when this was written: `tables/` and `daysim/` were added later by
+# R2.3 and went straight into a commit, taking the repo to 508 MB on one pass
+# (the raw parcel file alone is 465 MB, and it is a COPY of client data that
+# is deliberately outside the repo). Ignore the tree and allow back what
+# genuinely belongs, rather than the other way round.
+scenarios/*/input/
 scenarios/*/output/
+
+# ...except the small text inputs the conversion AUTHORS, which do belong in
+# git because nothing else records them.
+!scenarios/*/input/daysim/config.sacsim.*.properties
 
 # Python bytecode from the dataprep scripts
 __pycache__/

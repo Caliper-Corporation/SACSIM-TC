@@ -1,0 +1,32 @@
+R2.5 -- zone numbering across every file that carries a zone id
+
+== sacog_taz_indexes.dat ==
+zones            : 2313, ids 1..2315
+Zone_id vs Zone_ordinal DIVERGE on: 0 zones
+  They are IDENTICAL throughout, so the ordinal-versus-id trap
+  cannot fire on this model. Recorded so it is not re-checked.
+external zones   : 28, 1..30
+dest-eligible    : 2285
+
+== EVERY OTHER ZONE-CARRYING FILE, against that id set ==
+TAZ21.dbf                    2315 ids, 1..2315 | outside the index: 2
+      -> [10, 14]
+DaySim trips (otaz/dtaz)     1709 ids, 39..2311 | outside the index: 0  real transit trips only
+our skim matrices            1709 ids, 39..2311 | outside the index: 0  pairs the reference covers
+
+== VERDICT ==
+TAZ21.dbf is a SUPERSET by 2 ids (10, 14), which is not a fault: a
+lookup source may map ids the model retired. Confirmed retired --
+DaySim's index defines 2313 zones and omits exactly these, and they
+sit inside the external range 1-30, so they are retired external
+stations. **This closes D-01's loose end from a third source.**
+
+PASS. One numbering system throughout: every zone id in every
+file is in DaySim's index, and Zone_id equals Zone_ordinal on
+all 2313 zones, so no join can pick the wrong column.
+
+Note what this does NOT check: that a given file's zone COLUMN
+was read as the id rather than as a row number. That is a
+property of the reading code, not of the data, and the parcel-id
+bug in audit_lookups.py was exactly that class -- caught by a
+value being implausible, not by a set comparison.

@@ -61,6 +61,17 @@ target despite being a microsimulation output.
 `tolls.csv` sits in the run folder alongside these but **differs between
 2035 and 2050**, so treat it as scenario-specific, not shared.
 
+**Correction, 2026-08-15.** The two DaySim `config.sacsim.*.properties` files
+were listed here as shared and are NOT: `tables1_stage_inputs.py`'s own
+2035-against-2050 byte check caught it. They differ in exactly three lines,
+all of them input PATHS (`RawParcelPath`, `RawHouseholdPath`,
+`RawPersonPath`), with every behavioural parameter byte-identical. Treat them
+as per-scenario. The identical behavioural half is what makes
+`validation/ref_walk_term.py` sound: it reads its walk-speed and availability
+constants from the 2035 file and applies them to the 2020 reference run.
+2020 has no properties file anywhere in the delivery and borrows 2035's,
+the same class of substitution as S-01.
+
 ### Per scenario
 
 | Input | 2020 | 2035 | 2050 |
