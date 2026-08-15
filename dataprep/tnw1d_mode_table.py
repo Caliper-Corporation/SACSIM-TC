@@ -484,10 +484,21 @@ def run(scen):
               descr="IBOARDFARE of this route's fare system. Bound by "
                     "Fare({Type: 'Flat', RouteFareField: 'TN_FARE'}) and "
                     "charged ONCE PER PATH."),
+        # Same value as TN_MODE, under the column name mode_table_check.py's
+        # route-service check requires. The duplication is deliberate: TN_MODE
+        # is the project's route-layer naming (tnw2 attaches it), while "Mode"
+        # is the LINTER'S CONTRACT, hardwired there so the service check --
+        # the one that catches a priority on a mode no route carries -- can
+        # never be silently skipped by a naming mismatch.
+        Field("Mode", "I", 49, 4,
+              descr="= TN_MODE. Named for mode_table_check.py's service "
+                    "check, which requires a 'Mode' column on the route "
+                    "table."),
     ]
     rm_rows = [{"Route_ID": r["Route_ID"], "Route_Name": r["Route_Name"],
                 "TN_MODE": tn_id[(r["Mode"], r["FareSystem"]) + tf_of[r["Route_ID"]]],
-                "TN_FARE": fare_by_sys[r["FareSystem"]]["IBoardFare"]}
+                "TN_FARE": fare_by_sys[r["FareSystem"]]["IBoardFare"],
+                "Mode": tn_id[(r["Mode"], r["FareSystem"]) + tf_of[r["Route_ID"]]]}
                for r in routes]
     rm_out = os.path.join(tr, "route_modes.bin")
     write_ffb(rm_out, rm_fields, rm_rows)
