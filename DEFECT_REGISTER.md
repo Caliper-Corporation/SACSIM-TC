@@ -679,6 +679,8 @@ outcome here.
 
 ### I-07 -- A timed-transfer pulse node that exists in no network
 
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: tnw1c_xfer_wait_table.py
+
 `PTfactor.txt` sets a 5-minute pulse wait curve at node 6325, annotated
 `;glenn`:
 
@@ -721,6 +723,8 @@ source list, and log the resolved count per scenario per run so a future
 network change is visible as a change in coverage.
 
 ### S-10 -- The access catchment is wider than Cube's, and the score cannot see it
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: tnw4_pathfinder.rsc
 
 Cube caps a generated access leg at forty minutes of walking
 (`COST=li.distance*15` is four miles an hour, `MAXCOST[1]=10*40`), and we
@@ -770,6 +774,8 @@ shown to carry a measurable cost. See also I-10, which rules out the walk
 WEIGHT as an explanation, and ROADMAP 4.8.
 
 ### S-11 -- Cube's skims are route-set AVERAGES; a pathfinder skim is not
+
+**Status**: REPRODUCED | **Priority**: 1 | **Module**: tnw5_skim.rsc (D7: register, not approximate)
 
 This is the largest single structural difference in the transit conversion,
 and it is not a parameter.
@@ -889,6 +895,8 @@ deliberately, but record the choice.
 
 ### I-01 -- `CalculateIXXIFractions.exe` is retired but still shipped
 
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: step 19 / PostProcess
+
 The program, its Delphi source, its control file and a prior print file
 all ship in `daysim\`. Nothing invokes it. Step 19 (lines 1542-1574)
 computes `worker_ixxifractions.dat` inline instead, as
@@ -899,10 +907,14 @@ Convert step 19. Ignore the binary.
 
 ### I-02 -- `DaySimController.exe` is never called
 
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySim shell-out
+
 Ships in `daysim\software\`. The model shells out to `daysim` directly,
 three times. Nothing else.
 
 ### I-03 -- Transit modes 14 and 15 are declared but carry no legs
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: tnw1d_mode_table.py
 
 `PTsystem.txt` defines mode 14 `WEGR` (zonal walk egress) and mode 15
 `PNRS` (PNR zone to stop access). The documentation states both are "not
@@ -929,6 +941,8 @@ and the `XFER` row is present, correct, and reached by nothing.
 
 ### I-05 -- Enumerated route sets are written and never read
 
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: transit skims (see D-02)
+
 `routeo[1..4]` in both PT blocks write route sets that nothing consumes:
 `ROUTEI` appears zero times in the model. Cube persists route enumeration
 so a later run can skip it, but this model always re-enumerates.
@@ -936,6 +950,8 @@ so a later run can skip it, but this model always re-enumerates.
 Omit the route output. See D-02.
 
 ### I-06 -- A transit link is disabled by blanking its A node
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: transit geography
 
 `2020_transit_links.csv` line 32 reads:
 
@@ -959,6 +975,8 @@ The other 235 records are unaffected.
 
 ### I-04 -- The sixth transit loop pass is a cluster artifact
 
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: master loop
+
 `loop p=1,6` in the transit chain runs five real periods. `p=6` sets only
 `pid=3` with the comment "dummy thread to carry wait4files". It exists
 for Cube Cluster synchronization and has no modelling content.
@@ -966,6 +984,8 @@ for Cube Cluster synchronization and has no modelling content.
 Converts to nothing. The converted loop runs five periods.
 
 ### I-08 -- Five agency customization DLLs ship and none is selected
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: daysim\ payload
 
 `daysim\software\` carries `PSRC.dll`, `BKR.dll`, `DVRPC.dll`,
 `Fresno.dll`, `SFCTA.dll`, `JAX.dll`, `Nashville.dll` and
@@ -987,6 +1007,8 @@ by reading `DaySim/PathTypeModels/PathTypeModel.cs`.
 
 ### I-09 -- DaySim and Cube walk at different speeds, and never compare
 
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: validation (ref_walk_term.py)
+
 Cube's PT `GENERATE` blocks cost walk legs at `COST = li.distance*15`,
 which is 4 mph. DaySim's `GetTransitWalkTime` uses
 `PathImpedance_WalkMinutesPerMile = 20.0`, which is 3 mph.
@@ -1005,6 +1027,8 @@ must be reconstructed and subtracted before the remainder is compared.
 See ROADMAP 4.8.1.
 
 ### I-10 -- `GlobalWeights({WalkTimeFactor:})` does not bind on this model
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: tnw4_pathfinder.rsc
 
 `tnw4_pathfinder.rsc` sets `GlobalWeights({WalkTimeFactor: 1.0})`, with a
 comment saying it removes a platform default of 3 that has no Cube
