@@ -111,7 +111,7 @@ def main():
             rows.append((cls, r["period"], int(o["XFERS"] or 0), ivtt,
                          o["IWAIT"] or 0, o["XWAIT"] or 0, ref,
                          o["AWALK"] or 0, o["EWALK"] or 0, o["IVDIST"] or 0,
-                         float(r["walk_lo"])))
+                         float(r["walk_lo"]), float(r["travdist"])))
 
     zero = [t for t in rows if t[2] == 0]
     add("tier 1 rows        : %d" % len(rows))
@@ -325,6 +325,63 @@ def main():
             continue
         label = "%d - %d" % (lo, hi) if hi < 10 ** 9 else "%d +" % lo
         add("%-16s %10s %10s %10s" % (label, cells[0], cells[1], cells[2]))
+    add("")
+
+    # ---- does our path physically COVER the trip? --------------------------
+    # The independent check on S-11. Everything above says our in-vehicle TIME
+    # is short; this asks whether our in-vehicle DISTANCE is short too, and
+    # against a yardstick that owes nothing to our own skim.
+    #
+    # `travdist` on a DaySim trip record is the HOV2 AUTO skim -- the road
+    # distance for the same O-D pair. It is emphatically NOT a transit
+    # distance and must never be compared to one as though it were, but that
+    # is exactly what makes it the right DENOMINATOR here: it is an
+    # independent measure of how far apart the two ends are.
+    #
+    # Coverage = (our in-vehicle miles + our walk miles) / auto miles, with
+    # walk converted at Cube's own four miles an hour. Two readings, and they
+    # point at completely different next steps:
+    #
+    #   coverage AT OR ABOVE 1  our path spans the O-D and then some, which is
+    #                           normal -- transit is less direct than driving.
+    #                           The short in-vehicle time is then about WHICH
+    #                           route, not about failing to make the trip, and
+    #                           S-11 stands as the explanation.
+    #   coverage WELL BELOW 1   our path does not physically get there. That
+    #                           would be a supply or connectivity fault and
+    #                           S-11 would not be the whole story.
+    add("== DOES OUR PATH COVER THE TRIP? The independent check on S-11 ==")
+    add("`auto miles` is DaySim's travdist, the HOV2 AUTO skim -- an")
+    add("independent road distance for the same O-D pair, used here ONLY as a")
+    add("denominator. Walk miles are our walk minutes at Cube's 4 mph.")
+    add("Coverage at or above 1.0 means our path spans the O-D; transit is")
+    add("less direct than driving, so slightly above is the expected reading.")
+    add("")
+    add("%-16s %8s %10s %10s %10s %10s"
+        % ("ref band (min)", "n", "auto mi", "our ivt mi", "our walk mi",
+           "COVERAGE"))
+    zero_d = [t for t in zero if t[11] > 0]
+    for i in range(len(edges) - 1):
+        lo, hi = edges[i], edges[i + 1]
+        b = [t for t in zero_d if lo <= t[6] < hi]
+        if len(b) < 30:
+            continue
+        label = "%d - %d" % (lo, hi) if hi < 10 ** 9 else "%d +" % lo
+        add("%-16s %8d %10.2f %10.2f %10.2f %10.3f"
+            % (label, len(b),
+               statistics.median([t[11] for t in b]),
+               statistics.median([t[9] for t in b]),
+               statistics.median([(t[7] + t[8]) / 15.0 for t in b]),
+               statistics.median([(t[9] + (t[7] + t[8]) / 15.0) / t[11]
+                                  for t in b])))
+    cov = [(t[9] + (t[7] + t[8]) / 15.0) / t[11] for t in zero_d]
+    add("")
+    add("ALL 0-transfer, n %d: p10 %.3f  p25 %.3f  MEDIAN %.3f  p75 %.3f  p90 %.3f"
+        % (len(cov), pct(cov, .10), pct(cov, .25), statistics.median(cov),
+           pct(cov, .75), pct(cov, .90)))
+    add("trips covering LESS than 80%% of the auto distance: %d (%.1f%%)"
+        % (sum(1 for c in cov if c < 0.8),
+           100.0 * sum(1 for c in cov if c < 0.8) / len(cov)))
     add("")
 
     # ---- is initial wait quantised? ----------------------------------------

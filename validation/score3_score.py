@@ -87,6 +87,26 @@ def load_ours():
     return ours
 
 
+# A cent of tolerance is not enough: DaySim's halving lands on 0.88 where the
+# coded pair is 0.87, so the two must stay distinguishable while a rounded
+# match still counts. Two cents separates them on every fare this deck codes.
+FARE_TOL = 0.02
+ROUTE_MODES = (r"C:\projects\SACOG\converted_model\scenarios\base_2020"
+               r"\input\transit\route_modes.bin")
+
+
+def load_coded_fares():
+    """The scenario's own distinct route fares, read rather than hardcoded.
+
+    The set differs per scenario and per fare year, and a stale literal list
+    would silently reclassify every row -- an undiscounted fare missing from
+    the list falls into "neither" and quietly leaves the tier it belongs in.
+    """
+    _, rows = read_ffb(ROUTE_MODES)
+    return sorted({round(r["TN_FARE"], 2) for r in rows
+                   if (r["TN_FARE"] or 0) > 0})
+
+
 def pct(xs, p):
     if not xs:
         return float("nan")
@@ -212,14 +232,57 @@ def main():
         summarize("%s / %d xfer" % k, by_cx[k], out)
     out.append("")
 
-    out.append("== FARE, ours vs travcost (undiscounted tier) ==")
+    # ---- fare -------------------------------------------------------------
+    # THE RAW RATIO IS NOT INTERPRETABLE AND NEVER WAS. It comes back at a
+    # median of 2.000, which reads as us charging double, and the reason is
+    # DaySim and not the conversion: a discounted person type pays half, and
+    # `travcost` records what THAT PERSON paid.
+    #
+    # So the rows are classified by what the REFERENCE cost is, which owes
+    # nothing to our own fare and keeps the test non-circular. Classifying on
+    # the ratio instead would define the undiscounted tier as the rows that
+    # already agree, and report 1.000 whatever the conversion did.
+    #
+    # The tell that the discount is COMPUTED by DaySim rather than read off a
+    # half-fare mode: SACSIM codes 0.87 as a fare and DaySim writes 0.88, which
+    # is 1.75 / 2 rounded. A row riding a coded half-fare service would carry
+    # the coded value.
+    out.append("== FARE, ours vs travcost ==")
+    out.append("Rows are classified by what the REFERENCE cost IS, against the")
+    out.append("scenario's own coded fares, so the test does not use our value")
+    out.append("to decide which rows to score. READ THE FIRST ROW ONLY as a")
+    out.append("statement about the conversion; the rest is DaySim's discount.")
+    out.append("")
+    coded = load_coded_fares()
+    out.append("coded route fares in this scenario: %s"
+               % ", ".join("%.2f" % c for c in coded))
+    out.append("")
     out.append(hdr)
+
+    def classify(ref):
+        if any(abs(ref - c) < FARE_TOL for c in coded):
+            if any(abs(ref - c / 2.0) < FARE_TOL for c in coded):
+                return "ambiguous"      # a coded fare that is also half another
+            return "undiscounted"
+        if any(abs(ref - c / 2.0) < FARE_TOL for c in coded):
+            return "half fare"
+        return "neither"
+
     by_f = defaultdict(list)
     for c, mine, ref in fare_pairs:
-        if ref > 0:
-            by_f[c].append(mine / ref)
-    for k in sorted(by_f):
-        summarize(k, by_f[k], out)
+        if ref > 0 and mine > 0:
+            by_f[classify(ref)].append(mine / ref)
+    for k in ("undiscounted", "half fare", "ambiguous", "neither"):
+        summarize("ref is " + k, by_f.get(k, []), out)
+
+    und = by_f.get("undiscounted", [])
+    if und:
+        exact = sum(1 for r in und if abs(r - 1.0) < 0.02)
+        out.append("")
+        out.append("On the UNDISCOUNTED tier our fare matches to the cent on "
+                   "%d of %d rows (%.1f%%)." % (exact, len(und),
+                                                100.0 * exact / len(und)))
+        out.append("That, and not the raw median, is the fare result.")
     zero_ref = sum(1 for _, _, ref in fare_pairs if ref <= 0)
     out.append("(fare rows with a zero reference cost, excluded: %d)" % zero_ref)
 

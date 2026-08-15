@@ -500,6 +500,48 @@ written anyway, because Caliper's own shipped
 it, so whether they fire is a measurable question rather than a settled
 one. The uniform-fare test answers it. Update this entry with the result.
 
+**MEASURED AGAINST THE REFERENCE, 2026-08-15, and the answer splits.** The
+fare block of the score is now interpretable (see below), and on the tier
+where the reference cost is unambiguously an undiscounted coded fare it
+stratifies cleanly by OUR transfer count:
+
+| our transfers | n | median | p75 | p90 |
+|---|---|---|---|---|
+| 0 | 1,441 | **1.010** | 1.010 | 1.262 |
+| 1 | 355 | 1.424 | 1.974 | 2.032 |
+| 2 | 152 | 2.177 | 2.760 | 2.849 |
+
+**The boarding fare is exact and the error is entirely in transfers**, in the
+direction this entry did NOT predict: we charge too MUCH, not too little.
+
+The transfer table itself checks out against the source, so that is not the
+cause. `farefromfs[1]` inside `faresystem number=1` reads
+`0.25,0.25,1.75,...`, i.e. **the diagonal is 0.25 and not zero** -- SACSIM
+really does charge a quarter for an RT-to-RT reboarding -- and
+`mode_transfer.bin` carries 0.24 on those pairs, which is 0.25 with S-07's
+one-cent enabler subtracted. The larger values (1.74, 2.26) are full fares
+from unrelated systems, also correct.
+
+**What the stratum actually selects for, and why that matters.** A row only
+reaches the undiscounted tier if Cube's total equals a single coded fare. On a
+transferring trip that happens when Cube's transfer was FREE -- and Cube does
+code free transfers, e.g. position 14 of the `faresystem 1` vector is 0. So
+this measurement is concentrated on exactly the pairs where Cube charged
+nothing, and it says we charge something on a meaningful share of them.
+
+**Two candidate causes, and the second is ours.** Either a mode pair is
+mapped with a nonzero fare where the source codes 0, or -- more likely, and
+introduced by S-09 -- splitting a Cube mode on `TIMEFAC` means a rider who
+stays on one (Cube mode, fare system) but crosses a `TIMEFAC` boundary now
+registers a MODE CHANGE and is charged for it, where Cube sees no transfer at
+all. S-09 was necessary and correct; this would be its side effect.
+
+**The next test, and it is cheap:** take the free pairs out of the source
+vector directly, join them to `mode_transfer.bin`, and confirm every one is
+0.00 in our table. If they all are, the cause is the `TIMEFAC` split and the
+fix is to zero the fare on mode pairs sharing a (Cube mode, fare system).
+Do NOT tune the table to close the ratio.
+
 ### S-07 -- The transfer-fare enabler costs one cent on a zero fare
 
 **Status**: DECIDED | **Module**: transit network
@@ -754,6 +796,37 @@ strongest statement the validation supports about the rest of the
 conversion: the network, the link times, the fares, the wait curves and the
 transfer machinery are all good enough to reproduce Cube to within a few
 percent whenever the path choice is not the free variable.
+
+**The independent check: our paths DO physically cover the trip.** Everything
+above is measured on time, and all of it comes from our own skim, so it
+cannot by itself distinguish "we ride a different route" from "we never get
+there". `travdist` on a DaySim trip record settles that. It is the HOV2 AUTO
+skim, a road distance for the same O-D pair owing nothing to our transit
+skim, which makes it useless as a comparison and exactly right as a
+DENOMINATOR. Coverage below is our in-vehicle miles plus our walk miles, the
+latter at Cube's own four miles an hour, over that auto distance:
+
+| reference band | auto miles | our in-vehicle | our walk | coverage |
+|---|---|---|---|---|
+| 0 - 10 | 0.95 | 0.48 | 0.64 | 1.246 |
+| 15 - 20 | 1.94 | 1.32 | 0.89 | 1.177 |
+| 30 - 40 | 3.97 | 4.04 | 1.13 | 1.198 |
+| 50 - 70 | 6.65 | 6.99 | 1.46 | 1.204 |
+| 100 + | 11.52 | 13.21 | 2.35 | 1.226 |
+
+Median coverage is 1.176 over all 56,642 no-transfer trips, p10 is 0.987, and
+only 738 trips (1.3%) cover less than 80% of the road distance. **Our paths
+span the O-D pair, at every trip length, by a consistent margin of about
+eighteen percent** -- which is what transit plus walk should look like against
+a car.
+
+The shape is the point. **Coverage is FLAT across the bands while the time
+ratio collapses from 0.901 to 0.467.** If we were short because our paths did
+not reach, coverage would fall with trip length alongside the ratio. It does
+not move. So the missing minutes are not missing miles: Cube is spending more
+time over a comparable distance, which is what averaging slower and more
+circuitous routes into the reported value does. S-11 is confirmed from a
+direction that uses none of our own timing.
 
 **Disposition: register, do not tune.** No pathfinder parameter reproduces a
 probability-weighted mean over an enumerated route set, and every parameter

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="900" height="470" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="18" font-weight="600" fill="#12263a">The missing minutes are not missing miles</text>
+  <text x="30" y="56" font-size="13" fill="#5a6b7b">SACSIM23 2020, no-transfer stratum, 56,642 tier-1 trips. The independent check on S-11.</text>
+
+  <!-- plot frame: x 90..640, y 90..350 ; y maps 0.4 .. 1.3 -->
+  <line x1="90" y1="350" x2="640" y2="350" stroke="#2b3a48" stroke-width="1.4"/>
+  <line x1="90" y1="90"  x2="90"  y2="350" stroke="#2b3a48" stroke-width="1.4"/>
+
+  <!-- gridlines at 0.4 .. 1.3 step 0.1 -> y = 350 - (v-0.4)/0.9*260 -->
+  <g stroke="#e3e8ec" stroke-width="1">
+    <line x1="90" y1="350" x2="640" y2="350"/>
+    <line x1="90" y1="321" x2="640" y2="321"/>
+    <line x1="90" y1="292" x2="640" y2="292"/>
+    <line x1="90" y1="263" x2="640" y2="263"/>
+    <line x1="90" y1="234" x2="640" y2="234"/>
+    <line x1="90" y1="206" x2="640" y2="206"/>
+    <line x1="90" y1="177" x2="640" y2="177"/>
+    <line x1="90" y1="148" x2="640" y2="148"/>
+    <line x1="90" y1="119" x2="640" y2="119"/>
+    <line x1="90" y1="90"  x2="640" y2="90"/>
+  </g>
+  <g font-size="11" fill="#5a6b7b" text-anchor="end">
+    <text x="82" y="354">0.4</text>
+    <text x="82" y="325">0.5</text>
+    <text x="82" y="296">0.6</text>
+    <text x="82" y="267">0.7</text>
+    <text x="82" y="238">0.8</text>
+    <text x="82" y="210">0.9</text>
+    <text x="82" y="181">1.0</text>
+    <text x="82" y="152">1.1</text>
+    <text x="82" y="123">1.2</text>
+    <text x="82" y="94">1.3</text>
+  </g>
+
+  <!-- parity line at 1.0 -->
+  <line x1="90" y1="177" x2="640" y2="177" stroke="#9aa7b2" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="646" y="181" font-size="11" fill="#9aa7b2">1.0</text>
+
+  <!-- x categories: 10 bands, step 55, centres 117.5 ... 612.5 -->
+  <g font-size="10.5" fill="#5a6b7b" text-anchor="middle">
+    <text x="117" y="369">0-10</text>
+    <text x="172" y="369">10-15</text>
+    <text x="227" y="369">15-20</text>
+    <text x="282" y="369">20-25</text>
+    <text x="337" y="369">25-30</text>
+    <text x="392" y="369">30-40</text>
+    <text x="447" y="369">40-50</text>
+    <text x="502" y="369">50-70</text>
+    <text x="557" y="369">70-100</text>
+    <text x="612" y="369">100+</text>
+  </g>
+  <text x="365" y="390" font-size="12" fill="#5a6b7b" text-anchor="middle">reference trip length, minutes</text>
+
+  <!-- COVERAGE: 1.246 1.140 1.177 1.162 1.194 1.198 1.195 1.204 1.176 1.226 -->
+  <!-- y = 350 - (v-0.4)/0.9*260 -->
+  <polyline fill="none" stroke="#1f7a5a" stroke-width="2.8"
+    points="117,105.6 172,136.2 227,125.5 282,129.8 337,120.6 392,119.4 447,120.2 502,117.7 557,125.8 612,111.3"/>
+  <g fill="#1f7a5a">
+    <circle cx="117" cy="105.6" r="4"/><circle cx="172" cy="136.2" r="4"/>
+    <circle cx="227" cy="125.5" r="4"/><circle cx="282" cy="129.8" r="4"/>
+    <circle cx="337" cy="120.6" r="4"/><circle cx="392" cy="119.4" r="4"/>
+    <circle cx="447" cy="120.2" r="4"/><circle cx="502" cy="117.7" r="4"/>
+    <circle cx="557" cy="125.8" r="4"/><circle cx="612" cy="111.3" r="4"/>
+  </g>
+
+  <!-- TIME RATIO: 0.901 .843 .827 .801 .784 .748 .683 .647 .601 .467 -->
+  <polyline fill="none" stroke="#b8332e" stroke-width="2.8"
+    points="117,205.3 172,222.1 227,226.7 282,234.2 337,239.1 392,249.5 447,268.3 502,278.7 557,292.0 612,330.7"/>
+  <g fill="#b8332e">
+    <circle cx="117" cy="205.3" r="4"/><circle cx="172" cy="222.1" r="4"/>
+    <circle cx="227" cy="226.7" r="4"/><circle cx="282" cy="234.2" r="4"/>
+    <circle cx="337" cy="239.1" r="4"/><circle cx="392" cy="249.5" r="4"/>
+    <circle cx="447" cy="268.3" r="4"/><circle cx="502" cy="278.7" r="4"/>
+    <circle cx="557" cy="292.0" r="4"/><circle cx="612" cy="330.7" r="4"/>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12">
+    <rect x="660" y="96" width="222" height="120" fill="#f7f9fa" stroke="#dde4e9"/>
+    <line x1="674" y1="120" x2="702" y2="120" stroke="#1f7a5a" stroke-width="2.8"/>
+    <text x="710" y="124" fill="#2b3a48" font-weight="600">DISTANCE covered</text>
+    <text x="674" y="142" fill="#5a6b7b" font-size="11">(our ride + walk) / auto miles</text>
+    <text x="674" y="157" fill="#5a6b7b" font-size="11">FLAT near 1.18 throughout</text>
+    <line x1="674" y1="178" x2="702" y2="178" stroke="#b8332e" stroke-width="2.8"/>
+    <text x="710" y="182" fill="#2b3a48" font-weight="600">TIME vs Cube</text>
+    <text x="674" y="200" fill="#5a6b7b" font-size="11">collapses 0.90 to 0.47</text>
+  </g>
+
+  <text x="30" y="420" font-size="12.5" fill="#2b3a48">Our paths span the origin-destination pair at every trip length, by a steady margin of about 18% over the road distance -- which is what</text>
+  <text x="30" y="438" font-size="12.5" fill="#2b3a48">transit plus walk should look like against a car. Only 1.3% of trips cover less than 80% of it. If we were short because our paths failed to</text>
+  <text x="30" y="456" font-size="12.5" fill="#2b3a48">reach, the green line would fall with the red one. It does not move. Cube spends more time over a comparable distance: S-11.</text>
+</svg>

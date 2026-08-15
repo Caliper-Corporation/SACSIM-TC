@@ -304,7 +304,7 @@ def main(argv):
                 otaz = struct.unpack_from("<i", blk, i + OFF["otaz"])[0]
                 dtaz = struct.unpack_from("<i", blk, i + OFF["dtaz"])[0]
                 deptm = struct.unpack_from("<i", blk, i + OFF["deptm"])[0]
-                travtime, travcost, _travdist = struct.unpack_from("<ddd", blk, i + OFF["travtime"])
+                travtime, travcost, travdist = struct.unpack_from("<ddd", blk, i + OFF["travtime"])
                 trexpfac = struct.unpack_from("<i", blk, i + OFF["trexpfac"])[0]
 
                 # No half-tour swap: the exported record is already in travel
@@ -363,7 +363,7 @@ def main(argv):
                 if not check_only:
                     rows.append((
                         z_org, z_dst, p_org, p_dst, PT_NAME[pt], PT_CUBE_CLASS[pt], period, deptm,
-                        f"{travtime:.4f}", f"{travcost:.4f}",
+                        f"{travtime:.4f}", f"{travcost:.4f}", f"{travdist:.4f}",
                         f"{walk_lo:.4f}", f"{walk_hi:.4f}", int(ambiguous),
                         f"{resid_lo:.4f}", f"{resid_hi:.4f}", trexpfac,
                     ))
@@ -406,8 +406,16 @@ def main(argv):
         os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
         with open(OUT_CSV, "w", newline="") as fh:
             w = csv.writer(fh)
+            # `travdist` is the HOV2 AUTO skim, NOT a transit distance -- DaySim
+            # says so outright and the offset table repeats the warning. It is
+            # carried because that is exactly what makes it useful: it is an
+            # independent road distance for the same O-D pair, and therefore the
+            # only denominator available for asking whether our in-vehicle
+            # distance is PLAUSIBLE. Never compare it to a transit distance as
+            # though the two measured the same thing.
             w.writerow(["otaz", "dtaz", "opcl", "dpcl", "pathtype", "cube_class", "period",
-                        "deptm", "travtime", "travcost", "walk_lo", "walk_hi", "ambiguous",
+                        "deptm", "travtime", "travcost", "travdist",
+                        "walk_lo", "walk_hi", "ambiguous",
                         "resid_lo", "resid_hi", "trexpfac"])
             w.writerows(rows)
         print()
