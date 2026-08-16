@@ -58,6 +58,31 @@ SHARED_TABLES = [
 SHARED_DAYSIM = [
     (WORK35 + r"\run_folder\sacsim_roster_mat.csv", "sacsim_roster_mat.csv"),
     (WORK35 + r"\daysim\sacog_taz_indexes.dat", "sacog_taz_indexes.dat"),
+    (WORK35 + r"\daysim\sacog_roster.combinations.csv",
+     "sacog_roster.combinations.csv"),
+    (WORK35 + r"\daysim\p_r_Nodes.dat", "p_r_Nodes.dat"),
+]
+
+# ---- the PT support set, added 2026-08-16 by the R2.5 registry audit.
+#
+# DATA_INVENTORY classifies "the whole `input\` set" as shared genuine input,
+# and these are the members the converted model READS BY Args -- PTsystem,
+# the four per-path-type factor files, PTfare, and todfactors. They were
+# missed by the first staging pass because DATAPREP reads them straight from
+# the delivery through `scenarios.py`, so nothing was broken and nothing
+# complained. A Phase 2 step reading `Args.PTSystem` would have found nothing
+# and said nothing, which is the silent-null this staging exists to prevent.
+#
+# `PTfare_old.txt` is deliberately NOT staged: it is the superseded fare year
+# that `live_lines` exists to skip, and staging it invites reading it.
+SHARED_PT = [
+    (WORK35 + r"\input\PTsystem.txt", "PTsystem.txt"),
+    (WORK35 + r"\input\PTfactor.txt", "PTfactor.txt"),
+    (WORK35 + r"\input\PTfactor.onlyloc.txt", "PTfactor.onlyloc.txt"),
+    (WORK35 + r"\input\PTfactor.mustlrt.txt", "PTfactor.mustlrt.txt"),
+    (WORK35 + r"\input\PTfactor.mustcom.txt", "PTfactor.mustcom.txt"),
+    (WORK35 + r"\input\PTfare.txt", "PTfare.txt"),
+    (WORK35 + r"\input\todfactors.txt", "todfactors.txt"),
 ]
 
 # The two DaySim `.properties` files are PER SCENARIO, not shared, and this
@@ -96,22 +121,30 @@ PER_SCEN = {
                     "raw_person.txt")],
     },
     "2035": {
-        "tables": [(WORK35 + r"\run_folder\tolls.csv", "tolls.csv")],
+        "tables": [(WORK35 + r"\run_folder\tolls.csv", "tolls.csv"),
+                   (WORK35 + r"\run_folder\2035_ixxi.dbf", "ixxi.dbf"),
+                   (WORK35 + r"\run_folder\2035_thru.dbf", "thru.dbf")],
         "daysim": [(WORK35 + r"\run_folder\2035_raw_parcel.txt",
                     "raw_parcel.txt"),
                    (WORK35 + r"\run_folder\2035_raw_household.txt",
                     "raw_household.txt"),
                    (WORK35 + r"\run_folder\2035_raw_person.txt",
-                    "raw_person.txt")],
+                    "raw_person.txt"),
+                   (WORK35 + r"\daysim\raw_parcel_pnr.dat",
+                    "raw_parcel_pnr.dat")],
     },
     "2050": {
-        "tables": [(WORK50 + r"\run_folder\tolls.csv", "tolls.csv")],
+        "tables": [(WORK50 + r"\run_folder\tolls.csv", "tolls.csv"),
+                   (WORK50 + r"\run_folder\2050_ixxi.dbf", "ixxi.dbf"),
+                   (WORK50 + r"\run_folder\2050_thru.dbf", "thru.dbf")],
         "daysim": [(WORK50 + r"\run_folder\2050_raw_parcel.txt",
                     "raw_parcel.txt"),
                    (WORK50 + r"\run_folder\2050_raw_household.txt",
                     "raw_household.txt"),
                    (WORK50 + r"\run_folder\2050_raw_person.txt",
-                    "raw_person.txt")],
+                    "raw_person.txt"),
+                   (WORK50 + r"\daysim\raw_parcel_pnr.dat",
+                    "raw_parcel_pnr.dat")],
     },
 }
 
@@ -138,7 +171,7 @@ def main(argv):
     # rather than assuming, since a silent difference would put one
     # scenario's file into all three.
     print("shared-input check, 2035 against 2050:")
-    for src, name in SHARED_TABLES + SHARED_DAYSIM:
+    for src, name in SHARED_TABLES + SHARED_DAYSIM + SHARED_PT:
         alt = src.replace(WORK35, WORK50)
         if os.path.exists(src) and os.path.exists(alt):
             same = open(src, "rb").read() == open(alt, "rb").read()
@@ -161,7 +194,7 @@ def main(argv):
         spec = dict(spec, daysim=extra_daysim)
         print("== %s ==" % name)
         for kind, shared, extra in (
-                ("tables", SHARED_TABLES, spec["tables"]),
+                ("tables", SHARED_TABLES + SHARED_PT, spec["tables"]),
                 ("daysim", SHARED_DAYSIM, spec["daysim"])):
             dest = os.path.join(root, "input", kind)
             copied, missing = stage(shared + extra, dest, dry)
@@ -173,6 +206,26 @@ def main(argv):
             for src, n in missing:
                 print("      MISSING %-26s <- %s" % (n, src))
             total_missing += missing
+
+        # The per-scenario transit SOURCE files. Paths come from
+        # `scenarios.py` rather than being repeated here, so there is ONE
+        # definition of where each scenario's deck lives -- and 2020's
+        # station_links stays visibly the borrowed 2035 file (S-01) instead
+        # of being silently re-pointed in a second place.
+        tsrc = [(s["lin_deck"], "tranline.lin"),
+                (s["transit_links"], "transit_links.csv"),
+                (s["station_links"], "station_links.csv"),
+                (s["pnr_dbf"], "PNR.dbf")]
+        dest = os.path.join(root, "input", "transit", "source")
+        copied, missing = stage(tsrc, dest, dry)
+        print("  %-7s %2d file(s), %.1f MB -> %s"
+              % ("transit", len(copied),
+                 sum(sz for _, sz in copied) / 1e6, dest))
+        for n, sz in copied:
+            print("      %-34s %10.1f KB" % (n, sz / 1e3))
+        for src, n in missing:
+            print("      MISSING %-26s <- %s" % (n, src))
+        total_missing += missing
         print()
 
     if dry:

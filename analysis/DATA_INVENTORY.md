@@ -61,6 +61,41 @@ target despite being a microsimulation output.
 `tolls.csv` sits in the run folder alongside these but **differs between
 2035 and 2050**, so treat it as scenario-specific, not shared.
 
+**What is actually STAGED out of that set, corrected 2026-08-16 by the R2.5
+registry audit** (`validation/audit_args_registry.py`). The first staging
+pass copied only `sacfftpp.txt` and `airportsurvey.dbf` from `input\`,
+because dataprep reads the rest straight from the delivery through
+`scenarios.py` and so nothing complained. But the CONVERTED MODEL reaches
+them by `Args`, and a Phase 2 step reading `Args.PTSystem` would have found
+nothing and reported nothing. Now staged as well:
+
+`PTsystem.txt`, `PTfactor.txt`, `PTfactor.onlyloc.txt`,
+`PTfactor.mustlrt.txt`, `PTfactor.mustcom.txt`, `PTfare.txt`,
+`todfactors.txt`; plus `sacog_roster.combinations.csv` and `p_r_Nodes.dat`
+from `daysim\`.
+
+**`PTfare_old.txt` is deliberately NOT staged.** It is the superseded fare
+year that `live_lines` exists to skip, and putting it in the input tree
+invites a future reader to open it. It stays in the delivery.
+
+### Per-scenario transit source files
+
+Staged to `<scen>\input\transit\source\` under neutral names, with the paths
+taken from `dataprep/scenarios.py` so there is ONE definition of where each
+scenario's deck lives:
+
+| staged as | source |
+|---|---|
+| `tranline.lin` | `<Y>_tranline.lin` |
+| `transit_links.csv` | `<Y>_transit_links.csv` |
+| `station_links.csv` | `<Y>_station_links.csv` -- **2020 borrows 2035's, S-01** |
+| `PNR.dbf` | `<Y>_PNR.dbf` |
+
+Also per scenario: `ixxi.dbf` and `thru.dbf` into `tables\`, and
+`raw_parcel_pnr.dat` into `daysim\`. **2020 has none of those three** -- the
+same delivery gap already recorded for `station_links` above, and the reason
+2020's external and through-trip models cannot be run as delivered.
+
 **Correction, 2026-08-15.** The two DaySim `config.sacsim.*.properties` files
 were listed here as shared and are NOT: `tables1_stage_inputs.py`'s own
 2035-against-2050 byte check caught it. They differ in exactly three lines,

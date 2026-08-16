@@ -52,7 +52,13 @@ from report_out import report_path, write_report          # noqa: E402
 
 REPO = r"C:\projects\SACOG\converted_model"
 REGISTRY = os.path.join(REPO, "ARGS_REGISTRY.md")
-SCEN_INPUT = os.path.join(REPO, "scenarios", "base_2020", "input")
+# ALL THREE SCENARIO TREES, not just one. Checking a single scenario cannot
+# tell a real staging gap from a file that simply does not exist for that
+# year -- 2020 has no tolls.csv, ixxi.dbf, thru.dbf or raw_parcel_pnr, which
+# is a DELIVERY gap already on record and not something staging can fix. The
+# report says which scenarios stage each file so the two are distinguishable.
+SCEN_INPUTS = [os.path.join(REPO, "scenarios", s, "input")
+               for s in ("base_2020", "mtp_2035", "mtp_2050")]
 DELIVERY = [r"C:\projects\SACOG\from_client", r"C:\projects\SACOG\working"]
 
 # A description names a file when it carries one of these extensions. Kept
@@ -89,21 +95,26 @@ def parse_registry(path):
     return out
 
 
-def filename_in(desc):
-    """The first concrete filename a description names, or None.
+def filenames_in(desc):
+    """EVERY concrete filename a description names, in order.
+
+    A description often names BOTH the converted target and the Cube source
+    it came from -- "Scenario highway network (.dbd), from ?_base.net". Taking
+    only the first (or only the last) reports the highway network as unstaged
+    when Highway.dbd is staged and fine. Any one of them resolving is enough.
 
     Cube parameterizes names with a scenario-year prefix written `?_` in the
     registry, so `?_raw_parcel.txt` is a real file under another name. The
     prefix is stripped here and the stem matched loosely below.
     """
+    out = []
     for tok in re.split(r"[\s,;()]+", desc):
         t = tok.strip("`'\"").rstrip(".")
         # A BARE EXTENSION IS NOT A FILENAME. Descriptions write "(.dbd)" to
-        # name a FORMAT, and reading that as a file reported the highway
-        # network as missing when Highway.dbd is staged and fine.
+        # name a FORMAT; reading that as a file is meaningless.
         if t.lower().endswith(FILE_EXT) and re.match(r"^[\w?][\w.?@-]*\.", t):
-            return t
-    return None
+            out.append(t)
+    return out
 
 
 def index_tree(roots):
@@ -177,7 +188,14 @@ def main():
                 and (section.startswith("Global")
                      or section.startswith("Initialization"))}
 
-    staged = index_tree([SCEN_INPUT])
+    per_scen = []
+    for d in SCEN_INPUTS:
+        idx = index_tree([d])
+        per_scen.append((os.path.basename(os.path.dirname(d)), idx,
+                         {stem_of(k): v for k, v in idx.items()}))
+    staged = {}
+    for _n, idx, _s in per_scen:
+        staged.update(idx)
     delivered = index_tree(DELIVERY)
     staged_stems = {stem_of(k): v for k, v in staged.items()}
     delivered_stems = {stem_of(k): v for k, v in delivered.items()}
@@ -188,7 +206,12 @@ def main():
     # Initialization, so "not produced" on its own flags 55 entries that are
     # simply the PT support files and the DaySim configs. The finding is an
     # input that is neither produced by a step NOR present in the delivery.
-    buckets = {"internal": [], "staged": [], "not_staged": [],
+    def staged_in(fns):
+        """Which scenarios stage any of these filenames."""
+        return [n for n, idx, stems in per_scen
+                if any(find(f, idx, stems) for f in fns)]
+
+    buckets = {"internal": [], "staged": [], "partial": [], "not_staged": [],
                "not_found": [], "unknown": []}
     for section, kind, name, t, d in rows:
         if kind != "input":
@@ -197,14 +220,22 @@ def main():
             buckets["internal"].append((section, name, t, d))
             continue
         d = d or desc_of.get(base_name(name), "")
-        fn = filename_in(d)
-        if fn and find(fn, staged, staged_stems):
-            buckets["staged"].append((section, name, fn, d))
-        elif fn and find(fn, delivered, delivered_stems):
+        fns = filenames_in(d)
+        hit_staged = [f for f in fns if find(f, staged, staged_stems)]
+        hit_deliv = [f for f in fns if find(f, delivered, delivered_stems)]
+        if hit_staged:
+            where = staged_in(fns)
+            if len(where) == len(per_scen):
+                buckets["staged"].append((section, name, hit_staged[0], d))
+            else:
+                buckets["partial"].append(
+                    (section, name, hit_staged[0], ", ".join(where)))
+        elif hit_deliv:
             buckets["not_staged"].append(
-                (section, name, fn, find(fn, delivered, delivered_stems)))
-        elif fn:
-            buckets["not_found"].append((section, name, fn, d))
+                (section, name, hit_deliv[0],
+                 find(hit_deliv[0], delivered, delivered_stems)))
+        elif fns:
+            buckets["not_found"].append((section, name, fns[0], d))
         elif t in DERIVED_TYPES or name in external:
             buckets["internal"].append((section, name, t, d))
         else:
@@ -219,8 +250,10 @@ def main():
     out.append("-" * 70)
     out.append("  produced by an earlier step        : %d"
                % len(buckets["internal"]))
-    out.append("  external, STAGED into the scenario : %d"
+    out.append("  external, STAGED in all 3 scenarios: %d"
                % len(buckets["staged"]))
+    out.append("  external, staged in SOME scenarios  : %d"
+               % len(buckets["partial"]))
     out.append("  external, DELIVERED BUT NOT STAGED : %d"
                % len(buckets["not_staged"]))
     out.append("  names a file that is NOT FOUND     : %d"
@@ -229,7 +262,24 @@ def main():
                % len(buckets["unknown"]))
     out.append("")
 
+    if buckets["partial"]:
+        out.append("STAGED IN SOME SCENARIOS ONLY -- check the delivery before")
+        out.append("calling it a gap. 2020 genuinely has no tolls.csv,")
+        out.append("ixxi.dbf, thru.dbf or raw_parcel_pnr; that is a DELIVERY")
+        out.append("gap on record, not something staging can fix.")
+        for section, name, fn, where in buckets["partial"]:
+            out.append("   %-26s %-24s staged in: %s"
+                       % ("Args." + name, fn, where))
+        out.append("")
     if buckets["not_staged"]:
+        out.append("NOTE FIRST: a DATABASE / route-system input names its")
+        out.append("CUBE SOURCE (?_base.net, ?_tranline.lin) while what is")
+        out.append("staged is the CONVERTED artifact (Highway.dbd,")
+        out.append("TransitRoutes.rts) under input\networks or input\transit.")
+        out.append("No text links the two, so those lines are expected here")
+        out.append("and are NOT staging gaps. Check them by hand; the rest of")
+        out.append("this list is real.")
+        out.append("")
         out.append("DELIVERED BUT NOT STAGED -- R2.3 did not copy these in.")
         out.append("A converted step reading the path finds nothing, and")
         out.append("nothing reports it. Cheap to fix; fix it before Phase 2.")
