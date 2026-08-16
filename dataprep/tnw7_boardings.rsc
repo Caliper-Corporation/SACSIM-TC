@@ -101,6 +101,12 @@ Macro "SACSIM TNW 7 Boardings"
         end
     end
 
+    // OpenFile / WriteLine / CloseFile are Tier-2 legacy and the tier check
+    // flags them. DELIBERATE ESCAPE HATCH: there is no Tier-1 API for writing
+    // a plain text file -- the Table class writes tables, not prose -- and
+    // `validation/pf_readback.rsc` already takes the same route for the same
+    // reason. The alternative would be to emit the coverage as a .bin, which
+    // makes a human-readable log unreadable to gain nothing.
     f = OpenFile(path, "w")
     for L in lines do
         WriteLine(f, L)
