@@ -771,6 +771,48 @@ operation falls back on geometric length, synthesized coordinates would
 leak into results. Check explicitly after the build and record the
 outcome here.
 
+**VERIFIED 2026-08-16, and the risk does not materialize. Two findings.**
+
+**1. Something DOES fall back on geometric length, and it cannot be
+stopped.** `Network.CreatePublic` adds `Length` automatically as the first
+link attribute and REFUSES to let it be overridden -- naming it in
+`AddLinkField` is silently skipped. So the `In-Vehicle Distance` skim core
+is computed from geometric `Length`, never from the coded `Length2`.
+
+**2. It does not matter, for two independent reasons.**
+
+*Cube skims no transit distance at all.* Step 12 skims `mw01`-`mw11`
+(times, waits, fare, boardings, generalized cost) and not one of them is a
+distance. `In-Vehicle Distance` is a core WE request that the source model
+does not produce, so no reproduced quantity depends on it. **This is not a
+conversion defect; there is nothing to be unfaithful to.**
+
+*And on the links transit actually rides, the two lengths agree.* Measured
+over all 22,716 route-link hops in 2020:
+
+| | geometric `Length` | coded `Length2` | coded / geometric |
+|---|---|---|---|
+| all 22,650 links | 9,712.2 mi | 9,579.1 mi | 0.9863 |
+| **the 22,716 route hops** | **6,216.5 mi** | **6,232.5 mi** | **1.0026** |
+
+Per hop the median ratio is exactly 1.000, and only 112 hops of 22,716
+(0.5%) differ by more than 10%. The large per-link divergences the geometry
+build warns about (this sample ranges 0.439 to 3.468) are real but sit
+overwhelmingly on links no route traverses.
+
+**Consequence for our own validation, stated because it is the only place
+this reaches**: the coverage check that compared our ride miles against
+DaySim's `travdist` used the geometric core. At a 0.26% aggregate
+difference over route hops, the 1.176 median coverage figure is unaffected
+at any precision that argument relied on.
+
+**Still open for the HIGHWAY side.** These networks are transit. When
+`Initialization.rsc` builds the highway routing networks, anything that
+minimises on distance must be pointed at `Length2` explicitly -- Cube's
+coded distances are modelling assumptions and differ from geometry by up
+to a factor of three on individual links. Re-check there; this entry
+covers transit only.
+
 ### I-07 -- A timed-transfer pulse node that exists in no network
 
 **Status**: REPRODUCED | **Priority**: 3 | **Module**: tnw1c_xfer_wait_table.py
