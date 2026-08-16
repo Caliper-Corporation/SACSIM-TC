@@ -773,11 +773,25 @@ outcome here.
 
 **VERIFIED 2026-08-16, and the risk does not materialize. Two findings.**
 
-**1. Something DOES fall back on geometric length, and it cannot be
-stopped.** `Network.CreatePublic` adds `Length` automatically as the first
-link attribute and REFUSES to let it be overridden -- naming it in
-`AddLinkField` is silently skipped. So the `In-Vehicle Distance` skim core
-is computed from geometric `Length`, never from the coded `Length2`.
+**1. The distance core IS geometric today, and that is a CHOICE, not a
+constraint.** `Network.CreatePublic` adds `Length` automatically as the
+first link attribute, and that particular field cannot be redefined --
+naming `Length` in `AddLinkField` is silently skipped. So the built-in
+`In-Vehicle Distance` core is geometric.
+
+**But coded distance is one line away.** `Length2` can be added as its own
+link field and skimmed as its own core, exactly the way `TransitTime` and
+the per-TIMEFAC `TT_<n>` fields already are in `tnw3_build.rsc`:
+
+```
+o.AddLinkField({Name: "Length2",
+                TransitFields: "Length2", NonTransitFields: "Length2"})
+```
+
+and then request the qualified core in `tnw5_skim.rsc`. Nothing about the
+platform forces geometric distance; only the built-in `Length` attribute is
+fixed. **If a converted step ever needs distance, add that field and point
+the step at the `Length2` core rather than at `In-Vehicle Distance`.**
 
 **2. It does not matter, for two independent reasons.**
 
@@ -812,6 +826,12 @@ minimises on distance must be pointed at `Length2` explicitly -- Cube's
 coded distances are modelling assumptions and differ from geometry by up
 to a factor of three on individual links. Re-check there; this entry
 covers transit only.
+
+**The standing rule this leaves behind**: a model step that consumes a
+distance must name the core it means. `In-Vehicle Distance` is geometric;
+a `Length2` core is the coded value. Neither is wrong, and picking by
+accident is. No step converted so far consumes a transit distance at all --
+mode choice on this model does not -- so nothing is currently exposed.
 
 ### I-07 -- A timed-transfer pulse node that exists in no network
 
