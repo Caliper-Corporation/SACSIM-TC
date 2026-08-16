@@ -887,6 +887,59 @@ and nothing in the delivery can settle which was intended.
 
 Found by the LOOKUP coverage audit (`validation/audit_lookups.py`).
 
+### S-13 -- Boardings by mode are reconstructed, and 21% of cells cannot be
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: transit skim
+(`dataprep/tnw7_boardings.rsc`)
+
+Cube reports three boarding cores -- `brds` (total), `rabrds` (rail) and
+`cobrds` (commuter). TransCAD's pathfinder has NO boarding-count skim
+variable at all, so none of the three can be skimmed and all three are
+reconstructed after the fact.
+
+**`brds` is EXACT and is not a substitution.** A path with n transfers boarded
+n+1 times, which is Cube's own identity rather than an approximation. Verified
+on the delivered skims: `brds - (Number of Transfers + 1) x served` sums to
+exactly 0. The one trap is that it holds only where a path EXISTS -- on an
+unconnected or masked pair the transfer count is 0 and `0 + 1` would assert a
+boarding on a pair with no service. Connectivity is tested as In-Vehicle
+Time > 0, which is exact here because `PermitWalkOnly` is false on every
+class, so any path must ride something.
+
+**`rabrds` / `cobrds` are the substitution.** We have per-mode in-vehicle TIME
+(tnw6's `railt` / `commt`) and no per-mode boarding count, so a cell is
+certain in three cases and not in the fourth:
+
+| case | value | certain? |
+|---|---|---|
+| no path at all | 0 | yes |
+| the group rides nothing on this pair | 0 | yes |
+| the group rides ALL the in-vehicle time | `brds` | yes |
+| the path mixes this group with another | -- | **NO** |
+
+Mixed cells are left **NULL**. They are NOT filled by splitting `brds` in
+proportion to time: that would produce a full, plausible, fractional core
+indistinguishable from a measured one, and a null says "not known" where a
+number would say "this many".
+
+**Measured coverage, all 60 cells (`validation/boarding_cores_2026-08-15.txt`):
+`rabrds` known on 78.6% of cells, `cobrds` on 86.7%.** By class, and the
+pattern is a check on the method rather than a surprise:
+
+| class | rabrds | cobrds | why |
+|---|---|---|---|
+| `onlyloc` | 100% | 100% | `delmode=1-2` removes both groups, so both ride nothing everywhere |
+| `mustlrt` | 54.7% | 100% | commuter is deleted in this class; rail is required and therefore mixes |
+| `mustcom` | 84.2% | 62.7% | the mirror case |
+| `walk` | 75.6% | 84.0% | unrestricted, so the most mixing |
+
+**The fix, if it is ever wanted**: nothing in the skim can supply it. It would
+take a path-level enumeration that reports boardings per mode, which is a
+different query than a skim.
+
+Coverage is re-logged to a dated report on every run, so a partly-filled core
+can never be read as complete.
+
 ### S-11 -- Cube's skims are route-set AVERAGES; a pathfinder skim is not
 
 **Status**: REPRODUCED | **Priority**: 1 | **Module**: tnw5_skim.rsc (D7: register, not approximate)

@@ -1,0 +1,68 @@
+Boarding cores: coverage per scenario / period / class
+Written by tnw7_boardings.rsc at Sat Aug 15 22:21:07 2026
+
+brds = Number of Transfers + 1 on served pairs, 0 elsewhere.
+rabrds / cobrds are filled ONLY where certain: no path, or the
+group rides nothing, or the group rides everything. Mixed paths
+are left NULL and are NOT allocated. 'unknown' counts those.
+
+2020 am4 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2020 am4 mustlrt: cells 5359225  rabrds known 3395432  cobrds known 5359225  unknown 1963793 / 0
+2020 am4 mustcom: cells 5359225  rabrds known 3994553  cobrds known 2889243  unknown 1364672 / 2469982
+2020 am4 walk: cells 5359225  rabrds known 3633846  cobrds known 3619083  unknown 1725379 / 1740142
+2020 md6 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2020 md6 mustlrt: cells 5359225  rabrds known 3461825  cobrds known 5359225  unknown 1897400 / 0
+2020 md6 mustcom: cells 5359225  rabrds known 4336935  cobrds known 3856035  unknown 1022290 / 1503190
+2020 md6 walk: cells 5359225  rabrds known 3504614  cobrds known 4607402  unknown 1854611 / 751823
+2020 pm3 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2020 pm3 mustlrt: cells 5359225  rabrds known 3421257  cobrds known 5359225  unknown 1937968 / 0
+2020 pm3 mustcom: cells 5359225  rabrds known 4016634  cobrds known 2957321  unknown 1342591 / 2401904
+2020 pm3 walk: cells 5359225  rabrds known 3651663  cobrds known 3733027  unknown 1707562 / 1626198
+2020 ev2 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2020 ev2 mustlrt: cells 5359225  rabrds known 3516878  cobrds known 5359225  unknown 1842347 / 0
+2020 ev2 mustcom: cells 5359225  rabrds known 4710345  cobrds known 4281336  unknown 648880 / 1077889
+2020 ev2 walk: cells 5359225  rabrds known 3973584  cobrds known 4945157  unknown 1385641 / 414068
+2020 ni9 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2020 ni9 mustlrt: cells 5359225  rabrds known 4133230  cobrds known 5359225  unknown 1225995 / 0
+2020 ni9 mustcom: cells 5359225  rabrds known 5135443  cobrds known 4960931  unknown 223782 / 398294
+2020 ni9 walk: cells 5359225  rabrds known 4486867  cobrds known 5229783  unknown 872358 / 129442
+2035 am4 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2035 am4 mustlrt: cells 5359225  rabrds known 2435491  cobrds known 5359225  unknown 2923734 / 0
+2035 am4 mustcom: cells 5359225  rabrds known 4207436  cobrds known 2499068  unknown 1151789 / 2860157
+2035 am4 walk: cells 5359225  rabrds known 3899728  cobrds known 4041337  unknown 1459497 / 1317888
+2035 md6 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2035 md6 mustlrt: cells 5359225  rabrds known 2535455  cobrds known 5359225  unknown 2823770 / 0
+2035 md6 mustcom: cells 5359225  rabrds known 4446377  cobrds known 2811956  unknown 912848 / 2547269
+2035 md6 walk: cells 5359225  rabrds known 4110139  cobrds known 4177858  unknown 1249086 / 1181367
+2035 pm3 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2035 pm3 mustlrt: cells 5359225  rabrds known 2430517  cobrds known 5359225  unknown 2928708 / 0
+2035 pm3 mustcom: cells 5359225  rabrds known 4214884  cobrds known 2602660  unknown 1144341 / 2756565
+2035 pm3 walk: cells 5359225  rabrds known 3876508  cobrds known 4489722  unknown 1482717 / 869503
+2035 ev2 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2035 ev2 mustlrt: cells 5359225  rabrds known 2749266  cobrds known 5359225  unknown 2609959 / 0
+2035 ev2 mustcom: cells 5359225  rabrds known 4678271  cobrds known 2934164  unknown 680954 / 2425061
+2035 ev2 walk: cells 5359225  rabrds known 4385870  cobrds known 4668729  unknown 973355 / 690496
+2035 ni9 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2035 ni9 mustlrt: cells 5359225  rabrds known 3007155  cobrds known 5359225  unknown 2352070 / 0
+2035 ni9 mustcom: cells 5359225  rabrds known 5307751  cobrds known 5142679  unknown 51474 / 216546
+2035 ni9 walk: cells 5359225  rabrds known 4569842  cobrds known 5358849  unknown 789383 / 376
+2050 am4 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2050 am4 mustlrt: cells 5359225  rabrds known 2369716  cobrds known 5359225  unknown 2989509 / 0
+2050 am4 mustcom: cells 5359225  rabrds known 4236864  cobrds known 2523880  unknown 1122361 / 2835345
+2050 am4 walk: cells 5359225  rabrds known 3880940  cobrds known 4045630  unknown 1478285 / 1313595
+2050 md6 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2050 md6 mustlrt: cells 5359225  rabrds known 2488582  cobrds known 5359225  unknown 2870643 / 0
+2050 md6 mustcom: cells 5359225  rabrds known 4411621  cobrds known 2814631  unknown 947604 / 2544594
+2050 md6 walk: cells 5359225  rabrds known 4068185  cobrds known 4192499  unknown 1291040 / 1166726
+2050 pm3 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2050 pm3 mustlrt: cells 5359225  rabrds known 2369845  cobrds known 5359225  unknown 2989380 / 0
+2050 pm3 mustcom: cells 5359225  rabrds known 4161787  cobrds known 2622385  unknown 1197438 / 2736840
+2050 pm3 walk: cells 5359225  rabrds known 3842199  cobrds known 4454020  unknown 1517026 / 905205
+2050 ev2 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2050 ev2 mustlrt: cells 5359225  rabrds known 2702932  cobrds known 5359225  unknown 2656293 / 0
+2050 ev2 mustcom: cells 5359225  rabrds known 4627212  cobrds known 2912480  unknown 732013 / 2446745
+2050 ev2 walk: cells 5359225  rabrds known 4373857  cobrds known 4653201  unknown 985368 / 706024
+2050 ni9 onlyloc: cells 5359225  rabrds known 5359225  cobrds known 5359225  unknown 0 / 0
+2050 ni9 mustlrt: cells 5359225  rabrds known 2983416  cobrds known 5359225  unknown 2375809 / 0
+2050 ni9 mustcom: cells 5359225  rabrds known 5170799  cobrds known 4622787  unknown 188426 / 736438
+2050 ni9 walk: cells 5359225  rabrds known 4550698  cobrds known 5316876  unknown 808527 / 42349
