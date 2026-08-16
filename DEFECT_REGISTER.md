@@ -1198,6 +1198,83 @@ MECHANISM differs and a future step could reuse the same network with a
 different minimand and not inherit the exclusion. Any later step that must
 honour Cube's exclusion group has to minimize `SkimDist`, not `Distance`.
 
+### S-16 -- The 2020 and 2035 parcel files do not share a schema
+
+**Status**: REPRODUCED | **Priority**: 1 | **Module**: Initialization.rsc
+
+Step 3 reads the parcel file by POSITION and writes its synthetic
+park-and-ride parcels by position:
+
+    pno = max(pno, dbi.1.nfield[1])          ; field 1 is the parcel id
+    print file=.\?_raw_parcel_pnr.txt, form=(12SL),
+       list=pno(12L),',', di.2.x,',', di.2.y,',', (20*di.2.pnrcap), ',',
+            di.2.zone,',', ' 1, 0 ,0 ,0, ... '
+
+Counted 2026-08-16: five explicit values plus a **97-value literal** is 102
+columns, which is exactly the 2035 and 2050 parcel schema, and every
+non-zero constant lands on a field that makes sense for a parking lot --
+`lutype_p` 1, the six `dist_*` fields 0.01 miles, all 24 `Circ_*` circuity
+fields 1.
+
+**The delivered 2020 parcel file has 104 columns**: a leading row-number
+column `ID`, and a trailing `Geocoding Precision`. Field 1 is therefore a
+ROW NUMBER, not a parcel id, and the 97-value literal would start one column
+early and end two short.
+
+This is a live risk rather than a theoretical one, because **2020 is the
+reference scenario** (ROADMAP Phase 7). Running the source as coded against
+the 2020 file would number the synthetic lot parcels above the row count
+(910,298-ish) instead of above the real maximum parcel id (230,400,300), and
+DaySim would receive lot parcels whose ids collide with real parcels.
+
+**Substitution**: the converted step reads and writes BY FIELD NAME.
+`parcelid`, `xcoord_p`, `ycoord_p`, `sqft_p`, `taz_p` and `lutype_p` are set
+by name; anything matching `dist_*` gets 0.01 and anything matching `Circ_*`
+gets 1 (six and 24 fields respectively on both delivered schemas, verified);
+everything else is 0. The 2020 `ID` column continues its own sequence.
+
+On the 2035 and 2050 files this produces the source's values exactly,
+column for column. On 2020 it produces the only reading that is not
+obviously broken. It is a substitution and not a defect reproduction
+because there is no delivered 2020 output to check it against.
+
+### S-17 -- Both delivered step-3 outputs are earlier vintages, and one is staged as an input
+
+**Status**: OPEN | **Priority**: 2 | **Module**: Initialization.rsc, DaySim seam
+
+The 2035 delivery ships two files that step 3 produces. Neither matches what
+the delivered script would now write, and both were checked 2026-08-16:
+
+| file | delivered | what step 3 writes now |
+|---|---|---|
+| `daysim\raw_parcel_pnr.dat` | 78 columns, 49,283 rows, column 6 is a 14-digit census block id | 102 columns, 830,281 + 76 rows, column 6 is `lutype_p` |
+| `daysim\p_r_Nodes.dat` | 46 lots, a header row, keyed by NETWORK NODE id | 76 lots, no header, keyed by RECORD NUMBER |
+
+The parcel one is unambiguous: `config.sacsim.trips.properties` names
+`.\2035_raw_parcel_pnr.txt`, not that `.dat`, so the file is not even read
+by the delivered configuration. It is a leftover from an older model
+generation whose parcel schema ended at `dist_park`.
+
+**The node one is staged as an INPUT, in all three scenarios, from the 2035
+delivery** (`tables1_stage_inputs.py`). That is the "a file in the inputs
+folder is not necessarily an input" trap: it is an OUTPUT of step 3. It is
+kept for now because DaySim cannot run without it until Initialization has
+run once, but the converted model must overwrite it, and a run that reads
+the staged copy is reading 46 lots where the PNR table codes 76.
+
+**Open, because the delivered file disagrees with the source in a way that
+matters and only DaySim can settle it.** Cube's step 3 writes NO header, and
+the delivered file HAS one; `sacog_taz_indexes.dat` also has a header while
+`worker_ixxifractions.dat` does not, so DaySim's readers are not consistent
+about it. If DaySim's park-and-ride node reader skips a first line, our
+headerless file loses lot 1 silently.
+
+**What settles it**: DaySim is open source. Read the reader behind
+`RawParkAndRideNodePath` in `DaySim.Framework` and see whether it skips a
+header line. Until then the converted step reproduces the SOURCE (no header,
+record-number ids), which is the defensible default, and this entry is the
+record that it was a choice.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not

@@ -60,6 +60,12 @@ SHARED_DAYSIM = [
     (WORK35 + r"\daysim\sacog_taz_indexes.dat", "sacog_taz_indexes.dat"),
     (WORK35 + r"\daysim\sacog_roster.combinations.csv",
      "sacog_roster.combinations.csv"),
+    # NOT an input. This is an OUTPUT of Cube step 3, and an earlier vintage
+    # of one: 46 lots keyed by network node id and carrying a header, where
+    # the delivered script writes 76 keyed by record number and no header.
+    # Staged as a BOOTSTRAP so the DaySim seam can be exercised before
+    # Initialization.rsc has run; `Init Park And Ride Data` overwrites it.
+    # S-17. Delete this line once the converted model produces it in a run.
     (WORK35 + r"\daysim\p_r_Nodes.dat", "p_r_Nodes.dat"),
 ]
 

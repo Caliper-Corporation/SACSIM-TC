@@ -61,6 +61,24 @@ than from the second.
 
 Numerically identical: the nine dropped cores were zeros that nothing read.
 
+## U-04 -- The zonal summary intermediates become named tables
+
+**Module**: Initialization.rsc | **Cube**: steps 6 and 7, lines 507-620
+
+Step 6 writes `tazhhsums.txt` as fixed-width text (`form=12.2`), and step 7
+reads it back by COLUMN POSITION (`zdati[1]=tazhhsums.txt, z=#1, tothh=2,
+wkrs=3, pop=4`). Nothing else in the deck reads it. Step 7's own
+`tazsumdata_15.txt` is read by nothing in the deck at all; its header
+comment says it is "for use by other modules".
+
+Both are written as tables with named fields instead. Same values, same one
+row per zone including the zones with nothing in them, and the reader stops
+depending on column order.
+
+`tazsumdata_15.txt`'s field names drop the parcel file's `_p` suffix, which
+means "per parcel" and is wrong on a zonal total: `stugrd_p` becomes
+`STUGRD`.
+
 ## U-03 -- Two headerless Cube LOOKUP files become named tables
 
 **Module**: dataprep\tables2_lookup_tables.py | **Cube**: step 1, lines 178-180

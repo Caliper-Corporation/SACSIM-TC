@@ -106,7 +106,7 @@ Cube steps 0-7, lines 100-620. Eight blocks.
 # Inputs
 Args.InputLinks           DATABASE  Scenario highway network (.dbd), from ?_base.net
 Args.InputTAZs            DATABASE  Zone layer                     -- NO DATA, see below
-Args.RawParcels           Table     ?_raw_parcel.txt / .csv
+Args.RawParcels           Table     ?_raw_parcel.txt (2035/2050, 102 cols) | .csv (2020, 104). S-16
 Args.RawHouseholds        Table     ?_raw_household.txt
 Args.TollTable            Table     tolls.bin, converted from tolls.csv (U-03)
 Args.TransitLanes         Table     transit_lanes.bin, converted from transit_lanes.csv (U-03)

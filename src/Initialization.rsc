@@ -5,37 +5,65 @@
 // Block map: converted_model\analysis\BLOCK_MAP.md, "Initialization.rsc".
 // Args:      converted_model\ARGS_REGISTRY.md, "Initialization.rsc".
 //
-// WHAT IS HERE, AND WHAT IS NOT
-// -----------------------------
+// ALL EIGHT BLOCKS, in the order the flowchart node runs them
+// -----------------------------------------------------------
 //   step 0  Calculate toll segment length     "Init Toll Segment Length"
 //   step 1  Initialize network                "Init Network Fields"
 //                                             "Init Highway Networks"
 //   step 2  Initialize MSA vehicle matrices   "Init MSA Matrices"
+//   step 3  Prepare park-and-ride data        "Init Park And Ride Data"
 //   step 4  Highway distance skim             "Init Distance Skim"
 //   step 5  Get zones from network            "Init Zone IDs" (helper, folded in)
+//   step 6  Compile zonal housing             "Init Zonal Households"
+//   step 7  Compile zonal employment          "Init Zonal Employment"
 //
-//   step 3  Prepare park-and-ride data        NOT YET CONVERTED
-//   step 6  Compile zonal housing             NOT YET CONVERTED
-//   step 7  Compile zonal employment          NOT YET CONVERTED
+// THE FOUR LEGACY CALLS, AND WHY THEY ARE HERE
+// ---------------------------------------------
+// `tier_check.py` reports `contains_legacy` on this file, deliberately:
+// one `OpenTable` (the delimited-text open below) and three `OpenFile`
+// (writing the three step-3 text files, which have no Tier-1 writer -- a
+// `Table.Export` cannot append to a copied file, and cannot write a
+// space-delimited file with no header). Everything else is Tier 1, and the
+// legacy surface stops at the open: `OpenTable`'s view is handed straight to
+// the Table class.
 //
-// The three that are missing all read the delivered DaySim population text
-// files (?_raw_parcel, ?_raw_household) and step 3 also WRITES one that
-// DaySim itself reads back. Three questions have to be settled before they
-// can be written faithfully, and none of them is a GISDK question:
-//   1. how the converted model READS those files (they are staged with the
-//      names DaySim's config expects, and a `.txt` extension is not a table
-//      format TransCAD opens by inference);
-//   2. the delivered 2020 parcel file carries a leading `ID` column and 104
-//      columns where the 2035 file has 102 and starts at `parcelid`, so
-//      "field 1" is a different thing per scenario, and Cube's step 3 reads
-//      field 1 as the parcel id;
-//   3. the delivered `raw_parcel_pnr.dat` that Cube produced is SPACE
-//      delimited with several integer columns run together, so the output
-//      format has to be established from what DaySim accepts rather than
-//      from the writer.
-// Doing them on assumptions would produce a file DaySim reads without
-// complaint and misparses. They are the next item, with that investigation
-// in front of them.
+// READING THE DELIVERED DaySim POPULATION FILES
+// ---------------------------------------------
+// `?_raw_parcel` and `?_raw_household` are delimited text with a header row,
+// staged under the names DaySim's own config expects. The Table class does
+// not open a `.txt` by inference, so one legacy call opens the view and the
+// Table class does everything after that:
+//
+//     vw = OpenTable(name, "CSV", {file, null}, {{"Delimiter", ","}})
+//     tbl = CreateObject("Table", {View: vw})
+//
+// The table TYPE decides the parse, not the extension, so "CSV" reads a
+// `.txt` and a `.dat` alike. Verified live 2026-08-16 against copies of all
+// four delivered shapes: the header row supplies the field names, types are
+// inferred (`parcelid` comes back Integer), and TransCAD writes a `.DCC`
+// dictionary beside the data file the first time it opens it. That last
+// point is why these steps read from the SCENARIO INPUT tree and write only
+// into the output tree: the `.DCC` is the one thing they leave behind, and
+// it is a dictionary rather than data.
+//
+// THE TWO PARCEL SCHEMAS ARE NOT THE SAME SCHEMA
+// -----------------------------------------------
+// The 2035 and 2050 parcel files carry 102 columns beginning at `parcelid`.
+// The delivered 2020 file carries 104: a leading row-number column `ID`, and
+// a trailing `Geocoding Precision`. Cube's step 3 reads field 1 as the
+// parcel id (`pno = max(pno, dbi.1.nfield[1])`) and writes its appended rows
+// against the 102-column layout, so running it on the 2020 file as coded
+// would take a row number for a parcel id and misalign every appended value.
+// Everything here reads and writes BY FIELD NAME. S-16.
+//
+// (The `raw_parcel_pnr.dat` and `p_r_Nodes.dat` that ship in the 2035
+// delivery are NOT references for this step's output. Both are earlier
+// vintages: the parcel file has 78 columns and 49,283 rows against the
+// current 102 and 830,281, and its sixth column is a census block id where
+// the current schema has `lutype_p`; the node file has 46 lots keyed by
+// network node id where the current script writes 76 keyed by record number.
+// Checked 2026-08-16, and the current `config.sacsim.trips.properties` names
+// neither of them.)
 //
 // DEFECTS REPRODUCED DELIBERATELY, AND SUBSTITUTIONS MADE
 // -------------------------------------------------------
@@ -93,8 +121,25 @@ Macro "Initialization" (Args, Result)
     RunMacro("Init Network Fields", Args)
     RunMacro("Init Highway Networks", Args)
     RunMacro("Init MSA Matrices", Args)
+    RunMacro("Init Park And Ride Data", Args)
     RunMacro("Init Distance Skim", Args)
+    RunMacro("Init Zonal Households", Args)
+    RunMacro("Init Zonal Employment", Args)
     Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// The one legacy call in this file, and why it is here: the Table class does
+// not open a delimited `.txt`. `OpenTable` with table type "CSV" does, and
+// the Table class takes it from there through `{View: ...}`.
+// ---------------------------------------------------------------------------
+Macro "Init Open Text Table" (name, file, delim)
+    if GetFileInfo(file) = null
+        then Throw("Init Open Text Table: file not found: " + String(file))
+    vw = OpenTable(name, "CSV", {file, null},
+                   {{"Delimiter", delim}, {"Read Only", "True"}})
+    Return(CreateObject("Table", {View: vw}))
 endMacro
 
 
@@ -771,4 +816,279 @@ Macro "Init Distance Skim" (Args)
     if !ok then Throw("Init Distance Skim: the intrazonal fill failed.")
 
     Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Cube step 3, lines 404-450. Park-and-ride data in the three shapes the rest
+// of the model wants:
+//
+//   1. `?_raw_parcel_pnr.txt`  every parcel verbatim, plus one synthetic
+//                              parcel per usable park-and-ride lot. DaySim
+//                              reads this as its parcel file
+//                              (`RawParcelPath`, `RawParcelDelimiter=44`).
+//   2. `p_r_Nodes.dat`         DaySim's lot list, space delimited
+//                              (`RawParkAndRideNodeDelimiter=32`).
+//   3. `p_r_lookup.dat`        the lot lookup step 29 reads back.
+//
+// A lot is usable when `pnr_node > 0 && zone > 0 && pnrcap > 0`. The record
+// number, NOT the network node number, is the lot's DaySim id -- the source
+// says so in a comment and then does it.
+//
+// The parcel block is COPIED rather than re-emitted. Cube prints each input
+// record verbatim (`print list=dbi.1`), and 830,281 rows round-tripped
+// through a parse and a re-format would differ from the delivered file in
+// ways that stay invisible until something downstream is fussy about them.
+//
+// The appended row is built BY FIELD NAME (S-16). Cube writes it as five
+// values plus a 97-value literal, which lines up with the 102-column 2035
+// schema exactly: `lutype_p` 1, the six `dist_*` fields 0.01, the 24
+// `Circ_*` fields 1, everything else 0. On the 104-column 2020 file that
+// literal would land one column left from the start.
+// ---------------------------------------------------------------------------
+Macro "Init Park And Ride Data" (Args)
+    parcels = RunMacro("Init Open Text Table", "rawparcel", Args.RawParcels, ",")
+    names = parcels.GetFieldNames()
+    if ArrayPosition(names, {"parcelid"}, ) = 0
+        then Throw("Init Park And Ride Data: the parcel file has no 'parcelid' " +
+                   "column. Its columns are read by NAME because the 2020 and " +
+                   "2035 files do not share a schema.")
+
+    // Cube: pno = max(pno, dbi.1.nfield[1]), the highest parcel id, which is
+    // what the synthetic lot parcels are numbered above.
+    pno = parcels.Statistics({FieldName: "parcelid", Method: "Max"})
+
+    // The 2020 file carries a leading row-number column the 2035 file does
+    // not. Continue its sequence rather than leaving it null.
+    has_id = ArrayPosition(names, {"ID"}, ) > 0
+    id_seq = 0
+    if has_id then id_seq = parcels.Statistics({FieldName: "ID", Method: "Max"})
+
+    lots = CreateObject("Table", {FileName: Args.PNRLots})
+    lot_fields = lots.GetFieldNames()
+    for f in {"PNR_NODE", "STA_NODE", "ZONE", "PNRCAP", "PRKCOST", "X", "Y"} do
+        if ArrayPosition(lot_fields, {f}, ) = 0
+            then Throw("Init Park And Ride Data: the PNR table has no '" + f +
+                       "' column.")
+    end
+    n_usable = lots.SelectByQuery({SetName: "usable",
+        Filter: "PNR_NODE > 0 and ZONE > 0 and PNRCAP > 0"})
+    if n_usable = 0
+        then Throw("Init Park And Ride Data: no usable park-and-ride lot " +
+                   "(pnr_node > 0, zone > 0, pnrcap > 0).")
+
+    v_zone = lots.ZONE
+    v_cap = lots.PNRCAP
+    v_cost = lots.PRKCOST
+    v_x = lots.X
+    v_y = lots.Y
+    v_sta = lots.STA_NODE
+
+    // 1. the parcel file: verbatim copy, then the synthetic lot parcels
+    CopyFile(Args.RawParcels, Args.RawParcelPNR)
+    fh_parcel = OpenFile(Args.RawParcelPNR, "a")
+    fh_nodes = OpenFile(Args.PNRNodes, "w")
+    fh_lookup = OpenFile(Args.PNRLookup, "w")
+
+    dim row[names.length]
+    for k = 1 to n_usable do
+        pno = pno + 1
+        id_seq = id_seq + 1
+
+        for f = 1 to names.length do
+            nm = names[f]
+            if nm = "parcelid" then row[f] = pno
+            else if nm = "xcoord_p" then row[f] = v_x[k]
+            else if nm = "ycoord_p" then row[f] = v_y[k]
+            else if nm = "sqft_p" then row[f] = 20 * v_cap[k]
+            else if nm = "taz_p" then row[f] = v_zone[k]
+            else if nm = "lutype_p" then row[f] = 1
+            // Six dist_* and 24 Circ_* fields on both delivered schemas,
+            // which is exactly what Cube's literal sets.
+            else if Left(nm, 5) = "dist_" then row[f] = 0.01
+            else if Left(nm, 5) = "Circ_" then row[f] = 1
+            else if nm = "ID" then row[f] = id_seq
+            else row[f] = 0
+        end
+        WriteArraySeparated(fh_parcel, row, ",", )
+
+        // 2. and 3. The lot's DaySim id is its RECORD NUMBER among the usable
+        // lots, which is why these two files are written in the same pass.
+        WriteArraySeparated(fh_nodes,
+            {k, v_zone[k], v_x[k], v_y[k], v_cap[k], v_cost[k]}, " ", )
+        WriteArraySeparated(fh_lookup,
+            {k, v_zone[k], v_cap[k], pno, v_sta[k]}, " ", )
+    end
+
+    CloseFile(fh_parcel)
+    CloseFile(fh_nodes)
+    CloseFile(fh_lookup)
+    lots.ChangeSet()
+
+    AppendToLogFile(0, "Init Park And Ride Data: " + String(n_usable) +
+                       " lots, parcel ids " + String(pno - n_usable + 1) +
+                       " to " + String(pno))
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Cube steps 5 and 6, lines 500-540. Households, workers and population by
+// zone, each weighted by the household expansion factor.
+//
+//     zhhs[hhtaz]  += hhexpfac
+//     zwkrs[hhtaz] += hhexpfac * hhwkrs
+//     zpop[hhtaz]  += hhexpfac * hhsize
+//
+// Cube writes every zone from 1 to `_zones`, so a zone with no households
+// gets a row of zeros rather than no row. Reproduced: the output is one row
+// per centroid, which is what step 5's `log var=_zones` counts.
+//
+// Cube writes a fixed-width text file that only step 7 reads back, by COLUMN
+// POSITION. Both ends are ours, so this is a named table instead. U-04.
+// ---------------------------------------------------------------------------
+Macro "Init Zonal Households" (Args)
+    hh = RunMacro("Init Open Text Table", "rawhh", Args.RawHouseholds, ",")
+    hh_fields = hh.GetFieldNames()
+    for f in {"hhtaz", "hhsize", "hhwkrs", "hhexpfac"} do
+        if ArrayPosition(hh_fields, {f}, ) = 0
+            then Throw("Init Zonal Households: the household file has no '" +
+                       f + "' column.")
+    end
+
+    // A CSV-backed table refuses AddFields ("cannot change values of
+    // protected column"), so the four columns that matter are exported to a
+    // real table first and the weighting happens there.
+    work = Args.OutputFolder + "\\_work_hhsums.bin"
+    w = hh.Export({FileName: work,
+                   FieldNames: {"hhtaz", "hhsize", "hhwkrs", "hhexpfac"}})
+    w.AddFields({Fields: {
+        {FieldName: "WHH", Type: "Real", Decimals: 6},
+        {FieldName: "WWKRS", Type: "Real", Decimals: 6},
+        {FieldName: "WPOP", Type: "Real", Decimals: 6}}})
+    w.WHH = w.hhexpfac
+    w.WWKRS = w.hhexpfac * w.hhwkrs
+    w.WPOP = w.hhexpfac * w.hhsize
+
+    agg = w.Aggregate({GroupBy: "hhtaz",
+                       FieldStats: {WHH: "sum", WWKRS: "sum", WPOP: "sum"}})
+
+    zone_ids = RunMacro("Init Zone IDs", Args)
+    v_out = RunMacro("Init Frame By Zone", zone_ids, agg.hhtaz,
+                     {agg.sum_WHH, agg.sum_WWKRS, agg.sum_WPOP})
+
+    out = CreateObject("Table", {Fields: {
+        {FieldName: "TAZ", Type: "Integer", Description: "Zone"},
+        {FieldName: "TOTHH", Type: "Real", Decimals: 4, Description: "Households, expanded"},
+        {FieldName: "WKRS", Type: "Real", Decimals: 4, Description: "Workers, expanded"},
+        {FieldName: "POP", Type: "Real", Decimals: 4, Description: "Population, expanded"}}})
+    out.AddRows({EmptyRows: zone_ids.length})
+    out.TAZ = zone_ids
+    out.TOTHH = v_out[1]
+    out.WKRS = v_out[2]
+    out.POP = v_out[3]
+    out.Export({FileName: Args.ZonalHHSums})
+
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Cube step 7, lines 544-620. Students and employment by zone from the parcel
+// file, with the household sums passed through from step 6.
+// ---------------------------------------------------------------------------
+Macro "Init Zonal Employment" (Args)
+    parcel_fields = {"stugrd_p", "stuhgh_p", "stuuni_p", "empedu_p", "empfoo_p",
+                     "empgov_p", "empind_p", "empmed_p", "empofc_p", "empret_p",
+                     "empsvc_p", "empoth_p", "emptot_p"}
+
+    parcels = RunMacro("Init Open Text Table", "rawparcel2", Args.RawParcels, ",")
+    have = parcels.GetFieldNames()
+    for f in parcel_fields + {"taz_p"} do
+        if ArrayPosition(have, {f}, ) = 0
+            then Throw("Init Zonal Employment: the parcel file has no '" + f +
+                       "' column.")
+    end
+
+    stats = null
+    for f in parcel_fields do
+        stats.(f) = "sum"
+    end
+    agg = parcels.Aggregate({GroupBy: "taz_p", FieldStats: stats})
+
+    zone_ids = RunMacro("Init Zone IDs", Args)
+    cols = null
+    for f in parcel_fields do
+        cols = cols + {agg.("sum_" + f)}
+    end
+    v_par = RunMacro("Init Frame By Zone", zone_ids, agg.taz_p, cols)
+
+    hhsums = CreateObject("Table", {FileName: Args.ZonalHHSums})
+    v_hh = RunMacro("Init Frame By Zone", zone_ids, hhsums.TAZ,
+                    {hhsums.TOTHH, hhsums.WKRS, hhsums.POP})
+
+    // Cube's column order at line 603: zone, tothh, wkrs, the 13 parcel sums,
+    // then population last.
+    fields = {{FieldName: "TAZ", Type: "Integer"},
+              {FieldName: "TOTHH", Type: "Real", Decimals: 4},
+              {FieldName: "WKRS", Type: "Real", Decimals: 4}}
+    for f in parcel_fields do
+        fields = fields + {{FieldName: RunMacro("Init Sum Field Name", f),
+                            Type: "Real", Decimals: 4}}
+    end
+    fields = fields + {{FieldName: "POP", Type: "Real", Decimals: 4}}
+
+    out = CreateObject("Table", {Fields: fields})
+    out.AddRows({EmptyRows: zone_ids.length})
+    out.TAZ = zone_ids
+    out.TOTHH = v_hh[1]
+    out.WKRS = v_hh[2]
+    for i = 1 to parcel_fields.length do
+        out.(RunMacro("Init Sum Field Name", parcel_fields[i])) = v_par[i]
+    end
+    out.POP = v_hh[3]
+    out.Export({FileName: Args.ZonalSummary15})
+
+    Return(1)
+endMacro
+
+
+// "stugrd_p" -> "STUGRD". The parcel file's `_p` suffix means "per parcel",
+// which a zonal total is not.
+Macro "Init Sum Field Name" (parcel_field)
+    Return(Upper(Substring(parcel_field, 1, StringLength(parcel_field) - 2)))
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// An aggregate covers only the zones that HAVE records. Cube's arrays are
+// zero-filled and its report loops every zone, so a zone with nothing in it
+// must come back as a zero rather than as a missing row.
+//
+// `keys` and `values` come from the aggregate; the result is one vector per
+// value column, in `zone_ids` order.
+// ---------------------------------------------------------------------------
+Macro "Init Frame By Zone" (zone_ids, keys, values)
+    n_zone = zone_ids.length
+    max_zone = r2i(zone_ids[n_zone])
+
+    dim slot[max_zone]
+    for i = 1 to keys.length do
+        k = keys[i]
+        if k = null then continue
+        k = r2i(k)
+        if k >= 1 and k <= max_zone then slot[k] = i
+    end
+
+    out = null
+    for c = 1 to values.length do
+        v = Vector(n_zone, "Double", {Constant: 0})
+        src = values[c]
+        for z = 1 to n_zone do
+            i = slot[r2i(zone_ids[z])]
+            if i <> null then v[z] = nz(src[i])
+        end
+        out = out + {v}
+    end
+    Return(out)
 endMacro
