@@ -1130,6 +1130,74 @@ started without a decision to do so.
 This is the fifth structural gap under D4 and it subsumes the cost-band half
 of it.
 
+### S-14 -- The intrazonal distance has no minimum-neighbour floor
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: Initialization.rsc
+
+Cube's distance skim fills its own diagonal at line 489:
+
+    iz1 = lowest(1,1,0.005,10000)*0.5
+
+`lowest` takes the single lowest value in the row that is **at least 0.005
+and at most 10000**, and halves it. The 0.005 floor exists so a
+near-zero interzonal distance -- a pair of centroids a few feet apart, or a
+zero left by a link the exclusion group removed -- cannot become the zone's
+own intrazonal distance.
+
+`Distribution.Intrazonal` takes `Neighbours` and `Factor`, which reproduce
+the "lowest one, halved" part exactly (`Neighbours: 1`, `Factor: 0.5`), and
+it has **no minimum-value option**. `Matrix.CalculateIntrazonals` does carry
+`MinimumValue`, but it is absent from the API reference entirely, so its
+option names cannot be confirmed without a live run.
+
+**Substitution**: the nearest neighbour halved, with no floor. The exposure
+is bounded and small: it can only differ on a zone whose nearest neighbour
+sits under 0.005 miles (26 feet), and the difference is at most the gap
+between that value and the next one up.
+
+**If it needs closing**: read the skimmed row minima first, count the rows
+under 0.005, and fill those rows from the second-lowest value. That is a
+five-line pass over the matrix and it needs no new API.
+
+### S-15 -- Cube's skim exclusion is directional; a TransCAD link disable is not
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: Initialization.rsc
+
+Cube step 4 excludes links from the distance skim by group:
+
+    PHASE=LINKREAD
+    if (li.capclass=0,7,99,61 || li.speed=0 || li.distance=0)  ADDTOGROUP=1
+    PHASE=ILOOP
+    PATHLOAD PATH=li.distance, EXCLUDEGRP=1, MW[1]=pathcost, noaccess=0
+
+A Cube network stores one record per direction of travel, so `ADDTOGROUP`
+acts on ONE DIRECTION. `Network.Update.DisableLinks` acts on the whole link,
+and the import merged the two directional records into one AB/BA link, so a
+disable would remove a direction Cube kept.
+
+**It is not a hypothetical.** Measured 2026-08-16 over the three converted
+networks, links that qualify for exclusion in one direction only:
+
+| scenario | links | qualify (AB) | two-way | qualify in ONE direction only |
+|---|---|---|---|---|
+| 2020 | 22,137 | 4,072 | 17,725 | **99** |
+| 2035 | 22,147 | 3,601 | 17,735 | **57** |
+| 2050 | 22,147 | 3,431 | 17,735 | **46** |
+
+**Reproduced exactly, by impedance rather than by exclusion.** The skim
+minimizes `SkimDist`, a per-direction field carrying the coded distance, or
+999999 in a direction Cube would have excluded. A path that has no
+alternative to an excluded link therefore comes back at an absurd value
+rather than at a plausible one, and the step zeroes every cell at or above
+100000 -- which is Cube's own `noaccess=0` for those pairs. The threshold
+sits far above the longest real path in a region running Yuba City to
+Placerville and far below one prohibitive link.
+
+This is registered as a substitution rather than an equivalence because the
+MECHANISM differs and a future step could reuse the same network with a
+different minimand and not inherit the exclusion. Any later step that must
+honour Cube's exclusion group has to minimize `SkimDist`, not `Distance`.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -1316,3 +1384,72 @@ pathfinder skim in build 10.0.40755. Do not spend the walk-weight question
 again. If a future build makes it bind, the mode weight would then double
 and the tell is a walk core roughly twice what the walk distance implies
 at four miles an hour.
+
+### I-11 -- `AllLaneToll` is hard-coded off, and its branch never fires
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: Initialization.rsc
+
+Line 99 of the master script, immediately above step 0:
+
+    AllLaneToll = 0 ;1 True, 0 False. Turn true if all lane toll facilities exist.
+
+It gates two things. In step 0 it replaces a toll segment's own length with
+its general-purpose twin's, which also forces the quarter-mile consistency
+check to pass by construction. In step 1 it widens the toll branch from
+`TOLLID > 0 && GPID = 0` to every link with a `TOLLID`, so a link that is
+both a toll segment and a general-purpose twin would be priced.
+
+Both are dead on the delivered decks: the constant is 0 in the 2035 and the
+2050 script, and the value is a script constant rather than an input, so no
+data file can turn it on.
+
+**Converted as**: `Args.AllLaneToll`, defaulting to 0, with both branches
+written. Carrying it as a parameter rather than dropping the branches keeps
+the switch discoverable, and it is what a future all-lane-tolling scenario
+would set.
+
+### I-12 -- The reversible-lane columns are zero on every row
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: Initialization.rsc
+
+Step 1 adjusts a link's lane count from six columns of `tolls.csv`: two
+reversible (`R_AM`, `R_PM`, added to the toll segment when positive and
+subtracted from the general-purpose twin when negative), two more that are
+added to the toll segment unconditionally (`S_AM`, `S_PM`), and two
+auxiliary (`A_AM`, `A_PM`).
+
+Measured 2026-08-16 across all 711 rows of both delivered scenarios:
+
+| columns | 2035 | 2050 |
+|---|---|---|
+| `R_AM`, `R_PM`, `S_AM`, `S_PM` (cols 18-21) | all zero | all zero |
+| `A_AM`, `A_PM` (cols 22-23) | 0 or 1, **30 rows carry 1** | 0 or 1, coded |
+
+So the reversible-lane machinery is inert on the delivered data and the
+auxiliary-lane machinery is live. The whole of it is converted anyway,
+because the difference is in the DATA and a later toll scenario is exactly
+the thing that would code it.
+
+Worth noting for whoever writes the toll optimization step: the two sides
+are NOT symmetric in the source. `S_AM` and `S_PM` are added to the toll
+segment and never subtracted from the twin, and `A_AM` / `A_PM` are
+subtracted from the twin only when positive while being added to the toll
+segment whatever their sign. That asymmetry is reproduced as coded, and it
+is currently unobservable because of the zeros above.
+
+### I-13 -- HOV3 is never charged on a priced segment
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: Initialization.rsc
+
+`TOLL_S3`, `MINTOLL_S3` and `MAXTOLL_S3` (columns 8, 12 and 16 of
+`tolls.csv`) are **zero on all 711 rows of both delivered scenarios**,
+while the drive-alone, shared-ride-2 and commercial columns are coded. Every
+priced facility in SACSIM is therefore free to three-plus carpools, in every
+period.
+
+The fields are still created, apportioned and carried onto the network, so a
+scenario that prices HOV3 needs no code change.
+
+The consequence to remember downstream: an assignment class reading
+`TOLLS3` gets a column of zeros, which is correct and is not evidence that
+the apportionment failed.

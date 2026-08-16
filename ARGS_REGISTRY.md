@@ -105,32 +105,51 @@ Cube steps 0-7, lines 100-620. Eight blocks.
 ```
 # Inputs
 Args.InputLinks           DATABASE  Scenario highway network (.dbd), from ?_base.net
-Args.InputTAZs            DATABASE  Zone layer
-Args.RawParcels           Table     ?_raw_parcel.txt
+Args.InputTAZs            DATABASE  Zone layer                     -- NO DATA, see below
+Args.RawParcels           Table     ?_raw_parcel.txt / .csv
 Args.RawHouseholds        Table     ?_raw_household.txt
-Args.TollTable            Table     tolls.csv
-Args.TransitLanes         Table     transit_lanes.csv
+Args.TollTable            Table     tolls.bin, converted from tolls.csv (U-03)
+Args.TransitLanes         Table     transit_lanes.bin, converted from transit_lanes.csv (U-03)
 Args.PNRLots              Table     ?_pnr.dbf
 Args.TAZRAD               Table     TAZ21RAD07.txt
 Args.TAZData              Table     TAZ21.dbf
-Args.ZonalHHSums          Table     tazhhsums.txt
 Args.CapClassLookup       Table     Capacity by capclass (from prototype capclass.bin)
+Args.AllLaneToll          int       0. Cube script constant, line 99. I-11
 
 # Outputs
 Args.Links                DATABASE  Working highway network, copied from InputLinks
-Args.TAZs                 DATABASE  Working zone layer
-Args.TollSegLength        Table     tollseg_length.csv
+Args.TAZs                 DATABASE  Working zone layer             -- NO DATA, see below
+Args.TollSegLength        Table     tollseg_length.bin (Cube writes .csv; U-03 class)
 Args.HwyNet@Per@          NETWORK   9 built networks: HwyNetH07 .. HwyNetN11
-Args.VehAvg@Per@          Matrix    9 MSA demand matrices, initialized to zero
+Args.VehAvg@Per@          Matrix    9 MSA demand matrices, 15 zero cores (U-02)
 Args.DistanceSkim         Matrix    skim.auto.distance.mat
-Args.ZonalEmployment      Table     Zonal housing and employment compilation
 Args.ZoneCount            int       Logged from the network (Cube `log var=_zones`)
 Args.ZonalHHSums          Table     tazhhsums.txt -- Cube `print file=`, line 536
 Args.ZonalSummary15       Table     tazsumdata_15.txt -- Cube `print file=`, line 603
+Args.RawParcelPNR         Table     ?_raw_parcel_pnr.txt -- Cube `print file=`, line 426
+Args.PNRNodes             File      p_r_Nodes.dat -- Cube `print file=`, line 444
+Args.PNRLookup            File      p_r_lookup.dat -- Cube `print file=`, line 445
 ```
 
 **Note**: one Cube `NETI` becomes TWO Args, a `.dbd` and a built `.net`.
 See the conversion skill's file-format mapping.
+
+**Three corrections made when the file was written (2026-08-16).** A registry
+entry is a NAME, not evidence the data exists, and these are what checking
+that turned up:
+
+- **`Args.InputTAZs` / `Args.TAZs` have nothing behind them.** The delivery
+  contains no zone `.dbd`. Zones live as the 2,315 centroid NODES of the
+  highway network (`[Zone Centroid] = 'Y'`, contiguous 1..2315 in all three
+  scenarios), and their attributes live in `TAZ21.dbf`. Nothing in steps 0-7
+  needs a zone polygon layer. Leave both declared but unbound until a step
+  needs zone GEOMETRY, and bind them then rather than inventing a layer now.
+- **`Args.ZonalEmployment` was a duplicate** of `Args.ZonalSummary15` (both
+  named step 7's output). Removed; use `ZonalSummary15`.
+- **Three step-3 outputs were declared only as DaySim.rsc INPUTS**, so the
+  data-flow check would have reported them as read-but-never-produced. They
+  are `print file=` outputs of step 3, which is an Initialization block, and
+  they are now declared here as well. `Args.PNRLookup` had no entry at all.
 
 ---
 

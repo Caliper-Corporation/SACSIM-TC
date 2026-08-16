@@ -113,6 +113,22 @@ after the first import rather than assuming.
 
 ## Proposed conversions
 
+### Cube `LOOKUP` files -- `tables2_lookup_tables.py` (DONE 2026-08-16)
+
+| Source | Target | Notes |
+|---|---|---|
+| `<scen>\input\tables\tolls.csv` | `tolls.bin` | 711 rows, 23 named columns, key `TOLLSEG*100 + period` |
+| `<scen>\input\tables\transit_lanes.csv` | `transit_lanes.bin` | 27 rows, 5 named columns, key `BUSLANE*100 + period` |
+
+Both are headerless CSV addressed by column NUMBER inside the deck, so the
+column names come from the deck's own comments beside each `lookup[n]=1,
+result=c` line. 2020 has no `tolls.csv` in the delivery and is skipped, which
+the script reports rather than passes over. U-03.
+
+The MISS RULES stay with the reading step, not the table: neither declaration
+codes `FAIL=`, so Cube clamps to the extreme row at both ends and returns 0
+for an in-range miss.
+
 ### Networks -- `ImportTPPlus`
 
 | Source | Target | Notes |

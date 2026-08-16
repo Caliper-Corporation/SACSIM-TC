@@ -1,0 +1,155 @@
+"""Convert the two headerless Cube LOOKUP files of step 1 into named tables.
+
+    python tables2_lookup_tables.py [scenario ...] [--dry-run]
+
+    tolls.csv         -> tolls.bin          (23 columns, key = TOLLSEG*100 + period)
+    transit_lanes.csv -> transit_lanes.bin  (5 columns, key = BUSLANE*100 + period)
+
+WHY A CONVERSION STEP AND NOT A DIRECT READ
+-------------------------------------------
+Both files are Cube `LOOKUP` inputs: headerless CSV, addressed by COLUMN
+NUMBER inside the deck (`tolls(4, _fac_index)` is column 6). TransCAD reads a
+CSV by field NAME, and a headerless CSV has none -- so a step macro reading
+`tolls.csv` directly would either consume the first data row as a header or
+address columns by whatever names the CSV driver invents. Neither is
+something the converted step should depend on.
+
+Data conversion is a separate job from code conversion, so the column names
+are established HERE, once, and `Initialization.rsc` reads them. The names
+come from the deck's own comments beside each `lookup[n]=1, result=c` line
+(lines 225-251 and 321-327 of the master script), not from guesswork.
+
+WHAT THE CONVERTED STEP STILL HAS TO IMPLEMENT ITSELF
+-----------------------------------------------------
+The table is only half of a Cube `LOOKUP`. The other half is what happens on
+a MISS, and neither declaration codes `FAIL=`, so Cube's defaults apply:
+
+    key below the lowest key   -> CLAMP to the lowest row (NOT zero)
+    key above the highest key  -> CLAMP to the highest row (NOT zero)
+    key in range, not present  -> 0   (FAIL[3] default)
+
+Measured on the delivered data, no branch of that can fire in step 1: all
+711 keys `TOLLSEG*100 + p` for the 79 TOLLIDs and 79 GPIDs coded on the 2035
+and 2050 networks are present, and both guarded branches (`TOLLID > 0`,
+`GPID > 0`) put the key inside the coded range. The rules are still stated
+in `Initialization.rsc` so the next network to arrive fails loudly rather
+than silently clamping.
+
+2020 HAS NO tolls.csv. That is a delivery gap, registered, not a staging
+bug -- the file is absent from `from_client` entirely. This script skips
+what is not there and says so; the step macro treats a missing toll table
+as "no priced facilities", which is what a 2020 base year should be.
+"""
+
+import csv
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scenarios import selected  # noqa: E402
+
+GISDK_SCRIPTS = r"C:\Users\kyle\.claude\skills\gisdk\scripts"
+sys.path.insert(0, GISDK_SCRIPTS)
+from ffb import write_ffb, Field  # noqa: E402
+
+# (name, type, decimals, description). Column order IS the CSV column order,
+# and the description records the Cube lookup function that reads it.
+TOLLS_COLUMNS = [
+    ("IDX", "I", 0, "key: TOLLSEG*100 + period 1-9"),
+    ("TOLLSEG", "I", 0, "toll segment id (matches TOLLID / GPID on the link)"),
+    ("PERIOD", "I", 0, "period 1-9, tolls(1,)"),
+    ("FACTYPE", "I", 0, "toll facility type, tolls(2,)"),
+    ("ADJUST", "I", 0, "adjust flag, tolls(3,)"),
+    ("TOLL_DA", "R", 4, "drive-alone toll for the whole segment, tolls(4,)"),
+    ("TOLL_S2", "R", 4, "shared-ride-2 toll, tolls(5,)"),
+    ("TOLL_S3", "R", 4, "shared-ride-3 toll, tolls(6,) -- ZERO on every row"),
+    ("TOLL_CV", "R", 4, "commercial-vehicle toll, tolls(7,)"),
+    ("MINTOLL_DA", "R", 4, "toll optimization floor, tolls(8,)"),
+    ("MINTOLL_S2", "R", 4, "tolls(9,)"),
+    ("MINTOLL_S3", "R", 4, "tolls(10,) -- ZERO on every row"),
+    ("MINTOLL_CV", "R", 4, "tolls(11,)"),
+    ("MAXTOLL_DA", "R", 4, "toll optimization ceiling, tolls(12,)"),
+    ("MAXTOLL_S2", "R", 4, "tolls(13,)"),
+    ("MAXTOLL_S3", "R", 4, "tolls(14,) -- ZERO on every row"),
+    ("MAXTOLL_CV", "R", 4, "tolls(15,)"),
+    ("R_AM", "I", 0, "reversible lane on/off, tolls(16,) -- ZERO on every row"),
+    ("R_PM", "I", 0, "tolls(17,) -- ZERO on every row"),
+    ("S_AM", "I", 0, "tolls(18,) -- ZERO on every row"),
+    ("S_PM", "I", 0, "tolls(19,) -- ZERO on every row"),
+    ("A_AM", "I", 0, "auxiliary lane on/off, tolls(20,) -- CODED, 0 or 1"),
+    ("A_PM", "I", 0, "tolls(21,) -- CODED, 0 or 1"),
+]
+
+LANES_COLUMNS = [
+    ("IDX", "I", 0, "key: BUSLANE*100 + period 1-9"),
+    ("FACTYPE", "I", 0, "bus-lane facility type, transit_lanes(1,)"),
+    ("PERIOD", "I", 0, "period 1-9, transit_lanes(2,)"),
+    ("TRN_LANES", "I", 0, "transit-only lanes in the period, transit_lanes(3,)"),
+    ("GP_TAKEN", "I", 0, "general-purpose lanes given up, transit_lanes(4,)"),
+]
+
+WIDTH = {"I": 4, "R": 8}
+
+
+def build_fields(columns):
+    fields, start = [], 1
+    for name, typ, dec, descr in columns:
+        w = WIDTH[typ]
+        fields.append(Field(name, typ, start, w, decimals=dec, descr=descr))
+        start = start + w
+    return fields
+
+
+def convert(src, dst, columns, dry_run):
+    """Read a headerless Cube LOOKUP csv and write the named FFB table."""
+    if not os.path.exists(src):
+        print("    SKIP  %s -- not in this scenario" % os.path.basename(src))
+        return 0
+
+    rows = []
+    with open(src, newline="") as fh:
+        for lineno, raw in enumerate(csv.reader(fh), start=1):
+            if not raw or not raw[0].strip():
+                continue
+            if len(raw) != len(columns):
+                raise ValueError(
+                    "%s line %d has %d columns, expected %d. The column map in "
+                    "this script is derived from the deck and a width change "
+                    "means the deck changed too."
+                    % (src, lineno, len(raw), len(columns))
+                )
+            row = {}
+            for (name, typ, _dec, _d), text in zip(columns, raw):
+                text = text.strip()
+                row[name] = (int(float(text)) if typ == "I" else float(text)) if text else None
+            rows.append(row)
+
+    keys = [r["IDX"] for r in rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError("%s has duplicate keys; a Cube LOOKUP takes the FIRST" % src)
+
+    if dry_run:
+        print("    would write %s (%d rows)" % (os.path.basename(dst), len(rows)))
+        return len(rows)
+
+    write_ffb(dst, build_fields(columns), rows,
+              description="Converted from " + os.path.basename(src))
+    print("    %-20s %4d rows  keys %d..%d"
+          % (os.path.basename(dst), len(rows), min(keys), max(keys)))
+    return len(rows)
+
+
+def main(argv):
+    dry_run = "--dry-run" in argv
+    for scen in selected(argv):
+        tables = os.path.join(scen["scen_dir"], "input", "tables")
+        print("%s  %s" % (scen["name"], tables))
+        convert(os.path.join(tables, "tolls.csv"),
+                os.path.join(tables, "tolls.bin"), TOLLS_COLUMNS, dry_run)
+        convert(os.path.join(tables, "transit_lanes.csv"),
+                os.path.join(tables, "transit_lanes.bin"), LANES_COLUMNS, dry_run)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
