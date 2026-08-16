@@ -1,0 +1,157 @@
+ARGS_REGISTRY.md audit -- R2.5
+======================================================================
+187 entries across 13 sections
+
+EVERY INPUT ARGS, RESOLVED
+----------------------------------------------------------------------
+  produced by an earlier step        : 55
+  external, STAGED into the scenario : 14
+  external, DELIVERED BUT NOT STAGED : 34
+  names a file that is NOT FOUND     : 0
+  no producer and no file named      : 1
+
+DELIVERED BUT NOT STAGED -- R2.3 did not copy these in.
+A converted step reading the path finds nothing, and
+nothing reports it. Cheap to fix; fix it before Phase 2.
+   Args.InputLinks            ?_base.net               Initialization.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_base.net
+   Args.TollTable             tolls.csv                Initialization.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\run_folder\tolls.csv
+   Args.PNRLots               ?_pnr.dbf                Initialization.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_PNR.dbf
+   Args.CapClassLookup        capclass.bin             Initialization.rsc
+       delivered at C:\projects\SACOG\from_client\SACSIM net\SkimmingAndAssignment\capclass.bin
+   Args.InputRoutes           ?_tranline.lin           TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_tranline.lin
+   Args.TransitLinks          ?_transit_links.csv      TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_transit_links.csv
+   Args.StationLinks          ?_station_links.csv      TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_station_links.csv
+   Args.PNRLots               ?_pnr.dbf                TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_PNR.dbf
+   Args.PTSystem              PTsystem.txt             TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTsystem.txt
+   Args.PTFactorOnlyLoc       PTfactor.onlyloc.txt     TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.onlyloc.txt
+   Args.PTFactorMustRail      PTfactor.mustlrt.txt     TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.mustlrt.txt
+   Args.PTFactorMustComm      PTfactor.mustcom.txt     TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.mustcom.txt
+   Args.PTFactorAll           PTfactor.txt             TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.txt
+   Args.PTFare                PTfare.txt               TransitSkimming.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfare.txt
+   Args.ExternalIXXI          ?_ixxi.dbf               ExternalModel.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_ixxi.dbf
+   Args.RosterCombinations    sacog_roster.combinations.csv DaySim.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\daysim\sacog_roster.combinations.csv
+   Args.PNRNodes              p_r_Nodes.dat            DaySim.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\daysim\p_r_Nodes.dat
+   Args.RawParcelPNR          ?_raw_parcel_pnr.txt     DaySim.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\daysim\raw_parcel_pnr.dat
+   Args.ExternalIXXI          ?_ixxi.dbf               AirportModel.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_ixxi.dbf
+   Args.PNRLots               ?_pnr.dbf                AirportModel.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_PNR.dbf
+   Args.ThruTrips             ?_thru.dbf               AuxiliaryDemand.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_thru.dbf
+   Args.ExternalIXXI          ?_ixxi.dbf               AuxiliaryDemand.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_ixxi.dbf
+   Args.TODFactors            todfactors.txt           AuxiliaryDemand.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\todfactors.txt
+   Args.TollTable             tolls.csv                HighwayAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\run_folder\tolls.csv
+   Args.TODFactors            todfactors.txt           TransitDemand.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\todfactors.txt
+   Args.PTSystem              PTsystem.txt             TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTsystem.txt
+   Args.PTFactorOnlyLoc       PTfactor.onlyloc.txt     TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.onlyloc.txt
+   Args.PTFactorMustRail      PTfactor.mustlrt.txt     TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.mustlrt.txt
+   Args.PTFactorMustComm      PTfactor.mustcom.txt     TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.mustcom.txt
+   Args.PTFactorAll           PTfactor.txt             TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfactor.txt
+   Args.PTFare                PTfare.txt               TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\input\PTfare.txt
+   Args.TransitLinks          ?_transit_links.csv      TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_transit_links.csv
+   Args.StationLinks          ?_station_links.csv      TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_station_links.csv
+   Args.PNRLots               ?_pnr.dbf                TransitAssignment.rsc
+       delivered at C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050\run_folder\2050_PNR.dbf
+
+NO PRODUCER AND NO FILE NAMED -- the description does not
+say what backs these, so neither check can reach them.
+Read each one; this is where a parameter still sitting as
+inline Cube text hides.
+   Args.DaySimExe             File      DaySim.rsc
+       %DaySimFolder%\software\DaySim.exe
+
+ORPHAN OUTPUTS -- written, never read: 53
+   Args.AirportAllocCompat    AirportModel.rsc
+   Args.AirportAllocWeight    AirportModel.rsc
+   Args.ExpUtilTransitSkim    AirportModel.rsc
+   Args.PNRAirportSkim        AirportModel.rsc
+   Args.TripsCV               AuxiliaryDemand.rsc
+   Args.TripsThru             AuxiliaryDemand.rsc
+   Args.BikeLinkTable         BikeAndDailyVolume.rsc
+   Args.BikeNet               BikeAndDailyVolume.rsc
+   Args.BikeNodeTable         BikeAndDailyVolume.rsc
+   Args.BikeSkim              BikeAndDailyVolume.rsc
+   Args.DailyVolumeNet        BikeAndDailyVolume.rsc
+   Args.DaySimHouseholdDays   DaySim.rsc
+   Args.DaySimHouseholds      DaySim.rsc
+   Args.DaySimLog             DaySim.rsc
+   Args.DaySimPersonDays      DaySim.rsc
+   Args.DaySimTours           DaySim.rsc
+   Args.PNRShadowPrices       DaySim.rsc
+   Args.ShadowPrices          DaySim.rsc
+   Args.ShadowPricesSave      DaySim.rsc
+   Args.AllTripsTable         DaySimOutputs.rsc
+   Args.AutoTripsTable        DaySimOutputs.rsc
+   Args.PNRTrips              DaySimOutputs.rsc
+   Args.PersonTripsLog        DaySimOutputs.rsc
+   Args.VehTripsLog           DaySimOutputs.rsc
+   Args.WorkersStudentsByTAZ  DaySimOutputs.rsc
+   Args.IXXIMatrixText        ExternalModel.rsc
+   Args.TripsExternal1        ExternalModel.rsc
+   Args.WorkerGravityDist     ExternalModel.rsc
+   Args.ConvergenceStats      HighwayAssignment.rsc
+   Args.GapStats              HighwayAssignment.rsc
+   Args.HwyLoadedIn           HighwayAssignment.rsc
+   Args.HwyLoadedOut          HighwayAssignment.rsc
+   Args.NextToll              HighwayAssignment.rsc
+   Args.SkimDeltaLog          HighwaySkimming.rsc
+   Args.DistanceSkim          Initialization.rsc
+   Args.TAZs                  Initialization.rsc
+   Args.VehAvg                Initialization.rsc
+   Args.ZonalEmployment       Initialization.rsc
+   Args.ZoneCount             Initialization.rsc
+   Args.DailyNet              PostProcess.rsc
+   Args.DailyVMTTable         PostProcess.rsc
+   Args.LineSummary           PostProcess.rsc
+   Args.TransitLinkFlowAll    PostProcess.rsc
+   Args.TripsWithSkims        PostProcess.rsc
+   Args.TransitLoaded         TransitAssignment.rsc
+   Args.TransitReport         TransitAssignment.rsc
+   Args.TransitTripsAirportOD TransitDemand.rsc
+   Args.TransitTripsAll       TransitDemand.rsc
+   Args.TransitTripsTab       TransitDemand.rsc
+   Args.TripTable             TransitDemand.rsc
+   Args.TempLinkTable         TransitSkimming.rsc
+   Args.TranSkim              TransitSkimming.rsc
+   Args.TransitBackgroundNet  TransitSkimming.rsc
+   Not automatically wrong: a report or a delivered file has
+   no downstream consumer BY DESIGN. Read the list, do not
+   act on the count.
+
+NOT CHECKED, and no linter reaches these:
+  * whether a staged file carries the FIELDS the code will
+    read -- that needs the converted step to exist first, and
+    it is the OTHER half of R2.5
+  * whether a name is the RIGHT name for what the step wants
+  * whether a file resolved by STEM is really the same file:
+    a `?_` year prefix and a changed extension both match
+    loosely here, on purpose, to avoid false alarms

@@ -125,6 +125,8 @@ Args.VehAvg@Per@          Matrix    9 MSA demand matrices, initialized to zero
 Args.DistanceSkim         Matrix    skim.auto.distance.mat
 Args.ZonalEmployment      Table     Zonal housing and employment compilation
 Args.ZoneCount            int       Logged from the network (Cube `log var=_zones`)
+Args.ZonalHHSums          Table     tazhhsums.txt -- Cube `print file=`, line 536
+Args.ZonalSummary15       Table     tazsumdata_15.txt -- Cube `print file=`, line 603
 ```
 
 **Note**: one Cube `NETI` becomes TWO Args, a `.dbd` and a built `.net`.
@@ -224,6 +226,7 @@ Args.TripsExternal1       Matrix    trips.external1.mat (6 cores)
 Args.TripsExternal        Matrix    trips.external.mat (4 cores: xwk,xpb,xsh,xsr)
 Args.IXXIMatrixText       File      ixximat.txt
 Args.WorkerIXXIFractions  File      worker_ixxifractions.dat  -> DaySim
+Args.WorkPA               Table     workpa.txt -- Cube `pao=`, line 1491
 ```
 
 `Args.WorkerIXXIFractions` is the file `CalculateIXXIFractions.exe` used
@@ -320,6 +323,10 @@ Args.AirportAllocWeight   Matrix    airportallocweight.mat
 Args.TripsAirport         Matrix    trips.airport.mat (13 cores)
 Args.PNRAutoPersonIK      Matrix    pnrautopersik.airport.mat
 Args.TransitTripsAirport  Matrix    transittrips.airport.mat
+Args.AirportHBTG          Table     airporthbtg.txt -- Cube `print file=`, line 2623
+Args.AirportTripEnds      Table     tripends.airport.dbf -- Cube `pao=`, line 2711
+Args.AirportMC            Table     airportmc.txt -- Cube `report ... file=`, line 3074
+Args.PNRTransitPerSkim    File      pnrtranperskj.airport.txt -- Cube `print file=`, line 3223
 ```
 
 **Note the case collision**: the source writes `exputil.Tskim.mat` and
@@ -350,6 +357,7 @@ Args.PNRAutoPersonIK      Matrix    from AirportModel
 Args.TripsCV              Matrix    trips.cv.mat (CV2X, CV3X)
 Args.TripsThru            Matrix    trips.thru.mat (auxx, c3xx)
 Args.VehAux@Per@          Matrix    9, veh.aux.<per>.mat, 5 cores each (DA,S2,S3,C2,C3)
+Args.CVTripEnds           Table     tripends.cv.dbf -- Cube `pao=`, line 3293
 ```
 
 ---
@@ -379,6 +387,7 @@ Args.HwyLoaded@Per@       NETWORK   9, vo.<per>.net -- the renamed output
 Args.NextToll@Per@        Table     nextToll.<per>.<loop>.csv
 Args.ConvergenceStats     File      convergencestats.txt
 Args.GapStats             File      gapstats.txt
+Args.PrevToll             Table     prev_toll.csv -- Cube `*copy`, line 4108
 ```
 
 **15 demand streams, 12 assignment classes.** SOV and CV2 share a class
