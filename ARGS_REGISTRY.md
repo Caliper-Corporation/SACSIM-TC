@@ -71,7 +71,11 @@ Args.NetworkFolder      Folder   %OutputFolder%\networks
 Args.SkimFolder         Folder   %OutputFolder%\skims
 Args.DemandFolder       Folder   %OutputFolder%\demand
 Args.SummaryFolder      Folder   %OutputFolder%\_summaries
-Args.DaySimFolder       Folder   %Base Folder%\daysim
+Args.DaySimFolder       Folder   %Base Folder%\daysim -- the model's DaySim HOME:
+                                 software\, coefficients\, sacog_taz_indexes.dat,
+                                 sacog_roster.combinations.csv. Staged out of the
+                                 delivery once by dataprep\daysim1_stage_engine.py,
+                                 and gitignored (ROADMAP D3, redistribution)
 
 Args.ScenarioYear       int      2020 | 2035 | 2050
 Args.periods            hidden   {"h07","h08","h09","md5","h15","h16","h17","ev2","n11"}
@@ -271,7 +275,9 @@ region, and it converts to a step macro that launches the engine.
 
 ```
 # Inputs
-Args.DaySimExe            File      %DaySimFolder%\software\DaySim.exe
+Args.DaySimExe            File      %DaySimSupportFolder%\software\DaySim.exe -- the
+                                    MIRROR, not the home, so everything DaySim touches
+                                    lives in this scenario's output tree
 Args.DaySimConfigWksLoc   File      config.sacsim.wkscloc.properties
 Args.DaySimConfigTrips    File      config.sacsim.trips.properties
 Args.SkimRoster           File      sacsim_roster_mat.csv
@@ -305,7 +311,9 @@ Args.ShadowPricesIter@N@  File      working\shadow_prices_0.txt .. _4.txt, one p
                                     work/school run, kept for inspection
 Args.PNRShadowPrices      File      working\park_and_ride_shadow_prices.txt
 Args.PNRShadowPricesSave  File      working\park_and_ride_shadow_prices_save.txt
-Args.DaySimLog            File      last-run.log
+Args.DaySimLog            File      %DaySimSupportFolder%\last-run.log. DaySim writes it
+                                    beside software\, which is where Cube reads it from
+                                    (`*copy ..\daysim\last-run.log`)
 ```
 
 The shadow-price sequence is order-dependent and must be reproduced

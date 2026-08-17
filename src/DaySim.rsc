@@ -75,12 +75,23 @@
 // `cmd /c cd /d <dir> && ...`, which is the documented way to reach a DOS
 // command from GISDK.
 //
-// **The staging step that populates `DaySimSupportFolder` does not exist
-// yet.** This file checks for what it needs and fails naming the missing
-// file, rather than launching DaySim into a half-populated folder. See TODO.
+// "DaySim Stage Layout" builds that shape: it creates the run folder and its
+// `working\` subfolder, and MIRRORS the model's `daysim\` home into
+// `Args.DaySimSupportFolder` so the sibling exists. The home itself is staged
+// out of the delivery once, by `dataprep\daysim1_stage_engine.py`.
+//
+// **A copy, not a directory junction.** A junction (`mklink /J`) would avoid
+// the mirror, and it is the right tool for a large payload. This one is 11.4
+// MB, so the copy costs nothing and avoids three complications: a junction
+// confuses backup and archive tools, it needs its target to outlive every run
+// pointing at it, and DaySim WRITES `last-run.log` into that folder -- so one
+// junction shared by three scenarios would give them one log to fight over,
+// where a copy gives each its own. Revisit if the engine folder grows by an
+// order of magnitude.
 // ===========================================================================
 
 Macro "DaySim" (Args, Result)
+    RunMacro("DaySim Stage Layout", Args)
     RunMacro("DaySim Check Layout", Args)
 
     // Cube line 1785: the roster is copied local because the config names it
@@ -89,6 +100,56 @@ Macro "DaySim" (Args, Result)
 
     if Args.Iteration = 1 then RunMacro("DaySim Shadow Prices", Args)
     RunMacro("DaySim Trips", Args)
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Build the folder shape the delivered configs assume: a run folder with a
+// `working\` subfolder, and a SIBLING `daysim` folder holding the engine.
+//
+// The engine is mirrored from the model's own `daysim\` home rather than from
+// the delivery, so the delivery is read exactly once, by
+// `dataprep\daysim1_stage_engine.py`. If the home is missing this fails naming
+// it, because launching DaySim against a half-populated folder produces a .NET
+// exception in a console window and nothing else.
+//
+// `CreateDirectory` is a Tier-2 call and the tier check flags it. It is the
+// only way to make a folder from GISDK, and the alternative (shelling out to
+// `mkdir`) is not an improvement.
+// ---------------------------------------------------------------------------
+Macro "DaySim Stage Layout" (Args)
+    home = Args.DaySimFolder
+    sup = Args.DaySimSupportFolder
+    run_dir = Args.DaySimRunFolder
+
+    if GetDirectoryInfo(home, "All") = null
+        then Throw("DaySim Stage Layout: the model's DaySim home is missing: " +
+                   home + ". Run dataprep\\daysim1_stage_engine.py once.")
+    if GetFileInfo(home + "\\software\\DaySim.exe") = null
+        then Throw("DaySim Stage Layout: no DaySim.exe under " + home +
+                   "\\software. Run dataprep\\daysim1_stage_engine.py.")
+
+    for d in {run_dir, run_dir + "\\working"} do
+        if GetDirectoryInfo(d, "All") = null then CreateDirectory(d)
+        if GetDirectoryInfo(d, "All") = null
+            then Throw("DaySim Stage Layout: could not create " + d)
+    end
+
+    // Mirror the engine beside the run folder. `xcopy /D` copies only what is
+    // newer, so a re-run costs a directory scan rather than 11.4 MB.
+    if GetDirectoryInfo(sup, "All") = null then CreateDirectory(sup)
+    cmd = "cmd /c xcopy \"" + home + "\" \"" + sup + "\" /E /I /Y /Q /D"
+    status = RunProgram(cmd, {{"Display", "Minimized"}})
+    if status <> 0
+        then Throw("DaySim Stage Layout: mirroring " + home + " to " + sup +
+                   " exited with " + String(status))
+
+    if GetFileInfo(Args.DaySimExe) = null
+        then Throw("DaySim Stage Layout: the mirror finished but " +
+                   String(Args.DaySimExe) + " is not there. Args.DaySimExe must " +
+                   "point INTO the support folder, not into the model home.")
+
     Return(1)
 endMacro
 
