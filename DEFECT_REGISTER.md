@@ -1453,11 +1453,38 @@ datatype as the memory type, and its own comment says "OMX is a square matrix
 of doubles". A float32 dataset would be misread rather than converted, so the
 skim matrices are created `DataType: "Double"`.
 
-**How to check it before a full run** (belongs in the R3.3 seam proof): read
-one cell from a known O-D pair out of our OMX with any HDF5 reader, and
-compare it against the same cell read from the `.mtx`. If the zone order were
-wrong the values would still look plausible, so compare a SPECIFIC pair, not
-a total.
+### CHECKED 2026-08-17, and every claim above holds
+
+`validation\omx_seam_probe.rsc` writes two OMX files whose every cell states
+its own zone pair (`row_zone * 1000 + column_zone`), and
+`validation\audit_omx_seam.py` reads them back through DaySim's own rules.
+Report: `validation\omx_seam_2026-08-17.txt`.
+
+| what was checked | result |
+|---|---|
+| `lookup` dataset count | **2** (`ColumnZoneIndex`, `RowZoneIndex`), so DaySim's `== 1` test fails and the map is ignored |
+| do those datasets hold the right ids? | yes -- the information is present, DaySim just will not read it |
+| dataset type with `DataType: "Double"` + `{"Type", "Double"}` | **float64**, which is what the reader assumes |
+| dataset names | one per CORE name (`datih07_2`, `dadih07_2`), so the roster's addresses resolve |
+| `OMX_VERSION` | 0.2, with a `SHAPE` attribute |
+| contiguous ids 1,2,3,4 read positionally | every row correct |
+| gapped ids 1,2,3,5 read positionally | rows 1-3 correct, **row 4 holds zone 5 where DaySim reads zone 4** |
+
+The gapped case is the finding: the values are all present and plausible, they
+are simply in the wrong rows from the gap onward. That is what a subset export
+would produce, and it is why the converted export writes the full contiguous
+zone set ascending.
+
+**A related mechanism, measured at the same time and reassuring:** copying a
+core between two matrices with DISJOINT zone ids does NOT silently align by
+position -- it raises `Matrices not compatible`. So
+`HighwaySkimming`'s core copy (`out.(core) := src.(core)`) either matches the
+skimmer's zone set or fails loudly. It cannot scramble quietly.
+
+**Still to do on a real skim**: the same audit takes `--omx <file> --pair <o>
+<d>`, and reports what DaySim would read for that pair against what the file's
+own lookup says. Run it once the model has produced a skim. A wrong order
+still looks plausible in a total, so compare a SPECIFIC pair.
 
 ## Inert mechanisms
 

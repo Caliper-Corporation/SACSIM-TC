@@ -1,0 +1,52 @@
+S-18 -- the DaySim OMX seam, read the way DaySim reads it
+
+DaySim ignores an OMX lookup group that holds more than one dataset and
+falls back to treating row N as zone N. These are the consequences,
+measured rather than assumed.
+
+------------------------------------------------------------------
+order_contig.omx   zone ids [1, 2, 3, 4]
+  what the converted export produces
+  OMX_VERSION 0.2   SHAPE [4, 4]
+  root groups: data, lookup
+  lookup datasets: 2  ColumnZoneIndex, RowZoneIndex
+     DaySim reads the lookup map only when this count is 1, so it is IGNORED here
+     ColumnZoneIndex  [1, 2, 3, 4]
+     RowZoneIndex     [1, 2, 3, 4]
+  data datasets: dadih07_2, datih07_2
+     dadih07_2        dtype float64  shape (4, 4)
+     datih07_2        dtype float64  shape (4, 4)
+  positional read, the way DaySim does it when the lookup is ignored:
+     row 0: DaySim reads it as zone 1   cell says zone 1    ok
+     row 1: DaySim reads it as zone 2   cell says zone 2    ok
+     row 2: DaySim reads it as zone 3   cell says zone 3    ok
+     row 3: DaySim reads it as zone 4   cell says zone 4    ok
+  VERDICT: row order is CORRECT for DaySim
+
+------------------------------------------------------------------
+order_gapped.omx   zone ids [1, 2, 3, 5]
+  what exporting a SUBSET would produce
+  OMX_VERSION 0.2   SHAPE [4, 4]
+  root groups: data, lookup
+  lookup datasets: 2  ColumnZoneIndex, RowZoneIndex
+     DaySim reads the lookup map only when this count is 1, so it is IGNORED here
+     ColumnZoneIndex  [1, 2, 3, 5]
+     RowZoneIndex     [1, 2, 3, 5]
+  data datasets: dadih07_2, datih07_2
+     dadih07_2        dtype float64  shape (4, 4)
+     datih07_2        dtype float64  shape (4, 4)
+  positional read, the way DaySim does it when the lookup is ignored:
+     row 0: DaySim reads it as zone 1   cell says zone 1    ok
+     row 1: DaySim reads it as zone 2   cell says zone 2    ok
+     row 2: DaySim reads it as zone 3   cell says zone 3    ok
+     row 3: DaySim reads it as zone 4   cell says zone 5    MISMATCH
+  VERDICT: row order is WRONG for DaySim
+
+The gapped case is EXPECTED to fail. It is here to show that the
+failure is real and silent: the values are all present and
+plausible, they are simply in the wrong rows from the gap onward.
+That is why the converted export writes the FULL contiguous zone
+set in ascending order.
+
+==================================================================
+OVERALL: as expected
