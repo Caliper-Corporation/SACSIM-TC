@@ -576,6 +576,65 @@ behaviour change and must not be made silently.
 
 ---
 
+## D-14 -- An unconnected zone pair looks maximally attractive to the commercial vehicle model
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: AuxiliaryDemand.rsc
+
+**Where**: master script lines 3312-3333, step 43.
+
+    LOOKUP  FAIL=999999,0,0  LIST=N, FILE=..\input\sacfftpp.txt, NAME=FF,
+            LOOKUP[1]=1, RESULT=8,
+            LOOKUP[2]=1, RESULT=9,
+            INTERPOLATE=Y, SETUPPER=N
+    ...
+    mw[8] = mi.1.1 + 2
+    gravity purpose=1, los=mw[8], ffactors=FF, losrange=1-200
+
+This is **D-07's hazard reached by a different route**, and unlike step 18's
+it is reachable, so it is registered separately rather than folded in.
+
+D-07 is about the `FAIL[1]=999999` branch: an impedance below the table's
+range returns the largest friction factor in it. That branch cannot fire
+here, because the flat two-minute terminal time floors the impedance at 2.
+
+The problem is what the value 2 gets instead. The highway skim returns **0**
+for a pair with no path (Cube's `noaccess=0`, which the converted skim
+reproduces). Two minutes is INSIDE `losrange=1-200`, so the cell is
+distributed rather than excluded, and it lands on the top of the table:
+
+| minutes | column 8 (2-axle) | column 9 (3-plus-axle) |
+|---|---|---|
+| 1 | 999999 | 970446 |
+| 2 | 999999 | 941765 |
+| 3 | 900746 | 913931 |
+| 200 | 1.036 | 2478.7 |
+
+So an unreachable pair receives the maximum friction factor the table
+contains, against a value five to six orders of magnitude smaller at the far
+end. In a doubly-constrained gravity run that pulls commercial vehicle trips
+onto pairs the network cannot serve, and pulls them away from pairs it can.
+
+**Effect**: bounded by how many zone pairs the midday skim leaves at zero,
+which is not knowable until the converted skim has run. On a fully connected
+network it is zero pairs and this entry is dormant. Any pair the exclusion
+groups of S-15 cut off, or any centroid without a connector, makes it live.
+
+**Reproduced as coded.** The impedance is the skim plus two minutes, with no
+guard, exactly as the source computes it.
+
+**Detect it rather than assume it.** The converted step should count the
+cells whose midday skim is zero and log them, so a run where this is
+material says so instead of hiding. That count is not written yet and is in
+TODO.md.
+
+**The fix, if it is ever wanted**: exclude unreachable pairs before the
+gravity run, either by setting their impedance above 200 (which `losrange`
+then removes, the same mechanism the 32767 through-trip barrier uses) or by
+coding a `FAIL` that returns zero friction for them. Both are one line, and
+both change results, so neither is taken here.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -1738,7 +1797,8 @@ inference rather than a measurement.
 
 ### S-20 -- The gravity model's stopping rule does not convert
 
-**Status**: REPRODUCED | **Priority**: 3 | **Module**: ExternalModel.rsc
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: ExternalModel.rsc,
+AuxiliaryDemand.rsc
 
 Cube step 18, line 1514:
 
@@ -1778,7 +1838,8 @@ though neither stops on it.
 
 ### S-21 -- The 2020 scenario has no gateway table, so the external model cannot run on the reference year
 
-**Status**: OPEN | **Priority**: 1 | **Module**: ExternalModel.rsc
+**Status**: OPEN | **Priority**: 1 | **Module**: ExternalModel.rsc,
+AuxiliaryDemand.rsc
 
 Every one of the six blocks in `ExternalModel.rsc` reads `?_ixxi.dbf`
 directly or reads something built from it. The delivery ships
@@ -2378,3 +2439,31 @@ table and therefore reads zero. So every internal-to-internal cell of the
 step 18 impedance carries two minutes of terminal time that no coded value
 supplied. That is what the source computes, it is reproduced, and it is also
 the reason D-07's sub-minute branch cannot fire in this step.
+
+---
+
+### I-24 -- A second token network run that even Cube did not need
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: AuxiliaryDemand.rsc
+
+Steps 41 (lines 3253-3257) and 44 (lines 3348-3352) are the same block:
+
+    RUN PGM=NETWORK  MSG='step 41'
+        ; token run to get number of zones
+        neti=?_base.net
+        log var=_zones
+    endrun
+
+Ninety lines apart, with steps 42 and 43 between them, and neither of those
+disturbs `@network._zones@` -- a GENERATION block and a DISTRIBUTION block
+cannot set it, only a NETWORK block can. So the second run recomputes a value
+that is already correct.
+
+That makes four token network runs in the converted scope so far: line 1465
+ahead of the external model, step 25 ahead of the trip tables, and these two.
+All four exist because Cube's catalog variable is only set by a NETWORK block,
+and all four convert to nothing (U-06).
+
+Recorded rather than passed over because a reader diffing block counts will
+find two blocks in the source with no counterpart here, and the reason should
+be one lookup away.

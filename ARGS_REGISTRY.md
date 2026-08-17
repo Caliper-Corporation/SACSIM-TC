@@ -457,23 +457,55 @@ trips, and the auxiliary compilation.
 
 ```
 # Inputs
-Args.Links                DATABASE
-Args.HwySkim@Per@V1       Matrix
-Args.CVTripEnds           Table     tripends.cv.dbf
-Args.ThruTrips            Table     ?_thru.dbf
-Args.ExternalIXXI         Table
-Args.ZonalSummary15       Table
-Args.TODFactors           File      todfactors.txt
-Args.TripsExternal        Matrix    from ExternalModel
-Args.TripsAirport         Matrix    from AirportModel
-Args.PNRAutoPersonIK      Matrix    from AirportModel
+Args.Links                DATABASE  for the centroid node ids only
+Args.HwySkimMd5V1         Matrix    the midday low-VOT auto skim, step 43's impedance
+Args.ThruTrips            Table     ?_thru.dbf. SIXTY rows, gateway to gateway.
+                                    NOT DELIVERED FOR 2020
+Args.ExternalIXXI         Table     ?_ixxi.dbf, for the C2/C3 gateway columns. S-21
+Args.ZonalSummary15       Table     from Initialization step 7
+Args.FrictionFactors      File      sacfftpp.txt. Columns 8 and 9 here, where
+                                    ExternalModel reads column 2
+Args.TODFactors           File      ..\input\todfactors.txt. Nine rows, one per
+                                    highway period, 14 factor columns
+Args.TripsExternal        Matrix    from ExternalModel (xwk, xpb, xsh, xsr)
+Args.TripsAirport         Matrix    from AirportModel (apvtda, apvts2, apvts3)
+Args.PNRAutoPersonIK      Matrix    from AirportModel (ap1td, ap2td, ap3td),
+                                    PERSON trips, divided by occupancy here
+Args.DemandFolder         Folder    six scratch matrices are written and deleted here
 
 # Outputs
+Args.CVTripEnds           Table     tripends.cv.dbf -- Cube `pao=`, line 3293.
+                                    TAZ P1 P2 A1 A2. Read only by step 43
 Args.TripsCV              Matrix    trips.cv.mat (CV2X, CV3X)
 Args.TripsThru            Matrix    trips.thru.mat (auxx, c3xx)
-Args.VehAux@Per@          Matrix    9, veh.aux.<per>.mat, 5 cores each (DA,S2,S3,C2,C3)
-Args.CVTripEnds           Table     tripends.cv.dbf -- Cube `pao=`, line 3293
+Args.VehAux@Per@          Matrix    9, veh.aux.<per>.mat, 5 cores each in this
+                                    order: DA S2 S3 C2 C3. Step 47 reads them
+
+# Parameters
+Args.CVTerminalTime       double    2. A FLAT terminal time, unlike step 18's
+Args.OccupancyS2          double    2.0
+Args.OccupancyS3          double    3.5. Appears four times in step 46
+Args.ExternalZoneMax      int       30      (shared with ExternalModel)
+Args.GravityIterations    int       25      (shared)
+Args.GravityConvergence   double    0.001   (shared) -- S-20
+Args.periods              hidden    the nine highway periods, in todfactors order
 ```
+
+**Checked when the file was written (2026-08-17).** `Args.CVTripEnds` was
+declared as both an input and an output, which is correct: step 42 writes it
+and step 43 reads it. `Args.HwySkim@Per@V1` was over-declared -- only the
+midday skim is read here, so it is named explicitly.
+`Args.FrictionFactors` and `Args.DemandFolder` were missing, and three
+parameters are new.
+
+**The airport inputs are a HARD dependency and there is no stub.** Step 46
+adds `TripsAirport` and `PNRAutoPersonIK` straight into the DA, S2 and S3
+cores, so this file cannot run before `AirportModel.rsc` exists. ROADMAP's
+minimal-feedback-loop milestone has to account for that.
+
+Step 42's commercial vehicle rates and step 46's occupancy splits are in the
+macro `AD Rates` with their Cube line numbers, the same arrangement
+`ExternalModel.rsc` uses, and for the same reason.
 
 ---
 

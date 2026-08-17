@@ -93,9 +93,13 @@
 // is unreachable: the impedance is the skim plus an origin and a destination
 // terminal time, and both terminal times are floored at 1 minute
 // (`tti = max(1, ...)`), so the impedance is at least 2 minutes on every
-// cell. `LOSRANGE=1-200` would exclude a sub-minute cell in any case. The
-// branch remains live in the other two distribution steps that read the same
-// table, which have no terminal-time floor; see D-07 for those.
+// cell. `LOSRANGE=1-200` would exclude a sub-minute cell in any case.
+//
+// The commercial vehicle distribution at step 43 reads the same table and is
+// also floored, at a flat two minutes, so its FAIL branch is unreachable too.
+// It is NOT safe for the reason this step is, and D-14 is why: two minutes is
+// inside the table and lands on its most attractive row, so an unconnected
+// pair arrives there looking maximally attractive rather than being excluded.
 //
 // DEFECTS REPRODUCED DELIBERATELY, AND SUBSTITUTIONS MADE
 // -------------------------------------------------------
@@ -305,7 +309,8 @@ Macro "EM Worker Distribution" (Args)
     m.Impedance := if (v_ext_o * v_ext) = 1 then 32767 else m.Impedance
     skim = null
 
-    RunMacro("EM Friction Matrix", Args, m, "Impedance", "Friction")
+    // Column 2 of the table is the home-based-work factor.
+    RunMacro("EM Friction Matrix", Args, m, "Impedance", "Friction", 2)
 
     pa = CreateObject("Table", {FileName: Args.WorkPA})
     if GetFileInfo(Args.WorkerGravityDist) <> null
@@ -362,8 +367,8 @@ endMacro
 // the table's range are matched by no interval and stay at zero, which is
 // also what `LOSRANGE=1-200` does to them.
 // ---------------------------------------------------------------------------
-Macro "EM Friction Matrix" (Args, m, imp_core, ff_core)
-    tbl = RunMacro("EM Read Friction Table", Args)
+Macro "EM Friction Matrix" (Args, m, imp_core, ff_core, ff_column)
+    tbl = RunMacro("EM Read Friction Table", Args, ff_column)
     keys = tbl.Keys
     vals = tbl.Values
     n = tbl.Count
@@ -401,7 +406,7 @@ endMacro
 // are Cube `;` comments, which a table open would take for data and for a
 // header. 200 data rows, whitespace separated.
 // ---------------------------------------------------------------------------
-Macro "EM Read Friction Table" (Args)
+Macro "EM Read Friction Table" (Args, ff_column)
     max_rows = 400
     dim keys[max_rows]
     dim vals[max_rows]
@@ -412,7 +417,7 @@ Macro "EM Read Friction Table" (Args)
         line = ReadLine(fh)
         parts = null
         if line <> null then parts = ParseString(line, " \t")
-        if parts <> null and parts.length >= 2 then do
+        if parts <> null and parts.length >= ff_column then do
             if Left(parts[1], 1) <> ";" then do
                 if count >= max_rows then do
                     CloseFile(fh)
@@ -422,7 +427,7 @@ Macro "EM Read Friction Table" (Args)
                 end
                 count = count + 1
                 keys[count] = s2r(parts[1])
-                vals[count] = s2r(parts[2])
+                vals[count] = s2r(parts[ff_column])
             end
         end
     end
