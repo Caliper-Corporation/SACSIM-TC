@@ -828,7 +828,9 @@ endMacro
 //                              reads this as its parcel file
 //                              (`RawParcelPath`, `RawParcelDelimiter=44`).
 //   2. `p_r_Nodes.dat`         DaySim's lot list, space delimited
-//                              (`RawParkAndRideNodeDelimiter=32`).
+//                              (`RawParkAndRideNodeDelimiter=32`), WITH the
+//                              header DaySim requires and the two columns
+//                              the deck does not write. D-08.
 //   3. `p_r_lookup.dat`        the lot lookup step 29 reads back.
 //
 // A lot is usable when `pnr_node > 0 && zone > 0 && pnrcap > 0`. The record
@@ -890,6 +892,14 @@ Macro "Init Park And Ride Data" (Args)
     fh_nodes = OpenFile(Args.PNRNodes, "w")
     fh_lookup = OpenFile(Args.PNRLookup, "w")
 
+    // D-08. DaySim's importer ALWAYS consumes line 1 as a header and builds
+    // its column map from those NAMES, so the deck's headerless file loses a
+    // lot and then fails to map a single column. These eight names are the
+    // `ColumnName` attributes on the Default `ParkAndRideNode` model, and
+    // the delivered `DaySim.exe` carries all eight as string literals.
+    WriteLine(fh_nodes,
+        "id zone_id xcoord ycoord capacity cost nearest_parcel_id nearest_stoparea_id")
+
     dim row[names.length]
     for k = 1 to n_usable do
         pno = pno + 1
@@ -914,8 +924,23 @@ Macro "Init Park And Ride Data" (Args)
 
         // 2. and 3. The lot's DaySim id is its RECORD NUMBER among the usable
         // lots, which is why these two files are written in the same pass.
+        //
+        // Every column DaySim declares is an `int` and is read with
+        // `int.Parse`, so the coordinates are rounded rather than passed
+        // through: the PNR table codes them to 11 decimal places, and 74 of
+        // the 76 usable lots are not on a whole coordinate. Cube's own
+        // `form='12L'` rounds them the same way.
+        //
+        // `nearest_parcel_id` is the lot's OWN synthetic parcel, the one
+        // appended just above. DaySim dereferences it unconditionally
+        // (`ChoiceModelFactory.Parcels[node.NearestParcelId]`), and it is the
+        // same value Cube writes into column 4 of p_r_lookup.dat.
+        // `nearest_stoparea_id` is read only when
+        // `ShouldReadParkAndRideNodeSkim` is true, which SACOG sets false, so
+        // it is written as 0 rather than guessed at. D-08.
         WriteArraySeparated(fh_nodes,
-            {k, v_zone[k], v_x[k], v_y[k], v_cap[k], v_cost[k]}, " ", )
+            {k, r2i(v_zone[k]), r2i(Round(v_x[k], 0)), r2i(Round(v_y[k], 0)),
+             r2i(v_cap[k]), r2i(v_cost[k]), pno, 0}, " ", )
         WriteArraySeparated(fh_lookup,
             {k, v_zone[k], v_cap[k], pno, v_sta[k]}, " ", )
     end

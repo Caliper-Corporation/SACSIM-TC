@@ -242,6 +242,79 @@ per run, so the silent case is silent no longer.
 
 ---
 
+## D-08 -- The park-and-ride node file the deck writes cannot be imported by the DaySim it ships with
+
+**Status**: REPRODUCED (corrected, deliberately) | **Priority**: 1 |
+**Module**: Initialization.rsc, step 3
+
+**Where**: master script line 444.
+
+    print file=p_r_nodes.dat, form='12L',
+          list=recno, ' ', di.2.zone, ' ', di.2.x, ' ', di.2.y, ' ',
+               di.2.pnrcap, ' ', di.2.prkcost
+
+Six space-separated values per lot, no header. DaySim reads that file as
+`RawParkAndRideNodePath` with `RawParkAndRideNodeDelimiter=32`, and
+`ImportParkAndRideNodes=true`.
+
+**The evidence, three independent pieces, gathered 2026-08-17:**
+
+1. **DaySim's importer always treats line 1 as a header.**
+   `DaySim.Framework/Persistence/Importer.cs` calls `reader.ReadLine()` once,
+   unconditionally, before its read loop, and
+   `ImporterFactory.GetIndex` reads that same first line and builds a
+   `name -> column index` dictionary from it. There is no header detection
+   and no positional fallback: the column ORDER is discovered from the
+   header NAMES. A name the model wants and the header lacks throws
+   `KeyNotFoundException` naming the column and the file.
+2. **The Default model wants EIGHT columns, and not these six names.**
+   `DaySim/DomainModels/Default/Models/ParkAndRideNode.cs` declares
+   `[ColumnName]` values `id`, `zone_id`, `xcoord`, `ycoord`, `capacity`,
+   `cost`, `nearest_parcel_id`, `nearest_stoparea_id`. The delivered
+   configuration sets `DataType=Default`, so that is the model in force, and
+   **all eight literals are present in the delivered `DaySim.exe`**.
+3. **Nothing in the delivery satisfies it.** The only `p_r_Nodes.dat` files
+   shipped (2035 and 2050, both under `daysim\`) carry the header
+   `NodeID ZoneID XCoord YCoord Capacity Cost` -- six columns, older names,
+   46 lots keyed by network node id where the current script writes 76 keyed
+   by record number. No delivered file anywhere contains the string
+   `nearest_parcel_id`.
+
+So the deck's own output would lose lot 1 to the header skip and then fail
+every column lookup.
+
+**Not reproduced, and this is one of the few places that is the right call.**
+Reproducing it produces a model that cannot run DaySim at all, which is not a
+difference in results but the absence of any. The converted step writes the
+header DaySim requires and fills all eight columns from the same PNR table
+Cube reads:
+
+| DaySim column | value | why that value |
+|---|---|---|
+| `id` | record number among usable lots | Cube's own choice, stated in its comment at line 414 |
+| `zone_id`, `xcoord`, `ycoord`, `capacity`, `cost` | the five Cube writes | unchanged |
+| `nearest_parcel_id` | the lot's own synthetic parcel (`pno`) | DaySim dereferences it unconditionally as `ChoiceModelFactory.Parcels[node.NearestParcelId]`, and it is the SAME value Cube writes into column 4 of `p_r_lookup.dat` |
+| `nearest_stoparea_id` | 0 | read only inside `if (Global.Configuration.ShouldReadParkAndRideNodeSkim)`, and SACOG sets that false |
+
+Coordinates are ROUNDED to integers, because every DaySim column here is an
+`int` read with `int.Parse` and the PNR table codes X and Y to eleven decimal
+places (74 and 75 of the 76 usable lots are not on a whole coordinate).
+Cube's `form='12L'` rounds them the same way, so this is a transcription of
+Cube's formatting rather than a change.
+
+**What changes if it is "fixed" back**: DaySim aborts on import. There is no
+numeric consequence to weigh, which is why this is corrected rather than
+preserved.
+
+**What is still unknown**: how the delivered 2020 run got a file DaySim could
+read, since the deck cannot have produced one. Either that run's working
+directory already held an imported binary (the import is skipped when the
+working file exists and `ShouldRunRawConversion` is false), or the file was
+prepared outside the deck. Neither is in the delivery, and no further data
+will be requested. Say so in the delivery text alongside this entry.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -1240,7 +1313,13 @@ because there is no delivered 2020 output to check it against.
 
 ### S-17 -- Both delivered step-3 outputs are earlier vintages, and one is staged as an input
 
-**Status**: OPEN | **Priority**: 2 | **Module**: Initialization.rsc, DaySim seam
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: Initialization.rsc, DaySim seam
+
+**The header question this entry opened is CLOSED, and it turned out to be a
+source defect rather than a conversion choice. See D-08.** What remains here
+is the staging observation: `p_r_Nodes.dat` is an OUTPUT of step 3, staged as
+an input in all three scenarios from the 2035 delivery, and it is an earlier
+vintage of one.
 
 The 2035 delivery ships two files that step 3 produces. Neither matches what
 the delivered script would now write, and both were checked 2026-08-16:
@@ -1262,18 +1341,9 @@ kept for now because DaySim cannot run without it until Initialization has
 run once, but the converted model must overwrite it, and a run that reads
 the staged copy is reading 46 lots where the PNR table codes 76.
 
-**Open, because the delivered file disagrees with the source in a way that
-matters and only DaySim can settle it.** Cube's step 3 writes NO header, and
-the delivered file HAS one; `sacog_taz_indexes.dat` also has a header while
-`worker_ixxifractions.dat` does not, so DaySim's readers are not consistent
-about it. If DaySim's park-and-ride node reader skips a first line, our
-headerless file loses lot 1 silently.
-
-**What settles it**: DaySim is open source. Read the reader behind
-`RawParkAndRideNodePath` in `DaySim.Framework` and see whether it skips a
-header line. Until then the converted step reproduces the SOURCE (no header,
-record-number ids), which is the defensible default, and this entry is the
-record that it was a choice.
+The bootstrap copy is labelled as one in `tables1_stage_inputs.py` and is
+overwritten by `Init Park And Ride Data`. Delete that staging line once the
+converted model has produced the file in a run.
 
 ## Inert mechanisms
 
