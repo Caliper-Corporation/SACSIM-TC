@@ -370,6 +370,212 @@ the CSV. Both are data changes, not code changes.
 
 ---
 
+## D-10 -- A trip is admitted to VOT class 1 at 7.23 and then assigned at 7.25
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: DaySimOutputs.rsc
+
+**Where**: master script line 1942, against lines 62-64.
+
+Line 1942, inside step 26, sorts each DaySim trip into a value-of-time class:
+
+    vot = max(1.00, vot)
+    if (vot <= 7.23)       votclass = 1     ;first quintile
+    elseif (vot <= 16.85)  votclass = 2     ;middle three quintiles
+    else                   votclass = 3     ;last quintile
+
+Lines 62-64, at the head of the deck, set what each of those classes is
+WORTH when it reaches the skim and the assignment:
+
+    tolls.ivot1 = 60/ 7.25   ;33rd percentile ; 0.1205 dollars per minute
+    tolls.ivot2 = 60/16.85   ;66th percentile ; 0.2808 dollars per minute
+    tolls.ivot3 = 60/38.80   ;90th percentile ; 0.646 dollars per minute
+
+The class 2 boundary agrees exactly, 16.85 in both places. The class 1
+boundary does not: 7.23 against 7.25. There is no reading on which the two
+are meant to differ, and 7.23 appears nowhere else in the deck, in either
+auxiliary script, or in any delivered input.
+
+**Effect**: a trip whose value of time falls in the two-cent window between
+7.23 and 7.25 dollars an hour is put in class 2 and then assigned as though
+it valued time at 16.85 dollars an hour, which is a 2.3-fold overstatement.
+The window is narrow, so the count is small, but the misvaluation on each
+one is not small, and those trips carry a different toll response for the
+whole run.
+
+The comments disagree too. The classification calls the bands quintiles
+(20 / 60 / 20) and the parameters call them the 33rd, 66th and 90th
+percentiles. That one changes nothing and is noted so it is not mistaken for
+a second defect.
+
+**Reproduce as**: `Args.VOTClassBreak1`, defaulting to **7.23**, kept
+separate from `Args.VOTBreak1` (7.25) in the registry so the two cannot be
+silently unified. `max(1.00, vot)` is reproduced as well: the delivered trip
+file's lowest `vot` is 0.126 dollars an hour, and every value below 1.00 is
+lifted before the test.
+
+**The fix, if it is ever wanted**: set `Args.VOTClassBreak1` to 7.25. One
+parameter, no code change. Ask SACOG which of the two numbers is the
+intended one before doing it -- 7.23 could in principle be the real quintile
+boundary and 7.25 the rounded assignment value, in which case the defect is
+the comment and not the number.
+
+---
+
+## D-11 -- Step 29 rotates the day by three hours, on data that is not offset
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+**Where**: master script lines 2263-2265, inside step 29.
+
+    ; Convert time to SP convention
+      deptime = (deptime + 1440 - 180) % 1440
+      arrtime = (arrtime + 1440 - 180) % 1440
+
+with the fields read a few lines above under the comment "minutes since
+start (3am?)", question mark in the source.
+
+Step 26 reads the SAME two columns of the same file and its comment says
+"minutes since midnight 0...1440", with no shift applied.
+
+**Measured 2026-08-17 on the delivered `_trip.tsv`** (9,467,559 rows): both
+`deptm` and `arrtm` run 0 to 1439. DaySim writes them as minutes since
+midnight. So step 26 is right, step 29's question mark was the correct
+instinct, and the shift rotates the day by three hours against data that
+carries no offset.
+
+**Effect**: two things, and only one of them is cosmetic.
+
+- The interval index in the park-and-ride load profile is displaced by 180
+  minutes, so a peak that really occurs at 08:00 is recorded at 05:00.
+- More than a relabelling: the shift changes WHICH tours look like they
+  straddle the end of the day, because the wrap test is `loadstart <=
+  loadend` on the shifted values. A tour that parks at 07:00 and leaves at
+  18:00 does not wrap either way, but one that parks at 22:00 and leaves at
+  02:00 changes branch. That is a different accumulation loop, not a
+  different label on the same one.
+
+It does NOT move `TotLoad`, `MaxLoad` or `TotTours`, which are sums and
+maxima over the whole day.
+
+**Nothing reads the output.** `pnrtrips.dbf` and `pnr_tot_load.txt` are
+written by this block and read by no block in this deck and by neither
+auxiliary script, which is why this is priority 3 rather than priority 1.
+
+**Reproduce as**: `DSO Shift To SP`, one subtraction on a whole vector
+rather than a modulo, because the measured input range wraps at most once.
+
+**The fix, if it is ever wanted**: delete the two lines and pass `deptm` and
+`arrtm` through. One-line change in `DSO Write PNR Trips` and one in
+`DSO PNR Load Profile`.
+
+---
+
+## D-12 -- `pnrtrips.dbf` declares a VOT class column and never writes it
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+**Where**: master script line 2217 declares the column, and lines 2267-2273
+are where it would have been filled:
+
+    FILEO reco[1] = pnrtrips.dbf,
+        fields=...,votclass(2.0),trexpfac(7.2)
+    ...
+      ; Select value-of-time class from specific value
+      ; ***Also, place non toll-users to one special VOT, when defined ***
+      ;if (vot <= 0)
+          ;votclass=1
+      ;else
+          ;votclass=1   ;real values to be determined, just use one class for now
+      ;endif
+
+Every line of the assignment is commented out, and the commented version is
+itself a stub: both branches set 1.
+
+Cube's rule for an unassigned `RECO` field is explicit -- "For RECO fields
+that are not assigned a value in the script or do not have a matching RI.
+variable, they will be left empty in the output record" -- so this is not a
+zero. Every row of `pnrtrips.dbf` carries a blank there.
+
+**Effect**: none downstream, because nothing reads the file. It matters
+because someone opening `pnrtrips.dbf` sees a column that looks like data
+and is not, and because step 26 computes a real `votclass` for the same
+trips a few hundred lines earlier.
+
+**Reproduce as**: the column is declared in the output schema and never
+assigned, so it exports null.
+
+**The fix, if it is ever wanted**: join `votclass` from `alltrips` on the
+trip `id`, or recompute it here the way step 26 does. Either is a few lines
+in `DSO Write PNR Trips`.
+
+---
+
+## D-13 -- The park-and-ride pairing carries state across records, and the state is not per person
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+**Where**: master script lines 2284-2312, inside step 29.
+
+    ; Summary accumulation of person-tours by P&R
+      if (mode=3,4,5 && dpurp=10)
+              loadindex = PNR(2,dpcl)
+              TotTours[loadindex] = TotTours[loadindex] + trexpfac
+      endif
+
+    ; Zone-level P&R accumulations
+    ;    *** presumes records are in chronological sequence, properly matched,
+    ;        and that tours crossing the "midnight" time are in order from
+    ;        leave home to arrive home ***
+      if (mode=3,4,5 && dorp=1)
+          if (dpurp=10)       ;drive to P&R
+              loadstart = arrtime+1
+              TotLoad[loadindex] = TotLoad[loadindex] + trexpfac
+          elseif (opurp=10)   ;depart P&R
+              loadend = deptime+1
+              ...
+              Load[loadindex][intv] = Load[loadindex][intv] + trexpfac
+
+Cube variables persist from one input record to the next, and this block
+depends on it. A depart-park-and-ride leg is charged to whatever lot
+`loadindex` holds and whatever minute `loadstart` holds, both set by an
+EARLIER record. Nothing ties them to the same person, the same tour or even
+the same day. The deck's own comment states the presumption.
+
+Two further points that are easy to miss, and both are reproduced:
+
+- **The two carries are not the same carry.** `loadindex` updates on every
+  mode 3, 4 or 5 record whose destination purpose is park-and-ride, driver
+  or passenger. `loadstart` updates only on the ones that are also driving
+  (`dorp=1`). So a passenger's drive-to leg moves the lot without moving the
+  start minute, and the next depart leg pairs a new lot with an old minute.
+- **A lookup miss reads array index zero.** The lookup is declared
+  `fail=0,0,0`, so a parcel that is not a lot returns 0 and Cube then reads
+  `TotTours[0]` and writes `Load[0][...]`. Cube's arrays tolerate a
+  subscript of zero: the read returns 0 and the write is discarded. GISDK
+  raises on it, so index 0 is guarded here, and the guard drops the
+  contribution -- which is what Cube does with it.
+
+**Effect**: the load profile per lot can be attributed to the wrong lot or
+built from a wrong start minute wherever the file order breaks the
+presumption. `TotTours` and `TotLoad` are unaffected, because both are keyed
+on the record that sets `loadindex` rather than on a carried value.
+
+Nothing reads the output, so this is priority 3. It would be priority 1 if
+the lot loads ever fed a parking-constraint step.
+
+**Reproduce as**: `DSO PNR Load Profile` keeps `loadindex` and `loadstart`
+as ordinary variables across a sequential loop over the park-and-ride drive
+legs IN FILE ORDER. That is the one per-record loop in `DaySimOutputs.rsc`
+and it exists for exactly this reason. The subset is 8,408 records on the
+delivered run, so the sequential pass is cheap; the filter to it is safe
+because every record that sets or reads the carried state is inside it.
+
+**The fix, if it is ever wanted**: pair the two legs on `hhno`, `pno` and
+the tour, which DaySim writes and this block already reads. That is a real
+behaviour change and must not be made silently.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -1486,6 +1692,50 @@ skimmer's zone set or fails loudly. It cannot scramble quietly.
 own lookup says. Run it once the model has produced a skim. A wrong order
 still looks plausible in a total, so compare a SPECIFIC pair.
 
+### S-19 -- Cube's per-record matrix read is reproduced as an ADD, on inference
+
+**Status**: REPRODUCED, unmeasured | **Module**: DaySimOutputs.rsc
+
+Step 28 reads `autotrips.<per>.dbf` as a matrix:
+
+    mati[1]=autotrips.@per@.dbf, fields=otaz,dtaz,autoclass,@per@, pattern=ijm:v
+
+`pattern=ijm:v` means I is the origin, J the destination, M the starting
+matrix number and V the single value on the record. That file holds **one row
+per trip**, so thousands of records land on the same (origin, destination,
+class) cell.
+
+**Bentley documents the field-to-letter alignment in full and says nothing
+about what happens when a cell is written twice.** The MATI and PATTERN
+sections were read end to end, and so was "More on MATI PATTERN"; the
+duplicate case is simply not addressed, in either direction.
+
+It has to ADD, on three pieces of evidence from the deck itself:
+
+- The file carries a per-trip `id` column, and the matrix read's own `FIELDS`
+  list deliberately leaves it out. A file meant to hold one row per cell
+  would not carry a trip id at all.
+- The `vehtripslog.txt` block immediately below sums the resulting rows and
+  reports them as regional vehicle trips. Under a REPLACE those totals would
+  be the count of occupied cells, not a trip total.
+- A REPLACE would reduce the region's auto demand to one trip per
+  origin-destination-class cell, which is a defect no model generation would
+  survive unnoticed.
+
+**Substitution**: `UpdateFromTable({Method: "Add"})`, which is TransCAD's own
+per-record matrix update with the adding method rather than the replacing one.
+
+**What would settle it**: one Cube run of step 28 on any period, comparing
+the matrix total against the sum of the period column in the input `.dbf`.
+Equal means ADD. That is a five-minute check for anyone with Cube and the
+deck, and it is recorded here because this conversion has neither.
+
+**Recorded as a substitution rather than a defect** because nothing about the
+source looks wrong; what is missing is documentation, and the reading is an
+inference rather than a measurement.
+
+---
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -1831,3 +2081,129 @@ job of converging the shadow prices from nothing.
 **Both branches are carried.** The delete is not housekeeping and must not be
 dropped: a stale `shadow_prices.txt` left by an earlier run would silently seed
 the next one, which is exactly what the else branch exists to prevent.
+
+---
+
+### I-17 -- Step 27's toll class is set once and never read
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+Master script lines 2009-2017:
+
+    tollclass = 1       ; toll default
+
+        ;if (@tolls.ntc@ > 0)
+           ;if (ri.pathtype = 2)
+              ; tollclass = 0
+          ; else
+          ;     tollclass = 1
+         ;  endif
+       ; endif
+
+`tollclass` is assigned and then referenced nowhere in the block. The branch
+that would have derived it from the path type is commented out, and so is the
+comment block above it explaining the intent: with tolling active, path type 2
+is the non-tolled path and path type 1 the tolled one.
+
+It is not a defect. Tolling IS carried, through the value-of-time classes and
+the toll fields on the network, and the assignment step reads those. This
+variable is a disabled alternative route to the same segmentation.
+
+Lines 2070-2075 in the same block are a second disabled branch, a
+drivers-only filter (`if (ri.dorp = 1) trips = ri.trexpfac else trips = 0`).
+It would change every occupancy factor if it were live, and it is not.
+
+**Carried as comments in `DaySimOutputs.rsc` and as no code**, because that
+is what they are. Deleting them would lose the record that SACSIM has a
+switched-off way to segment tolled from non-tolled demand.
+
+---
+
+### I-18 -- Step 26 discards DaySim's own trip expansion factor
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+Master script line 1938:
+
+    trexpfac = @iter.s@  ; ***or:*** val(reci.cfield[f_trexpfac])
+
+The block locates the `trexpfac` column in the header, parses nothing from
+it, and substitutes the feedback loop's household sampling rate instead. Step
+29 reads the same column normally (line 2261), so the two blocks disagree
+about the same field in the same file.
+
+**Inert on this delivery, twice over.** `iter.s` is set to 1 at line 629 and
+never changed on any of the three feedback iterations, and `trexpfac` is 1 on
+every one of the 9,467,559 rows of the delivered `_trip.tsv` (measured
+2026-08-17). Both readings give 1.
+
+It stops being inert the moment a scenario samples households below 100 per
+cent, which is what `iter.s` exists for. Then step 26 expands every trip by
+the sampling rate while step 29 expands by whatever DaySim wrote, and only
+one of the two can be right.
+
+**Reproduced as coded**: `DSO All Trips` writes `fb.SampleRate` into
+`trexpfac`, and `DSO Park And Ride Trips` reads the file's column.
+
+**The fix, if it is ever wanted**: read the column in step 26 as the
+commented alternative on that very line already suggests. Before doing it,
+confirm what DaySim writes into `trexpfac` under sampling -- if it already
+carries the expansion, the current code and the fix agree and the choice does
+not matter.
+
+---
+
+### I-19 -- Step 24 searches for a person column that does not exist
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+Master script line 1862:
+
+    if (reci.cfield[f]='pptype')   f_pptype   = f
+
+The delivered `_person.tsv` calls that column **`pptyp`**, not `pptype`. The
+search never matches, `f_pptype` stays unset, and the parse two lines later
+reads field 0, which Cube returns as zero.
+
+Harmless, because the value is dead: step 24 parses `id`, `hhno`, `pno` and
+`pptype` and uses none of them. Only `pwtaz`, `pstaz` and `psexpfac` reach
+the two accumulators.
+
+Worth recording anyway, because the same misspelling in a block that USED the
+value would produce a silent column of zeros rather than an error, and
+because `pptyp` is the column the transfer-fare tier work depends on
+elsewhere in this conversion.
+
+**Reproduced by not reading it.** `DSO Workers And Students` reads the three
+columns that matter and checks that all three exist.
+
+---
+
+### I-20 -- The autonomous-vehicle TNC branches never fire on the delivered run
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySimOutputs.rsc
+
+Step 27 splits TNC trips (mode 9) by a code packed into `dorp`, the
+driver-or-passenger column:
+
+| `dorp` | vehicle | factor | class | what it is |
+|---|---|---|---|---|
+| 11 | HOV2 | 1.00 | 11 | non-autonomous, 1 passenger |
+| 21 | SOV | 1.00 | 10 | **autonomous**, 1 passenger |
+| 12 | HOV3+ | 0.50 | 12 | non-autonomous, 2 passengers |
+| 22 | HOV2 | 0.50 | 11 | **autonomous**, 2 passengers |
+| 13 | HOV3+ | 0.25 | 12 | non-autonomous, 3 or more |
+| 23 | HOV3+ | 0.25 | 12 | **autonomous**, 3 or more |
+
+Enumerated on the delivered 2020 `_trip.tsv` (measured 2026-08-17): mode 9
+carries `dorp` values **11, 12 and 13 only**. The three autonomous rows are
+unreachable on this run, and with them class 10 -- so the `mw[07] = mi.1.07 +
+mi.1.10` fold at line 2171 adds a zero core.
+
+Not a defect: the branches are there for horizon-year scenarios that code an
+autonomous fleet, and 2020 has none. All six are carried, and the fold is
+carried whole, because a scenario that populates `dorp = 21` needs it.
+
+The `dorp` overload itself is worth knowing about when reading this block:
+everywhere else in DaySim and in this deck, `dorp` is 1 for a driver and 2
+for a passenger. Only mode 9 uses the two-digit form.

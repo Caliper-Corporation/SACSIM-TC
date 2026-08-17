@@ -61,6 +61,83 @@ than from the second.
 
 Numerically identical: the nine dropped cores were zeros that nothing read.
 
+## U-09 -- The park-and-ride load report is space separated, not fixed width
+
+**Module**: DaySimOutputs.rsc | **Cube**: step 29, lines 2326-2327
+
+Cube writes `pnr_tot_load.txt` with `print file=..., form=(8), list=...`,
+which lays the five values out in fixed-width columns. It is written here
+space separated, the same way `Initialization.rsc` writes its three step-3
+text outputs.
+
+Why it cannot matter: nothing reads the file. Not this deck, not
+`sacsim23 DayNet vmt_new.s`, not `sacsim23 attach skims to trips_MTP_181.s`,
+not `sacsim23_ixxi_cveh_taz.s`. It exists so a modeller can look at the load
+on each lot, and the values, their order and the one-line-per-lot shape are
+all unchanged.
+
+## U-08 -- The period auto-trip tables carry a core-name column
+
+**Module**: DaySimOutputs.rsc | **Cube**: steps 27 and 28, lines 1992-2000, 2156
+
+Cube's `autotrips.<per>.dbf` carries five columns: `id`, `otaz`, `dtaz`,
+`autoclass` and the period's trip value. Step 28 then reads the file as a
+matrix with `pattern=ijm:v`, in which `autoclass` supplies M, the matrix
+NUMBER.
+
+TransCAD's equivalent, `Matrix.UpdateFromTable`, addresses a core by NAME
+and takes the name from a string column of the table
+(`CoreNameField`). So the converted step 27 writes a sixth column, `CORE`,
+holding `DA_VOT1` through `S3_VOT3` plus the three temporary TNC names,
+derived from `autoclass` and nothing else.
+
+Why not do it in step 28 instead: the tables run to a few hundred thousand
+rows each, and filling the column at write time is one scoped scalar write
+per class on a table already open, against nine extra passes over nine files
+if it were added later.
+
+`autoclass` is kept alongside it, unchanged, so the file still says what Cube
+said and the two columns are checkable against each other.
+
+## U-07 -- Workers and students by zone becomes a named table
+
+**Module**: DaySimOutputs.rsc | **Cube**: step 24, line 1883
+
+Cube writes `workers and students by taz.<iter>.txt` with
+`print file=..., list=k(5),workers[k](10),students[k](10)`, a fixed-width
+text file with one row per zone and no header.
+
+It is written as a table with named fields (`TAZ`, `WORKERS`, `STUDENTS`)
+instead, keeping the per-iteration stamp in the file name. Same values, same
+one row per zone including the zones with neither a worker nor a student, and
+the file name loses its spaces.
+
+Nothing reads it, in this deck or in either auxiliary script, so this is the
+U-04 case with the reader already absent.
+
+## U-06 -- Step 25's token network run converts to nothing
+
+**Module**: DaySimOutputs.rsc | **Cube**: step 25, lines 1896-1900
+
+    run pgm=network
+        ; token run to get number of zones
+        neti=?_base.net
+        log var=_zones
+    endrun
+
+The whole block exists to set Cube's catalog variable `@network._zones@`,
+which only a NETWORK block can set and which steps 26, 28 and 29 reference.
+It computes nothing and writes no file.
+
+The converted model has no equivalent need. `Initialization.rsc` already
+establishes the count from the same network (Cube step 5, `Args.ZoneCount`),
+and the zone IDS themselves -- which is what step 28 actually needs, not the
+count -- come off the working network's centroid nodes directly.
+
+Recorded rather than deleted silently, because a block that reads a network
+and vanishes is exactly the kind of omission a validation pass should be able
+to look up.
+
 ## U-05 -- The period time field is split from an immutable free-flow copy
 
 **Module**: Initialization.rsc, HighwaySkimming.rsc | **Cube**: step 1, line 203

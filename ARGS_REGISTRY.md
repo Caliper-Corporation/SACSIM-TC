@@ -92,15 +92,23 @@ Args.AssignIterations   int      300
 Args.AssignConvergence  array    {0.0006, 0.0003, 0.0002}   relative gap, TIGHTENS per iteration
 Args.AutoCostPerMile    double   0.1810 (2035) | 0.1856 (2050)
 Args.UserFeePerMile     double   0.008
-Args.VOTBreak1          double   7.25
-Args.VOTBreak2          double   16.85
-Args.VOTBreak3          double   38.80
+Args.VOTBreak1          double   7.25    the value ASSIGNMENT gives class 1
+Args.VOTBreak2          double   16.85   ... class 2
+Args.VOTBreak3          double   38.80   ... class 3
+Args.VOTClassBreak1     double   7.23    the boundary that ADMITS a trip to class 1
+Args.VOTClassBreak2     double   16.85   ... to class 2; above it is class 3
 Args.HOV2Divisor        double   1.0
 Args.HOV3Divisor        double   1.0
 Args.C2PCE              double   1.5
 Args.C3PCE              double   2.0
 Args.TollClasses        int      3
 ```
+
+**`VOTBreak*` and `VOTClassBreak*` are two different things, and on this
+deck they disagree.** The first three are the dollars-per-hour values the
+assignment gives each class (deck lines 62-64, `tolls.ivot1 = 60/7.25`); the
+last two are the boundaries that sort a trip into a class (deck line 1942).
+Class 1 is admitted at 7.23 and then assigned at 7.25. D-10.
 
 ---
 
@@ -325,23 +333,49 @@ restore the save. See the copy chain under "Files created by shell copy".
 
 ## DaySimOutputs.rsc
 
-Cube steps 24-29, lines 1846-2332. Six blocks.
+Cube steps 24-29, lines 1846-2335. Six blocks. Step 25 is a token
+`run pgm=network` and converts to nothing (U-06).
 
 ```
 # Inputs
-Args.DaySimTrips          Table
-Args.DaySimPersons        Table
-Args.Links                DATABASE
+Args.DaySimTrips          Table     _trip.tsv, TAB delimited, read TWICE
+Args.DaySimPersons        Table     _person.tsv, TAB delimited
+Args.Links                DATABASE  for the centroid node ids only
+Args.PNRLookup            File      p_r_lookup.dat, from Initialization step 3
+Args.OutputFolder         Folder    two scratch tables are written and deleted here
+Args.Iteration            int       stamps the per-iteration diagnostics
+Args.periods              hidden    the nine highway periods
+Args.VOTClassBreak1       double    7.23. D-10
+Args.VOTClassBreak2       double    16.85
 
 # Outputs
-Args.WorkersStudentsByTAZ Table     workers and students by zone
-Args.AllTripsTable        Table     alltrips.dbf
-Args.AutoTrips@Per@Table  Table     9 dbf, autotrips.<per>.dbf
-Args.AutoTrips@Per@       Matrix    9, autotrips.<per>.mat
-Args.PNRTrips             Table     pnrtrips.dbf
-Args.PersonTripsLog       File      persontripslog.txt
-Args.VehTripsLog          File      vehtripslog.txt
+Args.WorkersStudentsByTAZ Table     workers and students by zone, stamped per
+                                    iteration. Cube `print file=`, line 1883
+Args.AllTripsTable        Table     alltrips.dbf. Read only by step 27
+Args.AutoTrips@Per@Table  Table     9, autotrips.<per>.dbf. Read only by step 28.
+                                    Carries a `CORE` column Cube's does not (U-08)
+Args.AutoTrips@Per@       Matrix    9, autotrips.<per>.mat, NINE cores:
+                                    DA_VOT1 S2_VOT1 S3_VOT1 DA_VOT2 S2_VOT2
+                                    S3_VOT2 DA_VOT3 S2_VOT3 S3_VOT3, in that
+                                    order. Step 47 reads them positionally
+Args.PNRTrips             Table     pnrtrips.dbf. Read by nothing
+Args.PNRTotLoad           File      pnr_tot_load.txt. Cube `print file=`, line
+                                    2326. Read by nothing
+Args.PersonTripsLog       File      persontripslog.txt, appended
+Args.VehTripsLog          File      vehtripslog.txt, appended
 ```
+
+**Checked when the file was written (2026-08-17).** `Args.PNRLookup` and
+`Args.PNRTotLoad` had no entry in this section; the first is produced by
+Initialization step 3 and was declared only there, the second was not
+declared anywhere. `Args.VOTClassBreak1` / `2` are new and are NOT the same
+parameters as `Args.VOTBreak1` / `2` -- see the note under Global parameters.
+
+The nine matrix core names are declared here because step 47 reads them by
+POSITION (`mi.1.1` through `mi.1.9`), so the order is a contract between two
+files and belongs in one place. They follow the delivered prototype's own
+names (`process_sacog.rsc` assigns against `<per>_DA_VOT1` and its siblings),
+minus the period prefix, because these matrices are already per period.
 
 ---
 
