@@ -635,6 +635,200 @@ both change results, so neither is taken here.
 
 ---
 
+## D-15 -- The airport compatibility matrix segments trips on the wrong entity's income
+
+**Status**: REPRODUCED | **Priority**: 1 | **Module**: AirportModel.rsc
+
+**Where**: master script line 2762, inside Cube step 35's `jloop`.
+
+Step 35 builds the matrix that says how much of each zone's home-based
+airport demand each survey record is eligible to represent. The class is
+chosen from two survey attributes, income and auto sufficiency:
+
+    if (zi.2.hbnhb[j] = 1)                          ;HB
+        IncLT50k=0
+        if (zi.2.hhinc<4) IncLT50k = 1
+        AuLTpers=0
+        if (zi.2.hvehs[j]=0) AuLTpers = 1
+        if (zi.2.hvehs[j]=1 && zi.2.hsize[j]>1) AuLTpers = 1
+        mw[1]=hbtg[(2-IncLT50k)*10+(AuLTpers+1)]
+    endif
+
+**`zi.2.hhinc` carries no subscript and every other survey reference in the
+block carries `[j]`.** `zdati[2]` is `airportsurvey.dbf` keyed `z=RNO`, so a
+subscript on it selects a SURVEY RECORD. With no subscript Cube supplies I --
+Bentley's Matrix variable reference: "ZI.n.name -- Value from the ZDATI[n].name
+matrix; the zone index (not explicitly expressed) will be supplied as I."
+
+So the income test reads the ORIGIN ZONE NUMBER as though it were a record
+number. Two regimes follow, and the second is the larger:
+
+- **Origin zone at or below 786**: it reads some unrelated survey record's
+  income. Which record is decided by the origin's zone number and has no
+  relation to record `j`.
+- **Origin zone above 786**: no record exists at that number, Cube's zonal
+  reader returns zero, zero is below 4, so `IncLT50k` is 1 and the income
+  class is 1. That is 1,529 of the 2,315 zones, which is most of the region.
+
+The effect is that the home-based airport trip classes 21 and 22 -- the
+50,000-and-above income classes -- receive almost nothing outside the first
+786 zones, and the class split inside those zones is scrambled rather than
+merely shifted. The four classes carry different trip rates (0.0060 to 0.0269
+per household) and feed different mode-choice segments downstream, so this
+moves both the total and the mode split.
+
+**The contradiction in Bentley's own page, resolved.** The same document says
+at its FILEI narrative: "If there is no subscript specified, the current value
+of J is used", covering MI and ZI together. That sentence and the per-construct
+one above cannot both be right. The per-construct statement governs, and the
+deck itself settles it independently: step 35's closing guard reads
+`if (zi.1.p1 = 0)` unsubscripted and `if (zi.1.a1[j] = 0)` subscripted, under
+the comment "Zero out row and columns with no trips". `P1` is the ROW target
+and `A1` the COLUMN target, so the unsubscripted form is the row, which is I.
+
+**Reproduce as**: read the survey income framed onto the ZONE vector -- record
+`z`'s income at zone `z`, zero where the zone number exceeds the record range
+-- and let the class vary by origin. `AM Compatibility Matrix` assembles each
+survey record's column from the two candidate class vectors for exactly this
+reason; a correct implementation would pick one class per record and write a
+single vector.
+
+**The fix, if it is ever wanted**: `zi.2.hhinc[j]`. One subscript. Step 37
+already codes the same test correctly (`zi.1.hhinc[j] <4`), so the corrected
+form is in the deck twenty lines away.
+
+**What changes if fixed**: the home-based class split changes region-wide,
+every downstream airport volume with it. Do not fix without a paired run.
+
+---
+
+## D-16 -- The airport park-and-ride skim labels the drive-alone toll `audist`
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: AirportModel.rsc
+
+**Where**: master script line 2452 against 2500, Cube step 31.
+
+    fillmw mw[1] = mi.1.1
+    fillmw mw[2] = mi.2.1, mw[3]=mi.2.2       ;auto skims
+    ...
+    mw[14][jj] = mw[14][jj] + share * mw[3][k]
+    ...
+    fileo mato[1]=skim.pnr.airport.mat, mo=7-16,
+        name=ivtt,walk,iwait,xwait,fare,brds,autime,audist,comptime,parkzone
+
+`mi.2` is `skim.auto.md5.1.mat`, whose cores are written at line 699 in the
+order `dati, tollda, dadi, s2ti, tolls2, s2di, s3ti, tolls3, s3di, daac,
+s2ac, s3ac`. So core 1 is the drive-alone TIME and core 2 the drive-alone
+TOLL. Distance is core 3.
+
+`mw[3]` therefore accumulates the toll, and `mo=7-16` names its output core
+`audist`. Step 30, thirty lines above, reads the same two quantities BY NAME
+(`mi.1.dati@perau@_1` and `mi.1.dadi@perau@_1`) and gets them right; step 31
+switches to core numbers and slips.
+
+**Nothing reads it.** Step 37 takes `autime`, `ivtt`, `iwait`, `xwait`,
+`walk`, `fare` and `brds` out of this file and never `audist`, and no other
+block opens it. The defect is a mislabelled output core, not a wrong number
+anywhere downstream -- which is exactly why it has survived.
+
+**Reproduce as**: read the auto skim's core 2 into the core named `audist`,
+which is what `AM PNR Choice` does through `AM Auto Core(..., "tollda")`.
+
+**The fix, if it is ever wanted**: `mw[3]=mi.2.3`, or rename the output core
+`autoll`. Which of the two is right depends on whether anyone ever intended to
+use an access distance, and nothing in the deck says.
+
+**What changes if fixed**: nothing today. It becomes load-bearing the moment
+something reads `audist`.
+
+---
+
+## D-17 -- The airport drive-access cost carries the origin's parking charge, not the lot's
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: AirportModel.rsc
+
+**Where**: master script line 2400, Cube step 30.
+
+    AuCost = (AuDist*(@CostPerMile@ + @Link_UserFee@)+ zi.2.prkcost/2)*TDVehPerPers
+
+    if (AuTime > 0 && zi.2.pnrcap[j]>0)
+        mw[1] = exp(-0.07*(wtAutoTime*AuTime + wtWalkTime + wtCost*AuCost))
+
+`mw[1]` is the exponentiated cost of driving from origin I to a candidate lot
+J, and its guard is on `pnrcap[j]`, so J is the lot. The parking charge in the
+cost should therefore be the LOT's. It is not: `zi.2.prkcost` carries no
+subscript and Cube supplies I (see D-15 for the citation and for why the
+contradicting sentence in the same document does not govern).
+
+Note that the two capacity tests on the lines around it ARE subscripted,
+`pnrcap[j]` and `pnrcap[i]`, deliberately and correctly. Only the cost term
+was left bare.
+
+**Bounded by the data.** `prkcost` is nonzero only on a zone that is itself a
+coded park-and-ride lot: 91 lot records over 2,315 zones. So the term is zero
+on the overwhelming majority of origins and wrong on the rest, where it adds
+that origin's own parking charge to the cost of driving anywhere. It shifts the
+lot shares for travellers whose home zone contains a lot.
+
+Step 31 separately adds `zi.1.prkcost[k]` to the fare, correctly subscripted,
+so the lot's parking cost DOES reach the composite skim. It just does not
+reach the choice.
+
+**Reproduce as**: multiply by the ORIGIN-oriented parking-cost vector.
+`AM PNR Exp Utility` uses `v_prk` rather than `v_prk_o` for this and nothing
+else, and says so at the line.
+
+**The fix, if it is ever wanted**: `zi.2.prkcost[j]/2`.
+
+**What changes if fixed**: the lot choice shifts for origins that are lot
+zones, which changes the composite drive-access skim and the airport mode
+split that reads it.
+
+---
+
+## D-18 -- The airport generalized cost adds a bare 2 where a walk time belongs
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: AirportModel.rsc
+
+**Where**: master script line 2408, Cube step 30.
+
+    mw[1] = exp(-0.07*(wtAutoTime*AuTime +
+        wtWalkTime +                    ; *** terminal time***  *(zi.1.ptime)/100 +
+        wtCost*AuCost))
+
+`wtWalkTime` is a WEIGHT, set to 2 at line 2387 beside `wtAutoTime = 2`. Every
+other weight in the block multiplies a quantity. This one is added on its own,
+because the quantity it was meant to weight -- the origin's terminal time --
+is commented out on the same line, and the zonal file that would have supplied
+`ptime` is commented out fourteen lines above (`;zdati[1]=.\?zbas.dbf`).
+
+So the drive-access generalized cost gains a flat 2 minutes on every
+origin-lot pair rather than a weighted terminal time that would vary by
+origin. A constant inside `exp()` is a constant FACTOR on every utility, so it
+cancels out of the share calculation exactly -- but it does NOT cancel out of
+the logsum, and `mw[15]`, the composite time step 37 uses, is
+`ln(denom)/(-0.07)` less a cost term. Every airport composite time is therefore
+2 minutes lower than the model intended, uniformly.
+
+Related and recorded here rather than separately: `wtWaitTime` and
+`wtXferTime` are set at lines 2388-2389 and never used at all -- the transit
+utility at line 2416 uses the skim's own composite time and the component
+terms below it are commented out. Those two are inert (I-26); this one changes
+a number.
+
+**Reproduce as**: `wt_walk_time` added as a bare term, which is what
+`AM PNR Exp Utility` writes.
+
+**The fix, if it is ever wanted**: there is no fix available without the
+terminal-time data. `?zbas.dbf` is not in the delivery and nothing writes it.
+The honest correction is to DROP the term, which lowers every composite time by
+a further 2 minutes, not to restore it.
+
+**What changes if fixed**: every airport composite time moves by 2 minutes and
+the mode split moves with it. The lot shares do not move.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -1875,6 +2069,45 @@ gateway table is not infrastructure, it is DEMAND -- 2035 external volumes
 applied to a 2020 network would be wrong in a way no filter can correct, and
 the error would land squarely on the scenario the validation rests on.
 
+### S-22 -- The airport Fratar's stopping rule does not convert
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: AirportModel.rsc
+
+Cube step 36 (lines 2774-2785) is a `PGM=FRATAR` that codes NEITHER
+`MAXITERS` NOR `MAXRMSE`, so Cube's own defaults apply:
+
+    MAXITERS = 9        (documented default; maximum 99)
+    MAXRMSE  = 10       (documented default; minimum 0)
+
+`MAXRMSE` is an ABSOLUTE criterion in TRIPS. Bentley: "After each iteration,
+the program computes an RMS error value based upon the integer differences
+between the computed and target row or column totals. After odd iterations,
+column total differences are checked, and after even iterations, row
+differences are checked. If the RMSE value is less than the MAXRMSE parameter
+value, the solution is achieved."
+
+`Distribution.IPF` offers `Iterations` and `Convergence`, and `Convergence` is
+a RELATIVE tolerance. There is no absolute trips-RMSE criterion on the class.
+This is the same gap **S-20** records against `Distribution.Gravity`, and the
+two should be closed together if either is.
+
+**What converts**: the iteration cap, as `Args.AirportIPFIterations = 9`.
+
+**What does not**: the stopping rule. `Args.AirportIPFConvergence` stands in
+for it and is not the same test.
+
+**How much it matters here, and it is less than S-20's.** Nine iterations is a
+LOW cap -- Cube's own default, not a tuned value -- and the block's marginals
+are pre-balanced by step 34's `phase=adjust`, so the process starts close.
+Whichever criterion fires first, it is likely to be the iteration cap on both
+platforms, which does convert. The exposure is a run where the IPF converges
+slowly and the two platforms stop at different places.
+
+**The check that would settle it**: run the converted IPF with
+`Iterations: 9` and report the achieved trips-RMSE against the P and A
+marginals. If it is comfortably under 10 the criterion never bound and the
+substitution costs nothing on this data.
+
 ---
 
 ## Inert mechanisms
@@ -2467,3 +2700,78 @@ and all four convert to nothing (U-06).
 Recorded rather than passed over because a reader diffing block counts will
 find two blocks in the source with no counterpart here, and the reason should
 be one lookup away.
+
+### I-25 -- The park-and-ride capacity constraint is switched off in both places
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: AirportModel.rsc
+
+Steps 31 and 39 both weight each lot's utility by `pnrfac[k]`, and both set it
+to a flat 1.0 with the expression that would vary it commented out. Step 31,
+lines 2470-2481:
+
+    loop p=1,npnr
+        k = pnrzone[p]
+    ;        if (zi.2.pnrcum[k] > 0)
+    ;            if (@perr@=1)   ;peak
+    ;                pnrfac[k] = zi.2.pnrfac[k]
+    ;            else            ;offpeak gets remainder, deter if nearly full
+    ;                pnrfac[k] = max(0.13, min(1, zi.2.pnrfac[k],
+    ;                                (1 - zi.2.pnrcum[k]/zi.1.pnrcap[k])/0.25))
+    ;            endif
+    ;        else
+                pnrfac[k] = 1
+    ;        endif
+    endloop
+
+Step 39, line 3178, is the same thing on one line with the same expression in
+its trailing comment.
+
+The mechanism is a capacity constraint: a lot whose accumulated load is
+approaching its coded capacity gets its utility discounted, down to a floor of
+0.13. It needs `pnrloads.txt`, which the block's own comment attributes to a
+different model ("***Sacmet had*** zdati[2]=pnrloads.txt"). That file is not in
+the delivery and nothing in the deck writes it, so the constraint could not run
+even if the lines were live.
+
+So the choice this model actually makes is UNCONSTRAINED: capacity decides
+which zones are lots and nothing else. `?_pnr.dbf`'s `PNRCAP` column is used
+only as the `>= 1` membership test.
+
+**Reproduce as**: a factor of 1.0 per lot, carried as a factor rather than
+dropped. `AM Lot List` sets it and `AM Lot Shares` multiplies by it, so
+restoring the constraint is a change to one macro rather than a rewrite.
+
+### I-26 -- Six computed quantities in the airport model are never read
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: AirportModel.rsc
+
+Collected in one entry because each is the same shape -- a value computed and
+then not used -- and none changes a number.
+
+1. **`CostPerMin`**, step 30 line 2384. Computed from the per-mile cost and
+   never referenced. The cost that IS used is `AuCost`, built independently
+   eighteen lines below.
+2. **`wtWaitTime` and `wtXferTime`**, step 30 lines 2388-2389. Set to 1.5 and
+   2 and never referenced: the transit utility at line 2416 uses the skim's own
+   composite time, and the component terms that would have used these weights
+   are commented out at lines 2417-2419. Their sibling `wtWalkTime` is NOT
+   inert -- it is added as a bare constant, which is D-18.
+3. **`mw[17]`**, step 31 line 2510. The best-only generalized cost,
+   `ln(besteu)/(-0.07)`. The output declares `mo=7-16`, so it is computed for
+   every origin and discarded. `bestk` beside it IS written, as `parkzone`.
+4. **`trips`**, step 37 line 3068. `trips=mi.1.1+mi.1.2`, the same expression
+   assigned to `mw[8]` on the line above, and never read.
+5. **The van cost sentinel**, step 37 line 2892. `vancost = 999999` above 40
+   miles, and the availability test at line 3002 zeroes the van alternative over
+   the same bound, so the sentinel never reaches a utility that survives into
+   the denominator. Carried because the two tests are written independently and
+   an edit to either separates them.
+6. **Four of the five cores of `transittrips.airport.mat`**, step 40 lines
+   3240-3243. `mw[2]` through `mw[5]` are explicitly set to zero and nothing
+   writes them afterwards. They are carried rather than dropped because the
+   transit assignment reads this file by core position.
+
+**Reproduce as**: items 1, 2 and 4 are simply absent from the converted code --
+there is nothing for an unread scalar to become. Items 3, 5 and 6 ARE carried,
+because each could become live from a one-line edit and their absence would
+read as a conversion omission.

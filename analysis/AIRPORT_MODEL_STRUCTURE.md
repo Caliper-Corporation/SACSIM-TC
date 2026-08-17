@@ -16,11 +16,13 @@ the whole of the difficulty:
 1. **A constrained park-and-ride choice model** (steps 30, 31, 39) that loops
    the park-and-ride lots per origin-destination pair and reads single cells
    out of other matrices with `matval()`.
-2. **A `PGM=FRATAR` with another `RUN PGM=MATRIX` nested inside it** (steps 36
-   and 37). Cube runs the nested program once per Fratar iteration.
-3. **The airport survey file used AS A ZONE SYSTEM.** 786 survey records,
-   addressed by their record number, so the matrices in the Fratar chain are
-   zone-by-survey-record rather than zone-by-zone.
+2. ~~**A `PGM=FRATAR` with another `RUN PGM=MATRIX` nested inside it**~~
+   **SETTLED 2026-08-17: there is no nesting.** Steps 36 and 37 are two
+   consecutive, independent Voyager runs. See section 2 below.
+3. **The airport survey file used AS A ZONE SYSTEM.** 777 survey records
+   numbered 1 to 786, addressed by their record number, so the COLUMN index of
+   every matrix in the Fratar chain is a survey record id rather than a zone.
+   The matrices themselves are square; see section 3 below.
 
 ## The ten blocks
 
@@ -32,7 +34,7 @@ the whole of the difficulty:
 | 33 | 2541-2628 | airport home-based trip generation off the household file |
 | 34 | 2632-2714 | zonal demand and survey-record weights (GENERATION) |
 | 35 | 2718-2770 | the zone-to-survey compatibility matrix |
-| 36 | 2774-3087 | FRATAR, with step 37 nested inside it |
+| 36 | 2774-2785 | FRATAR. Ends at 2785; the `RUN PGM=MATRIX` at 2786 closes it |
 | 37 | 2786-3087 | seven-alternative mode choice, per survey record |
 | 38 | 3091-3130 | the mode choice report becomes a 13-core matrix |
 | 39 | 3144-3230 | airport P&R loading, per lot |
@@ -45,10 +47,13 @@ the whole of the difficulty:
   parameter behind it, and the comments beside two of them say "airport only,
   otherwise: loop jj=1,zones". So the model is a general P&R choice narrowed
   to a single destination by hand. Make it `Args.AirportZone`.
-- **The survey has 786 records** and `jloop j=1,786` at line 2882 hard-codes
-  the count with the comment "786=final rno". The survey is
-  `..\input\airportsurvey.dbf`, addressed by `z=RNO`, and every matrix in the
-  Fratar chain is 2,315 zones by 786 records.
+- **The survey has 777 records numbered 1 to 786.** `jloop j=1,786` at line
+  2882 hard-codes the upper bound with the comment "786=final rno", and the
+  bound is correct: reading `..\input\airportsurvey.dbf` gives 777 records,
+  `RNO` unique, minimum 1 and maximum 786, with nine numbers absent (39, 56,
+  67, 80, 118, 173, 294, 358, 714). Those nine columns carry no survey record,
+  so every `zi.2.` reference returns zero there and the column stays empty
+  through the whole chain. The survey is addressed by `z=RNO`.
 - **Step 37's coefficients are an inline table, 30 rows by 4 segments**, coded
   as `r=` string literals inside a `LOOKUP` (lines 2802-2837). The four
   segments are resident/business, resident/leisure, visitor/business,
@@ -94,36 +99,57 @@ and worth registering as such.
 Step 31 computes `mw[17]`, the best-only generalized cost, and the output
 declares `mo=7-16`. So `mw[17]` is computed and discarded.
 
-### 2. FRATAR with a nested program (steps 36 and 37)
+### 2. FRATAR and step 37 -- SETTLED, there is no nesting
 
-    RUN PGM=FRATAR
-        setpa p[1]=..., a[1]=..., mw[1]=mi.1.1, control=p
-        RUN PGM=MATRIX          ; step 37, 300 lines
-        ...
-        endrun
-    endrun
+**Settled 2026-08-17. Steps 36 and 37 are two consecutive, independent
+Voyager runs.** The indentation in the deck says otherwise and is cosmetic.
+Convert step 36 as `Distribution.IPF` run to convergence, then step 37 as one
+ordinary matrix pass over the converged weights. No callback, no loop.
 
-Cube's FRATAR runs the nested MATRIX program on each iteration, so the mode
-choice sees the current allocation weights. `control=p` makes it
-production-constrained.
+Three independent confirmations, in decreasing order of authority:
 
-`Distribution.IPF` is the TransCAD growth-factor class and it has no hook for
-a per-iteration callback. Two candidate shapes, and the choice needs deciding
-before any code is written:
+1. **Bentley documents it directly.** Pilot program, RUN statement: "ENDRUN
+   signals the end of the RUN statement. Though optional, Bentley recommends
+   always using ENDRUN. **A system command (\*....) or another RUN statement
+   also signals the end of a RUN statement.**" So the `RUN PGM=MATRIX` at line
+   2786 terminates the FRATAR block that opened at 2774. The FRATAR receives
+   lines 2775-2785 and nothing more. The deck bears this out arithmetically:
+   it has 65 `RUN PGM` statements and 64 `ENDRUN`, and the one missing
+   `ENDRUN` is the FRATAR's.
+2. **FRATAR has no per-iteration user program to call.** Using Fratar,
+   "Multiple Purposes": "The distribution is performed **prior to** entering
+   the main Matrix program I-loop. When the main I-loop is processed, MW[1]
+   through MW[highest purpose] are initialized with the final matrices from
+   the Fratar distribution. After the factoring process is complete, a
+   standard Matrix program I-loop is performed." The user I-loop runs ONCE,
+   after convergence. Even a genuinely nested body could not see intermediate
+   iterations.
+3. **The file and variable flow only works sequentially.** The FRATAR declares
+   `mati[1]=airportalloccompatibility.mat` and `mato=airportallocweight.mat`.
+   Step 37 declares `mati[1]=airportallocweight.mat` plus `mati[2]`, `mati[3]`
+   and `mati[4]`, which the FRATAR never declares, and reads `mi.4.ivtt` out
+   of `skim.pnr.airport.mat`. Step 37 also redefines `zdati[1]` from
+   `tripends.airport.dbf` to `airportsurvey.dbf`. One program cannot hold both
+   file lists, and step 37 reads as input the file step 36 writes as output.
 
-- Run `Distribution.IPF` to convergence FIRST, then run the mode choice ONCE
-  on the converged weights. Correct if the mode choice does not feed back into
-  the allocation, which on reading it does not: step 37 writes `mw[1]` to
-  `mw[16]`, and the Fratar's own `mw[1]` and `mw[2]` come from `mi.1.1` and
-  `mi.1.2`, the compatibility matrix, not from the nested program's output.
-  **This appears to be right and would make the nesting incidental.**
-- Reimplement the Fratar loop so the nested step can run inside it. Only
-  needed if the first reading is wrong.
+Consequences for the conversion, all of them simplifying:
 
-**Settle this by reading Bentley's FRATAR page on nested programs before
-writing code.** If the first reading holds, the nesting is a Cube packaging
-detail and converts to two sequential steps, which should be recorded as an
-upgrade rather than a substitution.
+- **The FRATAR block has no I-loop body of its own.** Everything after `setpa`
+  belongs to step 37. So step 36 is a pure IPF that writes `mo=1-2` and
+  nothing else.
+- **The FRATAR codes no `MAXITERS` and no `MAXRMSE`,** so Cube's defaults
+  apply: **MAXITERS=9, MAXRMSE=10 trips RMSE**. `MAXRMSE` has no
+  `Distribution` equivalent; this is the same gap S-20 already records against
+  `Distribution.Gravity`, and the iteration cap of 9 is low enough that it,
+  not the tolerance, is likely to be what actually stops the process.
+- **`control=p`** means production totals control and the attractions are
+  factored to match. Step 34 has already balanced them in `phase=adjust`
+  (`a[1] = a[1] * p[1][0] / a[1][0]`), so the FRATAR's own balancing should be
+  a no-op on well-formed data.
+- **Neither register gets an entry.** Converting the two steps sequentially is
+  what Cube does, so it is not a substitution and not an upgrade. It is
+  recorded here and in `LOG.md` only, because the deck's formatting invites
+  the wrong reading.
 
 ### 3. The survey as a zone system (steps 34, 35, 36)
 
@@ -131,10 +157,30 @@ upgrade rather than a substitution.
 number as its zone (must be unique and <=zones)". So survey record 412 is
 "zone 412" for the purposes of the compatibility matrix and the Fratar.
 
-The matrices are therefore 2,315 by 786 and NOT square, and their column index
-is a survey record id. `CreateFromArrays` takes `RowIDs` and `ColIDs`
-separately, so this is expressible; the trap is assuming a square matrix
-anywhere in the chain.
+**The matrices are SQUARE, and this corrects an earlier reading here.** The
+survey is a zone system precisely because its record numbers are re-used as
+zone numbers, which is what "must be unique and <=zones" is asserting. Step 35
+codes `zones = @generation.zones@` and step 34 codes `zones=@network._zones@`,
+so the compatibility matrix and every matrix downstream of it is ZONES by
+ZONES. Columns 787 and above are structurally zero, and so are the nine gap
+columns below 786, because `zi.2.` has no record there and the `hbnhb` tests
+in step 35 both fail. `CreateFromArrays` is therefore not needed and no part
+of the chain has to carry two different index sets.
+
+The trap is the opposite of what was written before: nothing is non-square,
+but the **column axis means two different things in the same file**.
+`tripends.airport.dbf` carries `P1` and `P2` indexed by ZONE and `A1` and `A2`
+indexed by SURVEY RECORD, and step 35 uses both in one `jloop` -- `zi.1.p1`
+unsubscripted at the row zone, `zi.1.a1[j]` at the column record. Row targets
+and column targets for the IPF come out of the same four-column table and mean
+different things.
+
+Step 35's last four lines ("Zero out row and columns with no trips - prevent
+Fratar problems") exist to keep the IPF away from rows and columns whose target
+is zero. Bentley: "It is impossible to modify any cell, column, or row of the
+input matrix that has zero to begin with. If a target value is specified for a
+zone that initially had no total, a warning message is issued." Reproduce that
+masking exactly; without it the IPF has targets it cannot reach.
 
 ## Registry and data gaps found while reading
 

@@ -417,32 +417,83 @@ Cube steps 30-40, lines 2360-3244. Ten blocks, the largest group.
 
 ```
 # Inputs
-Args.Links                DATABASE
-Args.HwySkim@Per@V1       Matrix
-Args.TranSkim@TrPer@All   Matrix
-Args.AirportSurvey        Table     airportsurvey.dbf
-Args.AirportMC            File      airportmc.txt (mode choice, 13 zdati fields)
-Args.AirportHBTG          File      airporthbtg.txt
-Args.AirportTripEnds      Table     tripends.airport.dbf
-Args.PNRTransitPerSkim    File      pnrtranperskj.airport.txt
-Args.RawHouseholds        Table
-Args.ExternalIXXI         Table
-Args.ZonalSummary15       Table
-Args.PNRLots              Table
+Args.Links                DATABASE  the working network, for the centroid list
+Args.HwySkimMd5V1         Matrix    the midday low-VOT auto skim (perau='md5')
+Args.TranSkimMd6All       Matrix    the midday all-modes transit skim (pertr='md6')
+Args.AirportSurvey        Table     airportsurvey.dbf, 777 records, RNO 1-786
+Args.AirportMCCoef        Table     airport_mc_coef.bin, 30 rows x 4 segments,
+                                    parsed from the deck by
+                                    dataprep\airport1_coefficients.py (U-11)
+Args.RawHouseholds        Table     ?_raw_household.txt, read for step 33
+Args.ExternalIXXI         Table     ?_ixxi.dbf, SMFPOP only. ABSENT for 2020, S-21
+Args.ZonalSummary15       Table     from Initialization step 7
+Args.TAZData              Table     TAZ21.dbf, the RAD district per zone
+Args.PNRLots              Table     ?_pnr.dbf, ZONE / PNRCAP / PRKCOST
+Args.DemandFolder         Folder    three scratch files are written and deleted here
+
+# Intermediates: written by one block of this file and read by another
+Args.AirportHBTG          Table     airporthbtg.txt, step 33 -> steps 34 and 35 (U-04)
+Args.AirportTripEnds      Table     tripends.airport.dbf, step 34 -> steps 35 and 36
+Args.AirportMC            Table     airportmc.txt, step 37 -> step 38 (U-04)
+Args.PNRTransitPerSkim    Table     pnrtranperskj.airport.txt, step 39 -> step 40 (U-04)
+Args.ExpUtilTransitSkim   Matrix    exputil.Tskim.mat, step 30 -> steps 31 and 39
+Args.AirportAllocCompat   Matrix    airportalloccompatibility.mat, step 35 -> step 36
+Args.AirportAllocWeight   Matrix    airportallocweight.mat, step 36 -> step 37
 
 # Outputs
-Args.PNRAirportSkim       Matrix    skim.pnr.airport.mat
-Args.ExpUtilTransitSkim   Matrix    exputil.Tskim.mat
-Args.AirportAllocCompat   Matrix    airportalloccompatibility.mat
-Args.AirportAllocWeight   Matrix    airportallocweight.mat
-Args.TripsAirport         Matrix    trips.airport.mat (13 cores)
-Args.PNRAutoPersonIK      Matrix    pnrautopersik.airport.mat
-Args.TransitTripsAirport  Matrix    transittrips.airport.mat
-Args.AirportHBTG          Table     airporthbtg.txt -- Cube `print file=`, line 2623
-Args.AirportTripEnds      Table     tripends.airport.dbf -- Cube `pao=`, line 2711
-Args.AirportMC            Table     airportmc.txt -- Cube `report ... file=`, line 3074
-Args.PNRTransitPerSkim    File      pnrtranperskj.airport.txt -- Cube `print file=`, line 3223
+Args.PNRAirportSkim       Matrix    skim.pnr.airport.mat, 10 cores. Also read by step 37
+Args.TripsAirport         Matrix    trips.airport.mat, 13 cores. Read by steps 39, 40, 46
+Args.PNRAutoPersonIK      Matrix    pnrautopersik.airport.mat, 3 cores. Read by step 46
+Args.TransitTripsAirport  Matrix    transittrips.airport.mat, 5 cores, 4 of them zero
+
+# Parameters
+Args.AirportZone            int     1283. Hard coded three times in the deck
+Args.AirportSurveyMaxRNO    int     786. `jloop j=1,786`, "786=final rno"
+Args.AirportAutoPeriod      string  "md5"   deck line 2353, perau
+Args.AirportAutoVOTClass    int     1       every airport block reads class 1
+Args.AirportTransitPeriod   string  "md6"   deck line 2352, pertr
+Args.AirportGCScale         double  -0.07   the exponent in steps 30 and 31
+Args.AirportWtAutoTime      double  2       deck line 2386
+Args.AirportWtWalkTime      double  2       deck line 2387. Added bare, D-18
+Args.AirportWtCost          double  0.09765 = 1.75*5.58/100, deck line 2390
+Args.AirportVehPerPers      double  0.57    deck line 2350
+Args.AirportParkCharge      double  10.00   dollars, deck line 2861
+Args.AirportWalkCrit        double  15      minutes, deck line 2862
+Args.AirportOvernitePark    int     0       deck line 2863
+Args.AirportTransitFareFactor double 1.36   deck lines 2848 and 2855
+Args.AirportIncomeCode50k   int     4       survey income CODE below which
+                                            income is under 50k, deck line 2925
+Args.AirportDowntownRAD     int     13      the downtown NHB rate override
+Args.AirportIPFIterations   int     9       Cube's FRATAR default. S-22
+Args.AirportIPFConvergence  double  0.001   stands in for MAXRMSE=10. S-22
+Args.AirportPNRWriteFloor   double  0.0001  step 39's write threshold
+Args.ExternalZoneMax        int     30      shared with ExternalModel
 ```
+
+**Checked when the file was written (2026-08-17).** Every input above resolves
+to a file that exists, with ONE registered exception:
+
+- `Args.AirportSurvey`, `Args.TAZData` and `Args.PNRLots` are staged in all
+  three scenarios (`input\tables\airportsurvey.dbf`, `input\tables\TAZ21.dbf`,
+  `input\transit\source\PNR.dbf`).
+- `Args.AirportMCCoef` did not exist until this session; it is now written by
+  `dataprep\airport1_coefficients.py` into all three scenarios.
+- **`Args.ExternalIXXI` is present for 2035 and 2050 and ABSENT for 2020**
+  (`input\tables\ixxi.dbf` exists in the two future scenarios only). That is
+  S-21, and it blocks this file on the validation reference the same way it
+  blocks `ExternalModel.rsc`.
+
+Corrected from the earlier draft of this section, which was written from the
+Cube source before the code:
+
+- **`Args.HwySkim@Per@V1` and `Args.TranSkim@TrPer@All` were over-declared.**
+  The airport model reads exactly two skims, the midday auto and the midday
+  all-modes transit, not one per period.
+- **Four names appeared only as inputs and are also outputs**: `AirportHBTG`,
+  `AirportTripEnds`, `AirportMC` and `PNRTransitPerSkim` are all written by
+  one block of this file and read by another. They are intermediates and are
+  listed as such now.
+- **`Args.TAZData` had no entry** and step 34's downtown override needs it.
 
 **Note the case collision**: the source writes `exputil.Tskim.mat` and
 reads `exputil.tskim.mat`. Windows does not care; a case-sensitive

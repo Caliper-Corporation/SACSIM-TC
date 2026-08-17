@@ -170,6 +170,46 @@ it costs one field pair and removes a whole class of question about whether a
 given read wanted the congested or the uncongested value. Nothing reads
 `FFTime` where Cube reads `time_1`, so no number moves.
 
+## U-11 -- The airport mode-choice coefficients are parsed out of the deck
+
+**Module**: dataprep\airport1_coefficients.py | **Cube**: step 37, lines 2802-2837
+
+Cube step 37 codes its mode-choice coefficients as thirty quoted string
+literals inside a `LOOKUP name=coef`, 30 rows by 4 market segments:
+
+    r='    1        1        2        3        4 ',  ; segment
+      '    2        0        0        0        0 ',  ; auto drop const
+      '    3   0.5303   0.5303    0.106  -1.1104 ',  ; auto park const
+      ...
+
+That is 120 calibrated numbers, the largest single block of them in the
+conversion, and the block is addressed by ROW NUMBER: `coef(seg, 19)` is row
+19 of the segment's column.
+
+`dataprep\airport1_coefficients.py` lifts them into `airport_mc_coef.bin` with
+the row number as the key, one column per segment, and the deck's own trailing
+comment as a LABEL column. `AirportModel.rsc` reads that table and addresses it
+by row number, so the converted utility reads `c[19]` where the source reads
+`coef(seg, 19)`.
+
+**Why a script rather than an array in the macro.** Retyping the block is not
+a defensible option: a digit changed by hand is indistinguishable from a
+modelling decision and nothing downstream would flag it. This is the same rule
+that governs every other calibrated block in the conversion, and it is the one
+place where the volume makes it unarguable. `EM Trip Rates` holds its thirty
+numbers inline because they are scattered across thirty separate assignment
+statements with no block to parse; these are one block.
+
+**Two checks the script performs and would not if the numbers were typed.**
+It parses BOTH delivered decks and refuses to write anything if they disagree,
+which is a live test of the claim that the 2035 and 2050 scripts differ by
+exactly one line. And it asserts the row indexes form a dense 1..30 sequence,
+because the addressing is positional. `AM Read Coefficients` re-checks the
+second of those at run time.
+
+No value changes. The numbers reaching the utilities are the deck's, read
+rather than transcribed.
+
 ## U-04 -- The zonal summary intermediates become named tables
 
 **Module**: Initialization.rsc | **Cube**: steps 6 and 7, lines 507-620
