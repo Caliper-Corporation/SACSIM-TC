@@ -61,6 +61,20 @@ than from the second.
 
 Numerically identical: the nine dropped cores were zeros that nothing read.
 
+## U-10 -- The worker production and attraction file becomes a named table
+
+**Module**: ExternalModel.rsc | **Cube**: steps 17-19, lines 1491, 1503, 1546
+
+Step 17 writes `workpa.txt` with `pao = workpa.txt, form=12.2, list = z(5)
+p[1] a[1]`, fixed-width text. Steps 18 and 19 read it back by COLUMN
+POSITION (`ZDATI[1] = workpa.txt, Z=#1, P1=2, A1=3`). Nothing else in the
+deck or in either auxiliary script touches it.
+
+Written as a table with named fields (`TAZ`, `P1`, `A1`) instead. Same
+values, same one row per zone including the zones with nothing in them, and
+the reader stops depending on column order. Exactly the U-04 case: both ends
+of the file are ours.
+
 ## U-09 -- The park-and-ride load report is space separated, not fixed width
 
 **Module**: DaySimOutputs.rsc | **Cube**: step 29, lines 2326-2327

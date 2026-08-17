@@ -250,25 +250,57 @@ Args.BikeSkim             Matrix    skim.bike.mat (7 cores incl. WALKDIST)
 
 ## ExternalModel.rsc
 
-Cube steps 17-22, lines 1471-1774. Six blocks.
+Cube steps 17-22, lines 1465-1774. Six blocks plus a token
+`run pgm=network` at 1465 that converts to nothing (U-06 class).
 
 ```
 # Inputs
-Args.Links                DATABASE
-Args.HwySkimH08V1         Matrix
-Args.HwySkimMd5V1         Matrix
-Args.ExternalIXXI         Table     ?_ixxi.dbf
-Args.WorkPA               Table     workpa.txt
-Args.ZonalSummary15       Table     tazsumdata_15.txt
+Args.Links                DATABASE  for the centroid node ids only
+Args.HwySkimH08V1         Matrix    the 8am low-VOT auto skim, step 18's impedance
+Args.HwySkimMd5V1         Matrix    the midday low-VOT auto skim, step 20's deterrence
+Args.ExternalIXXI         Table     ?_ixxi.dbf. THIRTY rows, one per gateway.
+                                    NOT DELIVERED FOR 2020 -- S-21
+Args.ZonalSummary15       Table     from Initialization step 7
+Args.FrictionFactors      File      ..\input\sacfftpp.txt. 200 rows keyed on
+                                    whole minutes; column 2 is home-based work.
+                                    Shared with the airport and CV models
+Args.DemandFolder         Folder    two scratch matrices are written and deleted here
 
 # Outputs
-Args.WorkerGravityDist    Matrix    workers.gravitydist.mat
-Args.TripsExternal1       Matrix    trips.external1.mat (6 cores)
-Args.TripsExternal        Matrix    trips.external.mat (4 cores: xwk,xpb,xsh,xsr)
-Args.IXXIMatrixText       File      ixximat.txt
-Args.WorkerIXXIFractions  File      worker_ixxifractions.dat  -> DaySim
-Args.WorkPA               Table     workpa.txt -- Cube `pao=`, line 1491
+Args.WorkPA               Table     workpa.txt. Read only by steps 18 and 19
+Args.WorkerGravityDist    Matrix    workers.gravitydist.mat, ONE core, WORKERS
+Args.TripsExternal1       Matrix    trips.external1.mat, 6 cores:
+                                    ixpb xipb ixsh xish ixsr xisr, gateway as origin
+Args.TripsExternal        Matrix    trips.external.mat, 4 cores: xwk xpb xsh xsr,
+                                    production to attraction. Read by step 46
+Args.IXXIMatrixText       File      ixximat.txt. Read by nothing -- I-22
+Args.WorkerIXXIFractions  File      worker_ixxifractions.dat -> DaySim `IxxiPath`
+
+# Parameters
+Args.HBWTripsPerWorker    double    1.7. Divides in step 17, multiplies in step 21
+Args.ExternalZoneMax      int       30. The highest gateway zone id
+Args.IXXIFractionCap      double    0.9. Cube's `min(0.9, ...)` on both fractions
+Args.IXXIWriteFloor       double    0.00001. Step 22's column-alignment guard, I-22
+Args.GravityIterations    int       25. Cube `MAXITERS=25`
+Args.GravityConvergence   double    0.001. NOT Cube's criterion -- S-20
+Args.DeterrencePB         double    -0.0823
+Args.DeterrenceSH         double    -0.0916
+Args.DeterrenceSR         double    -0.0555
 ```
+
+**Checked when the file was written (2026-08-17).** `Args.FrictionFactors`
+had no entry anywhere in this registry, and it is a real staged input
+(`tables1_stage_inputs.py` line 55, into all three scenarios) read by this
+step and by the airport and commercial vehicle models. Nine parameters are
+new. `Args.WorkPA` was declared as both an input and an output of this file,
+which is correct: step 17 writes it and steps 18 and 19 read it.
+
+**Step 20's ~30 calibrated coefficients are NOT here.** Three production
+rates per household and per job, and three attraction-rate vectors over
+eleven categories, are declared in the macro `EM Trip Rates` with their Cube
+line numbers. They belong in a parameter table and that is a Phase 3 move;
+only the three deterrence coefficients are exposed now, because they are the
+behavioural core.
 
 `Args.WorkerIXXIFractions` is the file `CalculateIXXIFractions.exe` used
 to produce. That program is retired; step 19 computes it inline. See

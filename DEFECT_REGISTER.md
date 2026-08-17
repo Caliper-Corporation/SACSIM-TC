@@ -1736,6 +1736,86 @@ inference rather than a measurement.
 
 ---
 
+### S-20 -- The gravity model's stopping rule does not convert
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: ExternalModel.rsc
+
+Cube step 18, line 1514:
+
+    MAXITERS=25 MAXRMSE=10
+
+Two criteria, and only one of them converts. Bentley's own introduction to
+the DISTRIBUTION program defines the second precisely: the program "computes
+the root mean square error of the differences in Estimated vs. Desired
+attractions (sqrt (Sum(diff^2) / (n-1))". If that RMSE falls below `MAXRMSE`
+the run stops. `MAXRMSE=10` is Cube's DEFAULT, so this deck raises the
+iteration cap from the default 3 to 25 and leaves the error criterion alone.
+
+`Distribution.Gravity` takes `Iterations` and `Convergence`. The iteration
+cap carries across exactly. `Convergence` is not an RMSE in trips against
+the desired attractions, and the class exposes no option that is.
+
+**Substitution**: `Iterations: 25`, matching Cube, and `Convergence: 0.001`,
+tight enough that the iteration cap is what normally stops the run.
+
+**What it costs, and the direction it errs in.** Cube stops as soon as its
+RMSE drops below 10 trips; the converted run keeps balancing to 25
+iterations or to its own tighter criterion. So the converted matrix is at
+least as well balanced as Cube's and usually better. The two will differ in
+the last fraction of a percent on the attraction marginal, and there is no
+arrangement of the available options that reproduces Cube's exact stopping
+point.
+
+An RMSE of 10 trips over roughly 2,300 attraction zones is already tight
+against a total of about a million workers, which is why this is priority 3
+rather than 2.
+
+**If it needs closing**: compute the RMSE against `A1` after each run and
+report it, so the two models can be compared on Cube's own measure even
+though neither stops on it.
+
+---
+
+### S-21 -- The 2020 scenario has no gateway table, so the external model cannot run on the reference year
+
+**Status**: OPEN | **Priority**: 1 | **Module**: ExternalModel.rsc
+
+Every one of the six blocks in `ExternalModel.rsc` reads `?_ixxi.dbf`
+directly or reads something built from it. The delivery ships
+`2035_ixxi.dbf` and `2050_ixxi.dbf` and **no 2020 equivalent**, anywhere:
+not in either scenario zip, not in `from_client`. `tables1_stage_inputs.py`
+stages it for 2035 and 2050 only, and records the gap.
+
+**2020 is the validation reference scenario** (ROADMAP Phase 7), so this is
+not a horizon-year inconvenience. Without that file the 2020 run has no
+external trip table, no `worker_ixxifractions.dat`, and therefore no input
+to two DaySim configuration keys that both delivered `.properties` files
+name.
+
+The file is small and entirely hand-maintained: 30 rows, 16 columns, coded
+gateway by gateway (terminal time, home-based-work IX and XI, six non-work
+production and attraction totals, four commercial vehicle totals, and a
+population field). Nothing in the model derives it, so it cannot be
+regenerated from anything delivered.
+
+**Reproduced as**: `EM Check Inputs` throws, naming the file and this entry,
+rather than letting the step produce a plausible all-zero external demand.
+An all-zero external table would pass every internal consistency check and
+would quietly remove every trip crossing the region boundary.
+
+**What would close it**: the 2020 gateway table. It is the one item where
+the standing "no further data will be requested from SACOG" decision has a
+clear cost on the reference scenario, and it is worth naming in the delivery
+for that reason.
+
+**A partial fallback exists and is NOT taken**: 2035's table could be
+borrowed the way 2020's station links are (S-01). It is declined because the
+gateway table is not infrastructure, it is DEMAND -- 2035 external volumes
+applied to a 2020 network would be wrong in a way no filter can correct, and
+the error would land squarely on the scenario the validation rests on.
+
+---
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -2207,3 +2287,94 @@ carried whole, because a scenario that populates `dorp = 21` needs it.
 The `dorp` overload itself is worth knowing about when reading this block:
 everywhere else in DaySim and in this deck, `dorp` is 1 for a driver and 2
 for a passenger. Only mode 9 uses the two-digit form.
+
+---
+
+### I-21 -- Six accumulators are zeroed in a block that zeroes them anyway
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: ExternalModel.rsc
+
+Cube step 19 (lines 1551-1552) sets `ixworkers = 0` and `xiworkers = 0`
+before its accumulation loop, and step 20 (lines 1672-1677) sets `fac1`
+through `fac6` to zero before computing them.
+
+Bentley's SET statement documentation says the initialisation is already
+done: "All variables are set to zero at the beginning of the I-loop, and are
+then changed only by the user." Both blocks run a real I-loop, so all eight
+statements are redundant.
+
+They are correct, harmless, and good practice. Recorded because the SAME
+rule is what makes D-13 a defect rather than a non-issue, and the two look
+alike at a glance. The distinction is in the next paragraph of the same
+reference: "If a RECI statement is present, the program enters a record
+processing loop INSTEAD OF the traditional I-loop." Step 29 is RECI driven,
+so it has no I-loop and nothing is zeroed between its records, which is
+exactly why its carried state persists.
+
+**Reproduced as**: nothing. A vectorized sum has no accumulator to clear.
+
+---
+
+### I-22 -- The IX/XI text matrix is written for DaySim and read by nothing
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: ExternalModel.rsc
+
+Step 22's own comment (line 1737) reads "Output IX, XI workers and trips to
+text matrix file for DaySim". Searched 2026-08-17: no block in this deck
+reads `ixximat.txt`, neither auxiliary script reads it, and neither
+delivered `.properties` file names it. DaySim's only external-model input is
+`IxxiPath`, which points at `worker_ixxifractions.dat` from step 19.
+
+So the file is a diagnostic. It is reproduced because it is the only place
+the model states the IX and XI split by purpose and by zone pair, which is
+worth having in front of a modeller, and because leaving a declared output
+unwritten is the kind of gap that reads as a conversion miss later.
+
+**The column-alignment guard inside it is the part worth recording** (lines
+1764-1769):
+
+    mw[11] = mw[1]+mw[2]+...+mw[10]
+    if (mw[11]>0)
+        mw[1]  = max(mw[1],  0.00001)
+        mw[10] = max(mw[10], 0.00001)
+    endif
+
+Cube's text matrix writer compresses runs of zeros: on hitting one it stops
+the record and starts a new one at the next non-zero cell, which shifts every
+later field left. The FAQ for the MATRIX program describes the behaviour and
+gives two ways round it. Forcing the FIRST and LAST of the ten values to be
+non-zero keeps all ten on the record for any pair that carries data at all.
+
+The converted writer emits all twelve fields unconditionally and has no such
+compression, so the guard protects nothing here. **It is reproduced anyway,
+because it changes two VALUES**: a genuine zero becomes 0.00001 on the
+workers-IX and students-XI columns of every populated pair. Dropping it
+would make the converted file differ from the source's on those cells, which
+is a difference in data rather than in formatting.
+
+---
+
+### I-23 -- The terminal-time rescale in the gravity impedance never fires
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: ExternalModel.rsc
+
+Cube step 18, lines 1520-1525:
+
+    tti = max(1, zi.2.termtime[i])   ;now in external data file
+    if (tti > 100) tti = tti*0.01    ;should be whole minutes, but rescale
+                                     ;if likely in hundredths
+
+The author was unsure whether the gateway table codes terminal time in
+minutes or in hundredths of a minute, and guarded both. Enumerated on the
+delivered 2035 table: all 30 coded values fall between **5 and 30**, so the
+rescale branch is unreachable and the values are plainly whole minutes.
+
+Carried, because the next scenario's table is hand-maintained and could code
+hundredths, and because the guard is the source's own.
+
+Worth noting alongside it, since it is NOT inert: the `max(1, ...)` floor
+applies to every zone, and an internal zone has no record in the gateway
+table and therefore reads zero. So every internal-to-internal cell of the
+step 18 impedance carries two minutes of terminal time that no coded value
+supplied. That is what the source computes, it is reproduced, and it is also
+the reason D-07's sub-minute branch cannot fire in this step.
