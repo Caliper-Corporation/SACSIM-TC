@@ -281,7 +281,16 @@ Args.WorkerIXXIFractions  File      from ExternalModel
 Args.PNRNodes             File      p_r_Nodes.dat
 Args.RawParcelPNR         Table     ?_raw_parcel_pnr.txt
 Args.HwySkimOMX@Per@V@N@  File      27, from HighwaySkimming
-Args.ShadowPriceIters     int       4  (Cube `loop spiter=1,4`)
+Args.ShadowPriceIters     int       4  (Cube `loop spiter=1,4`). DaySim runs FIVE
+                                    times on iteration 1: this loop plus the
+                                    raw-conversion run before it
+Args.ShadowPricesStart    File      shadow_prices_start.txt -- NOT IN THE DELIVERY, I-16
+Args.DaySimRunFolder      Folder    %OutputFolder%\daysim_run. DaySim's current
+                                    directory: configs, the raw files step 3
+                                    writes, the roster, working\, the outputs
+Args.DaySimSupportFolder  Folder    the SIBLING `daysim` folder the configs reach
+                                    as `..\daysim\`: software\, coefficients\,
+                                    sacog_taz_indexes.dat, the roster combinations
 
 # Outputs
 Args.DaySimTrips          Table     _trip.tsv
@@ -292,7 +301,10 @@ Args.DaySimPersonDays     Table     _person_day.tsv
 Args.DaySimHouseholdDays  Table     _household_day.tsv
 Args.ShadowPrices         File      working\shadow_prices.txt
 Args.ShadowPricesSave     File      working\shadow_prices_save.txt
+Args.ShadowPricesIter@N@  File      working\shadow_prices_0.txt .. _4.txt, one per
+                                    work/school run, kept for inspection
 Args.PNRShadowPrices      File      working\park_and_ride_shadow_prices.txt
+Args.PNRShadowPricesSave  File      working\park_and_ride_shadow_prices_save.txt
 Args.DaySimLog            File      last-run.log
 ```
 

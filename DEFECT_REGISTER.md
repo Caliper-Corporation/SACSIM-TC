@@ -1780,3 +1780,54 @@ exporting the full ascending zone set (S-18).
 **What would reopen it**: a DaySim release whose TransCAD reader restores the
 zone mapping and addresses cores by name. At that point the OMX step could be
 dropped, which would save 27 file conversions per feedback iteration.
+
+### I-15 -- The shadow-price restore after the trips run never fires
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySim.rsc
+
+Cube lines 1834-1836, straight after the full demand run:
+
+    if (iter.s >= 2)
+        *copy .\working\shadow_prices_save.txt .\working\shadow_prices.txt
+    endif
+
+`iter.s` is the household sampling rate, 1-in-X. It is set to **1** at the top
+of the feedback loop (line 629) and is never overridden by any of the
+iteration-specific branches, so the condition is false on all three
+iterations. The comment above the loop explains why: "change to 3 loops with
+100% sample each".
+
+The mechanism is real and the branch is correct for a scenario that sampled
+below 100%: the work and school locations are converged on the FULL
+population, and a partial-sample demand run would otherwise leave its own
+partial shadow prices behind for the next iteration. Carried as coded, with a
+log line when it does fire.
+
+`iter.m` (the sampling start offset) is 1 on every iteration for the same
+reason.
+
+### I-16 -- The shadow-price seed file is referenced and not delivered
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: DaySim.rsc
+
+Cube lines 1789-1793:
+
+    if (FilesExist('shadow_prices_start.txt')>=1)
+        *copy shadow_prices_start.txt .\working\shadow_prices.txt
+    else
+        *del .\working\shadow_prices.txt
+    endif
+
+Searched the whole delivery 2026-08-17: **there is no `shadow_prices_start.txt`
+anywhere**, in either scenario zip or in `from_client`. So the ELSE branch is
+the live one, and the delete is what actually happens: DaySim's work and school
+location shadow prices start cold on every run.
+
+That is almost certainly intended -- a warm start would make a run depend on
+the previous one -- but it makes the seed branch dead code on the delivered
+data, and it means the five work/school runs of iteration 1 are doing the whole
+job of converging the shadow prices from nothing.
+
+**Both branches are carried.** The delete is not housekeeping and must not be
+dropped: a stale `shadow_prices.txt` left by an earlier run would silently seed
+the next one, which is exactly what the else branch exists to prevent.

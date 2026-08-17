@@ -1,0 +1,303 @@
+// ===========================================================================
+// DaySim.rsc -- SACSIM23, Cube step 23: the DaySim shell-out
+//
+// Source: RUN_sacsim23_2035_AO181_pricing.s, lines 1777-1842.
+// Args:   converted_model\ARGS_REGISTRY.md, "DaySim.rsc".
+//
+// There is no `RUN PGM` block here. Step 23 is a run of shell commands, and
+// what it does is: build two config files by APPENDING lines to the delivered
+// ones, launch `daysim -c <config>` five times on the first feedback
+// iteration and once on the others, and shuffle shadow-price files between
+// the runs. The order is load-bearing and is reproduced exactly.
+//
+// WHAT RUNS, AND HOW OFTEN
+// -----------------------
+//   feedback iteration 1 only, "DaySim Shadow Prices":
+//     1  work / school location, with ShouldRunRawConversion=TRUE
+//        -> this is the run that converts the raw population files
+//     2  save shadow_prices.txt as shadow_prices_0.txt
+//     3  four more work / school runs, ShouldRunRawConversion=FALSE,
+//        saving shadow_prices_<n>.txt and last-run.wkscloc<n>.<iter>.log
+//     4  save shadow_prices.txt and park_and_ride_shadow_prices.txt as
+//        their _save copies
+//   every feedback iteration, "DaySim Trips":
+//     5  the full demand model, with three sampling lines appended
+//     6  restore the saved shadow prices IF the sampling rate is 2 or more
+//     7  keep this iteration's park-and-ride shadow prices under an
+//        iteration-stamped name
+//
+// So DaySim is launched FIVE times on iteration 1, not four: the deck's
+// comment says "run one iteration only" above a `loop spiter=1,4`, and the
+// raw-conversion run happens before the loop starts.
+//
+// THE CONFIG FILES ARE BUILT BY APPENDING, AND THAT IS THE MECHANISM
+// -----------------------------------------------------------------
+// Cube copies a delivered `.properties` file and echoes extra lines onto the
+// end of the copy:
+//
+//     *copy config.sacsim.wkscloc.properties .\config.run1.properties
+//     *echo ShouldRunRawConversion=true>>config.run1.properties
+//
+// which only works because DaySim's config parser takes the LAST value for a
+// repeated key. Every appended line here is one the delivered config already
+// sets, so the append is an override rather than an addition. The delivered
+// configs are never edited.
+//
+// WHY THE RAW CONVERSION MATTERS HERE
+// -----------------------------------
+// `ShouldRunRawConversion=true` on that first run is what makes DaySim read
+// the raw population files -- the parcel file step 3 writes, the household
+// and person files, `p_r_Nodes.dat` -- and convert them into the binary form
+// every later run reads. So D-08 and S-16 are exercised exactly once per
+// model run, by run 1 of feedback iteration 1, and a failure there surfaces
+// as a DaySim exception rather than as a bad number.
+//
+// It also explains how the delivered 2020 run can have worked despite D-08:
+// `Engine.InitializeWorkingImports` SKIPS the import when the working file
+// already exists and `ShouldRunRawConversion` is false, so a run folder whose
+// `working\` was already populated would never re-read the broken file.
+//
+// THE WORKING DIRECTORY IS PART OF THE CONTRACT
+// ---------------------------------------------
+// Every path in the delivered configs is RELATIVE: `.\p_r_Nodes.dat`,
+// `.\working\shadow_prices.txt`, `..\daysim\coefficients\...`. Cube satisfies
+// them by running from its own run folder with a sibling `daysim\` folder, so
+// the converted model reproduces that shape rather than rewriting the configs:
+//
+//     Args.DaySimRunFolder     the current directory for the run. Holds the
+//                              configs, the raw files step 3 writes, the
+//                              roster, working\, and DaySim's outputs
+//     Args.DaySimSupportFolder its SIBLING `daysim` folder. Holds software\,
+//                              coefficients\, sacog_taz_indexes.dat and
+//                              sacog_roster.combinations.csv
+//
+// `RunProgram` has no working-directory option, so the launch goes through
+// `cmd /c cd /d <dir> && ...`, which is the documented way to reach a DOS
+// command from GISDK.
+//
+// **The staging step that populates `DaySimSupportFolder` does not exist
+// yet.** This file checks for what it needs and fails naming the missing
+// file, rather than launching DaySim into a half-populated folder. See TODO.
+// ===========================================================================
+
+Macro "DaySim" (Args, Result)
+    RunMacro("DaySim Check Layout", Args)
+
+    // Cube line 1785: the roster is copied local because the config names it
+    // as `.\sacsim_roster_mat.csv`.
+    CopyFile(Args.SkimRoster, Args.DaySimRunFolder + "\\sacsim_roster_mat.csv")
+
+    if Args.Iteration = 1 then RunMacro("DaySim Shadow Prices", Args)
+    RunMacro("DaySim Trips", Args)
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Everything the delivered configs reference by a relative path. Checked
+// before the first launch, because DaySim's own failure for a missing input is
+// a .NET exception in a console window that TransCAD does not surface.
+// ---------------------------------------------------------------------------
+Macro "DaySim Check Layout" (Args)
+    run_dir = Args.DaySimRunFolder
+    sup_dir = Args.DaySimSupportFolder
+
+    for d in {run_dir, sup_dir, run_dir + "\\working"} do
+        if GetDirectoryInfo(d, "All") = null
+            then Throw("DaySim: this folder must exist before the run: " + d)
+    end
+
+    // The sibling must really be a sibling: the configs say `..\daysim\`.
+    expected = Args.DaySimRunFolder + "\\..\\daysim"
+    // Compared loosely on purpose -- a resolved path can differ in case.
+    if Lower(sup_dir) <> Lower(expected)
+        then AppendToLogFile(0, "DaySim: the support folder is " + sup_dir +
+                                " where the configs will look in " + expected +
+                                ". Every `..\\daysim\\` path in the delivered " +
+                                "configs depends on that being the same place.")
+
+    for f in {Args.DaySimExe, Args.DaySimConfigWksLoc, Args.DaySimConfigTrips,
+              Args.SkimRoster, Args.RosterCombinations, Args.TAZIndexes,
+              Args.RawParcelPNR, Args.PNRNodes} do
+        if GetFileInfo(f) = null
+            then Throw("DaySim: required input not found: " + String(f))
+    end
+
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Cube lines 1787-1813. Work and school location choice, run repeatedly to
+// converge the job and school shadow prices, on the FULL population.
+// ---------------------------------------------------------------------------
+Macro "DaySim Shadow Prices" (Args)
+    run_dir = Args.DaySimRunFolder
+    config = run_dir + "\\config.run1.properties"
+    sp = Args.ShadowPrices
+    pnr_sp = Args.PNRShadowPrices
+
+    // Cube lines 1789-1793: seed from the delivered start file if there is
+    // one, and otherwise DELETE the shadow prices so DaySim starts cold. The
+    // delete is not housekeeping -- a stale file would seed the run.
+    if GetFileInfo(Args.ShadowPricesStart) <> null
+        then CopyFile(Args.ShadowPricesStart, sp)
+        else if GetFileInfo(sp) <> null then DeleteFile(sp)
+
+    // Cube line 638, at the top of the feedback loop: iteration 1 clears the
+    // park-and-ride shadow prices too.
+    if GetFileInfo(pnr_sp) <> null then DeleteFile(pnr_sp)
+
+    // Run 1 of 5. This is the one that converts the raw population files.
+    RunMacro("DaySim Write Config", Args, Args.DaySimConfigWksLoc, config,
+             {"ShouldRunRawConversion=true"})
+    RunMacro("DaySim Launch", Args, config, "wkscloc0")
+    CopyFile(sp, Args.ShadowPricesIter0)
+
+    // Runs 2 to 5, on the converted files.
+    RunMacro("DaySim Write Config", Args, Args.DaySimConfigWksLoc, config,
+             {"ShouldRunRawConversion=false"})
+    for spiter = 1 to Args.ShadowPriceIters do
+        RunMacro("DaySim Launch", Args, config, "wkscloc" + String(spiter))
+        CopyFile(sp, Args.("ShadowPricesIter" + String(spiter)))
+    end
+
+    CopyFile(sp, Args.ShadowPricesSave)
+    CopyFile(pnr_sp, Args.PNRShadowPricesSave)
+
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Cube lines 1823-1839. The full demand model on this iteration's household
+// sample.
+//
+// Three values are appended, and all three come from the feedback loop's own
+// per-iteration parameters (Cube lines 629-648):
+//
+//     HouseholdSamplingRateOneInX   iter.s      1 on every iteration
+//     HouseholdSamplingStartWithY   iter.m      1 on every iteration
+//     ParkAndRideShadowPriceStepSize  iter.pnrss  1, then 2/(i+1)
+// ---------------------------------------------------------------------------
+Macro "DaySim Trips" (Args)
+    run_dir = Args.DaySimRunFolder
+    config = run_dir + "\\config.run2.properties"
+    fb = RunMacro("Feedback Iteration Params", Args)
+
+    RunMacro("DaySim Write Config", Args, Args.DaySimConfigTrips, config,
+             {"HouseholdSamplingRateOneInX=" + String(fb.SampleRate),
+              "HouseholdSamplingStartWithY=" + String(fb.SampleStart),
+              "ParkAndRideShadowPriceStepSize=" + String(fb.PNRStepSize)})
+    RunMacro("DaySim Launch", Args, config, "trips")
+
+    // I-15. `iter.s` is 1 on every iteration of the delivered deck, so this
+    // restore never fires. Carried because the branch is the deck's, and a
+    // scenario that sampled below 100% would need it.
+    if fb.SampleRate >= 2 then do
+        CopyFile(Args.ShadowPricesSave, Args.ShadowPrices)
+        AppendToLogFile(0, "DaySim Trips: restored the saved shadow prices, " +
+                           "sampling rate " + String(fb.SampleRate))
+    end
+
+    // Cube line 1839: keep this iteration's park-and-ride shadow prices.
+    CopyFile(Args.PNRShadowPrices,
+             run_dir + "\\park_and_ride_shadow_prices" + String(Args.Iteration) + ".txt")
+
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// Copy a delivered config and append the overriding lines, which is Cube's
+// `*copy` plus `*echo >>`. The delivered file is never modified.
+//
+// DaySim takes the LAST value for a repeated key, which is what makes an
+// appended line an override. Every key appended here is already present in
+// the delivered config, so if that ever stopped being true the run would use
+// the delivered value and nothing would say so -- which is why the keys are
+// listed in this file's header.
+// ---------------------------------------------------------------------------
+Macro "DaySim Write Config" (Args, src, dst, extra)
+    if GetFileInfo(src) = null
+        then Throw("DaySim Write Config: source config not found: " + String(src))
+    if GetFileInfo(dst) <> null then DeleteFile(dst)
+
+    CopyFile(src, dst)
+
+    fh = OpenFile(dst, "a")
+    for line in extra do
+        WriteLine(fh, line)
+    end
+    CloseFile(fh)
+
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// One DaySim run. Waits for it, checks the exit code, and keeps the log.
+//
+// `RunProgram` has no working-directory option and every path in the config is
+// relative, so the launch goes through `cmd /c cd /d`. Standard output and
+// standard error are captured per run, because DaySim reports a bad input as a
+// .NET exception on the console and nothing else would record it.
+// ---------------------------------------------------------------------------
+Macro "DaySim Launch" (Args, config, tag)
+    run_dir = Args.DaySimRunFolder
+    stamp = tag + "." + String(Args.Iteration)
+    out_log = run_dir + "\\daysim." + stamp + ".out.txt"
+    err_log = run_dir + "\\daysim." + stamp + ".err.txt"
+
+    cmd = "cmd /c cd /d \"" + run_dir + "\" && \"" + Args.DaySimExe +
+          "\" -c \"" + config + "\""
+
+    AppendToLogFile(0, "DaySim: launching " + stamp)
+    status = RunProgram(cmd, {{"Display", "Minimized"},
+                              {"Output", out_log},
+                              {"Error", err_log}})
+
+    // RunProgram returns the program's exit code, or a Windows error code if
+    // the launch itself failed. 2 is "not found", which on this call means
+    // either the executable or one of its DLLs.
+    if status <> 0
+        then Throw("DaySim: the " + stamp + " run exited with " + String(status) +
+                   ". Read " + err_log + " and " + out_log + ". A status of 2 " +
+                   "means the executable or one of its DLLs was not found.")
+
+    // Cube keeps the engine's own log per run (line 1807).
+    if GetFileInfo(Args.DaySimLog) <> null
+        then CopyFile(Args.DaySimLog, run_dir + "\\last-run." + stamp + ".log")
+        else AppendToLogFile(0, "DaySim: no last-run.log after " + stamp)
+
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// The feedback loop's per-iteration parameters, Cube lines 629-648.
+//
+//     iter.s        1        household sampling rate, 1-in-X
+//     iter.m        1        sampling start offset
+//     iter.ssi      1 on iteration 1, else 2      MSA step size denominator
+//     iter.pnrss    1 on iteration 1, else 2/(i+1)
+//     iter.relgap   0.0006, 0.0003, 0.0002        assignment convergence
+//
+// THIS BELONGS IN A SHARED UTILITY, not in DaySim.rsc. `HighwayAssignment`
+// needs `ssi` and `relgap`, and step 47 needs `ssi`. It lives here because
+// this is the first file to need it; move it when the model is assembled and
+// there is a utils file to move it to, rather than copying it.
+// ---------------------------------------------------------------------------
+Macro "Feedback Iteration Params" (Args)
+    i = Args.Iteration
+    gaps = Args.AssignConvergence
+
+    fb = null
+    fb.SampleRate = 1
+    fb.SampleStart = 1
+    fb.StepDenominator = if i = 1 then 1 else 2
+    fb.PNRStepSize = if i = 1 then 1 else 2.0 / (i + 1)
+    fb.RelativeGap = if i <= gaps.length then gaps[i] else gaps[gaps.length]
+
+    Return(fb)
+endMacro
