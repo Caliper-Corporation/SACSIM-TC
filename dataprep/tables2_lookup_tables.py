@@ -1,9 +1,10 @@
-"""Convert the two headerless Cube LOOKUP files of step 1 into named tables.
+"""Convert the headerless Cube LOOKUP files of steps 1 and 8 into named tables.
 
     python tables2_lookup_tables.py [scenario ...] [--dry-run]
 
     tolls.csv         -> tolls.bin          (23 columns, key = TOLLSEG*100 + period)
     transit_lanes.csv -> transit_lanes.bin  (5 columns, key = BUSLANE*100 + period)
+    RAD_UserFee.csv   -> RAD_UserFee.bin    (4 columns, key = the link's RAD)
 
 WHY A CONVERSION STEP AND NOT A DIRECT READ
 -------------------------------------------
@@ -34,6 +35,12 @@ and 2050 networks are present, and both guarded branches (`TOLLID > 0`,
 `GPID > 0`) put the key inside the coded range. The rules are still stated
 in `Initialization.rsc` so the next network to arrive fails loudly rather
 than silently clamping.
+
+**`RAD_UserFee.csv` is the one where the clamp DOES fire.** Its keys run
+1..99 with 25 gaps, no network link lands in a gap, and **219 links per
+scenario carry `RAD = 0`**, below the lowest key. Cube therefore hands them
+RAD 1's row -- a fee factor of 2.0, where the deck's own comment says the
+factor defaults to 1. That is reproduced, not fixed: D-09.
 
 2020 HAS NO tolls.csv. That is a delivery gap, registered, not a staging
 bug -- the file is absent from `from_client` entirely. This script skips
@@ -80,6 +87,13 @@ TOLLS_COLUMNS = [
     ("A_PM", "I", 0, "tolls(21,) -- CODED, 0 or 1"),
 ]
 
+RAD_FEE_COLUMNS = [
+    ("RAD", "I", 0, "key: the link's RAD district id"),
+    ("FEE_FACTOR", "R", 6, "user-fee multiplier, RAD_UserFee(1,). Deck comment says default 1"),
+    ("PEAK_ADJ", "R", 6, "peak per-mile adjustment, RAD_UserFee(2,)"),
+    ("OFFPEAK_ADJ", "R", 6, "off-peak per-mile adjustment, RAD_UserFee(3,)"),
+]
+
 LANES_COLUMNS = [
     ("IDX", "I", 0, "key: BUSLANE*100 + period 1-9"),
     ("FACTYPE", "I", 0, "bus-lane facility type, transit_lanes(1,)"),
@@ -124,7 +138,8 @@ def convert(src, dst, columns, dry_run):
                 row[name] = (int(float(text)) if typ == "I" else float(text)) if text else None
             rows.append(row)
 
-    keys = [r["IDX"] for r in rows]
+    key_field = columns[0][0]
+    keys = [r[key_field] for r in rows]
     if len(set(keys)) != len(keys):
         raise ValueError("%s has duplicate keys; a Cube LOOKUP takes the FIRST" % src)
 
@@ -148,6 +163,8 @@ def main(argv):
                 os.path.join(tables, "tolls.bin"), TOLLS_COLUMNS, dry_run)
         convert(os.path.join(tables, "transit_lanes.csv"),
                 os.path.join(tables, "transit_lanes.bin"), LANES_COLUMNS, dry_run)
+        convert(os.path.join(tables, "RAD_UserFee.csv"),
+                os.path.join(tables, "RAD_UserFee.bin"), RAD_FEE_COLUMNS, dry_run)
     return 0
 
 

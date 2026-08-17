@@ -190,8 +190,11 @@ endMacro
 Macro "Init Base Fields" (Args)
     lyr = CreateObject("Table", {FileName: Args.Links, LayerType: "Line"})
 
+    // `RAD` is the district id the step-8 user-fee lookup is keyed on. It is
+    // genuinely per direction: measured 2026-08-17, BA RAD is populated on
+    // every two-way link and differs from AB on 23 of them.
     src = {"TOLLID", "GPID", "DISTANCE", "CAPCLASS", "SPEED", "LANES",
-           "USECLASS", "BUSLANE"}
+           "USECLASS", "BUSLANE", "RAD"}
 
     drops = null
     fields = null
@@ -207,6 +210,22 @@ Macro "Init Base Fields" (Args)
             drops = drops + {d + "_" + nm}
             fields = fields + {{FieldName: d + "_" + nm, Type: "Real", Decimals: 4,
                                 Description: "Cube step 1 " + nm}}
+        end
+    end
+
+    // The skim's own working fields. Cube computes these as `lw.` link work
+    // variables INSIDE each HIGHWAY run, so they are transient there and
+    // transient here: `HighwaySkimming` overwrites them once per period and
+    // VOT class. They are declared here because `Network.Create` is the only
+    // thing that can put a field INTO a `.net`, and `Network.Update` can then
+    // refresh it. Do not read them off the layer expecting a particular
+    // period: whatever is there belongs to the last combination that ran.
+    for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "IMPDA", "IMPS2", "IMPS3"} do
+        for d in {"AB", "BA"} do
+            drops = drops + {d + "_" + nm}
+            fields = fields + {{FieldName: d + "_" + nm, Type: "Real", Decimals: 6,
+                                Description: "HighwaySkimming working field, " +
+                                             "transient (Cube lw." + nm + ")"}}
         end
     end
 
@@ -431,6 +450,17 @@ Macro "Init Network Fields" (Args)
                                     Type: "Integer",
                                     Description: "Cube step 1 " + nm + ", period " + per}}
             end
+            // U-05. Cube's `time_1` is ONE field per period network: step 1
+            // sets it to free-flow, assignment overwrites it with congested
+            // time, and step 8's skim and step 11's transit background both
+            // read whatever it currently holds. This is that field, per
+            // period. `_FFTIME` stays as an immutable free-flow copy, which
+            // Cube keeps only implicitly (it recomputes it from speed).
+            drops = drops + {d + "_" + per + "_TIME"}
+            fields = fields + {{FieldName: d + "_" + per + "_TIME",
+                                Type: "Real", Decimals: 4,
+                                Description: "Cube step 1 time_1, period " + per + ". " +
+                                             "Free flow until assignment writes congested time"}}
             for nm in toll_names do
                 drops = drops + {d + "_" + per + "_" + nm}
                 fields = fields + {{FieldName: d + "_" + per + "_" + nm,
@@ -457,6 +487,7 @@ Macro "Init Network Fields" (Args)
                 uc = lyr.(d + "_USECLASS")
                 lyr.(d + "_" + per + "_LANES") = lyr.(d + "_LANES")
                 lyr.(d + "_" + per + "_BUSLANE") = lyr.(d + "_BUSLANE")
+                lyr.(d + "_" + per + "_TIME") = lyr.(d + "_FFTIME")
                 if p = 4 or p = 8 or p = 9 then do
                     tid = nz(lyr.(d + "_TOLLID"))
                     cc = nz(lyr.(d + "_CAPCLASS"))
@@ -521,8 +552,8 @@ Macro "Init Apply Tolls" (Args, lyr, per, p, seg_len, toll_names, toll_cols)
     end
 
     tolls = CreateObject("Table", {FileName: Args.TollTable})
-    key_min = tolls.IDX.Min
-    key_max = tolls.IDX.Max
+    key_min = tolls.Statistics({FieldName: "IDX", Method: "Min"})
+    key_max = tolls.Statistics({FieldName: "IDX", Method: "Max"})
 
     n = tolls.SelectByQuery({SetName: "thisperiod", Filter: "PERIOD = " + String(p)})
     if n = 0
@@ -606,8 +637,8 @@ Macro "Init Apply Bus Lanes" (Args, lyr, per, p)
                    String(Args.TransitLanes))
 
     tbl = CreateObject("Table", {FileName: Args.TransitLanes})
-    key_min = tbl.IDX.Min
-    key_max = tbl.IDX.Max
+    key_min = tbl.Statistics({FieldName: "IDX", Method: "Min"})
+    key_max = tbl.Statistics({FieldName: "IDX", Method: "Max"})
 
     n = tbl.SelectByQuery({SetName: "thisperiod", Filter: "PERIOD = " + String(p)})
     if n = 0
@@ -665,6 +696,12 @@ Macro "Init Highway Networks" (Args)
         o.LayerDB = Args.Links
         o.OutNetworkName = net_file
         o.TimeUnits = "Minutes"
+        // "Time" is the period's own `time_1`, which the assignment step
+        // overwrites with congested time and the skim then reads (U-05).
+        // "FFTime" is the immutable free-flow copy.
+        o.AddLinkField({Name: "Time",
+                        Field: {"AB_" + per + "_TIME", "BA_" + per + "_TIME"},
+                        IsTimeField: true})
         o.AddLinkField({Name: "FFTime", Field: {"AB_FFTIME", "BA_FFTIME"}, IsTimeField: true})
         o.AddLinkField({Name: "Distance", Field: {"AB_DISTANCE", "BA_DISTANCE"}, IsTimeField: false})
         o.AddLinkField({Name: "SkimDist", Field: {"AB_SKIMDIST", "BA_SKIMDIST"}, IsTimeField: false})
@@ -684,6 +721,12 @@ Macro "Init Highway Networks" (Args)
             o.AddLinkField({Name: nm,
                             Field: {"AB_" + per + "_" + nm, "BA_" + per + "_" + nm},
                             IsTimeField: false})
+        end
+        // The skim's working fields, registered so `Network.Update` can
+        // refresh them per period and VOT class. See "Init Base Fields".
+        for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "IMPDA", "IMPS2", "IMPS3"} do
+            o.AddLinkField({Name: nm, Field: {"AB_" + nm, "BA_" + nm},
+                            IsTimeField: false, DefaultValue: 0})
         end
         o.Run()
 

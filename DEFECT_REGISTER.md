@@ -325,6 +325,51 @@ one of these files:
 
 ---
 
+## D-09 -- 219 links per scenario take a DOUBLE user fee, because the RAD lookup clamps
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: HighwaySkimming.rsc
+
+**Where**: master script lines 696-738, the step-8 user fee.
+
+    LOOKUPI[1] = RAD_UserFee.csv
+    lookup lookupi=1, name=RAD_UserFee,
+    lookup[1]=1, result=2,   ;(RAD ID, Fee Factor default 1)
+    ...
+    FeeID = li.RAD
+    FeeFactor = RAD_UserFee(1, FeeID)
+    Link_UserFee = (UserFeePerMile * FeeFactor) + PeakAdj
+
+No `FAIL` is coded, so Cube's default applies: a key below the lowest row
+CLAMPS to that row rather than returning zero.
+
+Measured 2026-08-17 across all three converted networks:
+
+| | |
+|---|---|
+| `RAD_UserFee.csv` keys | 74 rows, 1..99, with 25 gaps inside the range |
+| links whose RAD lands in a gap | **0** |
+| links with `RAD = 0`, below the lowest key | **219**, in every scenario |
+| what those links get | RAD 1's row: fee factor **2.0**, peak +0.004, off peak -0.004 |
+
+The deck's own comment says the fee factor's default is 1, so a link with no
+RAD assigned getting 2.0 -- the largest factor in the table -- is not what
+the author described. It is what Cube does.
+
+**Effect**: `Link_UserFee` feeds `AOCost = distance * (CostPerMile +
+Link_UserFee)`, which enters both the skim impedance and the reported cost
+cores, on those 219 links, in all nine periods and all three VOT classes.
+
+**Reproduce as**: an explicit clamp. The converted step selects `RAD <= the
+lowest key` for the lowest row and `RAD >= the highest key` for the highest,
+so the 219 links get RAD 1's values exactly as Cube gives them. A join would
+have returned null here, and null is not what Cube returns.
+
+**The fix, if it is ever wanted**: code `FAIL=1,1,0` (or whatever factor the
+author intended for an unassigned RAD) in the lookup, or add a RAD 0 row to
+the CSV. Both are data changes, not code changes.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -1371,6 +1416,49 @@ The bootstrap copy is labelled as one in `tables1_stage_inputs.py` and is
 overwritten by `Init Park And Ride Data`. Delete that staging line once the
 converted model has produced the file in a run.
 
+### S-18 -- DaySim ignores the OMX zone lookup, so the export must be positionally exact
+
+**Status**: REPRODUCED | **Priority**: 1 | **Module**: HighwaySkimming.rsc
+
+An OMX file carries a `lookup` group naming the zone id of every row, and
+DaySim's OMX reader will use it -- but only under a condition TransCAD's
+writer cannot satisfy:
+
+    H5GroupId luGroup = H5G.open(dataFile, "lookup");
+    if (H5G.getNumObjects(luGroup) == 1L) { ... read the lookup map ... }
+    ...
+    int mappingKey = (lookupMap == null) ? (row + 1) : lookupMap[row];
+
+**TransCAD writes TWO datasets into `lookup`**, one per dimension
+(`RowZoneIndex` and `ColumnZoneIndex` -- verified live 2026-08-17 by
+exporting a probe matrix and reading the HDF5 structure). So
+`getNumObjects` is 2, the lookup map is never read, and DaySim falls back to
+treating **row N as zone N**.
+
+**Consequences, and they are the whole of the seam's zone risk:**
+
+- The exported matrix must hold the FULL zone set in ASCENDING order, so that
+  row N really is zone N. All 2,315 centroids qualify; a subset would not.
+  DaySim then discards the rows whose key is not in its own zone index, which
+  is what it does with the two retired zones (10 and 14) anyway.
+- Exporting only the 2,313 DaySim zones would be silently WRONG: row 10 would
+  hold zone 11, and every later row would be off by one and then two.
+- A future TransCAD that writes one lookup dataset, or a DaySim that relaxes
+  the count test, would make the export order-independent. Until then the
+  order IS the contract.
+
+**Also required, from the same reader**: the datasets must be DOUBLE. DaySim
+reads each one into a `double[,]` buffer while passing the FILE's own
+datatype as the memory type, and its own comment says "OMX is a square matrix
+of doubles". A float32 dataset would be misread rather than converted, so the
+skim matrices are created `DataType: "Double"`.
+
+**How to check it before a full run** (belongs in the R3.3 seam proof): read
+one cell from a known O-D pair out of our OMX with any HDF5 reader, and
+compare it against the same cell read from the `.mtx`. If the zone order were
+wrong the values would still look plausible, so compare a SPECIFIC pair, not
+a total.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -1626,3 +1714,42 @@ scenario that prices HOV3 needs no code change.
 The consequence to remember downstream: an assignment class reading
 `TOLLS3` gets a column of zeros, which is correct and is not evidence that
 the apportionment failed.
+
+### I-14 -- DaySim ships a TransCAD matrix reader, and it is not used
+
+**Status**: REPRODUCED (declined) | **Priority**: 3 | **Module**: HighwaySkimming.rsc
+
+This is the record of decision **D1** (ROADMAP R3.1), settled 2026-08-17 from
+DaySim's source rather than from the default assumption.
+
+DaySim registers seven skim file types (`Engine.cs`): `text_ij`, `visum-bin`,
+`bin`, `emme`, `hdf5`, `cube`, `transcad`, `omx`. The `transcad` reader is
+real, is backed by `CaliperMTX` -- the `CaliperMtxS.dll` and
+`CaliperMTXNet64.dll` that ship in `daysim\software\` -- and the literal
+`"transcad"` is present in the delivered `DaySim.exe`. So reading our `.mtx`
+files directly, with no OMX step at all, is an option the platform offers.
+
+**It is declined, on two pieces of evidence from the reader itself**
+(`DaySim.Framework/Roster/TranscadSkimFileReader.cs`):
+
+1. **It addresses a core by NUMBER, not name.** `m.SetCore((short)(field - 1))`
+   takes the roster's `field` column as a core INDEX, where the OMX reader
+   takes the `name` column as an HDF5 path. Switching would mean rewriting all
+   1,164 roster rows, and the roster is a delivered input.
+2. **Its zone mapping is commented out.** The code writes
+   `_matrix[row][col]` by raw position, with the original mapped form left in
+   place as a comment and the note "mapping doesn't seem to be needed for
+   TransCAD matrices?". That assumption holds only where the matrix's row
+   order equals DaySim's zone index with no gaps. SACOG's zone system HAS
+   gaps: 2,315 network centroids against DaySim's 2,313 zones. A 2,315-row
+   `.mtx` read that way would be off by one from zone 11 and by two from zone
+   15 -- silently, with plausible values throughout.
+
+The OMX path has neither problem: the roster already declares `filetype=omx`
+on every row, the dataset names come from our core names (so Cube's naming is
+reproducible exactly), and the reader's positional fallback is satisfied by
+exporting the full ascending zone set (S-18).
+
+**What would reopen it**: a DaySim release whose TransCAD reader restores the
+zone mapping and addresses cores by name. At that point the OMX step could be
+dropped, which would save 27 file conversions per feedback iteration.

@@ -61,6 +61,24 @@ than from the second.
 
 Numerically identical: the nine dropped cores were zeros that nothing read.
 
+## U-05 -- The period time field is split from an immutable free-flow copy
+
+**Module**: Initialization.rsc, HighwaySkimming.rsc | **Cube**: step 1, line 203
+
+Cube has ONE time field per period network, `time_1`. Step 1 sets it to free
+flow, the assignment overwrites it with congested time, and both step 8's skim
+and step 11's transit background read whatever it currently holds.
+
+The converted model keeps that field, per period, as `AB_<per>_TIME`, and adds
+an immutable free-flow copy `AB_FFTIME` beside it. The network registers the
+per-period field as `Time` and the copy as `FFTime`.
+
+Why: Cube can recompute free flow from `distance` and `speed` whenever it
+wants one (step 11 does exactly that), so it never needs to store it. Storing
+it costs one field pair and removes a whole class of question about whether a
+given read wanted the congested or the uncongested value. Nothing reads
+`FFTime` where Cube reads `time_1`, so no number moves.
+
 ## U-04 -- The zonal summary intermediates become named tables
 
 **Module**: Initialization.rsc | **Cube**: steps 6 and 7, lines 507-620

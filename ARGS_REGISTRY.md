@@ -82,6 +82,8 @@ Args.periodCapFactor    hidden   {1,1,1,5,1,1,1,2,5.3}     see DOC_FINDINGS, n11
 Args.transitPeriodNet   hidden   {am4:"h07", md6:"md5", pm3:"h15", ev2:"ev2", ni9:"n11"}
 
 Args.FeedbackIterations int      3
+Args.Iteration          int      the CURRENT feedback iteration, 1..3.
+                                 Set by the flowchart loop; step 9 reports only when > 1
 Args.AssignIterations   int      300
 Args.AssignConvergence  array    {0.0006, 0.0003, 0.0002}   relative gap, TIGHTENS per iteration
 Args.AutoCostPerMile    double   0.1810 (2035) | 0.1856 (2050)
@@ -164,7 +166,15 @@ Args.Links                DATABASE
 Args.HwyNet@Per@          NETWORK   9
 Args.Veh@Per@             Matrix    9, from HighwayAssignment (prior iteration)
 Args.HwySkim@Per@V@N@Old  Matrix    27, prior-iteration copy for convergence stats
-Args.RADUserFee           Table     RAD_UserFee.csv
+Args.RADUserFee           Table     RAD_UserFee.bin, converted from RAD_UserFee.csv (U-03). D-09
+Args.AutoCostPerMile      double    Cube CostPerMile
+Args.UserFeePerMile       double    Cube UserFeePerMile
+Args.VOTBreak1/2/3        double    ivot = 60 / VOT, MINUTES per dollar
+Args.HOV2Divisor          double    1.0; divides the MONEY term only
+Args.HOV3Divisor          double    1.0
+Args.TollClasses          int       3
+Args.Iteration            int       the current feedback iteration
+Args.SkimFolder           Folder    holds the 27 skims and the transient work matrices
 
 # Outputs
 Args.HwySkim@Per@V@N@     Matrix    27: HwySkimH07V1 .. HwySkimN11V3
@@ -394,7 +404,7 @@ Args.VehAux@Per@          Matrix    from AuxiliaryDemand
 Args.VehAvg@Per@Previous  Matrix    9, prior-iteration MSA state
 Args.TollTable            Table     tolls.csv
 Args.TollSegLength@Per@   Table     9
-Args.RADUserFee           Table     RAD_UserFee.csv
+Args.RADUserFee           Table     RAD_UserFee.bin, converted from RAD_UserFee.csv (U-03). D-09
 Args.PrevToll             Table     prev_toll.csv
 
 # Outputs
