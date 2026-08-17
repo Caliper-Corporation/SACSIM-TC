@@ -11,6 +11,10 @@ and what each item costs. Each item cites a register ID (`D-*` source
 defects, `S-*` conversion substitutions, `I-*` inert mechanisms); the full
 evidence and the exact fix for every item is in `DEFECT_REGISTER.md`.
 
+Where a claim below carries a number, that number was measured against the
+delivered data rather than estimated. The register records the measurement
+and its date.
+
 ## Decisions forced by gaps in the delivered data
 
 **S-01. The 2020 scenario has no station link file and no PT support files.**
@@ -33,7 +37,7 @@ The source file codes the same node pair at 0.05 and 0.02 miles, Cube's
 behavior for within-file duplicates is undefined, and settling which value
 the delivered run used would need a Cube run. The conversion keeps the first
 record (0.05). Worst case is one walk connector 2.5 times longer than
-intended.
+intended. This is the one item in the register still formally open.
 
 **S-02. 73 transit nodes have synthesized coordinates.** The light rail
 alignment references node numbers the delivered network does not contain;
@@ -41,6 +45,32 @@ Cube tolerates topological nodes without coordinates and the conversion
 cannot. Coordinates were interpolated between anchors (56) or extrapolated
 along dead-end spurs (17). Path building uses coded distances, not
 geometry, so this affects display only.
+
+**S-12. One airport-model input is absent and nothing produces it.** Step 35
+reads a per-scenario TAZ table that is neither in the delivery nor written by
+any delivered script. The conversion substitutes the delivered `TAZ21.dbf`,
+which makes the two airport steps consistent with each other; see D-06 below
+for why that consistency is itself a judgment call.
+
+**S-17. Two park-and-ride support files in the delivery are earlier
+vintages.** `raw_parcel_pnr.dat` and `p_r_Nodes.dat` are both produced by the
+network preparation step, and both copies shipped with the model predate the
+current script: the parcel file carries 78 columns where the script now
+writes 102, and the node file carries 46 lots where the current lot table
+codes 76. The delivered DaySim configuration does not name the parcel one at
+all. The node file is staged as a starting input so DaySim can run before the
+network step has ever run, and it is overwritten the first time that step
+executes. Nothing in the converted model reads the stale values after that.
+
+**I-16. The shadow-price seed file is referenced and not delivered.** The
+source copies `shadow_prices_start.txt` into DaySim's working directory if it
+exists and deletes the working copy if it does not. No such file exists
+anywhere in the delivery, so the delete is the live branch and DaySim's work
+and school location shadow prices start cold on every run. That is almost
+certainly intended, since a warm start would make each run depend on the
+previous one. Both branches are carried, and the delete in particular is
+kept: a stale file left by an earlier run would otherwise seed the next one
+silently.
 
 ## Differences a TransCAD pathfinder cannot express
 
@@ -81,8 +111,8 @@ The transfer fare table was audited exhaustively against the source: 1,149 of
 1,225 mode pairs are priced identically, and the 76 that differ do so by
 exactly one cent, on exactly the pairs the source prices free (S-07 below).
 A direct full-fare trip is priced exactly. Transferring trips read high
-against the source's reported fare by about eleven cents at one transfer --
-but that is the same route-set averaging as S-11: the source's fare is a
+against the source's reported fare by about eleven cents at one transfer,
+which is the same route-set averaging as S-11: the source's fare is a
 probability-weighted mean over its route set, so it lands between the discrete
 fares any single path can pay, and agreement falls from 70% of trips at zero
 transfers to 11% at two as the number of routes available to average over
@@ -93,17 +123,215 @@ transfer-fare mechanism requires a non-negative fare column with at least
 one nonzero value; genuinely free transfers are coded at $0.01. The
 difference is one cent per affected transfer.
 
+**S-06. A transit mode in the converted model is a Cube mode paired with a
+fare system.** Cube declares three transit modes and prices transfers from a
+20-by-20 matrix over fare systems; TransCAD prices a transfer from a table
+keyed by mode. Three modes cannot carry twenty fare systems, so the converted
+model declares one mode per distinct combination that the scenario's own line
+file actually uses (20 in 2020, 25 in 2035, 26 in 2050). Every row still
+traces back to a coded line, and both dimensions survive. One residual: a
+transfer between two routes that share a mode and a fare system is not a mode
+change, so the per-transfer charge on that pair may not apply. The source
+charges 25 cents for it.
+
 **S-05, S-08.** The walk-link exclusion cannot be made directional (the
 source disables one direction of certain links; TransCAD's walk eligibility
 is per link), and the source's route-enumeration wait clamps are
 deliberately not carried because they do not act on the reported skim
 values. Both are detailed in the register.
 
-**S-12. One airport-model input is absent and nothing produces it.** Step 35
-reads a per-scenario TAZ table that is neither in the delivery nor written by
-any delivered script. The conversion substitutes the delivered `TAZ21.dbf`,
-which makes the two airport steps consistent with each other; see D-06 below
-for why that consistency is itself a judgment call.
+**S-13. Boardings by mode are reconstructed, and about a fifth of cells
+cannot be.** The source reports three boarding counts: total, rail and
+commuter. TransCAD's transit skim has no boarding-count variable at all, so
+all three are reconstructed after the skim. The total is exact, because a
+path with n transfers boarded n plus 1 times, which is the source's own
+identity rather than an approximation; it was verified to sum to zero
+residual against the skimmed transfer counts. The rail and commuter splits
+are certain wherever a group rides all of the in-vehicle time or none of it,
+which covers 78.6% and 86.7% of the origin-destination cells respectively.
+The remaining cells, where a path mixes the two groups, are left empty rather
+than filled by apportioning the total in proportion to time. An apportioned
+value would be complete, plausible and indistinguishable from a measured one;
+an empty cell says that the value is not known. Coverage is reported to a
+dated file on every run, so a partly filled column cannot be read as a full
+one.
+
+## The highway network and its skims
+
+**S-15. The source's skim exclusions act on one direction of a link; a
+TransCAD link disable acts on both.** A Cube network stores one record per
+direction of travel, so a link excluded from the distance skim can be
+excluded in one direction and kept in the other. Measured across the three
+converted networks, that is the case for 99, 57 and 46 links in 2020, 2035
+and 2050. Disabling the whole link would have removed a direction the source
+kept. The exclusion is therefore reproduced as a prohibitive per-direction
+impedance, with the affected cells zeroed afterwards, which is exactly what
+the source's own "no access" setting does. The result is exact; only the
+mechanism differs. Any future step that must honor the same exclusion has to
+minimize the same field, and that requirement is recorded in the code.
+
+**D-09. 219 links per scenario take a doubled user fee, because a lookup
+clamps.** The per-mile user fee is looked up by regional analysis district.
+The lookup table codes districts 1 through 99 and specifies no behavior for a
+key below the range, so Cube's default applies: the key clamps to the lowest
+row rather than returning zero. In every scenario, 219 links carry no district
+assignment, and those links therefore receive district 1's fee factor of 2.0
+where the script's own comment states the factor defaults to 1. The fee enters
+both the skimmed impedance and the reported cost, on those links, in all nine
+periods and all three value-of-time classes. Reproduced as an explicit clamp,
+because a table join would have returned an empty value and an empty value is
+not what the source returns. Correcting it is a data change: either code a
+fallback in the lookup, or add a row for district 0.
+
+**S-14. The intrazonal distance has no minimum-neighbor floor.** The source
+fills the diagonal of the distance skim with half the lowest interzonal value
+in the row that is at least 0.005 miles. TransCAD's intrazonal calculation
+reproduces the "lowest one, halved" part exactly and has no minimum-value
+option, so the converted diagonal has no floor. The exposure is bounded and
+small: it can differ only for a zone whose nearest neighbor sits under 26
+feet, and the difference is at most the gap up to the next value. If it needs
+closing, it is a short pass over the finished matrix and needs no new
+capability.
+
+## The DaySim interface
+
+**S-18. The skim files exchanged with DaySim are read by row position, not by
+zone number.** The exchange format carries a table naming the zone of every
+row, and DaySim's reader will use it, but only when the file holds exactly one
+such table. TransCAD writes two, one per matrix dimension, so DaySim ignores
+them and falls back to treating row N as zone N. The converted export
+therefore writes the full set of 2,315 zones in ascending order, which makes
+that fallback correct. Exporting only the 2,313 zones DaySim itself models
+would have been silently wrong: every row from the first gap onward would hold
+the wrong zone, with plausible values throughout. This was verified by writing
+probe files whose every cell states its own zone pair and reading them back
+through DaySim's own rules; a contiguous set reads correctly and a gapped one
+reproduces the off-by-one exactly as predicted. The row order is the contract
+between the two models until a future release of either changes it.
+
+**I-14. DaySim ships a TransCAD matrix reader and the conversion does not use
+it.** Reading the converted matrices directly, with no intermediate format,
+is an option the delivered DaySim offers. It was declined on the reader's own
+code rather than by default. That reader addresses a matrix layer by number
+where the exchange format addresses it by name, which would mean rewriting
+all 1,164 rows of the delivered skim roster; and its zone mapping is commented
+out in favor of raw row position, with a note questioning whether the mapping
+is needed. SACOG's zone system has gaps, so a direct read would be off by one
+from zone 11 and by two from zone 15, silently. The chosen path has neither
+problem. If a future DaySim restores the mapping and addresses layers by name,
+the intermediate step could be dropped, which would remove 27 file conversions
+per feedback iteration.
+
+**D-08. The park-and-ride node file the source writes cannot be read by the
+DaySim it feeds, and this one was corrected on purpose.** The network
+preparation step writes the file with no header line. Every raw-file reader in
+DaySim consumes the first line unconditionally before it starts reading data,
+so the source's file silently loses its first park-and-ride lot, and it loses
+it quietly because the file is otherwise well formed. On the delivered lot
+table that is a ten-space lot. The conversion writes a header line, which is
+the smaller of the two possible changes and is what the script's own comment
+("for DaySim use") implies was intended. The content of that line is discarded
+without inspection, so it carries the names the delivered file already used.
+Reproducing the defect faithfully would mean DaySim does not receive one of
+the lots it is supposed to choose among.
+
+This raises a question the delivery does not answer, and it is recorded here
+rather than resolved: the delivered 2020 run did use park-and-ride, yet the
+script as written cannot have produced a file DaySim could import in full.
+Either that run's working directory already held a previously converted copy,
+in which case the import was skipped, or the file was prepared outside the
+script. Neither is in the delivery.
+
+**S-16. The 2020 and 2035 parcel files do not share a column layout, and both
+Cube and DaySim read that file by position.** The 2035 and 2050 parcel files
+carry 102 columns beginning with the parcel identifier. The delivered 2020
+file carries 104: a leading row-number column and a trailing geocoding
+precision field. The network preparation step reads column 1 as the parcel
+identifier and appends its synthetic park-and-ride parcels against the
+102-column layout, so running it against the 2020 file as written would take a
+row number for a parcel identifier and misalign every appended value.
+DaySim reads the same file positionally as well, so passing the 2020 file
+through unchanged would shift its coordinates and zone too.
+
+Because 2020 is the reference scenario, this matters directly. The conversion
+reads and writes by column name throughout, and drops the leading row-number
+column from the 2020 output. On 2035 and 2050 that reproduces the source
+exactly, column for column; on 2020 it produces the only arrangement either
+reader can consume. There is no delivered 2020 output to check it against,
+which is why it is recorded as a substitution rather than as an exact
+reproduction.
+
+## Trip processing and vehicle demand
+
+These four items are in the step that reads DaySim's output back into trip
+tables and matrices. Three of them affect only files that nothing reads.
+
+**D-10. A trip enters value-of-time class 1 at $7.23 per hour and is then
+assigned at $7.25.** The trip classification uses 7.23 as the upper boundary
+of the lowest class. The value that class is actually assigned at, set at the
+top of the same script, is 7.25. The middle boundary agrees exactly in both
+places at 16.85, and 7.23 appears nowhere else in the model or its inputs, so
+the two numbers appear to be intended as the same number. A trip valuing time
+between 7.23 and 7.25 dollars an hour is placed in the middle class and
+assigned as though it valued time at 16.85, an overstatement of about 2.3
+times. The window is narrow, so few trips fall in it, but those trips carry a
+different toll response for the whole run. The boundary is reproduced as
+coded and is exposed as a model parameter, so correcting it is a parameter
+change rather than a code change. Before changing it, it is worth confirming
+which of the two numbers SACOG intends: 7.23 could be the real percentile
+boundary and 7.25 the rounded value used in assignment, in which case the
+defect is in the comment and not in the number.
+
+**D-11. The park-and-ride step shifts trip times by three hours, and the
+data carries no such offset.** The step converts departure and arrival times
+with a three-hour rotation under a comment reading "minutes since start
+(3am?)", question mark included in the source. The step that reads the same
+two columns a few hundred lines earlier states, correctly, that they are
+minutes since midnight. Measured across all 9,467,559 trips in the delivered
+file, both columns run 0 to 1439: they are minutes since midnight, and the
+rotation is applied to data that does not need it. It displaces the time axis
+of the parking-load profile by three hours, and it changes which tours are
+treated as crossing the end of the day, which is a different calculation
+rather than a different label. It does not change the total or peak load at
+any lot. Reproduced as coded. The affected outputs are read by nothing in the
+model.
+
+**D-12. The park-and-ride trip file declares a value-of-time column and never
+fills it.** The four lines that would have set it are commented out in the
+source, and the commented version is itself a placeholder that assigns the
+same value in both branches. Cube leaves an unassigned output column empty
+rather than zero, so every row of that file carries a blank there. The
+conversion does the same. Nothing reads the file; the item is recorded because
+the column looks like data and is not.
+
+**D-13. The park-and-ride load calculation carries state between records, and
+the state is not tied to a person.** The source charges each departure from a
+lot to whichever lot and whichever arrival minute the most recent arrival
+record happened to set, with nothing tying the two records to the same
+traveler, tour or day. The source's own comment states the assumption: it
+presumes the records arrive in chronological sequence and properly matched.
+Reproduced exactly, including two details that are easy to miss: the lot and
+the start minute are updated under different conditions, so a passenger's
+arrival can move the lot without moving the start minute; and a parcel that is
+not a lot returns a zero index, which Cube reads and discards, so those
+contributions are dropped. Where the file order breaks the assumption, the
+per-lot load profile can be attributed to the wrong lot. Lot totals and tour
+counts are unaffected. Nothing reads the output. It would matter considerably
+if the lot loads were ever used to constrain parking supply.
+
+**S-19. One conversion reading rests on inference rather than on
+measurement.** The step that turns per-period trip records into matrices reads
+a file holding one row per trip, so many rows land on the same
+origin-destination-and-class cell. Bentley's documentation for that read
+describes the file layout in full and does not state what happens when a cell
+is written twice. The conversion adds, on three pieces of evidence from the
+model itself: the file carries a per-trip identifier that the matrix read
+deliberately excludes; the summary written immediately afterwards reports the
+resulting totals as regional vehicle trips; and replacing rather than adding
+would reduce regional auto demand to one trip per cell. This is the only item
+in the register whose reading is an argument rather than a measurement, and it
+is recorded so that it can be settled: one Cube run of that step, comparing
+the matrix total against the sum of the input column, decides it in minutes.
 
 ## Source behavior investigated and kept as found
 
@@ -136,18 +364,33 @@ nothing in the model ever reads them back. The conversion omits the output.
 (9:00am boundary in section 3.5.1, 10:00am in 3.6.1). The code uses 9:00.
 Flagging for a documentation correction; no model impact.
 
+**S-09. The per-line time factor is applied, and finding that it had been
+missed was the single largest correction in the transit conversion.** Cube
+scales each line's running time by a factor coded on the line, and the model
+codes it on nearly every route, with a service-weighted mean of 1.86. Carrying
+it required restructuring the transit mode definition, because the factor is a
+property of a line while a link time is a property of a link. With it in
+place, the converted transit level of service moved from 0.644 of the observed
+reference to 0.851, and the strata that transfer are now essentially exact
+(0.911 at one transfer, 0.982 at two, 0.990 at three or more). The residual
+concentrates in trips that do not transfer, and it is the route-set averaging
+of S-11.
+
 ## Inert mechanisms carried as-is
 
 Features present in the source whose delivered inputs make them do nothing.
 They are converted or omitted deliberately, not deleted as dead code; the
-register records each choice.
+register records each choice, and every one of them would come alive on a
+scenario that codes the corresponding data.
 
 - I-01: a retired external-worker program still ships; the live computation
   is inline and is what was converted.
 - I-02: a DaySim controller executable ships and is never invoked.
 - I-03: transit modes 14 and 15 are declared and carry no service; there is
   no park-and-ride access to reproduce.
-- I-04: the master script's sixth feedback pass is a cluster artifact.
+- I-04: the transit chain's loop runs six passes where only five are time
+  periods. The sixth carries no modeling content and exists to synchronize
+  Cube's distributed processing. The converted loop runs five.
 - I-06: two transit links are disabled by blanking a node number; carried
   as disabled.
 - I-07: one timed-transfer node exists in no scenario's network; carried,
@@ -155,11 +398,60 @@ register records each choice.
 - I-08: five agency customization libraries ship and none is selected.
 - I-09: DaySim and Cube walk at different speeds by design; the two numbers
   never interact.
+- I-10: one pathfinder walk-weight setting is accepted and reported back by
+  the platform and has no effect on the skim; measured at three different
+  values, which produced identical results. All of the model's walk weighting
+  reaches the skim through the mode table instead, at the value the source
+  codes.
+- I-11: an all-lane tolling switch is hard-coded off, so the branch that
+  substitutes a toll segment's length for its general-purpose twin never runs.
+- I-12: all four reversible-lane columns of the toll table are zero on every
+  one of its 711 rows, in both delivered scenarios. The auxiliary-lane columns
+  are coded and do apply. The whole mechanism is converted, since the
+  difference is in the data.
+- I-13: the three-plus carpool toll columns are zero on every row, so every
+  priced facility in the model is free to those vehicles in every period. An
+  assignment class reading that column receives zeros, which is correct.
+- I-14: DaySim's direct matrix reader is declined; see the DaySim interface
+  section above.
+- I-15: a shadow-price restore that applies only when households are sampled
+  below 100 percent, which the delivered feedback loop never does.
+- I-16: the shadow-price seed file; see the delivered-data section above.
+- I-17: a toll class variable in the vehicle-trip step is set once and read
+  nowhere, and the branch that would derive it from the path type is commented
+  out. A second commented branch beside it would restrict vehicle trips to
+  drivers only and would change every occupancy factor if it were enabled.
+  Both are carried as comments.
+- I-18: the step that builds the trip table substitutes the household sampling
+  rate for DaySim's own trip expansion factor. Both are 1 throughout the
+  delivered model, so nothing changes; the two would disagree in a scenario
+  that sampled below 100 percent, and the park-and-ride step reads the file's
+  value rather than substituting.
+- I-19: the workers-and-students step searches the person file for a column
+  name that file does not use, and never uses the value it fails to find.
+- I-20: the three autonomous-vehicle branches of the ride-hailing split never
+  run on the 2020 scenario, which codes no autonomous fleet. All six branches
+  are carried for the horizon years.
 
 ## Register statistics
 
-29 items: 7 source defects (4 retired after investigation, 2 pending
-conversion of their modules, 1 open), 12 conversion substitutions, 10 inert
-mechanisms. Priority 1 items: S-09 (the per-line time factor mechanism,
-implemented and validated) and S-11 (the route-set averaging difference
-above). The open item is D-04.
+**52 items: 13 source defects, 19 conversion substitutions, 20 inert
+mechanisms.** Of the source defects, four were retired after investigation
+(the behavior turned out to be correct or the original reading was wrong),
+two are pending conversion of their modules, one is open, and six are
+reproduced in converted code.
+
+Priority 1 items, meaning they can move regional totals: S-11 (the route-set
+averaging difference), S-16 (the parcel file column layout) and S-18 (the
+skim row order at the DaySim interface). S-09 was priority 1 and is resolved,
+implemented and validated.
+
+The one formally open item is D-04, the duplicated station connector length.
+S-19 is reproduced but rests on inference rather than measurement, and the
+measurement that would settle it is described above.
+
+Two classes of register entry are deliberately not listed in this document,
+because neither describes model behavior. D-05 records a conversion error
+that was found and corrected during development; S-03 records a
+platform-level misdiagnosis and the operating rule that came out of it. Both
+remain in `DEFECT_REGISTER.md`.
