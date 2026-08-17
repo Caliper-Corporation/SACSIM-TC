@@ -242,9 +242,9 @@ per run, so the silent case is silent no longer.
 
 ---
 
-## D-08 -- The park-and-ride node file the deck writes cannot be imported by the DaySim it ships with
+## D-08 -- The park-and-ride node file the deck writes has no header, and DaySim discards its first line
 
-**Status**: REPRODUCED (corrected, deliberately) | **Priority**: 1 |
+**Status**: REPRODUCED (corrected, deliberately) | **Priority**: 2 |
 **Module**: Initialization.rsc, step 3
 
 **Where**: master script line 444.
@@ -253,65 +253,75 @@ per run, so the silent case is silent no longer.
           list=recno, ' ', di.2.zone, ' ', di.2.x, ' ', di.2.y, ' ',
                di.2.pnrcap, ' ', di.2.prkcost
 
-Six space-separated values per lot, no header. DaySim reads that file as
-`RawParkAndRideNodePath` with `RawParkAndRideNodeDelimiter=32`, and
+Six space-separated values per lot, and **no header line**. DaySim reads that
+file as `RawParkAndRideNodePath` with `RawParkAndRideNodeDelimiter=32` and
 `ImportParkAndRideNodes=true`.
 
-**The evidence, three independent pieces, gathered 2026-08-17:**
+`RawConverter.ImportParkAndRideNodes` (DaySim source, read 2026-08-17) opens
+it and calls `reader.ReadLine()` ONCE, unconditionally, before its read loop.
+Every raw reader in `RawConverter` does the same, and the parcel, zone,
+household and person readers go further -- they throw
+`MissingHeaderException` when the first line is absent. **So the deck's
+headerless file silently loses its first park-and-ride lot**, and the loss is
+silent because the file is otherwise well formed.
 
-1. **DaySim's importer always treats line 1 as a header.**
-   `DaySim.Framework/Persistence/Importer.cs` calls `reader.ReadLine()` once,
-   unconditionally, before its read loop, and
-   `ImporterFactory.GetIndex` reads that same first line and builds a
-   `name -> column index` dictionary from it. There is no header detection
-   and no positional fallback: the column ORDER is discovered from the
-   header NAMES. A name the model wants and the header lacks throws
-   `KeyNotFoundException` naming the column and the file.
-2. **The Default model wants EIGHT columns, and not these six names.**
-   `DaySim/DomainModels/Default/Models/ParkAndRideNode.cs` declares
-   `[ColumnName]` values `id`, `zone_id`, `xcoord`, `ycoord`, `capacity`,
-   `cost`, `nearest_parcel_id`, `nearest_stoparea_id`. The delivered
-   configuration sets `DataType=Default`, so that is the model in force, and
-   **all eight literals are present in the delivered `DaySim.exe`**.
-3. **Nothing in the delivery satisfies it.** The only `p_r_Nodes.dat` files
-   shipped (2035 and 2050, both under `daysim\`) carry the header
-   `NodeID ZoneID XCoord YCoord Capacity Cost` -- six columns, older names,
-   46 lots keyed by network node id where the current script writes 76 keyed
-   by record number. No delivered file anywhere contains the string
-   `nearest_parcel_id`.
+**Reproduced by writing the header, which is the smaller change.** Cube's own
+comment at line 413 says the file is "for DaySim use", so the intent is a file
+DaySim reads correctly; a header line is what that takes. The content of the
+line is DISCARDED without inspection, so it carries the delivered file's own
+names (`NodeID ZoneID XCoord YCoord Capacity Cost`) rather than invented ones.
 
-So the deck's own output would lose lot 1 to the header skip and then fail
-every column lookup.
+**What changes if it is "fixed" back**: one park-and-ride lot disappears from
+DaySim's choice set. On the delivered PNR table that is the first usable
+record, a 10-space lot in zone 59.
 
-**Not reproduced, and this is one of the few places that is the right call.**
-Reproducing it produces a model that cannot run DaySim at all, which is not a
-difference in results but the absence of any. The converted step writes the
-header DaySim requires and fills all eight columns from the same PNR table
-Cube reads:
+### Correction, same day: an earlier version of this entry was wrong
 
-| DaySim column | value | why that value |
-|---|---|---|
-| `id` | record number among usable lots | Cube's own choice, stated in its comment at line 414 |
-| `zone_id`, `xcoord`, `ycoord`, `capacity`, `cost` | the five Cube writes | unchanged |
-| `nearest_parcel_id` | the lot's own synthetic parcel (`pno`) | DaySim dereferences it unconditionally as `ChoiceModelFactory.Parcels[node.NearestParcelId]`, and it is the SAME value Cube writes into column 4 of `p_r_lookup.dat` |
-| `nearest_stoparea_id` | 0 | read only inside `if (Global.Configuration.ShouldReadParkAndRideNodeSkim)`, and SACOG sets that false |
+It said the file needed EIGHT columns named `id`, `zone_id`, `xcoord`,
+`ycoord`, `capacity`, `cost`, `nearest_parcel_id`, `nearest_stoparea_id`, and
+that the deck's six columns would fail every column lookup. That is true of
+the wrong file. The eight-column form is the CONVERTED file
+(`InputParkAndRideNodePath`), which **DaySim writes itself** in
+`RawConverter.ConvertParkAndRideNodeFile`, computing `nearest_parcel_id` and
+`nearest_stoparea_id` from the parcel and stop-area tables. Only that
+converted file is read by name, through `Importer<ParkAndRideNode>`.
 
-Coordinates are ROUNDED to integers, because every DaySim column here is an
-`int` read with `int.Parse` and the PNR table codes X and Y to eleven decimal
-places (74 and 75 of the 76 usable lots are not on a whole coordinate).
-Cube's `form='12L'` rounds them the same way, so this is a transcription of
-Cube's formatting rather than a change.
+The RAW file is read POSITIONALLY -- `row[0]` through `row[5]` -- so the
+deck's column ORDER is already correct, and its coordinates need no rounding
+either (the raw reader parses with `double.Parse` and rounds afterwards).
 
-**What changes if it is "fixed" back**: DaySim aborts on import. There is no
-numeric consequence to weigh, which is why this is corrected rather than
-preserved.
+The mistake was reading `Importer.cs` and the model's `ColumnName` attributes
+and stopping there, without checking whether anything sat between the raw file
+and the importer. `RawConverter` does, and `Engine.InitializeWorkingDirectory`
+forces it to run whenever the working directory is absent. The lesson is the
+one this project keeps relearning: a file's consumer is not always the first
+reader you find.
 
-**What is still unknown**: how the delivered 2020 run got a file DaySim could
-read, since the deck cannot have produced one. Either that run's working
-directory already held an imported binary (the import is skipped when the
-working file exists and `ShouldRunRawConversion` is false), or the file was
-prepared outside the deck. Neither is in the delivery, and no further data
-will be requested. Say so in the delivery text alongside this entry.
+### The other raw files, checked at the same time
+
+Every raw file DaySim reads was checked against the same source, since they
+all share the mechanism. **Only `p_r_Nodes.dat` has a problem, and it is the
+only one the deck writes.**
+
+| raw file | header | columns read | verdict |
+|---|---|---|---|
+| `p_r_Nodes.dat` | line 1 discarded | positional `row[0..5]` | **D-08**: the deck writes none |
+| `?_raw_parcel_pnr.txt` | required, `MissingHeaderException` | positional: `row[0]` id, `row[1]` x, `row[2]` y, `row[4]` zone | header carried through from the input file. **S-16** covers the 2020 column shift |
+| `?_raw_household.txt` | required | positional, `row[15]` is the parcel id | delivered file matches: 19 columns, index 15 is `hhparcel` |
+| `?_raw_person.txt` | required | positional, `row[0]` household, `row[1]` person | delivered file matches: 23 columns, `hhno` then `pno` |
+| `sacog_taz_indexes.dat` | required | positional `row[0]`, and `row[4]`/`row[5]` only when the row is wider than 5 | delivered file has 4 columns, so the coordinate branch is guarded off |
+| `worker_ixxifractions.dat` | **only if `IxxiFirstLineIsHeader`** | positional `row[0..2]` | the config sets that FALSE and the file has no header. Consistent, no defect |
+
+Two properties of those readers are worth carrying into any step that writes
+one of these files:
+
+- **They split with `StringSplitOptions.RemoveEmptyEntries`.** One empty field
+  shifts every column after it LEFT by one. A writer must emit a value in
+  every position, never a blank, and repeated delimiters are safe but
+  meaningless.
+- **The converted files are the ones read by NAME.** The raw side is
+  positional throughout, so column ORDER is what a converted step has to get
+  right, and a helpful rename would break it.
 
 ---
 
@@ -1300,16 +1310,32 @@ the 2020 file would number the synthetic lot parcels above the row count
 (910,298-ish) instead of above the real maximum parcel id (230,400,300), and
 DaySim would receive lot parcels whose ids collide with real parcels.
 
-**Substitution**: the converted step reads and writes BY FIELD NAME.
-`parcelid`, `xcoord_p`, `ycoord_p`, `sqft_p`, `taz_p` and `lutype_p` are set
-by name; anything matching `dist_*` gets 0.01 and anything matching `Circ_*`
-gets 1 (six and 24 fields respectively on both delivered schemas, verified);
-everything else is 0. The 2020 `ID` column continues its own sequence.
+**And DaySim reads the same file positionally too**, which makes this worse
+than a Cube-side problem (established 2026-08-17 from DaySim's source).
+`RawConverter.ConvertParcelFile` takes `row[0]` as the parcel id, `row[1]` and
+`row[2]` as the coordinates and `row[4]` as the zone, and
+`WriteParcelHeader` renames the columns of the converted file BY POSITION,
+inspecting names only to detect the circuity block. A leading `ID` column
+therefore shifts every one of those, in DaySim as well as in Cube. So the
+2020 file cannot simply be passed through.
 
-On the 2035 and 2050 files this produces the source's values exactly,
-column for column. On 2020 it produces the only reading that is not
-obviously broken. It is a substitution and not a defect reproduction
-because there is no delivered 2020 output to check it against.
+**Substitution, in two parts**:
+
+- **The appended lot rows are built BY FIELD NAME.** `parcelid`, `xcoord_p`,
+  `ycoord_p`, `sqft_p`, `taz_p` and `lutype_p` are set by name; anything
+  matching `dist_*` gets 0.01 and anything matching `Circ_*` gets 1 (six and
+  24 fields respectively on both delivered schemas, verified); everything else
+  is 0. Every position gets a value, because DaySim's reader drops empty
+  fields and shifts the rest left.
+- **The leading `ID` column is DROPPED from the output.** On 2035 and 2050
+  there is none and the parcel block is copied byte for byte; on 2020 the file
+  is re-emitted without it, so the output is positionally the schema both Cube
+  and DaySim expect.
+
+On 2035 and 2050 this produces the source's values exactly, column for
+column. On 2020 it produces the only arrangement either reader can consume.
+It is a substitution and not a defect reproduction because there is no
+delivered 2020 output to check it against.
 
 ### S-17 -- Both delivered step-3 outputs are earlier vintages, and one is staged as an input
 

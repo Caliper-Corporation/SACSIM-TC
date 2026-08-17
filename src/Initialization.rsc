@@ -860,11 +860,18 @@ Macro "Init Park And Ride Data" (Args)
     // what the synthetic lot parcels are numbered above.
     pno = parcels.Statistics({FieldName: "parcelid", Method: "Max"})
 
-    // The 2020 file carries a leading row-number column the 2035 file does
-    // not. Continue its sequence rather than leaving it null.
+    // S-16. DaySim reads the parcel file POSITIONALLY -- row[0] is the parcel
+    // id, row[1] and row[2] the coordinates, row[4] the zone -- and its
+    // header writer renames by POSITION too. The 2020 file's leading
+    // row-number column `ID` therefore shifts every one of those, so it is
+    // DROPPED on the way out rather than copied through. On 2035 and 2050,
+    // where there is no such column, the parcel block is copied byte for
+    // byte.
     has_id = ArrayPosition(names, {"ID"}, ) > 0
-    id_seq = 0
-    if has_id then id_seq = parcels.Statistics({FieldName: "ID", Method: "Max"})
+    out_names = null
+    for nm in names do
+        if nm <> "ID" then out_names = out_names + {nm}
+    end
 
     lots = CreateObject("Table", {FileName: Args.PNRLots})
     lot_fields = lots.GetFieldNames()
@@ -886,27 +893,40 @@ Macro "Init Park And Ride Data" (Args)
     v_y = lots.Y
     v_sta = lots.STA_NODE
 
-    // 1. the parcel file: verbatim copy, then the synthetic lot parcels
-    CopyFile(Args.RawParcels, Args.RawParcelPNR)
+    // 1. the parcel file, then the synthetic lot parcels appended to it
+    if has_id then do
+        // Re-emit without the leading row-number column. Export picks its
+        // format from the extension, so it writes a `.csv` and the file is
+        // renamed into place.
+        tmp_csv = Args.RawParcelPNR + ".csv"
+        if GetFileInfo(tmp_csv) <> null then DeleteFile(tmp_csv)
+        ex = parcels.Export({FileName: tmp_csv, FieldNames: out_names})
+        ex = null
+        if GetFileInfo(Args.RawParcelPNR) <> null then DeleteFile(Args.RawParcelPNR)
+        RenameFile(tmp_csv, Args.RawParcelPNR)
+    end
+    else CopyFile(Args.RawParcels, Args.RawParcelPNR)
+
     fh_parcel = OpenFile(Args.RawParcelPNR, "a")
     fh_nodes = OpenFile(Args.PNRNodes, "w")
     fh_lookup = OpenFile(Args.PNRLookup, "w")
 
-    // D-08. DaySim's importer ALWAYS consumes line 1 as a header and builds
-    // its column map from those NAMES, so the deck's headerless file loses a
-    // lot and then fails to map a single column. These eight names are the
-    // `ColumnName` attributes on the Default `ParkAndRideNode` model, and
-    // the delivered `DaySim.exe` carries all eight as string literals.
-    WriteLine(fh_nodes,
-        "id zone_id xcoord ycoord capacity cost nearest_parcel_id nearest_stoparea_id")
+    // D-08. Every one of DaySim's RAW readers consumes line 1 before its
+    // loop, so a headerless file silently loses its first record. The
+    // CONTENT of this line is discarded without inspection
+    // (`RawConverter.ImportParkAndRideNodes` calls a bare `reader.ReadLine()`),
+    // so it carries the delivered file's own names rather than invented ones.
+    WriteLine(fh_nodes, "NodeID ZoneID XCoord YCoord Capacity Cost")
 
-    dim row[names.length]
+    // Every field gets a value, never a blank: DaySim splits its raw lines
+    // with `StringSplitOptions.RemoveEmptyEntries`, so ONE empty field would
+    // shift every column after it left by one.
+    dim row[out_names.length]
     for k = 1 to n_usable do
         pno = pno + 1
-        id_seq = id_seq + 1
 
-        for f = 1 to names.length do
-            nm = names[f]
+        for f = 1 to out_names.length do
+            nm = out_names[f]
             if nm = "parcelid" then row[f] = pno
             else if nm = "xcoord_p" then row[f] = v_x[k]
             else if nm = "ycoord_p" then row[f] = v_y[k]
@@ -917,7 +937,6 @@ Macro "Init Park And Ride Data" (Args)
             // which is exactly what Cube's literal sets.
             else if Left(nm, 5) = "dist_" then row[f] = 0.01
             else if Left(nm, 5) = "Circ_" then row[f] = 1
-            else if nm = "ID" then row[f] = id_seq
             else row[f] = 0
         end
         WriteArraySeparated(fh_parcel, row, ",", )
@@ -925,22 +944,19 @@ Macro "Init Park And Ride Data" (Args)
         // 2. and 3. The lot's DaySim id is its RECORD NUMBER among the usable
         // lots, which is why these two files are written in the same pass.
         //
-        // Every column DaySim declares is an `int` and is read with
-        // `int.Parse`, so the coordinates are rounded rather than passed
-        // through: the PNR table codes them to 11 decimal places, and 74 of
-        // the 76 usable lots are not on a whole coordinate. Cube's own
-        // `form='12L'` rounds them the same way.
+        // SIX columns, positionally: DaySim's raw reader takes row[0] through
+        // row[5] and never looks at a name here. It derives `id`,
+        // `nearest_parcel_id` and `nearest_stoparea_id` itself when it writes
+        // the converted file the importer then reads, so those are NOT ours
+        // to supply.
         //
-        // `nearest_parcel_id` is the lot's OWN synthetic parcel, the one
-        // appended just above. DaySim dereferences it unconditionally
-        // (`ChoiceModelFactory.Parcels[node.NearestParcelId]`), and it is the
-        // same value Cube writes into column 4 of p_r_lookup.dat.
-        // `nearest_stoparea_id` is read only when
-        // `ShouldReadParkAndRideNodeSkim` is true, which SACOG sets false, so
-        // it is written as 0 rather than guessed at. D-08.
+        // Coordinates are rounded because Cube's `form='12L'` rounds them,
+        // not because DaySim needs it: its raw reader parses them with
+        // `double.Parse` and rounds afterwards, so it would accept the 11
+        // decimal places the PNR table codes.
         WriteArraySeparated(fh_nodes,
             {k, r2i(v_zone[k]), r2i(Round(v_x[k], 0)), r2i(Round(v_y[k], 0)),
-             r2i(v_cap[k]), r2i(v_cost[k]), pno, 0}, " ", )
+             r2i(v_cap[k]), r2i(v_cost[k])}, " ", )
         WriteArraySeparated(fh_lookup,
             {k, v_zone[k], v_cap[k], pno, v_sta[k]}, " ", )
     end
