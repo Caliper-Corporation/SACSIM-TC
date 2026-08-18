@@ -598,13 +598,16 @@ def render():
                     val = cvalue
                 else:
                     val = '"' + cvalue.replace(BS, BS + BS) + '"'
-                # The .parameters file is COMPILED AS GISDK, so a Description
-                # is a GISDK string literal and every backslash in it must be
-                # doubled -- exactly like a Value. Missing this is silent in
-                # every check that does not open the model: rscc never sees
-                # this file, and the failure surfaces only at model load, as
-                # "Error compiling files of type Parameters" against a
-                # generated temp .rsc whose line numbers match nothing.
+                # A Description needs its backslashes doubled exactly like a
+                # Value: the quoted strings in this file follow GISDK
+                # string-literal escaping, and a lone backslash in prose
+                # breaks the entry. Escaping both on ONE code path is the
+                # point of doing it here, because nothing downstream catches
+                # it: rscc cannot compile a .parameters at all (it fails on
+                # the first `Section = ` line), so the compile gate is not a
+                # backstop, and the failure surfaces only at model open as
+                # "Error compiling files of type Parameters", against a
+                # generated .rsc whose line numbers match nothing here.
                 safe_desc = desc.replace(BS, BS + BS).replace('"', "'")
                 lines.append(
                     '    Args.%s = { "Type": "%s", "Value": %s, "Description": "%s" }'

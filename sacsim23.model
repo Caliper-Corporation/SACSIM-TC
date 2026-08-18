@@ -63,14 +63,14 @@
 
 Macro "sacsim23" (Args)
 Body:
-    model = FlowChart({"Initialize"}, {"Post Process"}, )
+    model = FlowChart({"Initialization"}, {"Post Process"}, )
 
-    FlowChartNode(model, "Initialize", , , )
+    FlowChartNode(model, "Initialization", , , )
     FlowChartNode(model, "Highway Skimming", , , )
     FlowChartNode(model, "Transit Skimming", , , )
     FlowChartNode(model, "Bike And Daily Volume", , , )
     FlowChartNode(model, "External Model", , , )
-    FlowChartNode(model, "Run DaySim", , , )
+    FlowChartNode(model, "DaySim", , , )
     FlowChartNode(model, "DaySim Outputs", , , )
     FlowChartNode(model, "Airport Model", , , )
     FlowChartNode(model, "Auxiliary Demand", , , )
@@ -81,14 +81,14 @@ Body:
     FlowChartNode(model, "Post Process", , , )
 
     // Pre-loop.
-    FlowChartLink(model, "Initialize", "Highway Skimming", True, , )
+    FlowChartLink(model, "Initialization", "Highway Skimming", True, , )
 
     // The loop body, in deck order.
     FlowChartLink(model, "Highway Skimming", "Transit Skimming", True, , )
     FlowChartLink(model, "Transit Skimming", "Bike And Daily Volume", True, , )
     FlowChartLink(model, "Bike And Daily Volume", "External Model", True, , )
-    FlowChartLink(model, "External Model", "Run DaySim", True, , )
-    FlowChartLink(model, "Run DaySim", "DaySim Outputs", True, , )
+    FlowChartLink(model, "External Model", "DaySim", True, , )
+    FlowChartLink(model, "DaySim", "DaySim Outputs", True, , )
     FlowChartLink(model, "DaySim Outputs", "Airport Model", True, , )
     FlowChartLink(model, "Airport Model", "Auxiliary Demand", True, , )
     FlowChartLink(model, "Auxiliary Demand", "Highway Assignment", True, , )
@@ -106,7 +106,7 @@ Body:
 EndMacro
 
 
-Macro "Initialize" (Args, Result)
+Macro "Initialization" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
         {"MacroNames", {"Initialization"}}
@@ -151,7 +151,7 @@ Data:
 EndMacro
 
 
-Macro "Run DaySim" (Args, Result)
+Macro "DaySim" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
         {"MacroNames", {"DaySim"}}
