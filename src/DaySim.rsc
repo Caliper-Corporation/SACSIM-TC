@@ -30,18 +30,28 @@
 // comment says "run one iteration only" above a `loop spiter=1,4`, and the
 // raw-conversion run happens before the loop starts.
 //
-// THE CONFIG FILES ARE BUILT BY APPENDING, AND THAT IS THE MECHANISM
-// -----------------------------------------------------------------
+// THE CONFIG FILES ARE BUILT BY OVERRIDING KEYS, NOT BY APPENDING LINES
+// ---------------------------------------------------------------------
 // Cube copies a delivered `.properties` file and echoes extra lines onto the
 // end of the copy:
 //
 //     *copy config.sacsim.wkscloc.properties .\config.run1.properties
 //     *echo ShouldRunRawConversion=true>>config.run1.properties
 //
-// which only works because DaySim's config parser takes the LAST value for a
-// repeated key. Every appended line here is one the delivered config already
-// sets, so the append is an override rather than an addition. The delivered
-// configs are never edited.
+// **That works only while the appended key is ABSENT from the file, because
+// DaySim REJECTS a duplicated key rather than resolving it.** Measured
+// 2026-08-18 by appending one that was present:
+//
+//     Unhandled Exception: System.Exception: Error reading configuration file
+//     on line 355. The file contains a duplicate entry for
+//     "HouseholdSamplingRateOneInX".
+//
+// It takes neither the last value nor the first. So Cube's append is safe by
+// coincidence -- none of the three keys it appends to the trips config are in
+// that file -- and it is not a mechanism to build on. `DaySim Write Config`
+// REPLACES a key the source already carries and appends only what is new,
+// which is correct for both configs and survives a change to the override
+// set. The delivered configs are never edited.
 //
 // WHY THE RAW CONVERSION MATTERS HERE
 // -----------------------------------
@@ -219,7 +229,8 @@ Macro "DaySim Shadow Prices" (Args)
     // the six DaySim runs on iteration 1 are wkscloc runs, so a sample that
     // reached only the trips run would barely shorten a pipeline test. U-15.
     fb = RunMacro("Feedback Iteration Params", Args)
-    sample = {"HouseholdSamplingRateOneInX=" + String(fb.SampleRate),
+    sample = RunMacro("DaySim Raw Paths", Args) +
+             {"HouseholdSamplingRateOneInX=" + String(fb.SampleRate),
               "HouseholdSamplingStartWithY=" + String(fb.SampleStart)}
 
     // Run 1 of 5. This is the one that converts the raw population files.
@@ -260,6 +271,7 @@ Macro "DaySim Trips" (Args)
     fb = RunMacro("Feedback Iteration Params", Args)
 
     RunMacro("DaySim Write Config", Args, Args.DaySimConfigTrips, config,
+             RunMacro("DaySim Raw Paths", Args) +
              {"HouseholdSamplingRateOneInX=" + String(fb.SampleRate),
               "HouseholdSamplingStartWithY=" + String(fb.SampleStart),
               "ParkAndRideShadowPriceStepSize=" + String(fb.PNRStepSize)})
@@ -286,36 +298,111 @@ endMacro
 // Copy a delivered config and append the overriding lines, which is Cube's
 // `*copy` plus `*echo >>`. The delivered file is never modified.
 //
-// DaySim takes the LAST value for a repeated key, which is what makes an
-// appended line an override. It works whether or not the key was already
-// there: if it was, ours wins by being later; if it was not, ours is the only
-// value. Both cases occur here, and an earlier version of this comment
-// claimed the first was universal -- checked 2026-08-18 and it is not.
+// **DaySim REJECTS a duplicated key. It does not take the last value, or the
+// first.** Measured 2026-08-18 by doing it:
 //
-//   config.sacsim.wkscloc.properties  HAS HouseholdSamplingRateOneInX=1 and
-//                                     HouseholdSamplingStartWithY=1 (lines
-//                                     350-351), so appending overrides them
-//   config.sacsim.trips.properties    has NONE of the three keys we append,
-//                                     so our lines are the only values
+//     Unhandled Exception: System.Exception: Error reading configuration file
+//     on line 355. The file contains a duplicate entry for
+//     "HouseholdSamplingRateOneInX". Please ensure that there are no duplicate
+//     entries inside of the configuration file.
+//        at DaySim.Framework.Core.ConfigurationManagerRSG.Deserialize(...)
 //
-// The real hazard is the reverse of what that comment described, and it is
-// worth stating: if DaySim ever took the FIRST value instead of the last,
-// every override here would silently stop working on the wkscloc config and
-// keep working on the trips config. The keys are listed in this file's header
-// so that is checkable rather than discovered.
+// So an override CANNOT be a second line appended after the first. Two
+// earlier versions of this comment claimed otherwise, in opposite directions,
+// and both were wrong.
+//
+// Why Cube's `*echo >>` gets away with appending: it appends only keys the
+// target config does not already contain. `config.sacsim.trips.properties`
+// carries none of the three keys the deck appends to it. That is not a
+// property anyone chose, it is a coincidence of which keys are in which file,
+// and it stops being true the moment a new override is added --
+// `config.sacsim.wkscloc.properties` DOES carry
+// `HouseholdSamplingRateOneInX` and `HouseholdSamplingStartWithY` at lines
+// 350-351, and appending to it is what produced the exception above.
+//
+// This macro therefore REPLACES a key in place where the source already has
+// it and appends only what is genuinely new. That is correct for both files
+// and stays correct when the override set changes, which the append-only form
+// did not.
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// The three raw population paths, overridden to where the converted model
+// actually puts them.
+//
+// The delivered configs name them with the CATALOG YEAR PREFIX and expect
+// them beside the run folder: `.5_raw_parcel_pnr.txt`,
+// `.5_raw_household.txt`, `.5_raw_person.txt`. That is Cube's `?`
+// convention, and the converted model drops the prefix on purpose -- the year
+// is `Args.ScenarioYear` and every file is addressed through `Args`, so
+// reproducing `?` would mean string surgery on filenames model-wide.
+//
+// So the PATHS are overridden rather than the files renamed, which is what
+// the config-override mechanism is for and is the same thing already done for
+// `ShouldRunRawConversion` and the sampling keys. Absolute paths replace the
+// relative ones; DaySim runs with the run folder as its working directory, so
+// either resolves and absolute cannot be confused by it.
+//
+// `Args.RawPersons` exists only for this. No converted step reads the person
+// file -- DaySim is its only consumer -- so it had no registry entry until
+// the first real DaySim run asked for it by name.
+// ---------------------------------------------------------------------------
+Macro "DaySim Raw Paths" (Args)
+    for f in {Args.RawParcelPNR, Args.RawHouseholds, Args.RawPersons} do
+        if f = null
+            then Throw("DaySim Raw Paths: one of RawParcelPNR, RawHouseholds " +
+                       "or RawPersons is not declared in the .parameters, so " +
+                       "the override would name no file.")
+    end
+    Return({"RawParcelPath=" + Args.RawParcelPNR,
+            "RawHouseholdPath=" + Args.RawHouseholds,
+            "RawPersonPath=" + Args.RawPersons})
+endMacro
+
+
 Macro "DaySim Write Config" (Args, src, dst, extra)
     if GetFileInfo(src) = null
         then Throw("DaySim Write Config: source config not found: " + src)
     if GetFileInfo(dst) <> null then DeleteFile(dst)
 
-    CopyFile(src, dst)
-
-    fh = OpenFile(dst, "a")
+    // Split each override into its key and its whole line, so a key already
+    // in the source can be REPLACED in place instead of duplicated.
+    keys = null
     for line in extra do
-        WriteLine(fh, line)
+        pos_eq = Position(line, "=")
+        if pos_eq = 0
+            then Throw("DaySim Write Config: override '" + line + "' has no " +
+                       "'=' and so names no key.")
+        keys = keys + {Left(line, pos_eq - 1)}
     end
-    CloseFile(fh)
+
+    used = null
+    for k = 1 to keys.length do
+        used = used + {0}
+    end
+
+    in_fh = OpenFile(src, "r")
+    out_fh = OpenFile(dst, "w")
+    while not FileAtEOF(in_fh) do
+        line = ReadLine(in_fh)
+        pos_eq = Position(line, "=")
+        hit = 0
+        if pos_eq > 0 then do
+            key = Left(line, pos_eq - 1)
+            hit = ArrayPosition(keys, {key}, )
+        end
+        if hit > 0 then do
+            WriteLine(out_fh, extra[hit])
+            used[hit] = 1
+        end
+        else WriteLine(out_fh, line)
+    end
+    CloseFile(in_fh)
+
+    // Anything the source did not already carry is appended.
+    for k = 1 to keys.length do
+        if used[k] = 0 then WriteLine(out_fh, extra[k])
+    end
+    CloseFile(out_fh)
 
     Return(1)
 endMacro

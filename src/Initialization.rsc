@@ -1020,11 +1020,25 @@ Macro "Init Park And Ride Data" (Args)
 
         for f = 1 to out_names.length do
             nm = out_names[f]
-            if nm = "parcelid" then row[f] = pno
-            else if nm = "xcoord_p" then row[f] = v_x[k]
-            else if nm = "ycoord_p" then row[f] = v_y[k]
-            else if nm = "sqft_p" then row[f] = 20 * v_cap[k]
-            else if nm = "taz_p" then row[f] = v_zone[k]
+            // The four integer columns are ROUNDED TO INTEGERS, and that is
+            // not cosmetic. DaySim parses `parcelid`, `xcoord_p`, `ycoord_p`,
+            // `sqft_p`, `taz_p` and `lutype_p` with `ParseInt32`, and every
+            // row of the delivered parcel file carries them as integers. The
+            // park-and-ride table codes its coordinates to three decimals, so
+            // writing them through raw appended a row DaySim could not read:
+            //
+            //   Format problem in file 'raw_parcel_pnr.txt' at line 830282
+            //   ... 230400301,6856903.503,2167059.429,200,357,1,...
+            //   ---> System.FormatException
+            //
+            // at the FIRST synthetic lot parcel, after all 830,281 real rows
+            // had parsed. The `p_r_Nodes.dat` writer below already rounded for
+            // the same reason; this one did not.
+            if nm = "parcelid" then row[f] = r2i(pno)
+            else if nm = "xcoord_p" then row[f] = r2i(Round(v_x[k], 0))
+            else if nm = "ycoord_p" then row[f] = r2i(Round(v_y[k], 0))
+            else if nm = "sqft_p" then row[f] = r2i(Round(20 * v_cap[k], 0))
+            else if nm = "taz_p" then row[f] = r2i(v_zone[k])
             else if nm = "lutype_p" then row[f] = 1
             // Six dist_* and 24 Circ_* fields on both delivered schemas,
             // which is exactly what Cube's literal sets.

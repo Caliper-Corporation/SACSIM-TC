@@ -240,7 +240,12 @@ section("Scenario Inputs|DaySim Raw", [
     ("RawParcels", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_parcel.txt",
      "102 columns for 2035/2050; 2020 ships a .csv with 104 -- S-16"),
     ("RawHouseholds", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_household.txt",
-     "Read by Initialization step 6 and by airport step 33"),
+     "Read by Initialization step 6, by airport step 33, and by DaySim's raw "
+     "conversion as RawHouseholdPath"),
+    ("RawPersons", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_person.txt",
+     "Read ONLY by DaySim's raw conversion, as RawPersonPath. No converted "
+     "step opens it, which is why it had no registry entry until the first "
+     "DaySim run asked for it"),
 ])
 
 section("Highway Network|Working Copies", [
