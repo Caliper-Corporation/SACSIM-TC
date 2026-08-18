@@ -1800,9 +1800,31 @@ is bounded and small: it can only differ on a zone whose nearest neighbour
 sits under 0.005 miles (26 feet), and the difference is at most the gap
 between that value and the next one up.
 
-**If it needs closing**: read the skimmed row minima first, count the rows
-under 0.005, and fill those rows from the second-lowest value. That is a
-five-line pass over the matrix and it needs no new API.
+**MEASURED 2026-08-18 on the first real run, and the exposure is ZERO on
+this scenario.** `validation/probe_distance_skim.rsc` reads the built
+diagonal off `skim.auto.distance.mtx` after the intrazonal fill:
+
+| | mtp_2035 |
+|---|---|
+| zones | 2,315 |
+| intrazonals below Cube's 0.005 floor | **0** |
+| smallest intrazonal | 0.0856 miles |
+| zero or null intrazonals | 0 |
+
+The smallest intrazonal is seventeen times the floor, so `lowest`'s
+`0.005` argument never binds and the floorless substitution returns exactly
+what Cube's expression would have returned. There is nothing to close.
+
+**The measurement is per scenario, not general.** It rests on the 2035
+network's centroid spacing, and a network with two centroids closer than 26
+feet would put the floor back in play. Re-read the diagonal on 2020 and
+2050 when those are run; the probe takes seconds and prints the count
+directly. Until then this entry is measured for 2035 and unmeasured for the
+other two.
+
+**If it ever does need closing**: read the skimmed row minima first, count
+the rows under 0.005, and fill those rows from the second-lowest value.
+That is a five-line pass over the matrix and it needs no new API.
 
 ### S-15 -- Cube's skim exclusion is directional; a TransCAD link disable is not
 
@@ -1837,6 +1859,24 @@ rather than at a plausible one, and the step zeroes every cell at or above
 100000 -- which is Cube's own `noaccess=0` for those pairs. The threshold
 sits far above the longest real path in a region running Yuba City to
 Placerville and far below one prohibitive link.
+
+**The threshold was confirmed against a built skim on 2026-08-18**, which
+until then rested on reasoning about the region's size rather than on a
+number. `validation/probe_distance_skim.rsc` reads the whole-matrix extremes
+off the row marginals of `skim.auto.distance.mtx`:
+
+| | mtp_2035 |
+|---|---|
+| longest surviving path | 162.5 miles |
+| shortest value in the matrix | 0.0856 miles (an intrazonal) |
+| centroids with no path at all (row sum zero) | 0 |
+
+162.5 miles is a plausible corner-to-corner path for a region running Yuba
+City to Placerville, and it is three orders of magnitude below the 100000
+cut, so no prohibitive path survived the filter and no real path was caught
+by it. The shortest value in the whole matrix being an intrazonal is the
+second thing worth seeing: an intrazonal shorter than every interzonal is
+what the fill is supposed to produce.
 
 This is registered as a substitution rather than an equivalence because the
 MECHANISM differs and a future step could reuse the same network with a
