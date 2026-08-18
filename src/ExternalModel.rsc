@@ -195,19 +195,19 @@ endMacro
 // Reading by NAME rather than by position is what U-04 bought.
 // ---------------------------------------------------------------------------
 Macro "EM Worker PA" (Args)
-    zone_ids = RunMacro("EM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
 
     zsum = CreateObject("Table", {FileName: Args.ZonalSummary15})
     RunMacro("EM Require Fields", zsum, {"TAZ", "WKRS", "EMPTOT", "STUUNI"},
              "the zonal summary")
-    v_z = RunMacro("EM Frame By Zone", zone_ids, zsum.TAZ,
+    v_z = RunMacro("Model Frame By Zone", zone_ids, zsum.TAZ,
                    {zsum.WKRS, zsum.EMPTOT, zsum.STUUNI})
 
     ixxi = CreateObject("Table", {FileName: Args.ExternalIXXI})
     RunMacro("EM Require Fields", ixxi, {"Z", "HBWIX", "HBWXI"},
              "the gateway table")
-    v_x = RunMacro("EM Frame By Zone", zone_ids, ixxi.Z,
+    v_x = RunMacro("Model Frame By Zone", zone_ids, ixxi.Z,
                    {ixxi.HBWIX, ixxi.HBWXI})
 
     f = Args.HBWTripsPerWorker
@@ -272,13 +272,13 @@ endMacro
 // and the cell receives nothing.
 // ---------------------------------------------------------------------------
 Macro "EM Worker Distribution" (Args)
-    zone_ids = RunMacro("EM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     ext_max = Args.ExternalZoneMax
 
     ixxi = CreateObject("Table", {FileName: Args.ExternalIXXI})
     RunMacro("EM Require Fields", ixxi, {"Z", "TERMTIME"}, "the gateway table")
-    v_t = RunMacro("EM Frame By Zone", zone_ids, ixxi.Z, {ixxi.TERMTIME})
+    v_t = RunMacro("Model Frame By Zone", zone_ids, ixxi.Z, {ixxi.TERMTIME})
     v_tt = v_t[1]
     v_tt = if v_tt > 100 then v_tt * 0.01 else v_tt
     v_tt = if v_tt < 1 then 1 else v_tt
@@ -300,7 +300,7 @@ Macro "EM Worker Distribution" (Args)
     v_ext_o.rowbased = false
 
     work = Args.DemandFolder + "\\_work_workerimp.mtx"
-    m = RunMacro("EM New Matrix", work, zone_ids,
+    m = RunMacro("Model New Matrix", work, zone_ids,
                  {"Impedance", "Friction"}, "Worker distribution working")
 
     skim = CreateObject("Matrix", Args.HwySkimH08V1)
@@ -475,7 +475,7 @@ endMacro
 // reproduced as anything because a vectorized sum has nothing to zero.
 // ---------------------------------------------------------------------------
 Macro "EM IXXI Fractions" (Args)
-    zone_ids = RunMacro("EM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     ext_max = Args.ExternalZoneMax
 
@@ -514,7 +514,7 @@ Macro "EM IXXI Fractions" (Args)
     // combined element by element below rather than with `+`, because mixing
     // orientations in vector arithmetic is a runtime error.
     pa = CreateObject("Table", {FileName: Args.WorkPA})
-    v_pa = RunMacro("EM Frame By Zone", zone_ids, pa.TAZ, {pa.P1, pa.A1})
+    v_pa = RunMacro("Model Frame By Zone", zone_ids, pa.TAZ, {pa.P1, pa.A1})
     v_p = v_pa[1]
     v_a = v_pa[2]
 
@@ -597,7 +597,7 @@ endMacro
 // reading, so the ungated form is used and the question does not arise.
 // ---------------------------------------------------------------------------
 Macro "EM External Trips" (Args)
-    zone_ids = RunMacro("EM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     rates = RunMacro("EM Trip Rates", Args)
     cores = {"ixpb", "xipb", "ixsh", "xish", "ixsr", "xisr"}
 
@@ -611,7 +611,7 @@ Macro "EM External Trips" (Args)
     for f in need do
         if f <> "TAZ" then cols = cols + {zsum.(f)}
     end
-    v = RunMacro("EM Frame By Zone", zone_ids, zsum.TAZ, cols)
+    v = RunMacro("Model Frame By Zone", zone_ids, zsum.TAZ, cols)
     z = null
     for i = 2 to need.length do
         z.(need[i]) = v[i - 1]
@@ -632,13 +632,13 @@ Macro "EM External Trips" (Args)
     RunMacro("EM Require Fields", ixxi,
              {"Z", "PBPROD", "PBATTR", "SHPROD", "SHATTR", "SRPROD", "SRATTR"},
              "the gateway table")
-    g = RunMacro("EM Frame By Zone", zone_ids, ixxi.Z,
+    g = RunMacro("Model Frame By Zone", zone_ids, ixxi.Z,
                  {ixxi.PBATTR, ixxi.PBPROD, ixxi.SHATTR, ixxi.SHPROD,
                   ixxi.SRATTR, ixxi.SRPROD})
 
     if GetFileInfo(Args.TripsExternal1) <> null
         then DeleteFile(Args.TripsExternal1)
-    m = RunMacro("EM New Matrix", Args.TripsExternal1, zone_ids, cores,
+    m = RunMacro("Model New Matrix", Args.TripsExternal1, zone_ids, cores,
                  "External non-work trips, gateway as origin")
 
     skim = CreateObject("Matrix", Args.HwySkimMd5V1)
@@ -699,7 +699,7 @@ endMacro
 // directions in one production-to-attraction matrix.
 // ---------------------------------------------------------------------------
 Macro "EM External Trips Matrix" (Args)
-    zone_ids = RunMacro("EM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     ext_max = Args.ExternalZoneMax
 
@@ -712,7 +712,7 @@ Macro "EM External Trips Matrix" (Args)
 
     if GetFileInfo(Args.TripsExternal) <> null
         then DeleteFile(Args.TripsExternal)
-    out = RunMacro("EM New Matrix", Args.TripsExternal, zone_ids,
+    out = RunMacro("Model New Matrix", Args.TripsExternal, zone_ids,
                    {"xwk", "xpb", "xsh", "xsr"},
                    "External trips, production to attraction")
 
@@ -782,7 +782,7 @@ endMacro
 // into 0.00001, so it is reproduced rather than dropped.
 // ---------------------------------------------------------------------------
 Macro "EM IXXI Matrix Text" (Args)
-    zone_ids = RunMacro("EM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     ext_max = Args.ExternalZoneMax
     floor = Args.IXXIWriteFloor
@@ -790,7 +790,7 @@ Macro "EM IXXI Matrix Text" (Args)
     zsum = CreateObject("Table", {FileName: Args.ZonalSummary15})
     RunMacro("EM Require Fields", zsum, {"TAZ", "STUUNI", "EMPTOT"},
              "the zonal summary")
-    v_z = RunMacro("EM Frame By Zone", zone_ids, zsum.TAZ,
+    v_z = RunMacro("Model Frame By Zone", zone_ids, zsum.TAZ,
                    {zsum.STUUNI, zsum.EMPTOT})
     v_uni = v_z[1]
     v_emp = v_z[2]
@@ -944,33 +944,6 @@ endMacro
 
 
 // ---------------------------------------------------------------------------
-// A new matrix over the full zone set, cores zeroed.
-//
-// Row major, because these matrices reach `Network.Assignment` through step
-// 47 and a column-major demand matrix fails there.
-// ---------------------------------------------------------------------------
-Macro "EM New Matrix" (path, zone_ids, cores, label)
-    obj = CreateObject("Matrix", {Empty: TRUE})
-    obj.CreateFromArrays({
-        RowIDs: V2A(zone_ids),
-        ColIDs: V2A(zone_ids),
-        MatrixNames: cores,
-        RowIndexName: "Origin",
-        ColIndexName: "Destination",
-        NewMatrixInfo: {FileName: path,
-                        MatrixLabel: label,
-                        DataType: "Double",
-                        Compressed: 1,
-                        ColumnMajor: 0}})
-    m = CreateObject("Matrix", path)
-    for c in cores do
-        m.(c) := 0
-    end
-    Return(m)
-endMacro
-
-
-// ---------------------------------------------------------------------------
 // The time core of an auto skim. `HighwaySkimming.rsc` names it, and this
 // macro exists so that a rename there fails HERE with a message rather than
 // silently minimizing on the wrong quantity.
@@ -997,49 +970,3 @@ Macro "EM Require Fields" (tbl, fields, what)
 endMacro
 
 
-// ---------------------------------------------------------------------------
-// The zone ids: the centroid nodes of the working network, which is where
-// Cube's `log var=_zones` comes from and what the token network run at line
-// 1465 exists to fetch.
-// ---------------------------------------------------------------------------
-Macro "EM Zone IDs" (Args)
-    nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})
-    n = nodes.SelectByQuery({SetName: "centroids", Filter: "[Zone Centroid] = 'Y'"})
-    if n = 0
-        then Throw("EM Zone IDs: the network has no centroid nodes.")
-    ids = SortVector(nodes.ID)
-    nodes.ChangeSet()
-    Return(ids)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// A zonal table covers only the zones it has records for. Cube's zonal data
-// reader returns ZERO for a zone with no record, which is what makes the
-// 30-record gateway table usable as a filter over 2,315 zones. A zone with
-// nothing in it must therefore come back as a zero rather than as a gap.
-// ---------------------------------------------------------------------------
-Macro "EM Frame By Zone" (zone_ids, keys, values)
-    n_zone = zone_ids.length
-    max_zone = r2i(zone_ids[n_zone])
-
-    dim slot[max_zone]
-    for i = 1 to keys.length do
-        k = keys[i]
-        if k = null then continue
-        k = r2i(k)
-        if k >= 1 and k <= max_zone then slot[k] = i
-    end
-
-    out = null
-    for c = 1 to values.length do
-        v = Vector(n_zone, "Double", {{"Constant", 0}})
-        src = values[c]
-        for z = 1 to n_zone do
-            i = slot[r2i(zone_ids[z])]
-            if i <> null then v[z] = nz(src[i])
-        end
-        out = out + {v}
-    end
-    Return(out)
-endMacro

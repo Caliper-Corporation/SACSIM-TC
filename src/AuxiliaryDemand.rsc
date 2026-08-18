@@ -153,7 +153,7 @@ endMacro
 // so it carries the balanced attractions rather than the raw ones.
 // ---------------------------------------------------------------------------
 Macro "AD CV Trip Ends" (Args)
-    zone_ids = RunMacro("AD Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     r = RunMacro("AD Rates", Args)
 
@@ -165,7 +165,7 @@ Macro "AD CV Trip Ends" (Args)
     for f in need do
         if f <> "TAZ" then cols = cols + {zsum.(f)}
     end
-    fv = RunMacro("AD Frame By Zone", zone_ids, zsum.TAZ, cols)
+    fv = RunMacro("Model Frame By Zone", zone_ids, zsum.TAZ, cols)
     z = null
     for i = 2 to need.length do
         z.(need[i]) = fv[i - 1]
@@ -184,7 +184,7 @@ Macro "AD CV Trip Ends" (Args)
     ixxi = CreateObject("Table", {FileName: Args.ExternalIXXI})
     RunMacro("AD Require Fields", ixxi, {"Z", "C2XI", "C2IX", "C3XI", "C3IX"},
              "the gateway table")
-    g = RunMacro("AD Frame By Zone", zone_ids, ixxi.Z,
+    g = RunMacro("Model Frame By Zone", zone_ids, ixxi.Z,
                  {ixxi.C2XI, ixxi.C2IX, ixxi.C3XI, ixxi.C3IX})
 
     v_p1 = cv2x + g[1]
@@ -254,7 +254,7 @@ endMacro
 // and lands on its most attractive row. See the register.
 // ---------------------------------------------------------------------------
 Macro "AD CV Distribution" (Args)
-    zone_ids = RunMacro("AD Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     ext_max = Args.ExternalZoneMax
 
@@ -267,7 +267,7 @@ Macro "AD CV Distribution" (Args)
 
     work = Args.DemandFolder + "\\_work_cvimp.mtx"
     if GetFileInfo(work) <> null then DeleteFile(work)
-    m = RunMacro("AD New Matrix", work, zone_ids,
+    m = RunMacro("Model New Matrix", work, zone_ids,
                  {"Impedance", "FF2", "FF3"}, "CV distribution working")
 
     skim = CreateObject("Matrix", Args.HwySkimMd5V1)
@@ -335,7 +335,7 @@ endMacro
 // if one does, so the two readings cannot differ on this input.
 // ---------------------------------------------------------------------------
 Macro "AD Thru Trips" (Args)
-    zone_ids = RunMacro("AD Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
 
     thru = CreateObject("Table", {FileName: Args.ThruTrips})
     RunMacro("AD Require Fields", thru, {"I", "J", "AUXX", "C3XX"},
@@ -357,7 +357,7 @@ Macro "AD Thru Trips" (Args)
     end
 
     if GetFileInfo(Args.TripsThru) <> null then DeleteFile(Args.TripsThru)
-    m = RunMacro("AD New Matrix", Args.TripsThru, zone_ids, {"auxx", "c3xx"},
+    m = RunMacro("Model New Matrix", Args.TripsThru, zone_ids, {"auxx", "c3xx"},
                  "Through trips, daily non-directional vehicles")
 
     // A core-name column is what `UpdateFromTable` addresses a core by, and
@@ -443,7 +443,7 @@ endMacro
 // occupancy. That is as coded.
 // ---------------------------------------------------------------------------
 Macro "AD Compile Vehicle Trips" (Args)
-    zone_ids = RunMacro("AD Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     periods = Args.periods
     r = RunMacro("AD Rates", Args)
     tod = RunMacro("AD Read TOD Factors", Args, periods.length)
@@ -476,7 +476,7 @@ Macro "AD Compile Vehicle Trips" (Args)
                            Cores: {"ap1td", "ap2td", "ap3td"}})
 
     // The four daily non-directional streams, halved onto each direction.
-    base = RunMacro("AD New Matrix", scratch + ".base", zone_ids,
+    base = RunMacro("Model New Matrix", scratch + ".base", zone_ids,
                     {"xxau", "xxcv", "cv2", "cv3",
                      "apda", "aps2", "aps3", "apdaT", "aps2T", "aps3T",
                      "xwk", "xpb", "xsh", "xsr", "xx"},
@@ -499,14 +499,14 @@ Macro "AD Compile Vehicle Trips" (Args)
 
     for p = 1 to periods.length do
         per = periods[p]
-        suffix = RunMacro("AD Period Suffix", per)
+        suffix = RunMacro("Model Period Suffix", per)
         target = Args.("VehAux" + suffix)
         if target = null
             then Throw("AD Compile Vehicle Trips: Args.VehAux" + suffix +
                        " is not declared.")
         if GetFileInfo(target) <> null then DeleteFile(target)
 
-        out = RunMacro("AD New Matrix", target, zone_ids,
+        out = RunMacro("Model New Matrix", target, zone_ids,
                        {"DA", "S2", "S3", "C2", "C3"},
                        "Auxiliary vehicle trips " + per)
 
@@ -685,27 +685,6 @@ Macro "AD Require Cores" (m, cores, what)
 endMacro
 
 
-Macro "AD New Matrix" (path, zone_ids, cores, label)
-    obj = CreateObject("Matrix", {Empty: TRUE})
-    obj.CreateFromArrays({
-        RowIDs: V2A(zone_ids),
-        ColIDs: V2A(zone_ids),
-        MatrixNames: cores,
-        RowIndexName: "Origin",
-        ColIndexName: "Destination",
-        NewMatrixInfo: {FileName: path,
-                        MatrixLabel: label,
-                        DataType: "Double",
-                        Compressed: 1,
-                        ColumnMajor: 0}})
-    m = CreateObject("Matrix", path)
-    for c in cores do
-        m.(c) := 0
-    end
-    Return(m)
-endMacro
-
-
 Macro "AD Time Core" (m)
     names = m.GetCoreNames()
     for want in {"Time", "CongTime", "TravelTime"} do
@@ -715,44 +694,3 @@ Macro "AD Time Core" (m)
 endMacro
 
 
-// "h07" -> "H07", "md5" -> "Md5", matching the Args registry's suffixes.
-Macro "AD Period Suffix" (per)
-    Return(Upper(Left(per, 1)) + Right(per, 2))
-endMacro
-
-
-Macro "AD Zone IDs" (Args)
-    nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})
-    n = nodes.SelectByQuery({SetName: "centroids", Filter: "[Zone Centroid] = 'Y'"})
-    if n = 0
-        then Throw("AD Zone IDs: the network has no centroid nodes.")
-    ids = SortVector(nodes.ID)
-    nodes.ChangeSet()
-    Return(ids)
-endMacro
-
-
-Macro "AD Frame By Zone" (zone_ids, keys, values)
-    n_zone = zone_ids.length
-    max_zone = r2i(zone_ids[n_zone])
-
-    dim slot[max_zone]
-    for i = 1 to keys.length do
-        k = keys[i]
-        if k = null then continue
-        k = r2i(k)
-        if k >= 1 and k <= max_zone then slot[k] = i
-    end
-
-    out = null
-    for c = 1 to values.length do
-        v = Vector(n_zone, "Double", {{"Constant", 0}})
-        src = values[c]
-        for z = 1 to n_zone do
-            i = slot[r2i(zone_ids[z])]
-            if i <> null then v[z] = nz(src[i])
-        end
-        out = out + {v}
-    end
-    Return(out)
-endMacro

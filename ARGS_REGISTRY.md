@@ -566,35 +566,101 @@ Cube steps 47-50 plus the toll loop, lines 3470-4216. Six blocks.
 
 ```
 # Inputs
-Args.Links                DATABASE
-Args.HwyNet@Per@          NETWORK
-Args.AutoTrips@Per@       Matrix    from DaySimOutputs
-Args.VehAux@Per@          Matrix    from AuxiliaryDemand
-Args.VehAvg@Per@Previous  Matrix    9, prior-iteration MSA state
-Args.TollTable            Table     tolls.csv
-Args.TollSegLength@Per@   Table     9
-Args.RADUserFee           Table     RAD_UserFee.bin, converted from RAD_UserFee.csv (U-03). D-09
-Args.PrevToll             Table     prev_toll.csv
+Args.Links                DATABASE  the working network, read and WRITTEN
+Args.HwyNet@Per@          NETWORK   9, refreshed per toll-loop pass
+Args.AutoTrips@Per@       Matrix    from DaySimOutputs, 9 cores
+Args.VehAux@Per@          Matrix    from AuxiliaryDemand, 5 cores
+Args.TollTable            Table     tolls.bin, from tables2_lookup_tables.py (U-03)
+Args.TollSegLength        Table     tollseg_length.bin, from Initialization step 0.
+                                    TOLLSEG / TOLL_LEN / GP_LEN. NOT per period:
+                                    Cube copies one file nine times (`*copy`)
+Args.HwyVDF               File      the SACSIM delay function plugin. S-23, NOT BUILT
+Args.HwyVDFFields         array     the DelayFunction Fields list, POSITIONAL
+                                    against the plugin's own slot order:
+                                    {"FFTime","ASGNCAP","SpdCurv","RAMPMTR","None"}
+Args.HwyVDFDefaults       array     the DelayFunction Defaults list, {, , 1, 0, 0}
+
+# Intermediates: written by one block of this file and read by another
+Args.Veh@Per@             Matrix    9, veh.<per>.mat, 15 cores, this iteration's demand
+Args.VehAvg@Per@Previous  Matrix    9, the MSA state carried in from last iteration
+Args.NextToll@Per@        Table     9, the optimizer's output, read by the apportioner
 
 # Outputs
-Args.Veh@Per@             Matrix    9, veh.<per>.mat, 15 cores
-Args.VehAvg@Per@          Matrix    9, MSA-averaged demand
-Args.HwyLoadedIn@Per@     NETWORK   9, vi.<per>.net
-Args.HwyLoadedOut@Per@    NETWORK   9, vo.<per>.out.net
-Args.HwyLoaded@Per@       NETWORK   9, vo.<per>.net -- the renamed output
-Args.NextToll@Per@        Table     nextToll.<per>.<loop>.csv
-Args.ConvergenceStats     File      convergencestats.txt
-Args.GapStats             File      gapstats.txt
-Args.PrevToll             Table     prev_toll.csv -- Cube `*copy`, line 4108
+Args.VehAvg@Per@          Matrix    9, the MSA-averaged demand actually assigned.
+                                    Seeded with 15 zero cores by Initialization
+                                    step 2 (U-02)
+Args.HwyFlow@Per@         Table     9, the assignment flow table
+Args.HwyIterLog@Per@      Table     9, per-equilibrium-iteration convergence log.
+                                    A TABLE: a .txt path fails validation
+Args.ConvergenceStats     File      convergencestats.txt, appended per period per
+                                    feedback iteration
+
+# Parameters
+Args.AssignIterations     int       300     Cube MAXITERS
+Args.AssignConvergence    array     {0.0006, 0.0003, 0.0002} -- TIGHTENS per iteration
+Args.periodCapFactor      hidden    the nine CAPFAC values; n11 is 5.3, not 11
+Args.VOTBreak1/2/3        double    7.25 / 16.85 / 38.80 dollars per HOUR.
+                                    VOI = VOTBreak / 60
+Args.C2PCE                double    1.5
+Args.C3PCE                double    2.0
+Args.HOV2Divisor          double    1.00 -- I-27
+Args.HOV3Divisor          double    1.00 -- I-27
+Args.TollClasses          int       3. HA Auxiliary Shares THROWS on any other value
+Args.TollLoops            int       5       `loop toop = 1,5`
+Args.TollChangeThreshold  double    0.05    dollars; the deck records 0.50 -> 0.05
+Args.TollIncrement        double    2.0     the escalation factor
+Args.TollAvgVOT           double    17.80   dollars per hour, the optimizer's own
+Args.TollMaxVOC           double    0.8
+Args.TollDAtoCV           double    1.5
 ```
 
-**15 demand streams, 12 assignment classes.** SOV and CV2 share a class
-per VOT band because they share the `tollda` impedance. See
-`DOC_FINDINGS.md` and `PRIOR_WORK_ASSESSMENT.md`.
+**Checked when the file was written (2026-08-17).** Corrections to the Phase 1
+draft of this section, all found by writing the code against it:
 
-The volume-delay function is a customized **conical**, three variants by
-link class, with a ceiling term and an additive ramp delay. It is NOT
-BPR and NOT `emme2.vdf`.
+- **`Args.TollSegLength@Per@` was over-declared.** Cube copies ONE
+  `tollseg_length.csv` to nine per-period names with a shell `*copy` and never
+  varies it. `Initialization.rsc` already writes one table; the nine names were
+  an artefact of reading the `*copy`.
+- **Its columns were wrong.** Declared `TOLLID` / `TOLLLEN`; Initialization
+  writes `TOLLSEG` / `TOLL_LEN` / `GP_LEN`.
+- **`Args.HwyLoadedIn@Per@`, `Args.HwyLoadedOut@Per@` and
+  `Args.HwyLoaded@Per@` are gone.** They named Cube's `vi.<per>.net`,
+  `vo.<per>.out.net` and `vo.<per>.net`, which exist because Cube writes a new
+  network file per assignment and per toll pass. One geographic database with
+  per-period fields replaces all 27 (U-01, U-12).
+- **`Args.PrevToll` and `Args.GapStats` are gone.** `prev_toll.csv` is written
+  by a `*copy` and read by nothing, and `gapstats.txt` is written by nothing in
+  the converted scope.
+- **`Args.RADUserFee` is not read here.** The user fee reaches the assignment
+  through `AB_AOCOST`, which `HighwaySkimming.rsc` builds; this file consumes
+  the cost field, not the fee table.
+- **`Args.CapClassTable` was considered and NOT created.** The SPDCAP capacities
+  are six statements in the deck, not a file, and inventing a registry entry
+  with nothing behind it is the exact failure this check exists to catch. They
+  are in `HA Capacity Per Lane` with their line numbers, as `EM Trip Rates`
+  does.
+
+**15 demand streams, 12 Cube paths, 15 TransCAD classes.** Cube loads two
+matrices down one tree wherever they share an impedance (`VOL[01]=mi.1.da1,
+VOL[02]=mi.1.c21`). Two TransCAD classes agreeing on `VOI`, `LinkTollField`
+and `ExclusionFilter` build the same tree, so 15 `AddClass` calls give the
+identical result and keep each stream's PCE where it belongs.
+
+**S-23 blocks this file.** The volume-delay function is a customized conical,
+three variants by link class, each with a ceiling, plus an additive ramp
+delay. It is NOT BPR and NOT `emme2.vdf` -- both checked against the shipped
+plugins' own slot names. `Args.HwyVDF` has nothing behind it until the plugin
+is built.
+
+---
+
+## Utilities.rsc
+
+No Args of its own. `Model Zone IDs` reads `Args.Links`;
+`Feedback Iteration Params` reads `Args.Iteration` and
+`Args.AssignConvergence`. Everything else takes its inputs as arguments.
+
+U-13 records what moved here and what deliberately did not.
 
 ---
 

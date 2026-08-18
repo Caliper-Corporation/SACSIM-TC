@@ -222,7 +222,7 @@ endMacro
 // commented out at lines 2416-2419.
 // ---------------------------------------------------------------------------
 Macro "AM PNR Exp Utility" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
 
     lots = CreateObject("Table", {FileName: Args.PNRLots})
@@ -268,7 +268,7 @@ Macro "AM PNR Exp Utility" (Args)
 
     if GetFileInfo(Args.ExpUtilTransitSkim) <> null
         then DeleteFile(Args.ExpUtilTransitSkim)
-    m = RunMacro("AM New Matrix", Args.ExpUtilTransitSkim, zone_ids,
+    m = RunMacro("Model New Matrix", Args.ExpUtilTransitSkim, zone_ids,
                  {"eua", "eut"},
                  "Airport P&R exponentiated generalized costs")
 
@@ -324,7 +324,7 @@ endMacro
 // the output declares `mo=7-16`, so it is discarded.
 // ---------------------------------------------------------------------------
 Macro "AM PNR Choice" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     dest = Args.AirportZone
     dpos = RunMacro("AM Zone Position", zone_ids, dest)
@@ -354,7 +354,7 @@ Macro "AM PNR Choice" (Args)
 
     if GetFileInfo(Args.PNRAirportSkim) <> null
         then DeleteFile(Args.PNRAirportSkim)
-    out = RunMacro("AM New Matrix", Args.PNRAirportSkim, zone_ids, out_names,
+    out = RunMacro("Model New Matrix", Args.PNRAirportSkim, zone_ids, out_names,
                    "Airport park-and-ride access skim")
 
     // Six accumulators over the transit quantities, two over the auto ones.
@@ -605,7 +605,7 @@ endMacro
 // back by field. Both ends are ours, so it is a named table here.
 // ---------------------------------------------------------------------------
 Macro "AM Trip Generation" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     ext_max = Args.ExternalZoneMax
     rates = RunMacro("AM Trip Rates", Args)
@@ -666,7 +666,7 @@ Macro "AM Trip Generation" (Args)
     agg = src.Aggregate({GroupBy: "HHTAZ",
                          FieldStats: {T11: "sum", T12: "sum",
                                       T21: "sum", T22: "sum"}})
-    v = RunMacro("AM Frame By Zone", zone_ids, agg.HHTAZ,
+    v = RunMacro("Model Frame By Zone", zone_ids, agg.HHTAZ,
                  {agg.sum_T11, agg.sum_T12, agg.sum_T21, agg.sum_T22})
     src = null
     agg = null
@@ -677,7 +677,7 @@ Macro "AM Trip Generation" (Args)
     // `loop zz=1,30` without testing the zone number.
     ixxi = CreateObject("Table", {FileName: Args.ExternalIXXI})
     RunMacro("AM Require Fields", ixxi, {"Z", "SMFPOP"}, "the gateway table")
-    x = RunMacro("AM Frame By Zone", zone_ids, ixxi.Z, {ixxi.SMFPOP})
+    x = RunMacro("Model Frame By Zone", zone_ids, ixxi.Z, {ixxi.SMFPOP})
     v_pop = x[1]
     ext = rates.External
     v_t11 = v[1] + v_pop * ext[1]
@@ -746,7 +746,7 @@ endMacro
 // makes the Fratar's own balancing a no-op on well-formed data.
 // ---------------------------------------------------------------------------
 Macro "AM Trip Ends" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     max_rno = Args.AirportSurveyMaxRNO
     rates = RunMacro("AM Trip Rates", Args)
@@ -754,7 +754,7 @@ Macro "AM Trip Ends" (Args)
     hbtg = CreateObject("Table", {FileName: Args.AirportHBTG})
     RunMacro("AM Require Fields", hbtg, {"TAZ", "C11", "C12", "C21", "C22"},
              "the airport trip generation table")
-    g = RunMacro("AM Frame By Zone", zone_ids, hbtg.TAZ,
+    g = RunMacro("Model Frame By Zone", zone_ids, hbtg.TAZ,
                  {hbtg.C11, hbtg.C12, hbtg.C21, hbtg.C22})
     v_demhb = g[1] + g[2] + g[3] + g[4]
 
@@ -766,12 +766,12 @@ Macro "AM Trip Ends" (Args)
     for f in need do
         if f <> "TAZ" then cols = cols + {zsum.(f)}
     end
-    e = RunMacro("AM Frame By Zone", zone_ids, zsum.TAZ, cols)
+    e = RunMacro("Model Frame By Zone", zone_ids, zsum.TAZ, cols)
     v_nonret = e[1] + e[2] + e[3] + e[4] + e[5] + e[6] + e[7]
 
     ixxi = CreateObject("Table", {FileName: Args.ExternalIXXI})
     RunMacro("AM Require Fields", ixxi, {"Z", "SMFPOP"}, "the gateway table")
-    x = RunMacro("AM Frame By Zone", zone_ids, ixxi.Z, {ixxi.SMFPOP})
+    x = RunMacro("Model Frame By Zone", zone_ids, ixxi.Z, {ixxi.SMFPOP})
     v_pop = x[1]
 
     // The RAD district per zone, from `TAZ21.dbf`. Step 34 reads this file
@@ -779,7 +779,7 @@ Macro "AM Trip Ends" (Args)
     // in step 35 the lookup is never called, so only this one binds.
     taz = CreateObject("Table", {FileName: Args.TAZData})
     RunMacro("AM Require Fields", taz, {"TAZ", "RAD"}, "the TAZ attribute table")
-    r = RunMacro("AM Frame By Zone", zone_ids, taz.TAZ, {taz.RAD})
+    r = RunMacro("Model Frame By Zone", zone_ids, taz.TAZ, {taz.RAD})
     v_rad = r[1]
 
     v_demnhb = if v_rad = Args.AirportDowntownRAD
@@ -892,12 +892,12 @@ endMacro
 // but the file's existence, and the conversion does not open it at all.
 // ---------------------------------------------------------------------------
 Macro "AM Compatibility Matrix" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     max_rno = Args.AirportSurveyMaxRNO
 
     hbtg = CreateObject("Table", {FileName: Args.AirportHBTG})
-    g = RunMacro("AM Frame By Zone", zone_ids, hbtg.TAZ,
+    g = RunMacro("Model Frame By Zone", zone_ids, hbtg.TAZ,
                  {hbtg.C11, hbtg.C12, hbtg.C21, hbtg.C22})
 
     s = RunMacro("AM Survey Vectors", Args, max_rno,
@@ -914,7 +914,7 @@ Macro "AM Compatibility Matrix" (Args)
     v_inc_lt50 = if v_inc_by_zone < Args.AirportIncomeCode50k then 1 else 0
 
     pa = CreateObject("Table", {FileName: Args.AirportTripEnds})
-    p = RunMacro("AM Frame By Zone", zone_ids, pa.Z, {pa.P1, pa.P2, pa.A1, pa.A2})
+    p = RunMacro("Model Frame By Zone", zone_ids, pa.Z, {pa.P1, pa.P2, pa.A1, pa.A2})
     v_p1 = p[1]
     v_p2 = p[2]
     v_a1 = p[3]
@@ -922,7 +922,7 @@ Macro "AM Compatibility Matrix" (Args)
 
     if GetFileInfo(Args.AirportAllocCompat) <> null
         then DeleteFile(Args.AirportAllocCompat)
-    m = RunMacro("AM New Matrix", Args.AirportAllocCompat, zone_ids,
+    m = RunMacro("Model New Matrix", Args.AirportAllocCompat, zone_ids,
                  {"HB", "NHB"}, "Airport zone-to-survey compatibility")
 
     // Every vector below is indexed by ROW POSITION and is only ever handed to
@@ -1000,8 +1000,8 @@ Macro "AM Allocate Weights" (Args)
     if GetFileInfo(Args.AirportAllocWeight) <> null
         then DeleteFile(Args.AirportAllocWeight)
 
-    zone_ids = RunMacro("AM Zone IDs", Args)
-    out = RunMacro("AM New Matrix", Args.AirportAllocWeight, zone_ids,
+    zone_ids = RunMacro("Model Zone IDs", Args)
+    out = RunMacro("Model New Matrix", Args.AirportAllocWeight, zone_ids,
                    {"HB", "NHB"}, "Airport allocation weights")
     out = null
 
@@ -1098,7 +1098,7 @@ endMacro
 // `min(party, 4)`. The coefficients differ per branch and are the source's.
 // ---------------------------------------------------------------------------
 Macro "AM Mode Choice" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     max_rno = Args.AirportSurveyMaxRNO
     dest = Args.AirportZone
@@ -1139,7 +1139,7 @@ Macro "AM Mode Choice" (Args)
     // record loop reads one column instead of two.
     work = Args.DemandFolder + "\\_work_airportweight.mtx"
     if GetFileInfo(work) <> null then DeleteFile(work)
-    w = RunMacro("AM New Matrix", work, zone_ids, {"W"},
+    w = RunMacro("Model New Matrix", work, zone_ids, {"W"},
                  "Airport allocation weight, both purposes")
     alloc = CreateObject("Matrix", Args.AirportAllocWeight)
     w.W := alloc.HB + alloc.NHB
@@ -1487,7 +1487,7 @@ endMacro
 // steps 39 and 46 pick out the airport column without testing for it.
 // ---------------------------------------------------------------------------
 Macro "AM Trips To Matrix" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     dest = Args.AirportZone
 
     names = {"AuDrop", "AuPark", "Taxi", "Van", "TrWalk", "TrDriv", "TrDrop",
@@ -1500,11 +1500,11 @@ Macro "AM Trips To Matrix" (Args)
     for f in names do
         cols = cols + {mc.(f)}
     end
-    v = RunMacro("AM Frame By Zone", zone_ids, mc.Z, cols)
+    v = RunMacro("Model Frame By Zone", zone_ids, mc.Z, cols)
 
     if GetFileInfo(Args.TripsAirport) <> null
         then DeleteFile(Args.TripsAirport)
-    out = RunMacro("AM New Matrix", Args.TripsAirport, zone_ids, names,
+    out = RunMacro("Model New Matrix", Args.TripsAirport, zone_ids, names,
                    "Airport trips by access mode")
     for c = 1 to names.length do
         out.SetVector({Core: names[c], Column: dest, Vector: v[c]})
@@ -1543,7 +1543,7 @@ endMacro
 // file and therefore from step 40's matrix, so it is reproduced.
 // ---------------------------------------------------------------------------
 Macro "AM PNR Loading" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     n = zone_ids.length
     dest = Args.AirportZone
     dpos = RunMacro("AM Zone Position", zone_ids, dest)
@@ -1566,7 +1566,7 @@ Macro "AM PNR Loading" (Args)
 
     if GetFileInfo(Args.PNRAutoPersonIK) <> null
         then DeleteFile(Args.PNRAutoPersonIK)
-    out = RunMacro("AM New Matrix", Args.PNRAutoPersonIK, zone_ids,
+    out = RunMacro("Model New Matrix", Args.PNRAutoPersonIK, zone_ids,
                    {"ap1td", "ap2td", "ap3td"},
                    "Airport drive-access vehicle trips, origin to lot")
 
@@ -1638,11 +1638,11 @@ endMacro
 // file by core position and a four-core file would shift every later read.
 // ---------------------------------------------------------------------------
 Macro "AM Transit Trips" (Args)
-    zone_ids = RunMacro("AM Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
 
     if GetFileInfo(Args.TransitTripsAirport) <> null
         then DeleteFile(Args.TransitTripsAirport)
-    out = RunMacro("AM New Matrix", Args.TransitTripsAirport, zone_ids,
+    out = RunMacro("Model New Matrix", Args.TransitTripsAirport, zone_ids,
                    {"Trips", "Reserved2", "Reserved3", "Reserved4",
                     "Reserved5"},
                    "Airport transit trips")
@@ -1745,85 +1745,12 @@ Macro "AM Mode Choice Settings" (Args)
 endMacro
 
 
-// ---------------------------------------------------------------------------
-// A new matrix over the full zone set, cores zeroed. Row major, because these
-// matrices reach `Network.Assignment` through step 47 and a column-major
-// demand matrix fails there. Same shape as "EM New Matrix".
-// ---------------------------------------------------------------------------
-Macro "AM New Matrix" (path, zone_ids, cores, label)
-    obj = CreateObject("Matrix", {Empty: TRUE})
-    obj.CreateFromArrays({
-        RowIDs: V2A(zone_ids),
-        ColIDs: V2A(zone_ids),
-        MatrixNames: cores,
-        RowIndexName: "Origin",
-        ColIndexName: "Destination",
-        NewMatrixInfo: {FileName: path,
-                        MatrixLabel: label,
-                        DataType: "Double",
-                        Compressed: 1,
-                        ColumnMajor: 0}})
-    m = CreateObject("Matrix", path)
-    for c in cores do
-        m.(c) := 0
-    end
-    Return(m)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// The zone ids: the centroid nodes of the working network. Same as
-// "EM Zone IDs"; kept per file so a flowchart node can run this step alone.
-// ---------------------------------------------------------------------------
-Macro "AM Zone IDs" (Args)
-    nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})
-    n = nodes.SelectByQuery({SetName: "centroids",
-                             Filter: "[Zone Centroid] = 'Y'"})
-    if n = 0
-        then Throw("AM Zone IDs: the network has no centroid nodes.")
-    ids = SortVector(nodes.ID)
-    nodes.ChangeSet()
-    Return(ids)
-endMacro
-
-
 // The 1-based position of a zone id in the zone vector, or 0. Every matrix
 // read that Cube writes as `[1283]` goes through this, so a zone system that
 // does not carry the airport fails here rather than reading the wrong column.
 Macro "AM Zone Position" (zone_ids, id)
     p = ArrayPosition(V2A(zone_ids), {id}, )
     Return(p)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// A zonal table covers only the zones it has records for. Cube's zonal reader
-// returns ZERO for a zone with no record, so a zone with nothing in it must
-// come back as a zero rather than as a gap. Same as "EM Frame By Zone".
-// ---------------------------------------------------------------------------
-Macro "AM Frame By Zone" (zone_ids, keys, values)
-    n_zone = zone_ids.length
-    max_zone = r2i(zone_ids[n_zone])
-
-    dim slot[max_zone]
-    for i = 1 to keys.length do
-        k = keys[i]
-        if k = null then continue
-        k = r2i(k)
-        if k >= 1 and k <= max_zone then slot[k] = i
-    end
-
-    out = null
-    for c = 1 to values.length do
-        v = Vector(n_zone, "Double", {{"Constant", 0}})
-        src = values[c]
-        for z = 1 to n_zone do
-            i = slot[r2i(zone_ids[z])]
-            if i <> null then v[z] = nz(src[i])
-        end
-        out = out + {v}
-    end
-    Return(out)
 endMacro
 
 

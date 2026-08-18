@@ -829,6 +829,64 @@ the mode split moves with it. The lot shares do not move.
 
 ---
 
+## D-19 -- The unusable-link guard leaves those links open to one assignment class
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: HighwayAssignment.rsc
+
+**Where**: master script lines 3736-3755, Cube step 49's `PHASE=LINKREAD`.
+
+    if (li.USECLASS == 0) ADDTOGROUP=1        ;GENERAL PURPOSE
+    if (li.USECLASS == 2) ADDTOGROUP=2        ;HOV2+
+    if (li.USECLASS == 3) ADDTOGROUP=3        ;HOV3+
+    if (li.USECLASS == 4) ADDTOGROUP=4        ;HOV3+
+
+    if (li.speed = 0)
+        ADDTOGROUP=1  ADDTOGROUP=2  ADDTOGROUP=3  ADDTOGROUP=4
+    endif
+    if (li.capclass = 99)
+        ADDTOGROUP=1  ADDTOGROUP=2  ADDTOGROUP=3  ADDTOGROUP=4
+    endif
+
+The second and third blocks are plainly a guard: a link with no speed, or in
+capacity class 99, cannot carry traffic and is put into every group so that
+every class excludes it.
+
+**It does not work, because one class excludes nothing.** The four paths
+declare:
+
+    imped_da   EXCLUDEGRP=2,3
+    imped_c3   EXCLUDEGRP=2,3,4
+    imped_s2   EXCLUDEGRP=3
+    imped_s3   (no EXCLUDEGRP at all)
+
+A link is removed from a path when it is in a group that path excludes. The
+shared-ride-3 path excludes no group, so putting a link into all four groups
+does not hide it from that path. Zero-speed and capacity-class-99 links are
+therefore available to the three shared-ride-3 classes and to nothing else.
+
+Group 1 is decorative for the same reason: no path excludes it, so `USECLASS 0`
+membership never removes anything.
+
+**What it costs depends on the network and is not knowable until one runs.**
+Capacity class 99 carries `SPDCAP CAPACITY[99]=0`, so these links have zero
+capacity as well as zero speed. What Cube's delay function does at `V/C` with
+`C = 0` is not documented, and the answer decides whether this is a routing
+distortion or a numerical one. Two things are worth measuring on the first run:
+how many links carry `speed = 0` or `capclass = 99`, and how much
+shared-ride-3 volume lands on them.
+
+**Reproduce as**: an `ExclusionFilter` per class built from the groups that
+class excludes, and NO filter on the shared-ride-3 classes.
+`HA Exclusion Filters` returns null for `S3` and says why at the line.
+
+**The fix, if it is ever wanted**: add the guard's condition to the S3 filter
+directly, since there is no `EXCLUDEGRP` to extend. One clause.
+
+**What changes if fixed**: shared-ride-3 paths stop using zero-speed and
+zero-capacity links. Direction of the change is clear, magnitude is not.
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -2108,6 +2166,115 @@ slowly and the two platforms stop at different places.
 marginals. If it is comfortably under 10 the criterion never bound and the
 substitution costs nothing on this data.
 
+### S-23 -- The volume-delay function has no TransCAD equivalent, and the plugin is not built
+
+**Status**: OPEN | **Priority**: 1 | **Module**: HighwayAssignment.rsc
+
+**This is the one open item that stops `HighwayAssignment.rsc` from running.**
+Everything else in that file is complete.
+
+**Where**: master script lines 3805-3812, Cube step 49's `PHASE=ADJUST`.
+
+Three curves, selected by `LINKCLASS = li.spdcurv`, each a conical function
+with its own v/c multiplier and its own CEILING, plus an additive
+ramp-metering delay with a second conical form and a second ceiling:
+
+    TC[1] = T0 * min( 9/10 - 6.0*(1-0.88*(V/C))
+                      + sqrt(36.0*(1-0.88*(V/C))^2 + 121/100),
+                      9.1 + 0.5*(V/C) )
+            + lw.ramp * min( -0.029 + sqrt(324.0*(1-1.8*(v/c))^2 + 1.06)
+                             - 18.0*(1-1.8*(v/c)),
+                             12 + (v/c) )
+    TC[2]   alpha 5.0, factor 0.86, ceiling 7.2 + 0.5*(V/C)
+    TC[3]   alpha 4.0, factor 0.83, ceiling 5.3 + 0.5*(V/C)
+
+The deck's own comment dates and attributes it: "Revised (suggested DKS
+3/7/2019 for gradual arterial delay, non-negative delay, softer ceilings for
+v/c>2)". So the ceilings and the 0.88 / 0.86 / 0.83 multipliers are the point
+of the curve, not incidental to it.
+
+**No shipped TransCAD function fits, and this is checked rather than assumed.**
+TransCAD 10 ships eight `.vdf` plugins. Their parameter slots were read
+directly out of the compiled binaries (the slot names are static strings in
+the DLL), which needs no running product:
+
+| plugin | slots |
+|---|---|
+| `bpr.vdf`, `gc_vdf.vdf` | Time, Capacity, Alpha, Beta, Preload |
+| `emme2.vdf` | Time, Capacity, **Alpha**, Preload -- labelled "Conical Congestion Function" |
+| `bpremme2.vdf` | Time, Capacity, Alpha, Beta, VDF Type, Preload |
+| `akcelik.vdf`, `bpr2.vdf`, `IITPR.vdf`, `Sig_VDF.vdf` | intersection / signal forms |
+
+`emme2.vdf` is the right FAMILY and takes a single alpha. It carries no
+per-curve v/c multiplier, no ceiling, and no additive term. Nothing else is
+close.
+
+**Refitting to BPR is declined.** It would change every congested time on
+every link in the model, and a validation difference could then no longer be
+attributed to anything. The conversion's whole premise is that a difference
+against the source has exactly one explanation.
+
+**The fix, and it is a real piece of work rather than a decision.** TransCAD
+ships the C SDK for authoring a delay function at
+`<install>\GISDK\VDF\` (`VDFDLL.H`, `VDF_Include.c`, and a complete worked
+`bpr.c`). A plugin is thirteen exported symbols, five of them free from the
+include file. This is the documented, verified answer for exactly this case.
+
+The slot contract `HighwayAssignment.rsc` is already written against, so the
+plugin and the `Fields` list cannot drift:
+
+    1  Time       free-flow time, minutes            AB_FFTIME / BA_FFTIME
+    2  Capacity   period capacity, vehicles          AB_<per>_ASGNCAP
+    3  CurveID    1, 2 or 3, from SPDCURV            AB_SPDCURV
+    4  RampMeter  1 if the link is metered, else 0   AB_<per>_RAMPMTR
+    5  Preload    unused here, always 0              "None"
+
+Slots 1 and 2 must be free-flow time and capacity in that order:
+`VDF_GetFunctionBounds` force-sets both as required and the ordering is not
+rearrangeable. `Fields` is positional against the plugin's own parameter
+order.
+
+**Not done this session because the machine has no C toolchain.** No `gcc`,
+`cl`, or clang, and no Rtools or mingw installation. The plugin needs a
+64-bit build (`gcc -O2 -shared -static-libgcc -D"DLLEXPORT=__declspec(dllexport)"`),
+a standalone C harness to prove the math, and a load test against a live
+TransCAD to prove the slots. None of the three is possible here, and shipping
+C that was never compiled or evaluated would be worse than shipping none.
+
+**`HA Check Inputs` throws naming this entry** rather than letting a run fall
+back to a different curve, because a substituted curve produces a complete,
+converged, plausible answer.
+
+### S-24 -- Bucket rounding is replaced by per-cell rounding in the MSA average
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: HighwayAssignment.rsc
+
+**Where**: master script lines 3552-3574, Cube step 47.
+
+    mw[41] = (mi.3.01*ofac + mw[01]*nfac)*10000    ;Scale...
+    m41 = rowfix(41)                                ;...bucket-round...
+    m41 = rowfac(41,0.0001)                         ;...and rescale for output.
+
+`ROWFIX(mw)` is Cube's bucket rounding: "Integerize mw (start at column
+intrazonal + 1, with rounding factor = 0)". It integerizes a row while
+carrying the fractional remainder forward from cell to cell, so the ROW TOTAL
+is preserved exactly, and it begins one column past the intrazonal, leaving
+the diagonal untouched. Scaled by 10,000 either side, the whole construct is a
+4-decimal quantization that conserves each row's sum.
+
+`Matrix` has no bucket-rounding method and no row-wise remainder carry. The
+conversion rounds each cell independently, `Round(v, 4)`.
+
+**Bounded, and small.** The per-cell error is at most 5e-5 trips. Row errors
+are a sum of independent roundings and grow as the square root of the cell
+count, so on a 2,315-cell row the row total moves by roughly 0.0024 trips in
+expectation and at most about 0.06 in the worst case, against rows carrying
+thousands. The intrazonal exclusion adds at most one further 5e-5.
+
+**The fix, if it is ever wanted**: a per-row remainder carry in GISDK, over 15
+cores by 9 periods by 2,315 rows. It is expressible and it is slow, and
+nothing in the model is sensitive at 1e-4 trips.
+
 ---
 
 ## Inert mechanisms
@@ -2700,6 +2867,31 @@ and all four convert to nothing (U-06).
 Recorded rather than passed over because a reader diffing block counts will
 find two blocks in the source with no counterpart here, and the reason should
 be one lookup away.
+
+### I-27 -- The shared-ride cost divisors are 1.00, and the deck says why
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: HighwayAssignment.rsc
+
+Cube step 49 divides the money term of the shared-ride impedances by a
+per-occupancy divisor, lines 3829-3830 and their two repeats:
+
+    lw.imped1_s2 = li.prevtime + (li.tolls2 + lw.AOcost)*ivot1 / HOV2Divisor
+    lw.imped1_s3 = li.prevtime + (li.tolls3 + lw.AOcost)*ivot1 / HOV3Divisor
+
+Both are set to 1.00 at lines 3705-3706, with the reason on the same line:
+
+    HOV2Divisor = 1.00   ;cost divisors no longer needed since shared-ride
+    HOV3Divisor = 1.00   ; trips put into higher VOT bins
+
+The mechanism is cost sharing: a two-person carpool splits the toll and the
+operating cost, so its perceived money cost is half. It was retired when the
+model moved to segmenting shared-ride trips by value of time instead, which
+does the same work through `VOI`.
+
+**Reproduce as**: a multiplier on the class's `VOI`, carried at 1.0.
+`HA Assignment Classes` keeps the divisor array rather than dropping the term,
+because reinstating cost sharing is then a value change rather than a code
+change -- and because a reader diffing against the deck should find the term.
 
 ### I-25 -- The park-and-ride capacity constraint is switched off in both places
 

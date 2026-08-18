@@ -193,8 +193,12 @@ Macro "Init Base Fields" (Args)
     // `RAD` is the district id the step-8 user-fee lookup is keyed on. It is
     // genuinely per direction: measured 2026-08-17, BA RAD is populated on
     // every two-way link and differs from AB on 23 of them.
+    // `DELCURV` is the ramp-metering key: `HighwayAssignment` tests it against
+    // the period's metered list (Cube line 3752). Nothing before assignment
+    // reads it, but it is a plain imported column and belongs with its
+    // siblings rather than in a second copy pass.
     src = {"TOLLID", "GPID", "DISTANCE", "CAPCLASS", "SPEED", "LANES",
-           "USECLASS", "BUSLANE", "RAD"}
+           "USECLASS", "BUSLANE", "RAD", "DELCURV"}
 
     drops = null
     fields = null
@@ -220,7 +224,8 @@ Macro "Init Base Fields" (Args)
     // thing that can put a field INTO a `.net`, and `Network.Update` can then
     // refresh it. Do not read them off the layer expecting a particular
     // period: whatever is there belongs to the last combination that ran.
-    for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "IMPDA", "IMPS2", "IMPS3"} do
+    for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "COSTCV",
+               "IMPDA", "IMPS2", "IMPS3"} do
         for d in {"AB", "BA"} do
             drops = drops + {d + "_" + nm}
             fields = fields + {{FieldName: d + "_" + nm, Type: "Real", Decimals: 6,
@@ -467,6 +472,29 @@ Macro "Init Network Fields" (Args)
                                     Type: "Real", Decimals: 4,
                                     Description: "Cube step 1 " + nm + ", period " + per}}
             end
+            // What the ASSIGNMENT writes back. Cube keeps these as columns on
+            // its own loaded output network (`v_1`, `vc_1`, `v1_1` .. `v15_1`,
+            // `prevvol`, `prevtime`), and step 48 exists only to carry the
+            // previous pass's pair forward before the next one overwrites
+            // them. They are declared here because the whole per-period schema
+            // has to land in ONE `AddFields` call. U-12.
+            for nm in {"VOL", "VC", "PREVVOL", "PREVTIME", "ASGNCAP", "RAMPMTR"} do
+                drops = drops + {d + "_" + per + "_" + nm}
+                fields = fields + {{FieldName: d + "_" + per + "_" + nm,
+                                    Type: "Real", Decimals: 4,
+                                    Description: "HighwayAssignment " + nm +
+                                                 ", period " + per}}
+            end
+            // The fifteen per-class volumes the toll optimizer reads one by
+            // one, Cube's `V1_1` through `V15_1`.
+            for c = 1 to 15 do
+                nm = "V" + String(c)
+                drops = drops + {d + "_" + per + "_" + nm}
+                fields = fields + {{FieldName: d + "_" + per + "_" + nm,
+                                    Type: "Real", Decimals: 4,
+                                    Description: "HighwayAssignment class " +
+                                                 String(c) + " volume, period " + per}}
+            end
         end
     end
     lyr.DropFields({FieldNames: drops, NotFoundError: false})
@@ -690,7 +718,7 @@ Macro "Init Highway Networks" (Args)
     periods = Args.periods
 
     for per in periods do
-        net_file = Args.("HwyNet" + RunMacro("Init Period Suffix", per))
+        net_file = Args.("HwyNet" + RunMacro("Model Period Suffix", per))
 
         o = CreateObject("Network.Create")
         o.LayerDB = Args.Links
@@ -724,7 +752,8 @@ Macro "Init Highway Networks" (Args)
         end
         // The skim's working fields, registered so `Network.Update` can
         // refresh them per period and VOT class. See "Init Base Fields".
-        for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "IMPDA", "IMPS2", "IMPS3"} do
+        for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "COSTCV",
+               "IMPDA", "IMPS2", "IMPS3"} do
             o.AddLinkField({Name: nm, Field: {"AB_" + nm, "BA_" + nm},
                             IsTimeField: false, DefaultValue: 0})
         end
@@ -738,31 +767,6 @@ Macro "Init Highway Networks" (Args)
     end
 
     Return(1)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// "h07" -> "H07", "md5" -> "Md5". The Args registry names the nine networks
-// and the nine matrices with the period code in Pascal case.
-// ---------------------------------------------------------------------------
-Macro "Init Period Suffix" (per)
-    Return(Upper(Left(per, 1)) + Right(per, 2))
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// The zone ids: the centroid nodes of the working network, which is where
-// Cube's `log var=_zones` (step 5) comes from.
-// ---------------------------------------------------------------------------
-Macro "Init Zone IDs" (Args)
-    nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})
-    n = nodes.SelectByQuery({SetName: "centroids", Filter: "[Zone Centroid] = 'Y'"})
-    if n = 0
-        then Throw("Init Zone IDs: the network has no centroid nodes. Everything " +
-                   "zonal downstream depends on this.")
-    ids = SortVector(nodes.ID, {Order: "Ascending"})
-    nodes.ChangeSet()
-    Return(ids)
 endMacro
 
 
@@ -782,10 +786,10 @@ Macro "Init MSA Matrices" (Args)
              "da2", "s22", "s32", "c22", "c32",
              "da3", "s23", "s33", "c23", "c33"}
 
-    zone_ids = RunMacro("Init Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
 
     for per in Args.periods do
-        out_file = Args.("VehAvg" + RunMacro("Init Period Suffix", per))
+        out_file = Args.("VehAvg" + RunMacro("Model Period Suffix", per))
 
         obj = CreateObject("Matrix", {Empty: TRUE})
         obj.CreateFromArrays({
@@ -1057,8 +1061,8 @@ Macro "Init Zonal Households" (Args)
     agg = w.Aggregate({GroupBy: "hhtaz",
                        FieldStats: {WHH: "sum", WWKRS: "sum", WPOP: "sum"}})
 
-    zone_ids = RunMacro("Init Zone IDs", Args)
-    v_out = RunMacro("Init Frame By Zone", zone_ids, agg.hhtaz,
+    zone_ids = RunMacro("Model Zone IDs", Args)
+    v_out = RunMacro("Model Frame By Zone", zone_ids, agg.hhtaz,
                      {agg.sum_WHH, agg.sum_WWKRS, agg.sum_WPOP})
 
     out = CreateObject("Table", {Fields: {
@@ -1100,15 +1104,15 @@ Macro "Init Zonal Employment" (Args)
     end
     agg = parcels.Aggregate({GroupBy: "taz_p", FieldStats: stats})
 
-    zone_ids = RunMacro("Init Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     cols = null
     for f in parcel_fields do
         cols = cols + {agg.("sum_" + f)}
     end
-    v_par = RunMacro("Init Frame By Zone", zone_ids, agg.taz_p, cols)
+    v_par = RunMacro("Model Frame By Zone", zone_ids, agg.taz_p, cols)
 
     hhsums = CreateObject("Table", {FileName: Args.ZonalHHSums})
-    v_hh = RunMacro("Init Frame By Zone", zone_ids, hhsums.TAZ,
+    v_hh = RunMacro("Model Frame By Zone", zone_ids, hhsums.TAZ,
                     {hhsums.TOTHH, hhsums.WKRS, hhsums.POP})
 
     // Cube's column order at line 603: zone, tothh, wkrs, the 13 parcel sums,
@@ -1144,35 +1148,3 @@ Macro "Init Sum Field Name" (parcel_field)
 endMacro
 
 
-// ---------------------------------------------------------------------------
-// An aggregate covers only the zones that HAVE records. Cube's arrays are
-// zero-filled and its report loops every zone, so a zone with nothing in it
-// must come back as a zero rather than as a missing row.
-//
-// `keys` and `values` come from the aggregate; the result is one vector per
-// value column, in `zone_ids` order.
-// ---------------------------------------------------------------------------
-Macro "Init Frame By Zone" (zone_ids, keys, values)
-    n_zone = zone_ids.length
-    max_zone = r2i(zone_ids[n_zone])
-
-    dim slot[max_zone]
-    for i = 1 to keys.length do
-        k = keys[i]
-        if k = null then continue
-        k = r2i(k)
-        if k >= 1 and k <= max_zone then slot[k] = i
-    end
-
-    out = null
-    for c = 1 to values.length do
-        v = Vector(n_zone, "Double", {Constant: 0})
-        src = values[c]
-        for z = 1 to n_zone do
-            i = slot[r2i(zone_ids[z])]
-            if i <> null then v[z] = nz(src[i])
-        end
-        out = out + {v}
-    end
-    Return(out)
-endMacro

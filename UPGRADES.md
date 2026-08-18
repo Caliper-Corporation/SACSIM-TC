@@ -170,6 +170,70 @@ it costs one field pair and removes a whole class of question about whether a
 given read wanted the congested or the uncongested value. Nothing reads
 `FFTime` where Cube reads `time_1`, so no number moves.
 
+## U-13 -- Four helpers were copied into six step files and are now written once
+
+**Module**: src\Utilities.rsc | **Cube**: n/a, this is conversion structure
+
+Six step files were written before there was anywhere shared to put a helper,
+so each grew its own prefixed copy of the same four macros -- `EM Zone IDs`,
+`AM Zone IDs`, `AD Zone IDs`, and so on. By the seventh file that was 19
+definitions of four things across 74 call sites.
+
+They are now one definition each in `Utilities.rsc`: `Model Period Suffix`,
+`Model Zone IDs`, `Model Frame By Zone` and `Model New Matrix`, plus
+`Feedback Iteration Params`, which moved out of `DaySim.rsc` when
+`HighwayAssignment` became its second consumer -- exactly as that file's own
+comment said to do.
+
+**No value changes, and the copies were verified identical before the merge**
+rather than assumed to be. Comparing the macro bodies with the prefixes
+normalised away, four of the six `Zone IDs` copies hashed identically, as did
+four of five `Frame By Zone` and all three `New Matrix`. Two differences
+existed and both were latent drift, not behaviour:
+
+- `Init Zone IDs` and `Hwy Zone IDs` passed
+  `SortVector(ids, {Order: "Ascending"})`. **`SortVector` has no `Order`
+  option** -- only `Omit Missing` and `Unique` -- so the argument was ignored.
+  It happened to be right, because the function ascends anyway.
+- `Init Frame By Zone` wrote `Vector(n, "Double", {Constant: 0})` where the
+  others wrote `{{"Constant", 0}}`. Both work, because `Constant` takes a
+  single value; the positional form is the one that stays correct if an option
+  ever takes two, and one spelling across the model is worth more than the
+  argument.
+
+**Two helpers were deliberately NOT merged.** `* Require Fields` exists to
+raise an error naming its MODULE, and folding it would replace six specific
+messages with one generic one. `* Time Core` looks alike across two files and
+is not: the two search different core-name lists against different skims.
+
+## U-12 -- Step 48's network rebuild becomes a field copy
+
+**Module**: HighwayAssignment.rsc | **Cube**: step 48, lines 3659-3680
+
+Cube's step 48 writes a whole second network file whose only purpose is to
+carry two values forward and throw 110 columns away:
+
+    prevvol  = v_1
+    prevtime = time_1
+    neto=vi.@per@.net, exclude=v_1,time_1,vc_1,cspd_1,vdt_1,vht_1,vt_1,
+        v1_1,...,v50_1, v1t_1,...,v50t_1
+
+The exclusion list is file hygiene on a format where every assignment appends
+its own loaded-volume columns to the network it writes: without the drop, each
+feedback iteration's network would carry the last one's volumes as well as its
+own. The converted model keeps ONE geographic database with per-period fields
+(U-01), so the assignment overwrites the same columns every pass and there is
+nothing to drop.
+
+What survives is the half that changes a number, and it is reproduced exactly:
+this period's loaded volume and congested time are copied into `PREVVOL` and
+`PREVTIME` before the next assignment overwrites them. Step 50 reads both
+pairs, and so does the next pass of the toll loop.
+
+Note the list also names `v50_1` and `v50t_1` while the model loads fifteen
+classes. Cube's exclusion list is written to the format's maximum rather than
+to this model's class count, which is why it is 110 entries and not 33.
+
 ## U-11 -- The airport mode-choice coefficients are parsed out of the deck
 
 **Module**: dataprep\airport1_coefficients.py | **Cube**: step 37, lines 2802-2837

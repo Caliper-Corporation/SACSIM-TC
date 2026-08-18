@@ -335,30 +335,3 @@ Macro "DaySim Launch" (Args, config, tag)
 endMacro
 
 
-// ---------------------------------------------------------------------------
-// The feedback loop's per-iteration parameters, Cube lines 629-648.
-//
-//     iter.s        1        household sampling rate, 1-in-X
-//     iter.m        1        sampling start offset
-//     iter.ssi      1 on iteration 1, else 2      MSA step size denominator
-//     iter.pnrss    1 on iteration 1, else 2/(i+1)
-//     iter.relgap   0.0006, 0.0003, 0.0002        assignment convergence
-//
-// THIS BELONGS IN A SHARED UTILITY, not in DaySim.rsc. `HighwayAssignment`
-// needs `ssi` and `relgap`, and step 47 needs `ssi`. It lives here because
-// this is the first file to need it; move it when the model is assembled and
-// there is a utils file to move it to, rather than copying it.
-// ---------------------------------------------------------------------------
-Macro "Feedback Iteration Params" (Args)
-    i = Args.Iteration
-    gaps = Args.AssignConvergence
-
-    fb = null
-    fb.SampleRate = 1
-    fb.SampleStart = 1
-    fb.StepDenominator = if i = 1 then 1 else 2
-    fb.PNRStepSize = if i = 1 then 1 else 2.0 / (i + 1)
-    fb.RelativeGap = if i <= gaps.length then gaps[i] else gaps[gaps.length]
-
-    Return(fb)
-endMacro

@@ -246,8 +246,8 @@ endMacro
 // twelve-core output matrix.
 // ---------------------------------------------------------------------------
 Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
-    net_file = Args.("HwyNet" + RunMacro("Hwy Period Suffix", per))
-    out_file = Args.("HwySkim" + RunMacro("Hwy Period Suffix", per) + "V" + String(v))
+    net_file = Args.("HwyNet" + RunMacro("Model Period Suffix", per))
+    out_file = Args.("HwySkim" + RunMacro("Model Period Suffix", per) + "V" + String(v))
 
     RunMacro("Hwy Skim Impedance Fields", Args, per, v, ivot)
 
@@ -274,7 +274,7 @@ Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
              "s3ti" + tag, "tolls3" + tag, "s3di" + tag,
              "daac" + tag, "s2ac" + tag, "s3ac" + tag}
 
-    zone_ids = RunMacro("Hwy Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     obj = CreateObject("Matrix", {Empty: TRUE})
     obj.CreateFromArrays({
         RowIDs: zone_ids,
@@ -420,7 +420,7 @@ endMacro
 Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
     if Args.Iteration <= 1 then Return(1)
 
-    suffix = RunMacro("Hwy Period Suffix", per)
+    suffix = RunMacro("Model Period Suffix", per)
     new_file = Args.("HwySkim" + suffix + "V" + String(v))
     old_file = Args.("HwySkim" + suffix + "V" + String(v) + "Old")
     trip_file = Args.("Veh" + suffix)
@@ -448,7 +448,7 @@ Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
     work_file = Args.SkimFolder + "\\_work_deltas.mtx"
     if GetFileInfo(work_file) <> null then DeleteFile(work_file)
 
-    zone_ids = RunMacro("Hwy Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
     stats = CreateObject("Matrix", {Empty: TRUE})
     stats.CreateFromArrays({RowIDs: zone_ids, ColIDs: zone_ids,
         MatrixNames: {"TripDA", "TripS2", "TripS3", "DelDA", "DelS2", "DelS3",
@@ -538,7 +538,7 @@ endMacro
 // ---------------------------------------------------------------------------
 Macro "Hwy Skim Export OMX" (Args)
     for per in Args.periods do
-        suffix = RunMacro("Hwy Period Suffix", per)
+        suffix = RunMacro("Model Period Suffix", per)
         for v = 1 to Args.TollClasses do
             mtx_file = Args.("HwySkim" + suffix + "V" + String(v))
             omx_file = Args.("HwySkimOMX" + suffix + "V" + String(v))
@@ -568,27 +568,6 @@ Macro "Hwy Skim Export OMX" (Args)
     end
 
     Return(1)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// The zone ids: the centroid nodes, ascending. S-18 depends on this being the
-// FULL contiguous set, because DaySim's OMX reader falls back to treating row
-// N as zone N.
-// ---------------------------------------------------------------------------
-Macro "Hwy Zone IDs" (Args)
-    nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})
-    n = nodes.SelectByQuery({SetName: "centroids", Filter: "[Zone Centroid] = 'Y'"})
-    if n = 0 then Throw("Hwy Zone IDs: the network has no centroid nodes.")
-    ids = SortVector(nodes.ID, {Order: "Ascending"})
-    nodes.ChangeSet()
-    Return(ids)
-endMacro
-
-
-// "h07" -> "H07", "md5" -> "Md5", matching the Args registry's suffixes.
-Macro "Hwy Period Suffix" (per)
-    Return(Upper(Left(per, 1)) + Right(per, 2))
 endMacro
 
 

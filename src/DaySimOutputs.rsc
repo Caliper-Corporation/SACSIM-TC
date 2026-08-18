@@ -239,9 +239,9 @@ Macro "DSO Workers And Students" (Args)
     wrk = persons.Aggregate({GroupBy: "pwtaz", FieldStats: {psexpfac: "sum"}})
     stu = persons.Aggregate({GroupBy: "pstaz", FieldStats: {psexpfac: "sum"}})
 
-    zone_ids = RunMacro("DSO Zone IDs", Args)
-    v_wrk = RunMacro("DSO Frame By Zone", zone_ids, wrk.pwtaz, {wrk.sum_psexpfac})
-    v_stu = RunMacro("DSO Frame By Zone", zone_ids, stu.pstaz, {stu.sum_psexpfac})
+    zone_ids = RunMacro("Model Zone IDs", Args)
+    v_wrk = RunMacro("Model Frame By Zone", zone_ids, wrk.pwtaz, {wrk.sum_psexpfac})
+    v_stu = RunMacro("Model Frame By Zone", zone_ids, stu.pstaz, {stu.sum_psexpfac})
 
     out = CreateObject("Table", {Fields: {
         {FieldName: "TAZ", Type: "Integer", Description: "Zone"},
@@ -576,7 +576,7 @@ Macro "DSO Auto Trips By Period" (Args)
     for p = 1 to periods.length do
         per = periods[p]
         np = out.SelectByQuery({SetName: "pos", Filter: per + " > 0"})
-        tbl_arg = "AutoTrips" + RunMacro("DSO Period Suffix", per) + "Table"
+        tbl_arg = "AutoTrips" + RunMacro("Model Period Suffix", per) + "Table"
         target = Args.(tbl_arg)
         if target = null
             then Throw("DSO Auto Trips By Period: Args." + tbl_arg +
@@ -638,12 +638,12 @@ Macro "DSO Auto Trip Matrices" (Args)
     periods = Args.periods
     core_names = RunMacro("DSO Auto Class Cores")
     tnc_cores = {"TNC_SOV", "TNC_HOV2", "TNC_HOV3"}
-    zone_ids = RunMacro("DSO Zone IDs", Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
 
     fh = OpenFile(Args.VehTripsLog, "a")
 
     for per in periods do
-        suffix = RunMacro("DSO Period Suffix", per)
+        suffix = RunMacro("Model Period Suffix", per)
         src = Args.("AutoTrips" + suffix + "Table")
         dst = Args.("AutoTrips" + suffix)
         if dst = null
@@ -1143,59 +1143,6 @@ Macro "DSO Auto Class Cores"
             "DA_VOT2", "S2_VOT2", "S3_VOT2",
             "DA_VOT3", "S2_VOT3", "S3_VOT3",
             "TNC_SOV", "TNC_HOV2", "TNC_HOV3"})
-endMacro
-
-
-// "h07" -> "H07", "md5" -> "Md5", matching the Args registry's suffixes.
-Macro "DSO Period Suffix" (per)
-    Return(Upper(Left(per, 1)) + Right(per, 2))
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// The zone ids: the centroid nodes of the working network, which is where
-// Cube's `log var=_zones` comes from and what step 25's token network run
-// exists to fetch.
-// ---------------------------------------------------------------------------
-Macro "DSO Zone IDs" (Args)
-    nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})
-    n = nodes.SelectByQuery({SetName: "centroids", Filter: "[Zone Centroid] = 'Y'"})
-    if n = 0
-        then Throw("DSO Zone IDs: the network has no centroid nodes.")
-    ids = SortVector(nodes.ID)
-    nodes.ChangeSet()
-    Return(ids)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// An aggregate covers only the zones that HAVE records. Cube's arrays are
-// zero filled and its report loops every zone, so a zone with nothing in it
-// must come back as a zero rather than as a missing row.
-// ---------------------------------------------------------------------------
-Macro "DSO Frame By Zone" (zone_ids, keys, values)
-    n_zone = zone_ids.length
-    max_zone = r2i(zone_ids[n_zone])
-
-    dim slot[max_zone]
-    for i = 1 to keys.length do
-        k = keys[i]
-        if k = null then continue
-        k = r2i(k)
-        if k >= 1 and k <= max_zone then slot[k] = i
-    end
-
-    out = null
-    for c = 1 to values.length do
-        v = Vector(n_zone, "Double", {{"Constant", 0}})
-        src = values[c]
-        for z = 1 to n_zone do
-            i = slot[r2i(zone_ids[z])]
-            if i <> null then v[z] = nz(src[i])
-        end
-        out = out + {v}
-    end
-    Return(out)
 endMacro
 
 
