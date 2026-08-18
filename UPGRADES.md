@@ -16,6 +16,54 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-15 -- The household sample rate and the shadow-price pass count become parameters
+
+**Module**: Utilities.rsc, DaySim.rsc | **Cube**: lines 629-648, 1789-1839
+
+Cube carries a household sampling rate as loop variables, `iter.s` (the rate
+as 1-in-X) and `iter.m` (the start offset), and sets both to 1 on every
+iteration. The deck's own comment records why: it was "change[d] to 3 loops
+with 100% sample each". So the mechanism is the deck's and the value is 1.
+
+The conversion had hard-coded both to 1 in `Feedback Iteration Params`, which
+is faithful and also unusable: DaySim runs SIX times on feedback iteration 1
+over 910,298 households, and a pipeline test that has to sit through all six
+at full population is a test nobody runs.
+
+They are now `Args.DaySimSampleRate` and `Args.DaySimSampleStart`, defaulting
+to 1. `Args.ShadowPriceIters` was already a parameter and keeps its value of 4.
+
+**At the defaults nothing changes, and that is the whole claim.** The appended
+config lines carry 1 and 1, which is what the deck appends and what the
+delivered `config.sacsim.wkscloc.properties` already contains at lines
+350-351.
+
+**One deviation is deliberate and only bites when sampling is switched on.**
+Cube appends the sampling keys to the TRIPS config only; this appends them to
+the work/school-location config as well. Five of the six runs on iteration 1
+are wkscloc runs, so a sample reaching only the trips run would barely shorten
+anything. At a rate of 1 the appended line is identical to the delivered one,
+so the run is unchanged; at any other rate the wkscloc runs are sampled where
+Cube's would not have been.
+
+### A SAMPLED RUN IS NOT A VALIDATION RUN
+
+This is the reason the entry exists rather than the code just being changed.
+Sampling changes DaySim's own output, not merely its runtime:
+
+- shadow prices converge against a fraction of the demand, so the work and
+  school location choices differ;
+- `DaySimOutputs` writes `trexpfac = SampleRate` to expand the sample back up,
+  so trip TOTALS stay in range while the individual records are a sample;
+- and `Args.ShadowPriceIters` below 4 stops the shadow prices converging at
+  all, which is a larger effect than the sampling.
+
+So a sampled or shortened run answers "does the pipeline execute end to end"
+and nothing else. Phase 7 comparison against `DaySim Outs\` requires
+`DaySimSampleRate = 1`, `DaySimSampleStart = 1` and `ShadowPriceIters = 4`,
+which are the committed defaults. Anything else must be set deliberately, per
+run, and said out loud in whatever the run is reported in.
+
 ## U-14 -- The run-start step MAKES the output tree instead of demanding it
 
 **Module**: Initialization.rsc | **Cube**: n/a, this is conversion structure
@@ -65,8 +113,13 @@ It also matters downstream: assignment writes nine periods of loaded volume,
 and the daily VMT roll-up reads all nine together, which one layer supports
 directly and nine do not.
 
-The cost to know about: the link layer carries about 280 extra columns. That
-is the price of the collapse and it is paid once, at initialization.
+The cost to know about, now MEASURED rather than estimated (first real run,
+mtp_2035, 2026-08-18): the link layer goes from 61 fields to **767**, so the
+collapse adds **706 columns**, and the working `Highway.bin` goes from 7.1 MB
+to 121.9 MB. The earlier estimate in this entry was "about 280", which was low
+by a factor of two and a half -- it counted the per-period volume, time and
+V/C fields and missed that the per-CLASS volumes are 15 more per period per
+direction, 270 fields on their own. The price is paid once, at initialization.
 
 ## U-02 -- The MSA seed matrices carry 15 named cores, not 24 unnamed ones
 

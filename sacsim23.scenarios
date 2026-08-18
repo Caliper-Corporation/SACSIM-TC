@@ -33,3 +33,35 @@ Scenario "mtp_2050"
     ScenarioYear    = 2050
     AutoCostPerMile = 0.1856
 EndScenario
+
+// ==========================================================================
+// A PIPELINE TEST SCENARIO. NOT A MODEL SCENARIO. NOT A VALIDATION RUN.
+//
+// It shares mtp_2035's folder deliberately, so it continues that scenario's
+// run rather than starting a fresh tree -- the skims, the external trips and
+// the network are already built there and a pipeline test should exercise the
+// SEAM, not rebuild its inputs.
+//
+// The two overrides both make DaySim finish in a usable time, and both change
+// what DaySim produces (U-15):
+//
+//   DaySimSampleRate  20   one household in twenty, so 5 percent of 910,298
+//   ShadowPriceIters   1   two work/school-location passes instead of five
+//
+// So this answers exactly one question -- does the chain execute end to end --
+// and no question at all about numbers. Shadow prices do not converge in two
+// passes, and the location choices they drive therefore differ.
+//
+// It exists as a NAMED SCENARIO rather than as a per-run override so that any
+// output it produces is traceable to a configuration that says what it is. If
+// a result ever looks surprising, the first question is which scenario wrote
+// it. Delete this block once the pipeline is proved end to end.
+// ==========================================================================
+
+Scenario "test_2035_pipeline"
+    ScenarioFolder    = "%ScenariosFolder%\\mtp_2035"
+    ScenarioYear      = 2035
+    AutoCostPerMile   = 0.1810
+    DaySimSampleRate  = 20
+    ShadowPriceIters  = 1
+EndScenario

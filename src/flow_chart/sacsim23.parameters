@@ -40,7 +40,9 @@ Section = "Feedback and Convergence"
     Args.Iteration = { "Type": "int", "Value": 1, "Description": "The current feedback iteration, 1..3. Framework-reserved name. Set by the Feedback Control decision node" }
     Args.AssignIterations = { "Type": "int", "Value": 300, "Description": "Cube MAXITERS" }
     Args.AssignConvergence = { "Type": "array", "Value": {0.0006, 0.0003, 0.0002}, "Description": "Relative gap, one per feedback iteration. TIGHTENS as the loop proceeds" }
-    Args.ShadowPriceIters = { "Type": "int", "Value": 4, "Description": "Cube `loop spiter=1,4`. DaySim runs FIVE times on iteration 1: this loop plus the raw-conversion run before it" }
+    Args.ShadowPriceIters = { "Type": "int", "Value": 4, "Description": "Cube `loop spiter=1,4`. Five work/school-location runs on iteration 1 with the raw-conversion run, six DaySim invocations with the trips run. Lower ONLY for a pipeline test: shadow prices need the passes. U-15" }
+    Args.DaySimSampleRate = { "Type": "int", "Value": 1, "Description": "Cube `iter.s`, the household sampling rate as 1-in-X. 1 is every household, which is what the deck runs. 20 gives a 5 percent pipeline test, and a sampled run is NOT a validation run. U-15" }
+    Args.DaySimSampleStart = { "Type": "int", "Value": 1, "Description": "Cube `iter.m`, which household the sample starts from. Only meaningful when DaySimSampleRate is above 1" }
     Args.[Disable Steps] = { "Type": "array", "Value": {"Transit Skimming", "Bike And Daily Volume", "Transit Demand", "Transit Assignment", "Post Process"}, "Description": "Node names to skip. Framework-reserved spelling. These five are the steps not yet converted; remove a name when its file is written. Do NOT author a Disabled attribute on a step instead -- the framework normalizes that from this list and overwrites it" }
 
 Section = "Model Constants"
@@ -243,8 +245,8 @@ Section = "Highway Skims"
 Section = "DaySim|Engine"
 
     Args.DaySimExe = { "Type": "File", "Value": "%DaySimSupportFolder%\\software\\DaySim.exe", "Description": "The MIRROR, not the home, so everything DaySim touches is in this scenario's output tree" }
-    Args.DaySimConfigWksLoc = { "Type": "File", "Value": "%DaySimRunFolder%\\config.sacsim.wkscloc.properties", "Description": "The work and school location config, run four times on iteration 1" }
-    Args.DaySimConfigTrips = { "Type": "File", "Value": "%DaySimRunFolder%\\config.sacsim.trips.properties", "Description": "The trips config, run once per iteration" }
+    Args.DaySimConfigWksLoc = { "Type": "File", "Value": "%InputFolder%\\daysim\\config.sacsim.wkscloc.properties", "Description": "Delivered work and school location config. Copied into the run folder and overridden there; run five times on iteration 1" }
+    Args.DaySimConfigTrips = { "Type": "File", "Value": "%InputFolder%\\daysim\\config.sacsim.trips.properties", "Description": "Delivered trips config. Copied into the run folder and overridden there; run once per feedback iteration" }
     Args.SkimRoster = { "Type": "File", "Value": "%InputFolder%\\daysim\\sacsim_roster_mat.csv", "Description": "The skim roster. Copied local because the config names it as .\\" }
     Args.RosterCombinations = { "Type": "File", "Value": "%DaySimSupportFolder%\\sacog_roster.combinations.csv", "Description": "Roster combinations" }
     Args.TAZIndexes = { "Type": "File", "Value": "%DaySimSupportFolder%\\sacog_taz_indexes.dat", "Description": "2,313 zones -- omits the two retired external stations 10 and 14" }

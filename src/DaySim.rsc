@@ -209,15 +209,28 @@ Macro "DaySim Shadow Prices" (Args)
     // park-and-ride shadow prices too.
     if GetFileInfo(pnr_sp) <> null then DeleteFile(pnr_sp)
 
+    // The sampling rate is appended to the work/school-location config TOO,
+    // which Cube does not do -- it appends the sampling keys only to the trips
+    // config, and the delivered wkscloc config carries its own
+    // `HouseholdSamplingRateOneInX=1`.
+    //
+    // At the DEFAULT rate of 1 this is a no-op: the appended line is identical
+    // to the delivered one, so the run is unchanged. It exists because five of
+    // the six DaySim runs on iteration 1 are wkscloc runs, so a sample that
+    // reached only the trips run would barely shorten a pipeline test. U-15.
+    fb = RunMacro("Feedback Iteration Params", Args)
+    sample = {"HouseholdSamplingRateOneInX=" + String(fb.SampleRate),
+              "HouseholdSamplingStartWithY=" + String(fb.SampleStart)}
+
     // Run 1 of 5. This is the one that converts the raw population files.
     RunMacro("DaySim Write Config", Args, Args.DaySimConfigWksLoc, config,
-             {"ShouldRunRawConversion=true"})
+             {"ShouldRunRawConversion=true"} + sample)
     RunMacro("DaySim Launch", Args, config, "wkscloc0")
     CopyFile(sp, Args.ShadowPricesIter0)
 
     // Runs 2 to 5, on the converted files.
     RunMacro("DaySim Write Config", Args, Args.DaySimConfigWksLoc, config,
-             {"ShouldRunRawConversion=false"})
+             {"ShouldRunRawConversion=false"} + sample)
     for spiter = 1 to Args.ShadowPriceIters do
         RunMacro("DaySim Launch", Args, config, "wkscloc" + String(spiter))
         CopyFile(sp, Args.("ShadowPricesIter" + String(spiter)))
@@ -274,10 +287,22 @@ endMacro
 // `*copy` plus `*echo >>`. The delivered file is never modified.
 //
 // DaySim takes the LAST value for a repeated key, which is what makes an
-// appended line an override. Every key appended here is already present in
-// the delivered config, so if that ever stopped being true the run would use
-// the delivered value and nothing would say so -- which is why the keys are
-// listed in this file's header.
+// appended line an override. It works whether or not the key was already
+// there: if it was, ours wins by being later; if it was not, ours is the only
+// value. Both cases occur here, and an earlier version of this comment
+// claimed the first was universal -- checked 2026-08-18 and it is not.
+//
+//   config.sacsim.wkscloc.properties  HAS HouseholdSamplingRateOneInX=1 and
+//                                     HouseholdSamplingStartWithY=1 (lines
+//                                     350-351), so appending overrides them
+//   config.sacsim.trips.properties    has NONE of the three keys we append,
+//                                     so our lines are the only values
+//
+// The real hazard is the reverse of what that comment described, and it is
+// worth stating: if DaySim ever took the FIRST value instead of the last,
+// every override here would silently stop working on the wkscloc config and
+// keep working on the trips config. The keys are listed in this file's header
+// so that is checkable rather than discovered.
 // ---------------------------------------------------------------------------
 Macro "DaySim Write Config" (Args, src, dst, extra)
     if GetFileInfo(src) = null

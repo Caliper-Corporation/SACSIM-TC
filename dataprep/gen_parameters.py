@@ -126,8 +126,16 @@ section("Feedback and Convergence", [
     ("AssignConvergence", "array", "{0.0006, 0.0003, 0.0002}",
      "Relative gap, one per feedback iteration. TIGHTENS as the loop proceeds"),
     ("ShadowPriceIters", "int", "4",
-     "Cube `loop spiter=1,4`. DaySim runs FIVE times on iteration 1: this loop "
-     "plus the raw-conversion run before it"),
+     "Cube `loop spiter=1,4`. Five work/school-location runs on iteration 1 "
+     "with the raw-conversion run, six DaySim invocations with the trips run. "
+     "Lower ONLY for a pipeline test: shadow prices need the passes. U-15"),
+    ("DaySimSampleRate", "int", "1",
+     "Cube `iter.s`, the household sampling rate as 1-in-X. 1 is every "
+     "household, which is what the deck runs. 20 gives a 5 percent pipeline "
+     "test, and a sampled run is NOT a validation run. U-15"),
+    ("DaySimSampleStart", "int", "1",
+     "Cube `iter.m`, which household the sample starts from. Only meaningful "
+     "when DaySimSampleRate is above 1"),
     ("[Disable Steps]", "array",
      '{"Transit Skimming", "Bike And Daily Volume", "Transit Demand", '
      '"Transit Assignment", "Post Process"}',
@@ -299,12 +307,21 @@ section("DaySim|Engine", [
      "%DaySimSupportFolder%" + BS + "software" + BS + "DaySim.exe",
      "The MIRROR, not the home, so everything DaySim touches is in this "
      "scenario's output tree"),
+    # The DELIVERED configs, which live in the scenario INPUT tree. They are
+    # inputs and nothing writes them, so they belong there rather than in the
+    # run folder: `DaySim Write Config` copies each one into the run folder as
+    # config.run1/run2.properties and appends its overrides there, so the file
+    # DaySim actually reads is always beside it whatever the source path.
+    # Declaring them under %DaySimRunFolder% instead made DaySim Check Layout
+    # throw on a file nothing had ever put there.
     ("DaySimConfigWksLoc", "File",
-     "%DaySimRunFolder%" + BS + "config.sacsim.wkscloc.properties",
-     "The work and school location config, run four times on iteration 1"),
+     "%InputFolder%" + BS + "daysim" + BS + "config.sacsim.wkscloc.properties",
+     "Delivered work and school location config. Copied into the run folder "
+     "and overridden there; run five times on iteration 1"),
     ("DaySimConfigTrips", "File",
-     "%DaySimRunFolder%" + BS + "config.sacsim.trips.properties",
-     "The trips config, run once per iteration"),
+     "%InputFolder%" + BS + "daysim" + BS + "config.sacsim.trips.properties",
+     "Delivered trips config. Copied into the run folder and overridden "
+     "there; run once per feedback iteration"),
     ("SkimRoster", "File", "%InputFolder%" + BS + "daysim" + BS + "sacsim_roster_mat.csv",
      "The skim roster. Copied local because the config names it as .\\"),
     ("RosterCombinations", "File",
@@ -644,6 +661,29 @@ def main():
         for name, _t, value, _d in rows:
             for cname, _cv in expand(name, value):
                 declared.add(cname)
+
+    # A GISDK STRING LITERAL CANNOT EXCEED 254 CHARACTERS. Measured with rscc
+    # 2026-08-18: 254 compiles, 255 gives "String constant is too long."
+    #
+    # This is checked HERE because nothing downstream catches it. rscc cannot
+    # compile a .parameters at all, so the compile gate is blind to it, and the
+    # failure surfaces only at model open as "Some source code files cannot be
+    # compiled" against a generated temp file. A 274-character Description got
+    # through once and cost a run.
+    MAX_LITERAL = 254
+    too_long = []
+    for title, rows in SECTIONS:
+        for name, typ, value, desc in rows:
+            if len(desc) > MAX_LITERAL:
+                too_long.append(("Description", name, len(desc)))
+            if typ not in ("hidden", "array", "int", "double")                     and len(value) > MAX_LITERAL:
+                too_long.append(("Value", name, len(value)))
+    if too_long:
+        print("REFUSING TO WRITE -- %d string literal(s) over %d characters:"
+              % (len(too_long), MAX_LITERAL))
+        for what, name, n in too_long:
+            print("   Args.%-24s %s is %d chars" % (name, what, n))
+        return 1
 
     literal, computed = code_args()
     # Framework-reserved: referenced by the engine, never by our code.

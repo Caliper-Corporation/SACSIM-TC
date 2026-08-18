@@ -239,8 +239,17 @@ Macro "Feedback Iteration Params" (Args)
     gaps = Args.AssignConvergence
 
     fb = null
-    fb.SampleRate = 1
-    fb.SampleStart = 1
+    // Cube's `iter.s` and `iter.m`, the household sampling rate (1-in-X) and
+    // its start offset. The delivered deck sets both to 1 on every iteration
+    // -- its own comment records the change to "3 loops with 100% sample
+    // each" -- so the DEFAULTS here reproduce it exactly.
+    //
+    // They are Args rather than literals so a PIPELINE TEST can run a sample
+    // without editing code. Nothing else changes: at 1 the appended config
+    // lines are identical to the delivered values. See U-15, and note that a
+    // sampled run is NOT a validation run.
+    fb.SampleRate = Args.DaySimSampleRate
+    fb.SampleStart = Args.DaySimSampleStart
     fb.StepDenominator = if i = 1 then 1 else 2
     fb.PNRStepSize = if i = 1 then 1 else 2.0 / (i + 1)
     fb.RelativeGap = if i <= gaps.length then gaps[i] else gaps[gaps.length]
