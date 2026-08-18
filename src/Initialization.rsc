@@ -750,6 +750,16 @@ Macro "Init Highway Networks" (Args)
                             Field: {"AB_" + per + "_" + nm, "BA_" + per + "_" + nm},
                             IsTimeField: false})
         end
+        // The two the DELAY FUNCTION reads. `Network.Update` can only refresh
+        // a field `Network.Create` already put into the `.net`, so a plugin
+        // parameter that is not registered here reaches the curve as its
+        // DEFAULT and the assignment runs on the wrong capacity without
+        // saying anything. `HighwayAssignment` recomputes both per period.
+        for nm in {"ASGNCAP", "RAMPMTR"} do
+            o.AddLinkField({Name: nm,
+                            Field: {"AB_" + per + "_" + nm, "BA_" + per + "_" + nm},
+                            IsTimeField: false, DefaultValue: 0})
+        end
         // The skim's working fields, registered so `Network.Update` can
         // refresh them per period and VOT class. See "Init Base Fields".
         for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "COSTCV",

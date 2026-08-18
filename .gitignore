@@ -70,3 +70,8 @@ validation/_omx_probe/
 # the DaySim engine, staged out of the delivery by dataprep\daysim1_stage_engine.py.
 # Not ours to redistribute (ROADMAP D3).
 daysim/
+
+# VDF build and test outputs; sacsim.vdf IS tracked (it is the deliverable)
+vdf/harness.exe
+vdf/grid.csv
+vdf/harness.csv

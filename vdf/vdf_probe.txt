@@ -1,0 +1,38 @@
+VDF load probe
+==============
+TransCAD build 40755, version 10
+
+SACSIM (under test)
+  file: C:\projects\SACOG\converted_model\vdf\sacsim.vdf
+  label : SACSIM conical a=6/5/4 f=0.88/0.86/0.83
+  slots : 5
+    1  Time   default=<null>
+    2  Capacity   default=<null>
+    3  CurveID   default=1
+    4  RampMeter   default=0
+    5  Preload   default=0
+
+bpr.vdf (CONTROL)
+  file: C:\Program Files\TransCAD 10.0\bpr.vdf
+  label : Bureau of Public Roads (BPR)
+  slots : 5
+    1  Time   default=<null>
+    2  Capacity   default=<null>
+    3  Alpha   default=0.15
+    4  Beta   default=4
+    5  Preload   default=0
+
+emme2.vdf (CONTROL, conical)
+  file: C:\Program Files\TransCAD 10.0\emme2.vdf
+  label : Conical Congestion Function
+  slots : 4
+    1  Time   default=<null>
+    2  Capacity   default=<null>
+    3  Alpha   default=6
+    4  Preload   default=0
+
+CHECK
+-----
+PASS: the slot order TransCAD reads matches Args.HwyVDFFields exactly.
+
+3 of 3 plugins loaded

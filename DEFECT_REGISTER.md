@@ -2166,12 +2166,15 @@ slowly and the two platforms stop at different places.
 marginals. If it is comfortably under 10 the criterion never bound and the
 substitution costs nothing on this data.
 
-### S-23 -- The volume-delay function has no TransCAD equivalent, and the plugin is not built
+### S-23 -- The volume-delay function has no TransCAD equivalent, so it is a plugin we built
 
-**Status**: OPEN | **Priority**: 1 | **Module**: HighwayAssignment.rsc
+**Status**: REPRODUCED | **Priority**: 1 | **Module**: HighwayAssignment.rsc
 
-**This is the one open item that stops `HighwayAssignment.rsc` from running.**
-Everything else in that file is complete.
+**RESOLVED 2026-08-17. The plugin is written, built and verified in two
+layers.** `converted_model/vdf/` holds the source, the build, both test
+layers and a README; the numbers are at the bottom of this entry. The rest of
+this entry is the argument for why a plugin was the right answer, kept because
+the decision is the part worth re-reading.
 
 **Where**: master script lines 3805-3812, Cube step 49's `PHASE=ADJUST`.
 
@@ -2234,16 +2237,67 @@ Slots 1 and 2 must be free-flow time and capacity in that order:
 rearrangeable. `Fields` is positional against the plugin's own parameter
 order.
 
-**Not done this session because the machine has no C toolchain.** No `gcc`,
-`cl`, or clang, and no Rtools or mingw installation. The plugin needs a
-64-bit build (`gcc -O2 -shared -static-libgcc -D"DLLEXPORT=__declspec(dllexport)"`),
-a standalone C harness to prove the math, and a load test against a live
-TransCAD to prove the slots. None of the three is possible here, and shipping
-C that was never compiled or evaluated would be worse than shipping none.
+**HOW IT WAS VERIFIED, AND WHAT IS STILL NOT PROVEN**
 
-**`HA Check Inputs` throws naming this entry** rather than letting a run fall
-back to a different curve, because a substituted curve produces a complete,
-converged, plausible answer.
+Two layers, because each is blind to what the other tests.
+
+**Layer 1 -- the DLL against the deck, no TransCAD.** The GISDK `VDF` class
+cannot evaluate a compiled plugin (`Delay()` throws `Array not initialized`
+inside it), so a C harness `LoadLibrary`s it and calls the exports directly.
+The oracle it is checked against does NOT know the curve constants: it parses
+the three `TC[n]=` lines out of the master script and evaluates Cube's own text
+with four substitutions. A wrong digit in the C shows up as a disagreement,
+which a harness carrying the same literals could never catch.
+
+832 grid rows, four curve ids, both ramp states, two preload splits, flows
+from zero to forty times capacity:
+
+| check | worst difference |
+|---|---|
+| `VDFValue` against the deck | **0.000e+00**, exact |
+| `VDFValues` against `VDFValue` | 3.052e-06, which is float storage |
+| `VDF_Derivative` against a central difference | 1.810e-10 |
+| `VDF_Integral` against refined Simpson | 1.003e-02, about 4e-7 relative |
+
+Plus four curve properties (every curve exactly 1.0 at zero flow; the ramp
+term +0.00042 rather than 0, which is the deck's rounding of `-0.029` showing
+through; linear at slope 0.5 past the ceiling; monotone) and preload
+equivalence on 272 totals present under both splits.
+
+**The harness earned its keep on the first run.** `VDF_Integral` split the
+quadrature at the main curve's ceiling kink and not at the ramp term's, which
+is a separate kink at a different flow. That was worth 1e-4 relative on every
+metered link and is exactly the kind of error no amount of reading finds.
+
+**Layer 2 -- the plugin in a live TransCAD**, build 40755, with `bpr.vdf` and
+`emme2.vdf` probed alongside as CONTROLS. Five slots, in the order
+`Args.HwyVDFFields` is written against. The label comes back as a string built
+at runtime from the curve constants, so it could only have come from the
+compiled plugin loaded inside the TransCAD process. The `<null>` on the first
+two defaults is `flt_miss` meaning "read it from the link", and both controls
+show the same thing -- which is the single most useful thing a control tells
+you.
+
+That run also confirmed live what this entry had established from a string
+scan of the compiled binaries: `emme2.vdf` reports four slots, `Time /
+Capacity / Alpha / Preload`.
+
+**WHAT IS STILL NOT PROVEN.** Neither layer shows that the ENGINE drives the
+plugin the way we think. A slot that never arrives simply reads as its
+default, so a run converges and reports a healthy gap while modelling
+something else. The check that settles it needs a completed assignment, which
+the model has not run:
+
+    t/t0 from the run  =  AB_Time / AB_FFTIME
+    t/t0 expected      =  the deck's TC expression at (flow+preload)/capacity
+
+computed independently from the flow table and the link fields. Agreement
+across every link at once confirms the engine calls the plugin, that each slot
+binds from the field it was mapped to, and that the curve reproduces its
+source. `vdf/oracle.py` already carries the parser that check needs, and it is
+the first thing to do after the first assignment. **`Preload` needs its own
+evidence** whenever it is used: it is zero for a first assignment, so nothing
+about a clean run says it works.
 
 ### S-24 -- Bucket rounding is replaced by per-cell rounding in the MSA average
 
@@ -2274,6 +2328,35 @@ thousands. The intrazonal exclusion adds at most one further 5e-5.
 **The fix, if it is ever wanted**: a per-row remainder carry in GISDK, over 15
 cores by 9 periods by 2,315 rows. It is expressible and it is slow, and
 nothing in the model is sensitive at 1e-4 trips.
+
+### S-25 -- A link whose capacity computes to zero is floored to one vehicle
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: HighwayAssignment.rsc
+
+The delay function declares a capacity LOWER BOUND of 1, and TransCAD enforces
+a plugin's declared bounds during network preprocessing, before any iteration.
+A link reaching the curve with zero capacity would divide by zero deep inside
+the path builder and emit finite garbage with nothing raised anywhere, so the
+bound is declared honestly rather than permissively.
+
+Cube has no such check, and two link families reach the assignment at zero
+capacity. `SPDCAP CAPACITY` is 0 for capacity classes 7, 62, 63 and 99 (a
+park-and-ride dummy link, a centroid connector, and two unusable classes), and
+any link with no coded lanes computes to zero whatever its class.
+
+`HA Prepare Network` floors the computed capacity at 1 vehicle and LOGS the
+count per period and direction.
+
+**It cannot reach a path.** Cube step 1 gives every one of those links a
+free-flow time of 9999 minutes, so no route uses them at any capacity. The
+substitution is recorded because it is a number the conversion changes, not
+because it is expected to matter.
+
+**Watch it on the first run anyway.** The logged count is the evidence: a
+large number, or a number that includes links with an ordinary free-flow time,
+means the capacity build is wrong rather than that the guard is doing its job.
+This is also the counterpart to D-19, which records that Cube's own attempt to
+keep these links out of the assignment misses one class.
 
 ---
 

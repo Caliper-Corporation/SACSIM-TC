@@ -20,12 +20,19 @@
 // periods, and a toll optimization loop of up to five passes per period.
 //
 // ===========================================================================
-// THE ONE THING THAT BLOCKS THIS FILE FROM RUNNING: THE DELAY FUNCTION
+// THE DELAY FUNCTION IS A PLUGIN WE BUILT. S-23, RETIRED.
 // ===========================================================================
-// **S-23. SACSIM's volume-delay function has no TransCAD equivalent and the
-// plugin that would reproduce it is NOT BUILT.** Everything else here is
-// complete; this is the single open dependency, and `HA Check Inputs` throws
-// naming it rather than letting a run substitute a different curve.
+// SACSIM's volume-delay function has no TransCAD equivalent, so it is
+// reproduced as a compiled `.vdf` plugin: `converted_model\vdf\sacsim.c`,
+// built against the SDK TransCAD ships at `<install>\GISDK\VDF\`.
+//
+// It is verified in two layers, and `vdf\README.md` carries both. Layer 1
+// evaluates the plugin as a plain DLL against the deck's OWN `TC[n]=`
+// expressions, parsed out of the master script rather than retyped: 832 grid
+// rows, and `VDFValue` matches to 0.0e+00 -- exactly, not approximately.
+// Layer 2 loads it in a live TransCAD alongside two shipped plugins as
+// controls and confirms the slot order TransCAD reads is the one
+// `Args.HwyVDFFields` is written against.
 //
 // Cube lines 3805-3812 define three curves selected by `LINKCLASS = li.spdcurv`,
 // each a conical function with a per-curve v/c multiplier and a CEILING, plus
@@ -122,8 +129,10 @@
 // Full entries in converted_model\DEFECT_REGISTER.md.
 //   D-19  Zero-speed and capclass-99 links are excluded from every class
 //         EXCEPT the shared-ride-3 ones, which is not what the guard intends.
-//   S-23  The volume-delay function has no TransCAD equivalent and no plugin
-//         is built. THIS FILE CANNOT RUN UNTIL IT IS.
+//   S-23  RETIRED. The volume-delay function is a plugin we built and
+//         verified; see the block above and vdf\README.md.
+//   S-25  A link whose capacity computes to zero is floored to 1, because the
+//         plugin declares a capacity lower bound and preprocessing enforces it.
 //   S-24  Cube's `ROWFIX` bucket rounding preserves row totals; the conversion
 //         rounds each cell independently.
 //   I-27  `HOV2Divisor` and `HOV3Divisor` are 1.00 and the deck says why.
@@ -161,13 +170,12 @@ endMacro
 Macro "HA Check Inputs" (Args)
     if Args.HwyVDF = null or GetFileInfo(Args.HwyVDF) = null
         then Throw("HighwayAssignment: the SACSIM volume-delay function is " +
-                   "not present at " + String(Args.HwyVDF) + ". S-23: the " +
-                   "source curve is a three-variant conical with a ceiling " +
-                   "and an additive ramp-meter term, no shipped TransCAD " +
-                   ".vdf reproduces it, and the plugin has not been built. " +
-                   "Do NOT substitute bpr.vdf -- it would change every " +
-                   "congested time and make a validation difference " +
-                   "unattributable.")
+                   "not present at " + String(Args.HwyVDF) + ". Build it " +
+                   "from converted_model\\vdf\\sacsim.c -- see S-23 and " +
+                   "vdf\\README.md. Do NOT substitute bpr.vdf: no shipped " +
+                   "curve reproduces this one, and swapping it would change " +
+                   "every congested time on every link and make a validation " +
+                   "difference unattributable.")
 
     for f in {Args.Links, Args.TollTable, Args.TollSegLength} do
         if GetFileInfo(f) = null
@@ -441,7 +449,27 @@ Macro "HA Prepare Network" (Args, per)
                 then v_ramp[i] = 1
         end
 
-        lyr.(d + "_" + per + "_ASGNCAP") = v_cap_lane * v_lanes * pp.CapFactor
+        // The delay function declares a capacity LOWER BOUND of 1, and
+        // network preprocessing enforces it before any iteration, so a link
+        // whose capacity computes to zero would reject the whole network.
+        // Capacity classes 7, 62, 63 and 99 carry `SPDCAP CAPACITY=0`, and a
+        // link with no coded lanes computes to zero too. Those links carry a
+        // free-flow time of 9999 minutes (Cube step 1), so no path uses them
+        // and a nominal capacity of 1 changes nothing that is reachable --
+        // but it is a substitution and it is counted, not assumed.
+        v_asgncap = v_cap_lane * v_lanes * pp.CapFactor
+        n_floored = 0
+        for i = 1 to v_asgncap.length do
+            if nz(v_asgncap[i]) < 1 then do
+                v_asgncap[i] = 1
+                n_floored = n_floored + 1
+            end
+        end
+        if n_floored > 0
+            then AppendToLogFile(0, "HA Prepare Network " + per + " " + d +
+                                    ": " + String(n_floored) + " links " +
+                                    "floored to a capacity of 1 (S-25)")
+        lyr.(d + "_" + per + "_ASGNCAP") = v_asgncap
         lyr.(d + "_" + per + "_RAMPMTR") = v_ramp
         lyr.(d + "_COSTCV") = nz(lyr.(d + "_AOCOST")) +
                               nz(lyr.(d + "_" + per + "_TOLLCV"))

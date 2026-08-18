@@ -574,7 +574,8 @@ Args.TollTable            Table     tolls.bin, from tables2_lookup_tables.py (U-
 Args.TollSegLength        Table     tollseg_length.bin, from Initialization step 0.
                                     TOLLSEG / TOLL_LEN / GP_LEN. NOT per period:
                                     Cube copies one file nine times (`*copy`)
-Args.HwyVDF               File      the SACSIM delay function plugin. S-23, NOT BUILT
+Args.HwyVDF               File      converted_model\vdf\sacsim.vdf -- the SACSIM
+                                    delay function, BUILT AND VERIFIED (S-23)
 Args.HwyVDFFields         array     the DelayFunction Fields list, POSITIONAL
                                     against the plugin's own slot order:
                                     {"FFTime","ASGNCAP","SpdCurv","RAMPMTR","None"}
@@ -646,11 +647,17 @@ VOL[02]=mi.1.c21`). Two TransCAD classes agreeing on `VOI`, `LinkTollField`
 and `ExclusionFilter` build the same tree, so 15 `AddClass` calls give the
 identical result and keep each stream's PCE where it belongs.
 
-**S-23 blocks this file.** The volume-delay function is a customized conical,
+**S-23 is RESOLVED.** The volume-delay function is a customized conical,
 three variants by link class, each with a ceiling, plus an additive ramp
-delay. It is NOT BPR and NOT `emme2.vdf` -- both checked against the shipped
-plugins' own slot names. `Args.HwyVDF` has nothing behind it until the plugin
-is built.
+delay. It is NOT BPR and NOT `emme2.vdf`, so it is a plugin we wrote and
+built: `converted_model\vdf\`. `Args.HwyVDF` now resolves.
+
+`Args.HwyVDFFields` is POSITIONAL against the plugin's own slot order and
+names NETWORK field aliases, not line-layer columns. `Initialization.rsc`
+registers `ASGNCAP` and `RAMPMTR` into the `.net` with `AddLinkField` for
+exactly this reason: `Network.Update` can only refresh a field
+`Network.Create` already put there, and an unregistered plugin parameter
+reaches the curve as its DEFAULT with nothing raised.
 
 ---
 
