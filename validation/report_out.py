@@ -41,7 +41,14 @@ def report_path(out_dir, default_tag, hint=""):
     message to suggest what the caller's names usually say.
     """
     today = datetime.date.today().isoformat()
-    if len(sys.argv) > 1:
+    # argv[1] is the report name ONLY if it is not a flag. Several scripts
+    # here take options as well as a name, and taking argv[1] unconditionally
+    # made the first FLAG the report name: `audit_omx_seam.py --omx <file>
+    # --pair 31 2315` wrote its report to `--omx.txt` (2026-08-18). That is
+    # the failure this module exists to prevent, wearing a different hat -- a
+    # report nobody will find again is no better than one silently
+    # overwritten.
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
         tag = sys.argv[1]
     else:
         tag = "%s_%s" % (default_tag, today)

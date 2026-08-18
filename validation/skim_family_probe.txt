@@ -1,0 +1,51 @@
+auto skim family probe -- mtp_2035
+==================================
+
+Core totals. Read against the expectations in the file header:
+  time cores  IDENTICAL across periods on iteration 1
+  cost cores  TWO groups, peak and off-peak
+  classes     DIFFERENT within a period, or the VOT never
+              reached the pathfinder
+
+
+core 'dati<per>_<v>'
+  period     class 1           class 2           class 3
+  h07 pk    196218130.139  193853348.081  193012806.361
+  h08 pk    196218130.139  193853348.081  193012806.361
+  h09 pk    196218130.139  193853348.081  193012806.361
+  md5 OFF   195742231.584  193424271.971  192616209.382
+  h15 pk    196218130.139  193853348.081  193012806.361
+  h16 pk    196218130.139  193853348.081  193012806.361
+  h17 pk    196218130.139  193853348.081  193012806.361
+  ev2 OFF   195742231.584  193424271.971  192616209.382
+  n11 OFF   195742231.584  193424271.971  192616209.382
+
+core 'tollda<per>_<v>'
+  period     class 1           class 2           class 3
+  h07 pk    31039657.662  31459119.145  31797008.327
+  h08 pk    31039657.662  31459119.145  31797008.327
+  h09 pk    31039657.662  31459119.145  31797008.327
+  md5 OFF   29805892.634  30210724.903  30531798.909
+  h15 pk    31039657.662  31459119.145  31797008.327
+  h16 pk    31039657.662  31459119.145  31797008.327
+  h17 pk    31039657.662  31459119.145  31797008.327
+  ev2 OFF   29805892.634  30210724.903  30531798.909
+  n11 OFF   29805892.634  30210724.903  30531798.909
+
+core 'dadi<per>_<v>'
+  period     class 1           class 2           class 3
+  h07 pk    155924841.043  157981827.065  159653530.249
+  h08 pk    155924841.043  157981827.065  159653530.249
+  h09 pk    155924841.043  157981827.065  159653530.249
+  md5 OFF   156001374.479  158069345.858  159722912.177
+  h15 pk    155924841.043  157981827.065  159653530.249
+  h16 pk    155924841.043  157981827.065  159653530.249
+  h17 pk    155924841.043  157981827.065  159653530.249
+  ev2 OFF   156001374.479  158069345.858  159722912.177
+  n11 OFF   156001374.479  158069345.858  159722912.177
+
+Verdicts are for the reader, not computed here: this
+prints the totals and the header says what they should do.
+A total is a coarse instrument -- two different matrices
+CAN share a sum -- so treat equal totals as a prompt to
+compare cells, not as proof of a fault.

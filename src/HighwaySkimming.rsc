@@ -330,6 +330,13 @@ Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
         out.(cores[spec[4]]) := if reach >= 100000 then 0 else src.[Distance (Skim)]
         out.(cores[spec[5]]) := if reach >= 100000 then 0 else src.[AOCOST (Skim)]
 
+        // `reach` is a matrix CURRENCY into tmp_file, not a copy of its
+        // values, so it holds the file open exactly as `src` does. Releasing
+        // only `src` leaves the file locked and the delete fails with
+        // "this matrix file is currently in use by the program" -- which then
+        // breaks the NEXT period as well, because every class reuses the same
+        // work-file name. Release the currency first, then the object.
+        reach = null
         src = null
         DeleteFile(tmp_file)
     end

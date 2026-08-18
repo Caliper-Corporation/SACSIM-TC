@@ -2032,6 +2032,27 @@ are simply in the wrong rows from the gap onward. That is what a subset export
 would produce, and it is why the converted export writes the full contiguous
 zone set ascending.
 
+### CONFIRMED ON A PRODUCTION SKIM, 2026-08-18
+
+The 2026-08-17 check proved the MECHANISM on purpose-built probe matrices of
+four zones. This is the same audit pointed at a real export from the first
+`Highway Skimming` run: `skim.auto.h07.2.omx`, one of the 27.
+Report: `validation\omx_seam_2026-08-18.txt`.
+
+| what was checked | result |
+|---|---|
+| shape | `[2315, 2315]`, the full zone set |
+| `lookup` dataset count | 2, as predicted, so the map is ignored and row N is zone N |
+| `RowZoneIndex` / `ColumnZoneIndex` | both **1..2315 ascending and complete**, which is what makes the fallback safe |
+| data datasets | 12, one per core, correctly named (`datih07_2`, `tolldah07_2`, ...) |
+| dataset type | **float64** on all twelve |
+| `OMX_VERSION` | 0.2 with a `SHAPE` attribute |
+| pair (31, 2315) read DaySim's way vs the file's own lookup | **38.2228 both ways -- they AGREE** |
+
+So the export the model actually produces satisfies the contract, and not
+merely a probe designed to. The remaining exposure is unchanged and is stated
+above: this holds only while the export writes every zone ascending.
+
 **A related mechanism, measured at the same time and reassuring:** copying a
 core between two matrices with DISJOINT zone ids does NOT silently align by
 position -- it raises `Matrices not compatible`. So

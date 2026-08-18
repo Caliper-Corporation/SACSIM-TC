@@ -27,8 +27,15 @@ Macro "RunOneStep"
     model_path = "C:\\projects\\SACOG\\converted_model\\sacsim23.model"
     report = "C:\\projects\\SACOG\\converted_model\\validation\\run_step_result.txt"
 
-    STEP = "Initialization"
+    STEP = "Highway Skimming"
     SCENARIO = "mtp_2035"
+
+    // DELETE THE REPORT FIRST. The macro writes it at the END, so a run that
+    // throws leaves the PREVIOUS run's report on disk -- and a report naming
+    // the step you ran last, saying it returned 1, is the most misleading
+    // thing that can be sitting there after a failure. Deleting up front
+    // means "no report" reads as "it threw", which is true.
+    if GetFileInfo(report) <> null then DeleteFile(report)
 
     mr = CreateObject("Model.Runtime")
     mr.SetRunSilent(1)
