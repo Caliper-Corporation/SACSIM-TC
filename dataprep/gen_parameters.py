@@ -667,14 +667,23 @@ def main():
             for cname, _cv in expand(name, value):
                 declared.add(cname)
 
-    # A GISDK STRING LITERAL CANNOT EXCEED 254 CHARACTERS. Measured with rscc
-    # 2026-08-18: 254 compiles, 255 gives "String constant is too long."
+    # A GISDK STRING LITERAL CANNOT EXCEED 254 DECODED CHARACTERS. This is
+    # not our finding: the gisdk skill's `language/compile_errors.md` carries
+    # it under "String constant is too long", bisected twice, and it names a
+    # `.parameters` Description as the most common place it bites. We
+    # re-derived it the slow way by not grepping that page first.
     #
-    # This is checked HERE because nothing downstream catches it. rscc cannot
-    # compile a .parameters at all, so the compile gate is blind to it, and the
-    # failure surfaces only at model open as "Some source code files cannot be
-    # compiled" against a generated temp file. A 274-character Description got
-    # through once and cost a run.
+    # DECODED, not raw source: an escape such as `\` counts as the ONE
+    # character it decodes to, so a Value full of doubled backslashes is
+    # shorter than it looks and counting raw would reject legal paths.
+    # The lengths below are therefore measured on the UNESCAPED text, which
+    # is what these tuples already hold -- the doubling happens later, at
+    # render time.
+    #
+    # Checked HERE because nothing downstream catches it: rscc cannot compile
+    # a .parameters at all, so the compile gate is blind, and the failure
+    # surfaces at model open as the generic "Some source code files cannot be
+    # compiled". A 274-character Description got through once and cost a run.
     MAX_LITERAL = 254
     too_long = []
     for title, rows in SECTIONS:
