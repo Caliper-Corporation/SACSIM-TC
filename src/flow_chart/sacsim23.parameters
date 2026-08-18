@@ -471,8 +471,8 @@ Section = "Bike and Post Process"
 
 Section = "Reports and Logs"
 
-    Args.ZonalHHSums = { "Type": "File", "Value": "%SummaryFolder%\\tazhhsums.txt", "Description": "Cube `print file=`, line 536" }
-    Args.ZonalSummary15 = { "Type": "File", "Value": "%SummaryFolder%\\tazsumdata_15.txt", "Description": "Cube `print file=`, line 603" }
+    Args.ZonalHHSums = { "Type": "File", "Value": "%SummaryFolder%\\tazhhsums.bin", "Description": "Cube `print file=` tazhhsums.txt, line 536. A TABLE (U-04)" }
+    Args.ZonalSummary15 = { "Type": "File", "Value": "%SummaryFolder%\\tazsumdata_15.bin", "Description": "Cube `print file=` tazsumdata_15.txt, line 603. A TABLE (U-04)" }
     Args.SkimDeltaLog = { "Type": "File", "Value": "%SummaryFolder%\\skimdeltas.txt", "Description": "Step 9's per-period skim change report, appended" }
     Args.ConvergenceStats = { "Type": "File", "Value": "%SummaryFolder%\\convergencestats.txt", "Description": "Appended per period per feedback iteration" }
     Args.PersonTripsLog = { "Type": "File", "Value": "%SummaryFolder%\\persontripslog.txt", "Description": "Appended" }

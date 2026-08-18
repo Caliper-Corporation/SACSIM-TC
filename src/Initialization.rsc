@@ -836,8 +836,11 @@ Macro "Init MSA Matrices" (Args)
 
         obj = CreateObject("Matrix", {Empty: TRUE})
         obj.CreateFromArrays({
-            RowIDs: zone_ids,
-            ColIDs: zone_ids,
+            // V2A, and it is not optional: CreateFromArrays takes ARRAYS and
+            // rejects a vector with "Invalid inputs to method
+            // 'CreateFromArray'". `Model Zone IDs` returns a VECTOR.
+            RowIDs: V2A(zone_ids),
+            ColIDs: V2A(zone_ids),
             MatrixNames: cores,
             RowIndexName: "RowZoneIndex",
             ColIndexName: "ColumnZoneIndex",

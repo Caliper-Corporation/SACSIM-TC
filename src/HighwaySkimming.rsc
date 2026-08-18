@@ -277,8 +277,11 @@ Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
     zone_ids = RunMacro("Model Zone IDs", Args)
     obj = CreateObject("Matrix", {Empty: TRUE})
     obj.CreateFromArrays({
-        RowIDs: zone_ids,
-        ColIDs: zone_ids,
+        // V2A, and it is not optional: CreateFromArrays takes ARRAYS and
+        // rejects a vector with "Invalid inputs to method 'CreateFromArray'".
+        // `Model Zone IDs` returns a VECTOR.
+        RowIDs: V2A(zone_ids),
+        ColIDs: V2A(zone_ids),
         MatrixNames: cores,
         RowIndexName: "RowZoneIndex",
         ColIndexName: "ColumnZoneIndex",
@@ -450,7 +453,7 @@ Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
 
     zone_ids = RunMacro("Model Zone IDs", Args)
     stats = CreateObject("Matrix", {Empty: TRUE})
-    stats.CreateFromArrays({RowIDs: zone_ids, ColIDs: zone_ids,
+    stats.CreateFromArrays({RowIDs: V2A(zone_ids), ColIDs: V2A(zone_ids),
         MatrixNames: {"TripDA", "TripS2", "TripS3", "DelDA", "DelS2", "DelS3",
                       "AbsDA", "AbsS2", "AbsS3", "WAbs", "WSq", "VxT"},
         RowIndexName: "RowZoneIndex", ColIndexName: "ColumnZoneIndex",

@@ -1,0 +1,121 @@
+Initialization outputs -- mtp_2035
+========================================================================
+scenario output tree: C:\projects\SACOG\converted_model\scenarios\mtp_2035\output
+
+------------------------------------------------------------------------
+0. tollseg_length.bin  (Cube step 0)
+------------------------------------------------------------------------
+  fields : ['TOLLSEG', 'TOLL_LEN', 'GP_LEN']
+  rows   : 79
+  toll segments on the network : 79
+  segments missing from table  : none
+  TOLL_LEN   min=1.2892 max=13.4133  zero on 0 of 79 rows
+  GP_LEN     min=1.2956 max=13.5294  zero on 0 of 79 rows
+
+------------------------------------------------------------------------
+1. the working link layer  (Cube step 1, U-01)
+------------------------------------------------------------------------
+  input  :  22147 links,   61 fields, 7.1 MB
+  working:  22147 links,  767 fields, 121.9 MB
+  fields added by the conversion: 706
+    per-period volume          18 fields
+    per-period time            18 fields
+    per-period V/C             18 fields
+    per-class volume V1..V15   270 fields
+    (expected per row: 18, 18, 18, 270 -- 9 periods x 2 directions, times 15 classes for the last)
+    h07      74 fields
+    h08      74 fields
+    h09      74 fields
+    md5      74 fields
+    h15      74 fields
+    h16      74 fields
+    h17      74 fields
+    ev2      74 fields
+    n11      74 fields
+
+------------------------------------------------------------------------
+1b. built highway networks  (nine, one per period)
+------------------------------------------------------------------------
+  hwy_h07.net      5.6 MB
+  hwy_h08.net      5.6 MB
+  hwy_h09.net      5.6 MB
+  hwy_md5.net      5.6 MB
+  hwy_h15.net      5.6 MB
+  hwy_h16.net      5.6 MB
+  hwy_h17.net      5.6 MB
+  hwy_ev2.net      5.6 MB
+  hwy_n11.net      5.6 MB
+
+------------------------------------------------------------------------
+2. MSA seed matrices  (Cube step 2, U-02)
+------------------------------------------------------------------------
+  Nine files expected, fifteen cores each, every cell zero.
+  veh.avg.h07.mtx      722.1 KB
+  veh.avg.h08.mtx      722.1 KB
+  veh.avg.h09.mtx      722.1 KB
+  veh.avg.md5.mtx      722.1 KB
+  veh.avg.h15.mtx      722.1 KB
+  veh.avg.h16.mtx      722.1 KB
+  veh.avg.h17.mtx      722.1 KB
+  veh.avg.ev2.mtx      722.1 KB
+  veh.avg.n11.mtx      722.1 KB
+
+  Core names and cell values need a TransCAD read; this only shows
+  the files exist and are the same size as each other.
+
+------------------------------------------------------------------------
+3. park-and-ride raw files  (Cube step 3; p_r_Nodes.dat is D-08)
+------------------------------------------------------------------------
+  raw_parcel_pnr.txt       830357 lines  442.8 MB
+      | parcelid,xcoord_p,ycoord_p,sqft_p,taz_p,lutype_p,hh_p,stugrd_p,stuhgh_p,stuuni_p,empedu_p,empfoo
+      | 3100001,6816932,2019507,18040,31,5,1.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0
+  p_r_Nodes.dat                77 lines  2.2 KB
+      | NodeID ZoneID XCoord YCoord Capacity Cost
+      | 1 357 6856904 2167059 10 0
+  p_r_lookup.dat               76 lines  2.0 KB
+      | 1 357 10 230400301 4135
+      | 2 338 15 230400302 4579
+
+------------------------------------------------------------------------
+4. free-flow distance skim  (Cube step 4)
+------------------------------------------------------------------------
+  skim.auto.distance.mtx       17.3 MB
+
+------------------------------------------------------------------------
+6/7. zonal summaries  (Cube steps 6 and 7)
+------------------------------------------------------------------------
+  Cube writes these with `print file=` as fixed-width text read back
+  by COLUMN POSITION; U-04 makes them named .bin tables because both
+  ends are ours. One row per zone INCLUDING zones with nothing in
+  them -- a zone with no record must come back as a zero, not a gap.
+
+  tazhhsums.bin            2315 rows  63.3 KB
+      fields: ['TAZ', 'TOTHH', 'WKRS', 'POP']
+      TAZ    min=1 max=2315  unique=2315
+      TOTHH     total=    1064848.00  zero on 171 of 2315 zones
+      WKRS      total=    1229989.00  zero on 179 of 2315 zones
+      POP       total=    2879733.00  zero on 171 of 2315 zones
+  tazsumdata_15.bin        2315 rows  298.4 KB
+      fields: ['TAZ', 'TOTHH', 'WKRS', 'STUGRD', 'STUHGH', 'STUUNI', 'EMPEDU', 'EMPFOO', 'EMPGOV', 'EMPIND', 'EMPMED', 'EMPOFC', 'EMPRET', 'EMPSVC', 'EMPOTH', 'EMPTOT', 'POP']
+      TAZ    min=1 max=2315  unique=2315
+      TOTHH     total=    1064848.00  zero on 171 of 2315 zones
+      WKRS      total=    1229989.00  zero on 179 of 2315 zones
+      STUGRD    total=     312636.00  zero on 1691 of 2315 zones
+      STUHGH    total=     131441.00  zero on 1958 of 2315 zones
+      STUUNI    total=     173190.00  zero on 2273 of 2315 zones
+      EMPEDU    total=      88612.00  zero on 1538 of 2315 zones
+      EMPFOO    total=      90308.00  zero on 1229 of 2315 zones
+      EMPGOV    total=     138220.00  zero on 1666 of 2315 zones
+      EMPIND    total=     183225.00  zero on 1060 of 2315 zones
+      EMPMED    total=     132779.00  zero on 1340 of 2315 zones
+      EMPOFC    total=     267926.00  zero on 795 of 2315 zones
+      EMPRET    total=     148296.00  zero on 966 of 2315 zones
+      EMPSVC    total=     125324.00  zero on 808 of 2315 zones
+      EMPOTH    total=       4052.00  zero on 2309 of 2315 zones
+      EMPTOT    total=    1178742.00  zero on 392 of 2315 zones
+      POP       total=    2879733.00  zero on 171 of 2315 zones
+
+========================================================================
+Read this as PLUMBING evidence, not validation. A file of the right
+size in the right place says the step ran and wrote; whether the
+numbers match Cube is Phase 7 and needs the Cube outputs beside it.

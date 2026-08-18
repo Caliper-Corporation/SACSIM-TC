@@ -526,10 +526,17 @@ section("Bike and Post Process", [
 ])
 
 section("Reports and Logs", [
-    ("ZonalHHSums", "File", "%SummaryFolder%" + BS + "tazhhsums.txt",
-     "Cube `print file=`, line 536"),
-    ("ZonalSummary15", "File", "%SummaryFolder%" + BS + "tazsumdata_15.txt",
-     "Cube `print file=`, line 603"),
+    # These two are TABLES, not logs, which is why they are .bin and the
+    # other entries in this section are .txt. Cube writes both with
+    # `print file=` as fixed-width text read back by COLUMN POSITION, and
+    # U-04 makes them named tables because both ends are ours. Every reader
+    # opens them with CreateObject("Table", {FileName: ...}) and the writer
+    # uses Table.Export, which writes .bin / .csv / .xls / .xlsx and NOT
+    # .txt -- a .txt here fails at run time with "SetView returned an error".
+    ("ZonalHHSums", "File", "%SummaryFolder%" + BS + "tazhhsums.bin",
+     "Cube `print file=` tazhhsums.txt, line 536. A TABLE (U-04)"),
+    ("ZonalSummary15", "File", "%SummaryFolder%" + BS + "tazsumdata_15.bin",
+     "Cube `print file=` tazsumdata_15.txt, line 603. A TABLE (U-04)"),
     ("SkimDeltaLog", "File", "%SummaryFolder%" + BS + "skimdeltas.txt",
      "Step 9's per-period skim change report, appended"),
     ("ConvergenceStats", "File", "%SummaryFolder%" + BS + "convergencestats.txt",

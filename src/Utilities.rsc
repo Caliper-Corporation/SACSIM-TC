@@ -59,6 +59,16 @@ endMacro
 //
 // Note there is no `{Order: "Ascending"}` on the sort. `SortVector` takes
 // `Omit Missing` and `Unique` and nothing else; it ascends by default.
+//
+// **THIS RETURNS A VECTOR, AND `Matrix.CreateFromArrays` WILL NOT TAKE ONE.**
+// Wrap it in `V2A()` at every `RowIDs:` / `ColIDs:`. The failure is a runtime
+// "Invalid inputs to method 'CreateFromArray'" that names neither the option
+// nor the type, and it cost a 2.5-minute run to locate. Three of the five
+// call sites in this model shipped without the wrapper.
+//
+// It stays a vector because that is what its other consumers want: element
+// indexing, `.length`, and arithmetic against other zone vectors all work on
+// it directly, and converting here would push a `A2V` onto those instead.
 // ---------------------------------------------------------------------------
 Macro "Model Zone IDs" (Args)
     nodes = CreateObject("Table", {FileName: Args.Links, LayerType: "Node"})

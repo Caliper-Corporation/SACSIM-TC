@@ -84,3 +84,8 @@ vdf/harness.csv
 
 # throwaway network built by validation/probe_network_update.rsc
 validation/_netupd/
+
+# the working output of validation/run_step.rsc. That driver is a scratch
+# edit-run-diagnose loop, not a kept report -- the evidence it produces is the
+# scenario output tree plus the model's own log under output/_summaries.
+validation/run_step_result.txt
