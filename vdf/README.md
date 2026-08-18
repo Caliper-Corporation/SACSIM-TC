@@ -161,10 +161,22 @@ Slots 1 and 2 must be free-flow time and capacity in that order:
 rearrangeable.
 
 `Initialization.rsc` registers `ASGNCAP` and `RAMPMTR` into the `.net` with
-`AddLinkField`. That is not optional: `Network.Update` can only refresh a
-field `Network.Create` already put there, so an unregistered plugin parameter
-reaches the curve as its DEFAULT and the assignment runs on the wrong capacity
-without saying anything.
+`AddLinkField`, and `HighwayAssignment.rsc` recomputes both per period and
+pushes them in with `Network.Update`.
+
+**The registration is deliberate but NOT required**, and that was measured
+rather than assumed. `validation/probe_network_update.rsc` builds a network
+registering one field and not a second, then updates the unregistered one: it
+is absent from the `.net` before and present after, with no error, and a
+positive control on the registered field passes so the probe is sound.
+**`Network.Update` adds a field.**
+
+An earlier draft of this README claimed the opposite and called the
+registration mandatory. That was wrong -- it was extrapolated from the true
+and neighbouring fact that editing the `.dbd` does not reach the `.net` until
+something updates or rebuilds it. The registration stays because it puts the
+whole delay-function parameter set in one place that can be read against
+`Args.HwyVDFFields`, not because omitting it would break anything.
 
 ## What is NOT yet verified
 

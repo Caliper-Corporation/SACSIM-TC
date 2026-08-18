@@ -75,3 +75,6 @@ daysim/
 vdf/harness.exe
 vdf/grid.csv
 vdf/harness.csv
+
+# throwaway network built by validation/probe_network_update.rsc
+validation/_netupd/

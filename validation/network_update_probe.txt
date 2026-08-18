@@ -1,0 +1,22 @@
+Network.Update: can it ADD a link field?
+==========================================
+TransCAD build 40755, version 10
+
+network: C:\projects\SACOG\converted_model\validation\_netupd\probe.dbd
+line layer 'Highway' has 10 fields
+added PROBE_REG = 11 and PROBE_UNREG = 22 on 119 links
+
+built the network registering PROBE_REG ONLY
+  fields in the .net BEFORE any update: Length, PROBE_REG
+    PROBE_REG present   : YES
+    PROBE_UNREG present : no
+
+Network.Update on the UNREGISTERED field: returned without error
+  fields in the .net AFTER that update: Length, PROBE_REG, PROBE_UNREG
+    PROBE_UNREG present : YES
+
+CONTROL -- Network.Update on the REGISTERED field: returned without error
+
+VERDICT
+-------
+Network.Update CAN add a field. The registration in Initialization.rsc is belt-and-braces, and the claim in S-23 / networks.md needs correcting.

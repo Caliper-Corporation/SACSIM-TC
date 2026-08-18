@@ -654,10 +654,11 @@ built: `converted_model\vdf\`. `Args.HwyVDF` now resolves.
 
 `Args.HwyVDFFields` is POSITIONAL against the plugin's own slot order and
 names NETWORK field aliases, not line-layer columns. `Initialization.rsc`
-registers `ASGNCAP` and `RAMPMTR` into the `.net` with `AddLinkField` for
-exactly this reason: `Network.Update` can only refresh a field
-`Network.Create` already put there, and an unregistered plugin parameter
-reaches the curve as its DEFAULT with nothing raised.
+registers `ASGNCAP` and `RAMPMTR` into the `.net` with `AddLinkField`, and
+`HighwayAssignment.rsc` refreshes both per period with `Network.Update`.
+The registration is deliberate but NOT required -- measured 2026-08-17 by
+`validation\probe_network_update.rsc`, which shows `Network.Update` DOES
+add a field. It stays so the delay-function parameter set has one home.
 
 ---
 

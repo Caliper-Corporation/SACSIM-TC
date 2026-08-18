@@ -750,11 +750,21 @@ Macro "Init Highway Networks" (Args)
                             Field: {"AB_" + per + "_" + nm, "BA_" + per + "_" + nm},
                             IsTimeField: false})
         end
-        // The two the DELAY FUNCTION reads. `Network.Update` can only refresh
-        // a field `Network.Create` already put into the `.net`, so a plugin
-        // parameter that is not registered here reaches the curve as its
-        // DEFAULT and the assignment runs on the wrong capacity without
-        // saying anything. `HighwayAssignment` recomputes both per period.
+        // The two the DELAY FUNCTION reads. `HighwayAssignment` recomputes
+        // both per period and pushes them in with `Network.Update`.
+        //
+        // Registering them here is DELIBERATE BUT NOT REQUIRED, and the
+        // difference was measured rather than assumed:
+        // `validation\probe_network_update.rsc` built a network registering
+        // one field and not a second, then updated the unregistered one --
+        // it was absent from the `.net` before and present after, with no
+        // error, and the positive control passed. So `Network.Update` DOES
+        // add a field.
+        //
+        // They stay registered anyway, for one reason: it puts the whole
+        // delay-function parameter set in ONE place that can be read against
+        // `Args.HwyVDFFields`, rather than half here and half in whichever
+        // step happens to run first.
         for nm in {"ASGNCAP", "RAMPMTR"} do
             o.AddLinkField({Name: nm,
                             Field: {"AB_" + per + "_" + nm, "BA_" + per + "_" + nm},
