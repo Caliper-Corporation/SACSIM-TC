@@ -1,0 +1,7 @@
+// Starting-point styles for a BARE scaffold only -- .styles is model content,
+// not boilerplate. Every .parameters table (Args.X = {Type:"array", Style:"X",
+// Value:{...}}) needs a matching Styles.X = Pme.Table({...}) defining its columns;
+// a real model accumulates dozens (utility/size/nesting/availability/etc.), and for
+// choice models the style+table pairs come from the estimation skill. Do NOT
+// regenerate this file over an existing model's styles -- merge, never clobber.
+Styles.DropList = Pme.DropList()

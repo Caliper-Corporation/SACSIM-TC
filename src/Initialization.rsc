@@ -17,15 +17,17 @@
 //   step 6  Compile zonal housing             "Init Zonal Households"
 //   step 7  Compile zonal employment          "Init Zonal Employment"
 //
-// THE FOUR LEGACY CALLS, AND WHY THEY ARE HERE
+// THE FIVE LEGACY CALLS, AND WHY THEY ARE HERE
 // ---------------------------------------------
 // `tier_check.py` reports `contains_legacy` on this file, deliberately:
-// one `OpenTable` (the delimited-text open below) and three `OpenFile`
+// one `OpenTable` (the delimited-text open below), three `OpenFile`
 // (writing the three step-3 text files, which have no Tier-1 writer -- a
 // `Table.Export` cannot append to a copied file, and cannot write a
-// space-delimited file with no header). Everything else is Tier 1, and the
-// legacy surface stops at the open: `OpenTable`'s view is handed straight to
-// the Table class.
+// space-delimited file with no header), and one `CreateDirectory` (making
+// the output tree in "Init Check Folders", which is the only way to make a
+// folder from GISDK). Everything else is Tier 1, and the legacy surface
+// stops at the open: `OpenTable`'s view is handed straight to the Table
+// class.
 //
 // READING THE DELIVERED DaySim POPULATION FILES
 // ---------------------------------------------
@@ -147,13 +149,34 @@ endMacro
 // The output tree must exist before anything writes into it. The model
 // framework does not create it, and a write into a missing folder fails far
 // from its cause.
+//
+// This MAKES the tree rather than demanding it, and the difference matters
+// for a reason outside the model: the whole output tree is gitignored,
+// because it is run output and holds large binaries. So a fresh clone has no
+// output folders at all, and a version that only checked would fail every
+// first run with an error whose fix is `mkdir`. The house pattern agrees --
+// in the standard three-tier model it is the run-start step that builds the
+// output subtree, exactly here.
+//
+// `CreateDirectory` is a Tier-2 call and the tier check flags it. It is the
+// only way to make a folder from GISDK; the alternative is shelling out to
+// `mkdir`, which is not an improvement. It is one of the five legacy calls
+// this file's header names.
+//
+// The parent is created before its children, which is why the list is in
+// that order and not sorted.
 // ---------------------------------------------------------------------------
 Macro "Init Check Folders" (Args)
     folders = {Args.OutputFolder, Args.NetworkFolder, Args.SkimFolder,
                Args.DemandFolder, Args.SummaryFolder}
     for f in folders do
-        if GetDirectoryInfo(f, "All") = null
-            then Throw("Initialization: output folder does not exist: " + f)
+        if GetDirectoryInfo(f, "All") = null then do
+            CreateDirectory(f)
+            if GetDirectoryInfo(f, "All") = null
+                then Throw("Initialization: could not create the output " +
+                           "folder " + f + ". Check that " +
+                           Args.ScenarioFolder + " exists and is writable.")
+        end
     end
     Return(1)
 endMacro

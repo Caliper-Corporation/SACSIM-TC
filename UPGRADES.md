@@ -16,6 +16,33 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-14 -- The run-start step MAKES the output tree instead of demanding it
+
+**Module**: Initialization.rsc | **Cube**: n/a, this is conversion structure
+
+`Init Check Folders` used to throw when `output\`, `networks\`, `skims\`,
+`demand\` or `_summaries\` did not exist. It now creates any that are
+missing, and throws only if the creation fails.
+
+The reason is outside the model. The entire output tree is gitignored, as run
+output holding large binaries should be, so a fresh clone of this repo has
+none of those folders. A version that only checked would fail every first run
+on every clone, with an error whose fix is `mkdir` -- which teaches whoever
+hits it that the model's first error is noise, and that is a bad thing to
+teach on a model with this many real ones ahead of it.
+
+The house pattern agrees. In the standard three-tier model it is the
+run-start step that builds the output subtree, in exactly this position.
+
+**It cannot change a number.** The folders either exist or the run stops, and
+the previous behaviour was to stop. The only difference is whether the stop
+happens on a condition a single call can clear.
+
+`CreateDirectory` is a Tier-2 call, and it is the only way to make a folder
+from GISDK. It is named in `Initialization.rsc`'s own header list of that
+file's five deliberate legacy calls, which is what keeps a NEW legacy call
+distinguishable from an accepted one.
+
 ## U-01 -- Nine period networks become one layer with per-period fields
 
 **Module**: Initialization.rsc | **Cube**: step 1, lines 170-345

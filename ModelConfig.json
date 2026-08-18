@@ -1,0 +1,20 @@
+{
+    "Model": {
+        "Description": [
+            "sacsim23 (scaffolded)"
+        ],
+        "Author": "GISDK model architect",
+        "Version": "0.1.0",
+        "Name": "sacsim23.model",
+        "Scenarios": "sacsim23.scenarios",
+        "Parameters": [
+            "src\\flow_chart\\sacsim23.parameters"
+        ],
+        "Styles": [
+            "src\\flow_chart\\common.styles"
+        ],
+        "Plugins": [
+            "src\\flow_chart\\sacsim23_plugin_macros.rsc"
+        ]
+    }
+}

@@ -1,0 +1,659 @@
+"""Generate `src/flow_chart/sacsim23.parameters` from the Args registry.
+
+WHY THIS IS A SCRIPT AND NOT A HAND-WRITTEN FILE
+------------------------------------------------
+The model declares about 390 concrete parameters, and roughly 300 of them
+are members of nine families that differ only by a period, VOT class or
+transit class suffix (27 highway skims, 27 OMX exports, 20 transit skims,
+nine of each per-period matrix and table). Typing those by hand guarantees
+a transposed digit somewhere, and a transposed digit in a path is silent:
+`Args.HwySkimH16V2` pointing at `skim.auto.h17.2.mtx` produces a run that
+completes and is wrong.
+
+So the families are declared once and expanded mechanically, and the
+generator ASSERTS at the end that its output covers every `Args` name the
+nine step files actually reference. That assertion is the real product.
+
+HOW TO USE IT
+-------------
+This is a BUILD tool, run when a family is added or a path changes, not on
+every run. The generated `.parameters` is the committed file of record and
+may be edited by hand or through the TransCAD parameter editor afterwards;
+regenerating would discard those edits, so regenerate deliberately.
+
+The standing guarantee lives in `validation/audit_parameters.py`, which
+checks the COMMITTED file against the code and never rewrites anything.
+
+    python dataprep/gen_parameters.py [out_path]
+
+NAMING
+------
+File names reproduce Cube's exactly, so that a converted output and a Cube
+output can be compared by name. Only the extension moves with the platform:
+`.mat` -> `.mtx`, and a Cube `.dbf` the model WRITES becomes a TransCAD
+`.bin`. A `.dbf` the model READS keeps its extension, because it is the
+delivered file.
+
+Cube's own naming is inconsistent in one place and that is reproduced, not
+tidied: the transit factor files say `mustlrt` / `mustcom` while the transit
+skims for the same two classes say `mustrail` / `mustcomm`.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OUT = ROOT / "src" / "flow_chart" / "sacsim23.parameters"
+SKILL = Path(r"C:\Users\kyle\.claude\skills\gisdk\scripts")
+
+PERIODS = ["h07", "h08", "h09", "md5", "h15", "h16", "h17", "ev2", "n11"]
+TRPERIODS = ["am4", "md6", "pm3", "ev2", "ni9"]
+VOT = [1, 2, 3]
+# Args-name suffix -> the token Cube uses in the matching file name.
+CLASSES = {"OnlyLoc": "onlyloc", "MustRail": "mustrail",
+           "MustComm": "mustcomm", "All": ""}
+SPITER = [0, 1, 2, 3, 4]
+
+BS = chr(92)
+
+
+def pascal(per: str) -> str:
+    """h07 -> H07, md5 -> Md5. Matches Utilities.rsc "Model Period Suffix"."""
+    return per[0].upper() + per[1:]
+
+
+# --------------------------------------------------------------------------
+# The declarations. Each row is (name, type, value, description), where the
+# name may carry a family token and the value the matching lowercase token:
+#
+#   @Per@ / @per@      the nine highway periods
+#   @TrPer@ / @trper@  the five transit periods
+#   @N@ / @n@          the three VOT classes, or the five shadow-price passes
+#   @Cls@ / @cls@      the four transit path classes
+# --------------------------------------------------------------------------
+
+SECTIONS = []
+
+
+def section(title, rows):
+    SECTIONS.append((title, rows))
+
+
+section("Scenario", [
+    ("[Base Folder]", "Folder", "%Model Folder%",
+     "Root model folder. Framework-reserved spelling -- do not rename"),
+    ("ScenariosFolder", "Folder", "%Base Folder%" + BS + "scenarios",
+     "Holds every scenario folder"),
+    ("ScenarioFolder", "Folder", "%ScenariosFolder%" + BS + "base_2020",
+     "The active scenario. A scenario overlay repoints this and the whole tree follows"),
+    ("ScenarioYear", "int", "2020",
+     "2020, 2035 or 2050. 2020 is the validation reference"),
+])
+
+section("Folders", [
+    ("InputFolder", "Folder", "%ScenarioFolder%" + BS + "input",
+     "Scenario inputs. NEVER written during a run"),
+    ("OutputFolder", "Folder", "%ScenarioFolder%" + BS + "output",
+     "Scenario outputs. The run copies inputs here and mutates only these"),
+    ("NetworkFolder", "Folder", "%OutputFolder%" + BS + "networks",
+     "The working link database and the nine built highway networks"),
+    ("SkimFolder", "Folder", "%OutputFolder%" + BS + "skims",
+     "Highway, transit and bike skims"),
+    ("DemandFolder", "Folder", "%OutputFolder%" + BS + "demand",
+     "Trip matrices, and the scratch matrices several steps write and delete"),
+    ("SummaryFolder", "Folder", "%OutputFolder%" + BS + "_summaries",
+     "Logs, reports and the appended per-iteration diagnostics"),
+    ("DaySimFolder", "Folder", "%Base Folder%" + BS + "daysim",
+     "The model's DaySim HOME: software, coefficients, taz indexes, roster "
+     "combinations. Staged once by dataprep/daysim1_stage_engine.py and gitignored"),
+    ("DaySimRunFolder", "Folder", "%OutputFolder%" + BS + "daysim_run",
+     "DaySim's current directory: configs, the raw files, the roster, working"),
+    ("DaySimSupportFolder", "Folder", "%OutputFolder%" + BS + "daysim",
+     "The SIBLING folder the delivered configs reach as ..\\daysim\\. Mirrored "
+     "from DaySimFolder so everything DaySim touches is inside this scenario"),
+])
+
+section("Feedback and Convergence", [
+    ("FeedbackIterations", "int", "3",
+     "Cube `loop iteration=1,3`. A FIXED count -- the deck has no early exit"),
+    ("Iteration", "int", "1",
+     "The current feedback iteration, 1..3. Framework-reserved name. "
+     "Set by the Feedback Control decision node"),
+    ("AssignIterations", "int", "300", "Cube MAXITERS"),
+    ("AssignConvergence", "array", "{0.0006, 0.0003, 0.0002}",
+     "Relative gap, one per feedback iteration. TIGHTENS as the loop proceeds"),
+    ("ShadowPriceIters", "int", "4",
+     "Cube `loop spiter=1,4`. DaySim runs FIVE times on iteration 1: this loop "
+     "plus the raw-conversion run before it"),
+    ("[Disable Steps]", "array",
+     '{"Transit Skimming", "Bike And Daily Volume", "Transit Demand", '
+     '"Transit Assignment", "Post Process"}',
+     "Node names to skip. Framework-reserved spelling. These five are the "
+     "steps not yet converted; remove a name when its file is written. Do NOT "
+     "author a Disabled attribute on a step instead -- the framework "
+     "normalizes that from this list and overwrites it"),
+])
+
+section("Model Constants", [
+    ("periods", "hidden",
+     '{"h07", "h08", "h09", "md5", "h15", "h16", "h17", "ev2", "n11"}',
+     "The nine highway periods, in todfactors order"),
+    ("transitPeriods", "hidden", '{"am4", "md6", "pm3", "ev2", "ni9"}',
+     "The five transit periods"),
+    ("votClasses", "hidden", "{1, 2, 3}", "The three VOT classes"),
+    ("transitClasses", "hidden",
+     '{"OnlyLoc", "MustRail", "MustComm", "All"}', "The four transit path classes"),
+    ("periodCapFactor", "hidden", "{1, 1, 1, 5, 1, 1, 1, 2, 5.3}",
+     "Hours per period, converting an hourly per-lane capacity to the period's. "
+     "n11 is 5.3 and NOT 11 despite the name -- see DOC_FINDINGS"),
+    ("transitPeriodNet", "hidden",
+     '{am4: "h07", md6: "md5", pm3: "h15", ev2: "ev2", ni9: "n11"}',
+     "Each transit period inherits congested speeds from ONE representative "
+     "highway period, not from an average across the hours it spans"),
+    ("AutoCostPerMile", "double", "0.1810",
+     "Cube CostPerMile. The ONE line that differs between the delivered 2035 "
+     "and 2050 scripts. No 2020 value was delivered -- see S-26"),
+    ("UserFeePerMile", "double", "0.008", "Cube UserFeePerMile"),
+    ("VOTBreak1", "double", "7.25",
+     "Dollars per hour the ASSIGNMENT gives class 1. VOI = VOTBreak / 60"),
+    ("VOTBreak2", "double", "16.85", "... class 2"),
+    ("VOTBreak3", "double", "38.80", "... class 3"),
+    ("VOTClassBreak1", "double", "7.23",
+     "The boundary that ADMITS a trip to class 1. Disagrees with VOTBreak1 -- D-10"),
+    ("VOTClassBreak2", "double", "16.85", "... to class 2; above it is class 3"),
+    ("HOV2Divisor", "double", "1.00", "Divides the MONEY term only -- I-27"),
+    ("HOV3Divisor", "double", "1.00", "I-27"),
+    ("C2PCE", "double", "1.5", "Two-axle commercial vehicle PCE"),
+    ("C3PCE", "double", "2.0", "Three-axle commercial vehicle PCE"),
+    ("OccupancyS2", "double", "2.0", "Shared-ride 2 occupancy"),
+    ("OccupancyS3", "double", "3.5", "Shared-ride 3+ occupancy, four times in step 46"),
+    ("TollClasses", "int", "3",
+     "HA Auxiliary Shares THROWS on any other value"),
+    ("AllLaneToll", "int", "0", "Cube script constant, line 99 -- I-11"),
+    ("ExternalZoneMax", "int", "30",
+     "The highest gateway zone id. Zones 1-30 are external, 31+ internal"),
+])
+
+section("Scenario Inputs|Network", [
+    ("InputLinks", "File", "%InputFolder%" + BS + "networks" + BS + "Highway.dbd",
+     "Scenario highway network, imported from ?_base.net"),
+    ("InputTAZs", "File", "%InputFolder%" + BS + "tazs" + BS + "TAZ.dbd",
+     "Zone layer. NO DATA BEHIND THIS: the delivery contains no zone .dbd. "
+     "Zones live as the 2,315 centroid nodes of the highway network. Declared "
+     "but unbound until a step needs zone GEOMETRY"),
+    ("InputRoutes", "File", "%InputFolder%" + BS + "transit" + BS + "rts" + BS + "Transit.rts",
+     "Route system built from ?_tranline.lin"),
+])
+
+section("Scenario Inputs|Tables", [
+    ("TAZData", "File", "%InputFolder%" + BS + "tables" + BS + "TAZ21.dbf",
+     "Zone attributes including the RAD district per zone"),
+    ("TollTable", "File", "%InputFolder%" + BS + "tables" + BS + "tolls.bin",
+     "Converted from tolls.csv (U-03). ABSENT for 2020 -- S-21"),
+    ("TransitLanes", "File", "%InputFolder%" + BS + "tables" + BS + "transit_lanes.bin",
+     "Converted from transit_lanes.csv (U-03)"),
+    ("RADUserFee", "File", "%InputFolder%" + BS + "tables" + BS + "RAD_UserFee.bin",
+     "Converted from RAD_UserFee.csv (U-03) -- D-09"),
+    ("ExternalIXXI", "File", "%InputFolder%" + BS + "tables" + BS + "ixxi.dbf",
+     "Thirty rows, one per gateway. ABSENT for 2020 -- S-21"),
+    ("ThruTrips", "File", "%InputFolder%" + BS + "tables" + BS + "thru.dbf",
+     "Sixty rows, gateway to gateway. ABSENT for 2020 -- S-21"),
+    ("FrictionFactors", "File", "%InputFolder%" + BS + "tables" + BS + "sacfftpp.txt",
+     "200 rows. Columns 8 and 9 feed the commercial vehicle distribution"),
+    ("TODFactors", "File", "%InputFolder%" + BS + "tables" + BS + "todfactors.txt",
+     "Nine rows, one per highway period"),
+    ("AirportSurvey", "File", "%InputFolder%" + BS + "tables" + BS + "airportsurvey.dbf",
+     "777 records, RNO 1-786"),
+    ("AirportMCCoef", "File", "%InputFolder%" + BS + "tables" + BS + "airport_mc_coef.bin",
+     "30 rows by 4 segments"),
+    ("PNRLots", "File", "%InputFolder%" + BS + "transit" + BS + "source" + BS + "PNR.dbf",
+     "ZONE / PNRCAP / PRKCOST"),
+    ("TransitLinks", "File", "%InputFolder%" + BS + "tables" + BS + "transit_links.bin",
+     "Converted from ?_transit_links.csv"),
+    ("StationLinks", "File", "%InputFolder%" + BS + "tables" + BS + "station_links.bin",
+     "Converted from ?_station_links.csv. Borrowed from 2035 for 2020 -- S-01"),
+    ("PTSystem", "File", "%InputFolder%" + BS + "tables" + BS + "PTsystem.txt",
+     "Modes, operators and wait curves"),
+    ("PTFactorOnlyLoc", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.onlyloc.txt",
+     "Local-only path factors"),
+    ("PTFactorMustRail", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.mustlrt.txt",
+     "Must-rail path factors. Cube's file says mustlrt where the skim says mustrail"),
+    ("PTFactorMustComm", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.mustcom.txt",
+     "Must-commuter path factors. Cube's file says mustcom where the skim says mustcomm"),
+    ("PTFactorAll", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.txt",
+     "All-modes path factors"),
+    ("PTFare", "File", "%InputFolder%" + BS + "tables" + BS + "PTfare.txt", "Fare system"),
+])
+
+section("Scenario Inputs|DaySim Raw", [
+    ("RawParcels", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_parcel.txt",
+     "102 columns for 2035/2050; 2020 ships a .csv with 104 -- S-16"),
+    ("RawHouseholds", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_household.txt",
+     "Read by Initialization step 6 and by airport step 33"),
+])
+
+section("Highway Network|Working Copies", [
+    ("Links", "File", "%NetworkFolder%" + BS + "Highway.dbd",
+     "The working highway network. Read and WRITTEN. Carries every period's "
+     "loaded volume, time and V/C as AB_<per>_VOL / _TIME / _VC fields (U-01)"),
+    ("TAZs", "File", "%OutputFolder%" + BS + "tazs" + BS + "TAZ.dbd",
+     "Working zone layer. NO DATA -- see InputTAZs"),
+    ("Routes", "File", "%OutputFolder%" + BS + "transit" + BS + "Transit.rts",
+     "Working route system. Re-pointing a route system counts as mutation, so "
+     "it happens on this copy and never on InputRoutes"),
+    ("TollSegLength", "File", "%NetworkFolder%" + BS + "tollseg_length.bin",
+     "TOLLSEG / TOLL_LEN / GP_LEN. Cube writes tollseg_length.csv and copies it "
+     "nine times; one table replaces all nine"),
+    ("HwyNet@Per@", "File", "%NetworkFolder%" + BS + "hwy_@per@.net",
+     "Built highway network for the @per@ period"),
+    ("TransitBackgroundNet", "File", "%NetworkFolder%" + BS + "transitbackground.net",
+     "Transit background network, rebuilt from the loaded highway"),
+    ("DailyVolumeNet", "File", "%NetworkFolder%" + BS + "dailyvolume.net",
+     "Daily volume network"),
+    ("BikeNet", "File", "%NetworkFolder%" + BS + "bike07.net", "Bike network"),
+    ("DailyNet", "File", "%NetworkFolder%" + BS + "day_ghg.net",
+     "Cube ?day_ghg.net, the daily greenhouse-gas network"),
+    ("TransitLoaded@TrPer@", "File", "%NetworkFolder%" + BS + "trans.load.@trper@.net",
+     "Loaded transit network for @trper@"),
+])
+
+section("Highway Network|Delay Function", [
+    ("HwyVDF", "File", "%Base Folder%" + BS + "vdf" + BS + "sacsim.vdf",
+     "The SACSIM volume-delay function: a customized conical, three variants by "
+     "link class, each with a ceiling, plus an additive ramp delay. Built and "
+     "verified against the deck's own TC[n]= expressions -- S-23"),
+    ("HwyVDFFields", "array",
+     '{"FFTime", "ASGNCAP", "SpdCurv", "RAMPMTR", "None"}',
+     "The DelayFunction Fields list. POSITIONAL against the plugin's own slot "
+     "order, which is fixed in three places at once: sacsim.c's fieldname[], "
+     "this array, and S-23"),
+    ("HwyVDFDefaults", "array", "{, , 1, 0, 0}",
+     "The DelayFunction Defaults list, positional against the same slots"),
+])
+
+section("Highway Skims", [
+    ("HwySkim@Per@V@N@", "File", "%SkimFolder%" + BS + "skim.auto.@per@.@n@.mtx",
+     "Auto skim, @per@ period, VOT class @n@. Twelve cores"),
+    ("HwySkim@Per@V@N@Old", "File",
+     "%SkimFolder%" + BS + "skim.auto.@per@.@n@.old.mtx",
+     "The prior iteration's copy, read only by the step 9 convergence report"),
+    ("HwySkimOMX@Per@V@N@", "File", "%SkimFolder%" + BS + "skim.auto.@per@.@n@.omx",
+     "The OMX export DaySim's roster reads. Row ORDER is the contract -- S-18"),
+    ("DistanceSkim", "File", "%SkimFolder%" + BS + "skim.auto.distance.mtx",
+     "Free-flow distance skim, built once before the loop"),
+    ("BikeSkim", "File", "%SkimFolder%" + BS + "skim.bike.mtx",
+     "Seven cores including WALKDIST"),
+    ("TranSkim@TrPer@@Cls@", "File", "%SkimFolder%" + BS + "skim.tran.@trper@@cls@.mtx",
+     "Transit skim, @trper@ period, @Cls@ path class"),
+    ("PNRAirportSkim", "File", "%SkimFolder%" + BS + "skim.pnr.airport.mtx",
+     "Ten cores. Read by airport steps 39 and 37"),
+    ("ExpUtilTransitSkim", "File", "%SkimFolder%" + BS + "exputil.Tskim.mtx",
+     "Two exponentiated generalized costs, step 30 -> steps 31 and 39"),
+])
+
+section("DaySim|Engine", [
+    ("DaySimExe", "File",
+     "%DaySimSupportFolder%" + BS + "software" + BS + "DaySim.exe",
+     "The MIRROR, not the home, so everything DaySim touches is in this "
+     "scenario's output tree"),
+    ("DaySimConfigWksLoc", "File",
+     "%DaySimRunFolder%" + BS + "config.sacsim.wkscloc.properties",
+     "The work and school location config, run four times on iteration 1"),
+    ("DaySimConfigTrips", "File",
+     "%DaySimRunFolder%" + BS + "config.sacsim.trips.properties",
+     "The trips config, run once per iteration"),
+    ("SkimRoster", "File", "%InputFolder%" + BS + "daysim" + BS + "sacsim_roster_mat.csv",
+     "The skim roster. Copied local because the config names it as .\\"),
+    ("RosterCombinations", "File",
+     "%DaySimSupportFolder%" + BS + "sacog_roster.combinations.csv",
+     "Roster combinations"),
+    ("TAZIndexes", "File", "%DaySimSupportFolder%" + BS + "sacog_taz_indexes.dat",
+     "2,313 zones -- omits the two retired external stations 10 and 14"),
+    ("DaySimLog", "File", "%DaySimSupportFolder%" + BS + "last-run.log",
+     "DaySim writes it beside software\\, which is where Cube reads it from"),
+])
+
+section("DaySim|Raw Interface", [
+    ("RawParcelPNR", "File", "%DaySimRunFolder%" + BS + "raw_parcel_pnr.txt",
+     "Written by Initialization step 3 (Cube `print file=`, line 426)"),
+    ("PNRNodes", "File", "%DaySimRunFolder%" + BS + "p_r_Nodes.dat",
+     "Written by Initialization step 3, line 444. The one raw file the deck "
+     "writes, and the one that is broken -- D-08"),
+    ("PNRLookup", "File", "%DaySimRunFolder%" + BS + "p_r_lookup.dat",
+     "Written by Initialization step 3, line 445"),
+    ("WorkerIXXIFractions", "File",
+     "%DaySimRunFolder%" + BS + "worker_ixxifractions.dat",
+     "From ExternalModel. Feeds DaySim's IxxiPath key"),
+])
+
+section("DaySim|Shadow Prices", [
+    ("ShadowPricesStart", "File",
+     "%InputFolder%" + BS + "daysim" + BS + "shadow_prices_start.txt",
+     "Seeds iteration 1. NOT IN THE DELIVERY -- I-16"),
+    ("ShadowPrices", "File",
+     "%DaySimRunFolder%" + BS + "working" + BS + "shadow_prices.txt",
+     "The live shadow prices DaySim reads and rewrites"),
+    ("ShadowPricesSave", "File",
+     "%DaySimRunFolder%" + BS + "working" + BS + "shadow_prices_save.txt",
+     "Saved before the trips run and restored after it"),
+    ("ShadowPricesIter@N@", "File",
+     "%DaySimRunFolder%" + BS + "working" + BS + "shadow_prices_@n@.txt",
+     "One per work and school location pass, kept for inspection"),
+    ("PNRShadowPrices", "File",
+     "%DaySimRunFolder%" + BS + "working" + BS + "park_and_ride_shadow_prices.txt",
+     "Park-and-ride shadow prices"),
+    ("PNRShadowPricesSave", "File",
+     "%DaySimRunFolder%" + BS + "working" + BS + "park_and_ride_shadow_prices_save.txt",
+     "Saved and restored on the same schedule"),
+])
+
+section("DaySim|Outputs", [
+    ("DaySimTrips", "File", "%DaySimRunFolder%" + BS + "_trip.tsv",
+     "TAB delimited. Read TWICE by DaySimOutputs"),
+    ("DaySimPersons", "File", "%DaySimRunFolder%" + BS + "_person.tsv", "TAB delimited"),
+    ("DaySimHouseholds", "File", "%DaySimRunFolder%" + BS + "_household.tsv",
+     "Written by DaySim. Read by nothing in the converted scope; the 2020 "
+     "reference set's copy is what the run is validated against"),
+    ("DaySimTours", "File", "%DaySimRunFolder%" + BS + "_tour.tsv",
+     "Written by DaySim, read by nothing in the converted scope"),
+    ("DaySimPersonDays", "File", "%DaySimRunFolder%" + BS + "_person_day.tsv",
+     "Written by DaySim, read by nothing in the converted scope"),
+    ("DaySimHouseholdDays", "File", "%DaySimRunFolder%" + BS + "_household_day.tsv",
+     "Written by DaySim, read by nothing in the converted scope"),
+])
+
+section("External Model", [
+    ("WorkPA", "File", "%DemandFolder%" + BS + "workpa.bin",
+     "Cube workpa.txt. Read only by steps 18 and 19"),
+    ("WorkerGravityDist", "File", "%DemandFolder%" + BS + "workers.gravitydist.mtx",
+     "ONE core, WORKERS"),
+    ("TripsExternal1", "File", "%DemandFolder%" + BS + "trips.external1.mtx",
+     "Six cores"),
+    ("TripsExternal", "File", "%DemandFolder%" + BS + "trips.external.mtx",
+     "Four cores: xwk xpb xsh xsr"),
+    ("IXXIMatrixText", "File", "%SummaryFolder%" + BS + "ixximat.txt",
+     "Read by nothing -- I-22"),
+    ("HBWTripsPerWorker", "double", "1.7",
+     "Divides in step 17 and multiplies back in step 21"),
+    ("IXXIFractionCap", "double", "0.9", "Cube's min(0.9, ...) on both fractions"),
+    ("IXXIWriteFloor", "double", "0.00001",
+     "Step 22's column-alignment guard -- I-22"),
+    ("GravityIterations", "int", "25", "Cube MAXITERS=25"),
+    ("GravityConvergence", "double", "0.001",
+     "NOT Cube's criterion. Cube's is an absolute trips RMSE with no class "
+     "equivalent -- S-20"),
+    ("DeterrencePB", "double", "-0.0823", "Personal business deterrence"),
+    ("DeterrenceSH", "double", "-0.0916", "Shopping deterrence"),
+    ("DeterrenceSR", "double", "-0.0555", "Social and recreation deterrence"),
+])
+
+section("Airport Model|Files", [
+    ("AirportHBTG", "File", "%DemandFolder%" + BS + "airporthbtg.bin",
+     "Step 33 -> steps 34 and 35 (U-04)"),
+    ("AirportTripEnds", "File", "%DemandFolder%" + BS + "tripends.airport.bin",
+     "Step 34 -> steps 35 and 36"),
+    ("AirportMC", "File", "%DemandFolder%" + BS + "airportmc.bin",
+     "Step 37 -> step 38 (U-04)"),
+    ("PNRTransitPerSkim", "File", "%DemandFolder%" + BS + "pnrtranperskj.airport.bin",
+     "Step 39 -> step 40 (U-04)"),
+    ("AirportAllocCompat", "File",
+     "%DemandFolder%" + BS + "airportalloccompatibility.mtx", "Step 35 -> step 36"),
+    ("AirportAllocWeight", "File", "%DemandFolder%" + BS + "airportallocweight.mtx",
+     "Step 36 -> step 37"),
+    ("TripsAirport", "File", "%DemandFolder%" + BS + "trips.airport.mtx",
+     "Thirteen cores. Read by steps 39, 40 and 46"),
+    ("PNRAutoPersonIK", "File", "%DemandFolder%" + BS + "pnrautopersik.airport.mtx",
+     "Three cores. Read by step 46"),
+    ("TransitTripsAirport", "File", "%DemandFolder%" + BS + "transittrips.airport.mtx",
+     "Five cores, four of them zero"),
+    ("TransitTripsAirportOD", "File",
+     "%DemandFolder%" + BS + "transittrips.airportod.mtx", "Airport transit OD"),
+])
+
+section("Airport Model|Constants", [
+    ("AirportZone", "int", "1283", "Hard coded three times in the deck"),
+    ("AirportSurveyMaxRNO", "int", "786", 'Cube `jloop j=1,786`, "786=final rno"'),
+    ("AirportAutoPeriod", "string", "md5",
+     "Deck line 2353, perau. The LOWERCASE Cube period code: it names matrix "
+     "CORES directly and is Pascal-cased for Args keys by Model Period Suffix"),
+    ("AirportAutoVOTClass", "int", "1", "Every airport block reads class 1"),
+    ("AirportTransitPeriod", "string", "md6", "Deck line 2352, pertr"),
+    ("AirportGCScale", "double", "-0.07", "The exponent in steps 30 and 31"),
+    ("AirportWtAutoTime", "double", "2", "Deck line 2386"),
+    ("AirportWtWalkTime", "double", "2", "Deck line 2387. Added bare -- D-18"),
+    ("AirportWtCost", "double", "0.09765",
+     "= 1.75 * 5.58 / 100, deck line 2390"),
+    ("AirportVehPerPers", "double", "0.57", "Deck line 2350"),
+    ("AirportParkCharge", "double", "10.00", "Dollars, deck line 2861"),
+    ("AirportWalkCrit", "double", "15", "Minutes, deck line 2862"),
+    ("AirportOvernitePark", "int", "0", "Deck line 2863"),
+    ("AirportTransitFareFactor", "double", "1.36", "Deck lines 2848 and 2855"),
+    ("AirportIncomeCode50k", "int", "4",
+     "Survey income CODE below which a household is under 50k"),
+    ("AirportDowntownRAD", "int", "13", "The downtown non-home-based rate override"),
+    ("AirportIPFIterations", "int", "9", "Cube's FRATAR default -- S-22"),
+    ("AirportIPFConvergence", "double", "0.001",
+     "Stands in for Cube MAXRMSE=10, which is an ABSOLUTE trips criterion with "
+     "no class equivalent -- S-22"),
+    ("AirportPNRWriteFloor", "double", "0.0001", "Step 39's write threshold"),
+])
+
+section("Auxiliary Demand", [
+    ("CVTripEnds", "File", "%DemandFolder%" + BS + "tripends.cv.bin",
+     "Cube `pao=`, line 3293"),
+    ("TripsCV", "File", "%DemandFolder%" + BS + "trips.cv.mtx", "CV2X and CV3X"),
+    ("TripsThru", "File", "%DemandFolder%" + BS + "trips.thru.mtx", "auxx and c3xx"),
+    ("VehAux@Per@", "File", "%DemandFolder%" + BS + "veh.aux.@per@.mtx",
+     "Five cores for the @per@ period"),
+    ("CVTerminalTime", "double", "2",
+     "A FLAT terminal time, unlike step 18's zone-specific one"),
+])
+
+section("DaySim Outputs", [
+    ("WorkersStudentsByTAZ", "File", "%SummaryFolder%" + BS + "taz.bin",
+     "Workers and students by zone, stamped per iteration"),
+    ("AllTripsTable", "File", "%DemandFolder%" + BS + "alltrips.bin",
+     "Read only by step 27"),
+    ("AutoTrips@Per@Table", "File", "%DemandFolder%" + BS + "autotrips.@per@.bin",
+     "Read only by step 28"),
+    ("AutoTrips@Per@", "File", "%DemandFolder%" + BS + "autotrips.@per@.mtx",
+     "Nine cores for the @per@ period"),
+    ("PNRTrips", "File", "%DemandFolder%" + BS + "pnrtrips.bin", "Read by nothing"),
+    ("PNRTotLoad", "File", "%SummaryFolder%" + BS + "pnr_tot_load.txt",
+     "Cube `print file=`"),
+])
+
+section("Highway Assignment", [
+    ("Veh@Per@", "File", "%DemandFolder%" + BS + "veh.@per@.mtx",
+     "Fifteen cores. This iteration's demand for the @per@ period"),
+    ("VehAvg@Per@", "File", "%DemandFolder%" + BS + "veh.avg.@per@.mtx",
+     "The MSA-averaged demand actually assigned. Seeded with 15 zero cores by "
+     "Initialization step 2 (U-02)"),
+    ("VehAvg@Per@Previous", "File",
+     "%DemandFolder%" + BS + "veh.avg.@per@.previous.mtx",
+     "The MSA state carried in from the last iteration"),
+    ("HwyFlow@Per@", "File", "%OutputFolder%" + BS + "flow_@per@.bin",
+     "The assignment flow table for the @per@ period"),
+    ("HwyIterLog@Per@", "File", "%SummaryFolder%" + BS + "hwyiter_@per@.bin",
+     "Per-equilibrium-iteration convergence log. A TABLE: a .txt path fails "
+     "validation"),
+    ("NextToll@Per@", "File", "%OutputFolder%" + BS + "nexttoll_@per@.bin",
+     "The toll optimizer's output, read by the apportioner"),
+    ("TollLoops", "int", "5", "Cube `loop toop = 1,5`"),
+    ("TollChangeThreshold", "double", "0.05",
+     "Dollars. The deck records the change from 0.50 to 0.05"),
+    ("TollIncrement", "double", "2.0", "The escalation factor"),
+    ("TollAvgVOT", "double", "17.80",
+     "Dollars per hour. The toll optimizer's own value of time, which is none "
+     "of the three assignment classes"),
+    ("TollMaxVOC", "double", "0.8", "The congestion test in the escalation branch"),
+    ("TollDAtoCV", "double", "1.5",
+     "The commercial toll is this times the drive-alone toll, capped. It is "
+     "not optimized independently -- that block is commented out in the deck"),
+])
+
+section("Transit Demand and Assignment", [
+    ("TripTable", "File", "%DemandFolder%" + BS + "trip.bin",
+     "DaySim trips as a table, Cube ?_trip.dbf"),
+    ("TransitTrips@TrPer@Tab", "File",
+     "%DemandFolder%" + BS + "transittrips.@trper@.bin", "Transit trips table"),
+    ("TransitTrips@TrPer@", "File",
+     "%DemandFolder%" + BS + "transittrips.@trper@.mtx", "Four cores"),
+    ("TransitTripsAll", "File", "%DemandFolder%" + BS + "transittrips.all.bin",
+     "All transit trips"),
+    ("TempLinkTable", "File", "%NetworkFolder%" + BS + "templink.bin",
+     "Reversed-direction walk links"),
+    ("TransitLinkFlow@TrPer@", "File",
+     "%OutputFolder%" + BS + "trans.link.@trper@.bin", "Transit link flows"),
+    ("TransitReport@TrPer@", "File",
+     "%SummaryFolder%" + BS + "trans.load.@trper@.prn", "Transit assignment report"),
+    ("TransitLinkFlowAll", "File", "%OutputFolder%" + BS + "trans.link.all.bin",
+     "Transit link flows, all periods"),
+    ("LineSummary", "File", "%SummaryFolder%" + BS + "line_summary.bin",
+     "Route-level boardings summary"),
+])
+
+section("Bike and Post Process", [
+    ("BikeLinkTable", "File", "%OutputFolder%" + BS + "bike07l.bin", "Bike links"),
+    ("BikeNodeTable", "File", "%OutputFolder%" + BS + "bike07n.bin", "Bike nodes"),
+    ("DailyVMTTable", "File", "%SummaryFolder%" + BS + "daynet_vmt.bin",
+     "Daily VMT by county, from the RAD link attribute -- D-01"),
+    ("TripsWithSkims", "File", "%OutputFolder%" + BS + "trips_with_skims.bin",
+     "DaySim trips with skim values attached"),
+])
+
+section("Reports and Logs", [
+    ("ZonalHHSums", "File", "%SummaryFolder%" + BS + "tazhhsums.txt",
+     "Cube `print file=`, line 536"),
+    ("ZonalSummary15", "File", "%SummaryFolder%" + BS + "tazsumdata_15.txt",
+     "Cube `print file=`, line 603"),
+    ("SkimDeltaLog", "File", "%SummaryFolder%" + BS + "skimdeltas.txt",
+     "Step 9's per-period skim change report, appended"),
+    ("ConvergenceStats", "File", "%SummaryFolder%" + BS + "convergencestats.txt",
+     "Appended per period per feedback iteration"),
+    ("PersonTripsLog", "File", "%SummaryFolder%" + BS + "persontripslog.txt", "Appended"),
+    ("VehTripsLog", "File", "%SummaryFolder%" + BS + "vehtripslog.txt", "Appended"),
+])
+
+
+# --------------------------------------------------------------------------
+
+def expand(name, value):
+    """One declaration -> its concrete members, as (name, value) pairs."""
+    out = [(name, value)]
+
+    def sub(pairs, name_tok, val_tok, members):
+        nxt = []
+        for n, v in pairs:
+            if name_tok in n:
+                for key, fval in members:
+                    nxt.append((n.replace(name_tok, key),
+                                v.replace(val_tok, fval)))
+            else:
+                nxt.append((n, v))
+        return nxt
+
+    out = sub(out, "@Per@", "@per@", [(pascal(p), p) for p in PERIODS])
+    out = sub(out, "@TrPer@", "@trper@", [(pascal(p), p) for p in TRPERIODS])
+    out = sub(out, "@Cls@", "@cls@",
+              [(k, ("." + v) if v else "") for k, v in CLASSES.items()])
+    if any("ShadowPricesIter" in n for n, _ in out):
+        out = sub(out, "@N@", "@n@", [(str(i), str(i)) for i in SPITER])
+    else:
+        out = sub(out, "@N@", "@n@", [(str(i), str(i)) for i in VOT])
+    return out
+
+
+def render():
+    lines = [
+        "// ==========================================================================",
+        "// sacsim23.parameters -- the Args schema",
+        "//",
+        "// GENERATED by dataprep/gen_parameters.py from ARGS_REGISTRY.md. The",
+        "// families (27 highway skims, 27 OMX exports, 20 transit skims, and nine",
+        "// each of several per-period matrices and tables) are expanded",
+        "// mechanically, because a transposed period suffix in a path is silent.",
+        "//",
+        "// Editing this file by hand is fine; regenerating discards those edits.",
+        "// validation/audit_parameters.py checks this file against the step code",
+        "// and never rewrites it.",
+        "//",
+        "// File names reproduce Cube's exactly so a converted output and a Cube",
+        "// output compare by name. Only extensions move: .mat -> .mtx, and a .dbf",
+        "// the model WRITES becomes .bin (a .dbf it READS keeps its extension).",
+        "// ==========================================================================",
+        "",
+    ]
+    count = 0
+    for title, rows in SECTIONS:
+        lines.append('Section = "%s"' % title)
+        lines.append("")
+        for name, typ, value, desc in rows:
+            for cname, cvalue in expand(name, value):
+                key = cname if cname.startswith("[") else cname
+                if typ in ("hidden", "array", "int", "double"):
+                    val = cvalue
+                else:
+                    val = '"' + cvalue.replace(BS, BS + BS) + '"'
+                # The .parameters file is COMPILED AS GISDK, so a Description
+                # is a GISDK string literal and every backslash in it must be
+                # doubled -- exactly like a Value. Missing this is silent in
+                # every check that does not open the model: rscc never sees
+                # this file, and the failure surfaces only at model load, as
+                # "Error compiling files of type Parameters" against a
+                # generated temp .rsc whose line numbers match nothing.
+                safe_desc = desc.replace(BS, BS + BS).replace('"', "'")
+                lines.append(
+                    '    Args.%s = { "Type": "%s", "Value": %s, "Description": "%s" }'
+                    % (key, typ, val, safe_desc))
+                count += 1
+        lines.append("")
+    return chr(10).join(lines), count
+
+
+def code_args():
+    """Every Args name the nine step files reference, via the skill's scanner."""
+    src = sorted((ROOT / "src").glob("*.rsc"))
+    res = subprocess.run(
+        [sys.executable, str(SKILL / "scan_args.py"), "--json"] + [str(p) for p in src],
+        capture_output=True, text=True, check=True)
+    import json
+    data = json.loads(res.stdout)
+    return set(data["union"]["keys"]), data["union"]["computed"]
+
+
+def main():
+    out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUT
+    text, count = render()
+
+    declared = set()
+    for _, rows in SECTIONS:
+        for name, _t, value, _d in rows:
+            for cname, _cv in expand(name, value):
+                declared.add(cname)
+
+    literal, computed = code_args()
+    # Framework-reserved: referenced by the engine, never by our code.
+    missing = sorted(k for k in literal if k not in declared
+                     and "[" + k + "]" not in declared)
+    if missing:
+        print("REFUSING TO WRITE -- %d Args used in code are not declared:" % len(missing))
+        for m in missing:
+            print("   Args." + m)
+        return 1
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(text + chr(10), encoding="utf-8")
+    print("wrote %s" % out_path)
+    print("  %d parameters in %d sections" % (count, len(SECTIONS)))
+    print("  every one of the %d literal Args in src/*.rsc is declared" % len(literal))
+    print("  %d computed Args.(expr) forms -- checked by validation/audit_parameters.py"
+          % len(computed))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

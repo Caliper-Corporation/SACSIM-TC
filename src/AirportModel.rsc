@@ -177,14 +177,22 @@ endMacro
 
 // The Args suffix naming the auto skim this step reads. Cube sets
 // `perau='md5'` at line 2353 and every airport block reads VOT class 1.
+//
+// `Args.AirportAutoPeriod` is the LOWERCASE Cube period code, because
+// `AM Auto Core` needs it that way: the skim's core names are `datimd5_1`
+// and friends. An Args KEY spells the same period `Md5`, so the code goes
+// through `Model Period Suffix` here and only here. Without it this builds
+// `Args.HwySkimmd5V1`, which is declared nowhere and resolves to null.
 Macro "AM Auto Tag" (Args)
-    Return(Args.AirportAutoPeriod + "V" + String(Args.AirportAutoVOTClass))
+    Return(RunMacro("Model Period Suffix", Args.AirportAutoPeriod) +
+           "V" + String(Args.AirportAutoVOTClass))
 endMacro
 
 // The Args suffix naming the transit skim. Cube sets `pertr='md6'` at line
 // 2352 and reads the all-modes skim, not one of the three submode variants.
+// Same lowercase-code / Pascal-key split as the auto tag above.
 Macro "AM Transit Tag" (Args)
-    Return(Args.AirportTransitPeriod + "All")
+    Return(RunMacro("Model Period Suffix", Args.AirportTransitPeriod) + "All")
 endMacro
 
 

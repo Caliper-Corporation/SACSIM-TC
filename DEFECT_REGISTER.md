@@ -2088,10 +2088,10 @@ though neither stops on it.
 
 ---
 
-### S-21 -- The 2020 scenario has no gateway table, so the external model cannot run on the reference year
+### S-21 -- The 2020 scenario is missing three hand-maintained input tables, so the reference year cannot run complete
 
 **Status**: OPEN | **Priority**: 1 | **Module**: ExternalModel.rsc,
-AuxiliaryDemand.rsc
+AuxiliaryDemand.rsc, Initialization.rsc, HighwayAssignment.rsc
 
 Every one of the six blocks in `ExternalModel.rsc` reads `?_ixxi.dbf`
 directly or reads something built from it. The delivery ships
@@ -2126,6 +2126,45 @@ borrowed the way 2020's station links are (S-01). It is declined because the
 gateway table is not infrastructure, it is DEMAND -- 2035 external volumes
 applied to a 2020 network would be wrong in a way no filter can correct, and
 the error would land squarely on the scenario the validation rests on.
+
+#### The through-trip table is the same gap
+
+`?_thru.dbf` is absent for 2020 on exactly the same terms: 60 rows of
+gateway-to-gateway demand, hand-maintained, shipped for 2035 and 2050 only,
+and derivable from nothing. `AD Thru Trips` reads it. The ruling is the
+same, for the same reason: it is demand, not infrastructure.
+
+#### And so is the toll table (found 2026-08-18, R5.1)
+
+`tolls.csv` is absent for 2020 as well, and this one is easy to mistake for
+a modelling fact rather than a gap. The obvious reading -- that 2020 predates
+the priced facilities and therefore needs no toll table -- is WRONG, and the
+delivered network says so:
+
+| scenario | links | links with a nonzero `AB TOLLID` | distinct toll segments |
+|---|---|---|---|
+| `base_2020` | 22,137 | 598 | 79 |
+| `mtp_2035`  | 22,147 | 598 | 79 |
+| `mtp_2050`  | 22,147 | 598 | 79 |
+
+All three networks code the SAME 79 toll segments on the SAME 598 links
+(measured directly off the imported link tables). The 2020 network is fully
+tolled infrastructure with no toll RATES to go with it, which is the S-21
+shape exactly. `Init Apply Tolls` reads `Args.TollTable`, and
+`HA Optimize Tolls` reads it again per toll-loop pass.
+
+**This one differs from the other two in a way that matters, and it may be
+closable without new data.** The gateway and through tables are demand. A
+toll table is a PRICE on infrastructure that is present and identical across
+all three years, so borrowing 2035's rates is the same class of act as
+borrowing 2020's station links (S-01), not the same class as borrowing its
+external volumes. It is still a change that moves numbers, so it is not
+taken silently: the toll optimizer starts from the delivered rates and moves
+them, so a wrong starting toll propagates into assigned volumes on 598 links.
+
+**Left OPEN for the owner**, alongside the other two, with a recommendation
+attached rather than a decision taken: borrowing 2035's `tolls.csv` for 2020
+is defensible where borrowing its `ixxi.dbf` is not.
 
 ### S-22 -- The airport Fratar's stopping rule does not convert
 
@@ -2357,6 +2396,49 @@ large number, or a number that includes links with an ordinary free-flow time,
 means the capacity build is wrong rather than that the guard is doing its job.
 This is also the counterpart to D-19, which records that Cube's own attempt to
 keep these links out of the assignment misses one class.
+
+---
+
+### S-26 -- The 2020 scenario runs on 2035's auto cost per mile, because no 2020 value was delivered
+
+**Status**: OPEN | **Priority**: 2 | **Module**: sacsim23.scenarios
+
+R0.1 established that the delivered 2035 and 2050 master scripts differ by
+exactly one line:
+
+    auto_cost_per_mile = 0.1810      ; 2035
+    auto_cost_per_mile = 0.1856      ; 2050
+
+There is no delivered 2020 master script -- the 2020 package is inputs,
+network and a DaySim output set, with no run script of its own. So the one
+constant that distinguishes a scenario has no 2020 value anywhere in the
+delivery, and the reference scenario needs one.
+
+**Substituted as**: 0.1810, the 2035 value, in
+`Scenario "base_2020"`. It is a substitution and not a finding, because
+nothing was measured -- the number was chosen because it is the only
+delivered value that could plausibly apply.
+
+**What it costs.** `auto_cost_per_mile` enters the auto operating cost that
+the highway skim turns into the money term of the generalized cost, so it
+reaches every VOT class of every one of the 27 skims, and from there DaySim's
+mode and destination choice. It is not a reporting constant. The effect of
+being wrong is a uniform proportional shift in the money term, which is the
+shape a sweep would resolve cheaply if a reference number ever appears.
+
+**Direction of the likely error.** 2020 is EARLIER than 2035, and this is a
+cost in cents per mile. If the series is nominal, the true 2020 value is
+below 0.1810 and the substitution overstates the cost of driving in the
+reference year, which would understate auto use. If the series is real
+(constant dollars), the three years might legitimately share a value. Which
+of the two it is cannot be settled from the delivery: two points do not
+separate an inflation trend from a real-terms constant, and 0.1810 to 0.1856
+over fifteen years is far too flat to be nominal inflation, which weakly
+favours the real-terms reading and therefore favours the substitution.
+
+**What would close it**: the 2020 run script, or a single confirmed value.
+This is the cheapest of the three open 2020 data questions to close -- one
+number, against S-21's three hand-maintained tables.
 
 ---
 

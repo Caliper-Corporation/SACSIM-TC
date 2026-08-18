@@ -1,0 +1,18 @@
+sacsim23 model-open probe
+=========================
+
+model opened      : yes
+parameters        : 396
+scenarios         : 4
+scenario names    : Model base_2020 mtp_2035 mtp_2050 
+
+resolved paths (the %Token% cascade):
+  OutputFolder = c:\projects\sacog\converted_model\scenarios\base_2020\output
+  Links = c:\projects\sacog\converted_model\scenarios\base_2020\output\networks\Highway.dbd
+  HwySkimH07V1 = c:\projects\sacog\converted_model\scenarios\base_2020\output\skims\skim.auto.h07.1.mtx
+  DaySimExe = c:\projects\sacog\converted_model\scenarios\base_2020\output\daysim\software\DaySim.exe
+
+iteration control:
+  Iteration = 1
+  FeedbackIterations = 3
+  AutoCostPerMile = 0.181

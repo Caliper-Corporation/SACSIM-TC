@@ -1,0 +1,35 @@
+// ==========================================================================
+// sacsim23.scenarios -- value overlays, never code
+//
+// R0.1 established the fact this file rests on: the delivered 2035 and 2050
+// master scripts differ by EXACTLY ONE LINE, `auto_cost_per_mile`. Everything
+// else that differs between the two runs is data. So there is one code base
+// and the scenarios carry three values each.
+//
+// Overriding `ScenarioFolder` relocates the entire input and output tree,
+// because every other folder in `.parameters` cascades off it. That is why
+// no scenario here restates an input or output path: it would be a second
+// copy of a value the cascade already produces, and the two would drift.
+//
+// The 2020 scenario is the VALIDATION REFERENCE, not a horizon year. Its
+// `DaySim Outs\_household.tsv` matches `2020_raw_household.txt` line for
+// line, which is what makes a comparison possible at all.
+// ==========================================================================
+
+Scenario "base_2020"
+    ScenarioFolder  = "%ScenariosFolder%\\base_2020"
+    ScenarioYear    = 2020
+    AutoCostPerMile = 0.1810
+EndScenario
+
+Scenario "mtp_2035"
+    ScenarioFolder  = "%ScenariosFolder%\\mtp_2035"
+    ScenarioYear    = 2035
+    AutoCostPerMile = 0.1810
+EndScenario
+
+Scenario "mtp_2050"
+    ScenarioFolder  = "%ScenariosFolder%\\mtp_2050"
+    ScenarioYear    = 2050
+    AutoCostPerMile = 0.1856
+EndScenario

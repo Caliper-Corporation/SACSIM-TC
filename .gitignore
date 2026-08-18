@@ -30,6 +30,12 @@ Compiled/
 *.BIN
 *.dbf
 *.rts
+
+# The CodeUI database `Model.OnModelLoad` compiles the .lst into. It is a
+# BUILD PRODUCT, rebuilt on every model load, and it arrives as a `.dbd`
+# plus six numbered companions that no other rule catches.
+src/sacsim23.dbd
+src/sacsim23.[0-9]
 *.7z
 *.zip
 

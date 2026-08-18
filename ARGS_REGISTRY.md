@@ -125,9 +125,7 @@ Args.RawHouseholds        Table     ?_raw_household.txt
 Args.TollTable            Table     tolls.bin, converted from tolls.csv (U-03)
 Args.TransitLanes         Table     transit_lanes.bin, converted from transit_lanes.csv (U-03)
 Args.PNRLots              Table     ?_pnr.dbf
-Args.TAZRAD               Table     TAZ21RAD07.txt
 Args.TAZData              Table     TAZ21.dbf
-Args.CapClassLookup       Table     Capacity by capclass (from prototype capclass.bin)
 Args.AllLaneToll          int       0. Cube script constant, line 99. I-11
 
 # Outputs
@@ -137,7 +135,6 @@ Args.TollSegLength        Table     tollseg_length.bin (Cube writes .csv; U-03 c
 Args.HwyNet@Per@          NETWORK   9 built networks: HwyNetH07 .. HwyNetN11
 Args.VehAvg@Per@          Matrix    9 MSA demand matrices, 15 zero cores (U-02)
 Args.DistanceSkim         Matrix    skim.auto.distance.mat
-Args.ZoneCount            int       Logged from the network (Cube `log var=_zones`)
 Args.ZonalHHSums          Table     tazhhsums.txt -- Cube `print file=`, line 536
 Args.ZonalSummary15       Table     tazsumdata_15.txt -- Cube `print file=`, line 603
 Args.RawParcelPNR         Table     ?_raw_parcel_pnr.txt -- Cube `print file=`, line 426
@@ -160,6 +157,26 @@ that turned up:
   needs zone GEOMETRY, and bind them then rather than inventing a layer now.
 - **`Args.ZonalEmployment` was a duplicate** of `Args.ZonalSummary15` (both
   named step 7's output). Removed; use `ZonalSummary15`.
+
+**Three more removed by the R5.2 whole-set audit (2026-08-18).** All three
+were names with no code on either side of them:
+
+- **`Args.CapClassLookup` had nothing behind it.** It named a `capclass.bin`
+  the prototype carried, but the SPDCAP capacities are six statements in the
+  deck, not a file, and they live inline in `HA Capacity Per Lane` with their
+  line numbers. The HighwayAssignment section had already declined the same
+  entry under the name `CapClassTable`; this one survived in a different
+  section under a different name, which is exactly what a whole-set check
+  catches and a per-file check does not.
+- **`Args.TAZRAD` is read by no block in the deck.** `TAZ21RAD07.txt` is in
+  the delivery, but the deck gets RAD two other ways: as a LINK attribute
+  (`li.RAD`, and `sacsim23 DayNet vmt_new.s` reads the same link field), and
+  in step 34 out of `TAZ21.dbf`, which is `Args.TAZData`. The file is
+  reference data the ANALYSIS used to settle D-01, not a model input. Removed
+  here and from the PostProcess section.
+- **`Args.ZoneCount` is produced by nothing and read by nothing.** Cube's
+  `log var=_zones` is a log line, not a file, and every step that needs the
+  count derives it from `Model Zone IDs`.
 - **Three step-3 outputs were declared only as DaySim.rsc INPUTS**, so the
   data-flow check would have reported them as read-but-never-produced. They
   are `print file=` outputs of step 3, which is an Initialization block, and
@@ -205,7 +222,6 @@ Cube steps 10-12, lines 934-1174. Three blocks. Loops 5 transit periods
 # Inputs
 Args.Links                DATABASE
 Args.InputRoutes          DATABASE  ?_tranline.lin as a route system (.rts)
-Args.HwyLoaded@Per@       NETWORK   5 loaded nets: h07, md5, h15, ev2, n11 only
 Args.TransitLinks         Table     ?_transit_links.csv
 Args.StationLinks         Table     ?_station_links.csv
 Args.PNRLots              Table     ?_pnr.dbf
@@ -223,9 +239,16 @@ Args.TempLinkTable        Table     templink.dbf (reversed-direction walk links)
 Args.TranSkim@TrPer@@Cls@ Matrix    20: TranSkimAm4OnlyLoc .. TranSkimNi9All
 ```
 
-`Args.HwyLoaded@Per@` deliberately covers only the five representative
-periods (see BLOCK_MAP: the mapping is a representative hour, not an
-average). Route-set output is omitted; see D-02 and I-05.
+**The loaded volumes this step needs are FIELDS on `Args.Links`, not files.**
+The section used to declare `Args.HwyLoaded@Per@`, naming Cube's five
+representative `vo.<per>.net` files. Those files do not exist in the
+converted model: U-01 and U-12 collapse Cube's 27 per-period, per-toll-pass
+networks into one geographic database carrying `AB_<per>_VOL`,
+`AB_<per>_TIME` and `AB_<per>_VC`, which is what `HA Write Back` writes. The
+declaration was removed in the R5.2 audit (2026-08-18); the periods it named
+are still the right five (see BLOCK_MAP: the mapping is a representative
+hour, not an average), and they are now field suffixes rather than
+filenames. Route-set output is omitted; see D-02 and I-05.
 
 ---
 
@@ -235,8 +258,8 @@ Cube steps 13-15, lines 1239-1468. Five blocks.
 
 ```
 # Inputs
-Args.Links                DATABASE
-Args.HwyLoadedAll         NETWORK   all 9 loaded networks, for daily volume
+Args.Links                DATABASE  carries all nine periods' loaded volumes as
+                                    AB_<per>_VOL / BA_<per>_VOL fields (U-01)
 
 # Outputs
 Args.DailyVolumeNet       NETWORK
@@ -245,6 +268,11 @@ Args.BikeLinkTable        Table     bike07l.dbf
 Args.BikeNodeTable        Table     bike07n.dbf
 Args.BikeSkim             Matrix    skim.bike.mat (7 cores incl. WALKDIST)
 ```
+
+The daily-volume input used to be declared as nine separate loaded networks.
+That entry was removed in the R5.2 audit (2026-08-18) for the same reason as
+the TransitSkimming one above: U-01 leaves one working network carrying every
+period as a field, so there are no per-period network files to read.
 
 ---
 
@@ -707,7 +735,6 @@ final loaded networks, then the PT assignment run.
 # Inputs
 Args.Links                DATABASE
 Args.Routes               DATABASE
-Args.HwyLoaded@Per@       NETWORK   5 representative periods
 Args.TransitTrips@TrPer@  Matrix    from TransitDemand
 Args.PTSystem             File
 Args.PTFactorOnlyLoc      File
@@ -735,9 +762,11 @@ Lines 4817-5127 plus the three companion `.S` scripts.
 ```
 # Inputs
 Args.TransitLinkFlow@TrPer@ Table   5
-Args.HwyLoaded@Per@       NETWORK   9
+Args.Links                DATABASE  all nine periods' loaded volumes and times as
+                                    AB_<per>_VOL / _TIME / _VC fields (U-01),
+                                    plus the RAD link attribute the county
+                                    mapping reads
 Args.Routes               DATABASE
-Args.TAZRAD               Table
 Args.DaySimTrips          Table
 Args.HwySkim@Per@V@N@     Matrix
 
@@ -752,6 +781,11 @@ Args.TripsWithSkims       Table     DaySim trips with skim values attached
 Covers `sacsim23 DayNet vmt_new.s` (RAD to county, see D-01),
 `sacsim23 attach skims to trips_MTP_181.s`, and
 `sacsim23_ixxi_cveh_taz.s`.
+
+Two inputs were removed here in the R5.2 audit (2026-08-18), both folded
+into `Args.Links`: the nine per-period loaded networks, for the U-01 reason
+above, and the RAD table. `sacsim23 DayNet vmt_new.s` reads `rad` as a LINK
+attribute, so the county mapping needs the network and not a lookup file.
 
 ---
 
@@ -778,9 +812,11 @@ they convert very differently.**
 | `working\park_and_ride_shadow_prices.txt` -> `..._save.txt` | Same, for park-and-ride |
 
 In TransCAD most of these become ordinary Args distinctions rather than
-file copies. The `vo.out -> vo` rename in particular should be an
-explicit two-Args pattern (`HwyLoadedOut@Per@` written, `HwyLoaded@Per@`
-read), not a literal copy.
+file copies. The `vo.out -> vo` rename in particular disappears entirely:
+U-01 and U-12 leave one working network with per-period fields, so there
+is no second file to rename into the first. The two-Args pattern this note
+once recommended (`HwyLoadedOut@Per@` written, `HwyLoaded@Per@` read) was
+retired with those names in the R5.2 audit.
 
 ### Archival -- diagnostics with no downstream consumer
 

@@ -1,0 +1,233 @@
+// ===========================================================================
+// sacsim23.model -- the SACSIM23 flowchart
+//
+// Fourteen step nodes and one decision node, mapped one-to-one onto the
+// twelve `.rsc` groups in `analysis\BLOCK_MAP.md` plus the feedback control.
+//
+// THE TOPOLOGY IS THE DECK'S LOOP STRUCTURE, NOT AN INTERPRETATION OF IT
+// ---------------------------------------------------------------------
+// `RUN_sacsim23_2035_AO181_pricing.s` has exactly one loop at model scope:
+//
+//     lines  100- 620   steps 0-7                     BEFORE the loop
+//     line   626        loop iteration=1,3            THE FEEDBACK LOOP
+//     lines  692-4216     steps 8-50                    the loop body
+//     line  4224        endloop
+//     lines 4232-5127   the transit chain and reports  AFTER the loop
+//
+// So Initialization is the start node and sits outside; Highway Skimming is
+// the loop head; the back-edge lands on it and not on the start node, which
+// TransCAD refuses ("Duplicate Definitions in Source Code").
+//
+// EVERY NODE INSIDE THE LOOP RUNS ON EVERY PASS, so this model needs no
+// `RunInIterations` attribute anywhere. That is worth stating because the
+// attribute is a documented silent-failure risk: it engages on some models
+// and quietly does nothing on others, leaving a flowchart that DOCUMENTS a
+// schedule it does not enforce. Here the topology carries the schedule and
+// there is nothing to enforce.
+//
+// The one thing that is not topology is DaySim's own repetition. It runs
+// FIVE times on iteration 1 (the raw-conversion run plus `loop spiter=1,4`)
+// and once thereafter. That loop is inside the Cube step, so it is inside
+// `DaySim.rsc`, gated on `Args.Iteration`. It is not a flowchart construct.
+//
+// THE LOOP IS A FIXED THREE PASSES, NOT A CONVERGENCE TEST
+// -------------------------------------------------------
+// `loop iteration=1,3` runs three times unconditionally. Nothing in the deck
+// exits early on a converged gap. What DOES change per pass is the
+// assignment's relative-gap target, which tightens 0.0006 -> 0.0003 ->
+// 0.0002, and the MSA step size, which is 1 on pass 1 and a fixed half after
+// (`iter.ssi`, deck lines 636 and 631).
+//
+// The decision node is therefore named "Feedback Control" and not
+// "Convergence". Calling it convergence would advertise a test the model
+// does not perform, and someone would later wonder why it never trips.
+//
+// WHY THE `Data:` BLOCKS ARE EMPTY
+// --------------------------------
+// An `In(...)` declaration drives a per-node file-existence check that fires
+// before the node runs, REGARDLESS of whether an upstream node declares the
+// same file as its `Out(...)`. On a pipeline like this one, where nearly
+// every input is produced by an earlier step, that check false-positives on
+// anything not yet written at the moment it runs. Each step macro already
+// validates its own inputs when it opens them, with a better message.
+//
+// The blocks are present but empty rather than absent: an Attributes-only
+// stub with no `Data:` block at all can, on some builds, make the framework
+// run the STUB as the executable and return null, which halts the chart
+// after the first node. An empty `Data:` costs nothing and avoids that.
+//
+// The data flow this discards from the chart is not lost. `ARGS_REGISTRY.md`
+// records every input and output of all twelve groups, which is a fuller
+// record than a node's In/Out list would be.
+// ===========================================================================
+
+Macro "sacsim23" (Args)
+Body:
+    model = FlowChart({"Initialize"}, {"Post Process"}, )
+
+    FlowChartNode(model, "Initialize", , , )
+    FlowChartNode(model, "Highway Skimming", , , )
+    FlowChartNode(model, "Transit Skimming", , , )
+    FlowChartNode(model, "Bike And Daily Volume", , , )
+    FlowChartNode(model, "External Model", , , )
+    FlowChartNode(model, "Run DaySim", , , )
+    FlowChartNode(model, "DaySim Outputs", , , )
+    FlowChartNode(model, "Airport Model", , , )
+    FlowChartNode(model, "Auxiliary Demand", , , )
+    FlowChartNode(model, "Highway Assignment", , , )
+    FlowChartNode(model, "Feedback Control", , , )
+    FlowChartNode(model, "Transit Demand", , , )
+    FlowChartNode(model, "Transit Assignment", , , )
+    FlowChartNode(model, "Post Process", , , )
+
+    // Pre-loop.
+    FlowChartLink(model, "Initialize", "Highway Skimming", True, , )
+
+    // The loop body, in deck order.
+    FlowChartLink(model, "Highway Skimming", "Transit Skimming", True, , )
+    FlowChartLink(model, "Transit Skimming", "Bike And Daily Volume", True, , )
+    FlowChartLink(model, "Bike And Daily Volume", "External Model", True, , )
+    FlowChartLink(model, "External Model", "Run DaySim", True, , )
+    FlowChartLink(model, "Run DaySim", "DaySim Outputs", True, , )
+    FlowChartLink(model, "DaySim Outputs", "Airport Model", True, , )
+    FlowChartLink(model, "Airport Model", "Auxiliary Demand", True, , )
+    FlowChartLink(model, "Auxiliary Demand", "Highway Assignment", True, , )
+    FlowChartLink(model, "Highway Assignment", "Feedback Control", True, , )
+
+    // Branch 1 loops back to the loop head; branch 2 leaves the loop.
+    FlowChartLink(model, "Feedback Control", "Highway Skimming", True, , 1)
+    FlowChartLink(model, "Feedback Control", "Transit Demand", 2, , )
+
+    // Post-loop.
+    FlowChartLink(model, "Transit Demand", "Transit Assignment", True, , )
+    FlowChartLink(model, "Transit Assignment", "Post Process", True, , )
+
+    Return(model)
+EndMacro
+
+
+Macro "Initialize" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"Initialization"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Highway Skimming" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"HighwaySkimming"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Transit Skimming" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"TransitSkimming"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Bike And Daily Volume" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"BikeAndDailyVolume"}}
+    }
+Data:
+EndMacro
+
+
+Macro "External Model" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"ExternalModel"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Run DaySim" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"DaySim"}}
+    }
+Data:
+EndMacro
+
+
+Macro "DaySim Outputs" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"DaySimOutputs"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Airport Model" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"AirportModel"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Auxiliary Demand" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"AuxiliaryDemand"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Highway Assignment" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"HighwayAssignment"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Feedback Control" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"Shape", "Decision"},
+        {"MacroNames", {"FeedbackControl"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Transit Demand" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"TransitDemand"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Transit Assignment" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"TransitAssignment"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Post Process" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"PostProcess"}}
+    }
+Data:
+EndMacro
