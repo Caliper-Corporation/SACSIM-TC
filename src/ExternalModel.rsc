@@ -304,7 +304,7 @@ Macro "EM Worker Distribution" (Args)
                  {"Impedance", "Friction"}, "Worker distribution working")
 
     skim = CreateObject("Matrix", Args.HwySkimH08V1)
-    core = RunMacro("EM Time Core", skim)
+    core = RunMacro("Model Auto Time Core", skim)
     m.Impedance := skim.(core) + v_tt_o + v_tt
     m.Impedance := if (v_ext_o * v_ext) = 1 then 32767 else m.Impedance
     skim = null
@@ -312,12 +312,16 @@ Macro "EM Worker Distribution" (Args)
     // Column 2 of the table is the home-based-work factor.
     RunMacro("EM Friction Matrix", Args, m, "Impedance", "Friction", 2)
 
-    pa = CreateObject("Table", {FileName: Args.WorkPA})
     if GetFileInfo(Args.WorkerGravityDist) <> null
         then DeleteFile(Args.WorkerGravityDist)
 
     obj = CreateObject("Distribution.Gravity")
-    obj.AddDatasource({TableName: Args.WorkPA})
+    // `FileName`, not `TableName`. TableName is the backward-compatible option
+    // and takes the NAME of an already-open table or layer, so handing it a
+    // PATH fails with "SetView returned an error ... notfound" -- the view it
+    // names does not exist. Opening the table first and passing the path
+    // anyway does not help, because the path is still not the view's name.
+    obj.AddDatasource({FileName: Args.WorkPA})
     obj.OutputMatrix({MatrixFile: Args.WorkerGravityDist,
                       MatrixLabel: "Workers",
                       Compression: "true",
@@ -496,7 +500,11 @@ Macro "EM IXXI Fractions" (Args)
     existing = m1.GetIndexNames()
     if ArrayPosition(existing, {"Gateways"}, ) > 0
         then m1.DeleteMatrixIndex("Gateways")
-    m1.AddIndexFromIDs("Gateways", {List: gateways})
+    // `Dimension` is REQUIRED, not optional -- omitting it fails at run time
+    // with "Cannot add matrix index: Dimension is null". "Both", because this
+    // one index is used on the COLUMNS below (workers living here who work
+    // outside) and on the ROWS afterwards (jobs here held from outside).
+    m1.AddIndexFromIDs("Gateways", {List: gateways, Dimension: "Both"})
 
     // Sum over the gateway COLUMNS: workers living in each zone who work
     // outside the region.
@@ -642,7 +650,7 @@ Macro "EM External Trips" (Args)
                  "External non-work trips, gateway as origin")
 
     skim = CreateObject("Matrix", Args.HwySkimMd5V1)
-    score = RunMacro("EM Time Core", skim)
+    score = RunMacro("Model Auto Time Core", skim)
     tskim = skim.Transpose({OutputFile: Args.DemandFolder + "\\_work_md5t.mtx",
                             Cores: {score}})
     coef = {Args.DeterrencePB, Args.DeterrencePB,
@@ -940,22 +948,6 @@ Macro "EM Weighted Sum" (z, rates)
         if out = null then out = term else out = out + term
     end
     Return(out)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// The time core of an auto skim. `HighwaySkimming.rsc` names it, and this
-// macro exists so that a rename there fails HERE with a message rather than
-// silently minimizing on the wrong quantity.
-// ---------------------------------------------------------------------------
-Macro "EM Time Core" (m)
-    names = m.GetCoreNames()
-    for want in {"Time", "CongTime", "TravelTime"} do
-        if ArrayPosition(names, {want}, ) > 0 then Return(want)
-    end
-    Throw("EM Time Core: the auto skim carries no time core. Looked for " +
-          "Time, CongTime and TravelTime; it has " + String(names.length) +
-          " cores, the first being " + String(names[1]) + ".")
 endMacro
 
 

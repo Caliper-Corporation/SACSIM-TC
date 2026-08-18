@@ -33,9 +33,17 @@
 //   naming the MODULE, and folding it here would replace six specific
 //   messages with one generic one. Three lines duplicated six times is the
 //   cheaper half of that trade.
-// - **`* Time Core`** stays per file. `ExternalModel`'s and
-//   `AuxiliaryDemand`'s versions look alike and are not: they search
-//   different core-name lists against different skims.
+// (`* Time Core` USED to be listed here as deliberately per-file, on the
+// grounds that `ExternalModel`'s and `AuxiliaryDemand`'s versions "search
+// different core-name lists against different skims". That was simply untrue
+// -- they searched the SAME list, `Time` / `CongTime` / `TravelTime`, and no
+// skim this model writes carries any of those names, so BOTH were dead code
+// that could only ever throw. They are now one `Model Auto Time Core` below.
+//
+// Worth keeping the story: the wrong note is part of why the bug survived a
+// file-by-file review. It asserted a difference that justified not looking at
+// the two together, and the difference did not exist. A comment claiming two
+// things differ is a claim to CHECK, not a reason to skip the check.)
 //
 // A NEW helper that more than one step file needs belongs here on its FIRST
 // duplication, not its fifth.
@@ -116,6 +124,55 @@ Macro "Model Frame By Zone" (zone_ids, keys, values)
         out = out + {v}
     end
     Return(out)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// The drive-alone TIME core of an auto skim.
+//
+// `HighwaySkimming.rsc` names every core Cube's way, with the period and VOT
+// class IN the name, because the OMX dataset name is what DaySim's roster
+// addresses: the twelve cores of `skim.auto.h08.1.mtx` are `datih08_1`,
+// `tolldah08_1`, `dadih08_1` and so on. So there is no core called "Time",
+// and a consumer that looks for one finds nothing.
+//
+// Two files looked for `Time` / `CongTime` / `TravelTime` and therefore could
+// never have worked (found on the first real run of `External Model`,
+// 2026-08-18). They are replaced by this one macro rather than by two fixed
+// copies, which is the same rule the other four helpers here are paying off.
+//
+// It matches on the `dati` PREFIX rather than rebuilding the full name,
+// because each skim file carries exactly one drive-alone time core and the
+// caller already chose the file. That keeps the period and class knowledge in
+// one place -- the `Args` name the caller opened -- instead of restating it at
+// three call sites where it could drift.
+//
+// It throws when the match is not exactly one, which is the point: the
+// alternative to failing here is minimizing on the wrong quantity silently.
+// ---------------------------------------------------------------------------
+Macro "Model Auto Time Core" (m)
+    names = m.GetCoreNames()
+    hits = null
+    n_hit = 0
+    for nm in names do
+        if Left(nm, 4) = "dati" then do
+            n_hit = n_hit + 1
+            hits = hits + {nm}
+        end
+    end
+
+    // "" + nm, never String(nm): String() THROWS on a value that is already a
+    // string, so building this message with String() would replace the
+    // diagnosis with a type error. That is exactly how this bug hid -- the
+    // macro it replaces was written to fail loudly and failed obscurely.
+    if n_hit <> 1
+        then Throw("Model Auto Time Core: expected exactly one 'dati' core " +
+                   "and found " + String(n_hit) + ". The skim carries " +
+                   String(names.length) + " cores, the first being '" +
+                   ("" + names[1]) + "'. HighwaySkimming.rsc names them " +
+                   "dati<per>_<votclass>; if that changed, change this too.")
+
+    Return(hits[1])
 endMacro
 
 

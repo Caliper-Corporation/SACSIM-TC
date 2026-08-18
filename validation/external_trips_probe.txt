@@ -1,0 +1,21 @@
+external trips block structure -- mtp_2035
+=========================================
+
+file    : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\demand\trips.external.mtx
+cores   : 4
+zones   : 2315
+gateways: 30 (ids at or below 30)
+
+core          total        gatewayRows   gatewayCols   gwXgw        internal x internal
+  xwk   133565.42   61616.00   71949.42   0.00   -0.00
+  xpb   116067.00   60037.00   56030.00   0.00   -0.00
+  xsh   146354.00   77749.00   68605.00   0.00   -0.00
+  xsr   138739.00   62860.00   75879.00   0.00   -0.00
+
+The last column is the finding. It should be ZERO:
+an external trip has one end at a gateway, so nothing
+belongs in the internal-by-internal block.
+
+gwXgw should also be near zero -- EM Worker Distribution
+sets the impedance to 32767 on gateway-to-gateway cells,
+and through trips are a separate table.

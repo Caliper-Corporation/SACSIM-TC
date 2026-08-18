@@ -271,7 +271,7 @@ Macro "AD CV Distribution" (Args)
                  {"Impedance", "FF2", "FF3"}, "CV distribution working")
 
     skim = CreateObject("Matrix", Args.HwySkimMd5V1)
-    core = RunMacro("AD Time Core", skim)
+    core = RunMacro("Model Auto Time Core", skim)
     m.Impedance := skim.(core) + Args.CVTerminalTime
     m.Impedance := if (v_ext_o * v_ext) = 1 then 32767 else m.Impedance
     skim = null
@@ -283,7 +283,9 @@ Macro "AD CV Distribution" (Args)
     if GetFileInfo(Args.TripsCV) <> null then DeleteFile(Args.TripsCV)
 
     obj = CreateObject("Distribution.Gravity")
-    obj.AddDatasource({TableName: Args.CVTripEnds})
+    // FileName, not TableName -- see the note in ExternalModel's
+    // "EM Worker Distribution". TableName takes an open table's NAME.
+    obj.AddDatasource({FileName: Args.CVTripEnds})
     obj.OutputMatrix({MatrixFile: Args.TripsCV,
                       MatrixLabel: "Commercial vehicle trips",
                       Compression: "true",
@@ -685,12 +687,5 @@ Macro "AD Require Cores" (m, cores, what)
 endMacro
 
 
-Macro "AD Time Core" (m)
-    names = m.GetCoreNames()
-    for want in {"Time", "CongTime", "TravelTime"} do
-        if ArrayPosition(names, {want}, ) > 0 then Return(want)
-    end
-    Throw("AD Time Core: the auto skim carries no time core.")
-endMacro
 
 
