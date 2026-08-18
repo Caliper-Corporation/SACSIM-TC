@@ -1,0 +1,6 @@
+concat vs String()
+
+int    via concat: ''
+double via concat: ''
+string via concat: 'already a string'
+int    via String: '42'

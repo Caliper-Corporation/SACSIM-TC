@@ -56,14 +56,15 @@ Macro "ProbeModelOpen"
 
         // The token cascade is the thing most likely to be silently wrong, so
         // read back four resolved values rather than trusting that it ran.
-        // NOT String(v): String() THROWS on a value that is already a string
-        // ("Parameter 1 has wrong type to function String. Expected Real,
-        // found String"). Concatenation coerces a number and passes a string
-        // through, so "" + v is the safe form for a value of unknown type.
+        // Bare concatenation for the PATHS below and String() for the
+        // NUMBERS further down, because neither form is safe for both:
+        // String() throws on a string, and "" + <number> returns the EMPTY
+        // string rather than the digits (measured -- `"" + 42` has length 0).
+        // Only `if TypeOf(v) = "string" then v else String(v)` is general.
         vals = mr.GetValues()
         lines = lines + {"", "resolved paths (the %Token% cascade):"}
         for k in {"OutputFolder", "Links", "HwySkimH07V1", "DaySimExe"} do
-            lines = lines + {"  " + k + " = " + ("" + vals.(k))}
+            lines = lines + {"  " + k + " = " + vals.(k)}
         end
         lines = lines + {"", "iteration control:"}
         for k in {"Iteration", "FeedbackIterations", "AutoCostPerMile"} do

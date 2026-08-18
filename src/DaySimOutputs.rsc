@@ -158,7 +158,7 @@ endMacro
 // ---------------------------------------------------------------------------
 Macro "DSO Open Text Table" (name, file, delim)
     if GetFileInfo(file) = null
-        then Throw("DSO Open Text Table: file not found: " + String(file))
+        then Throw("DSO Open Text Table: file not found: " + file)
     vw = OpenTable(name, "CSV", {file, null},
                    {{"Delimiter", delim}, {"Read Only", "True"}})
     Return(CreateObject("Table", {View: vw}))
@@ -173,12 +173,12 @@ endMacro
 Macro "DSO Check Inputs" (Args)
     for f in {Args.DaySimTrips, Args.DaySimPersons, Args.PNRLookup} do
         if GetFileInfo(f) = null
-            then Throw("DaySimOutputs: required input not found: " + String(f) +
+            then Throw("DaySimOutputs: required input not found: " + f +
                        ". DaySim.rsc must have run in this iteration.")
     end
     if GetFileInfo(Args.Links) = null
         then Throw("DaySimOutputs: the working network is missing: " +
-                   String(Args.Links))
+                   Args.Links)
 
     // Cube writes the two log headers once, at deck lines 48-52, before the
     // feedback loop opens. There is no converted step that runs there, so
@@ -1076,7 +1076,7 @@ Macro "DSO Read PNR Lookup" (Args, max_lots)
     CloseFile(fh)
 
     if highest = 0
-        then Throw("DSO Read PNR Lookup: " + String(Args.PNRLookup) +
+        then Throw("DSO Read PNR Lookup: " + Args.PNRLookup +
                    " parsed to zero lots. Initialization step 3 writes it " +
                    "space separated with no header row.")
 

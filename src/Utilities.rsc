@@ -161,15 +161,27 @@ Macro "Model Auto Time Core" (m)
         end
     end
 
-    // "" + nm, never String(nm): String() THROWS on a value that is already a
-    // string, so building this message with String() would replace the
-    // diagnosis with a type error. That is exactly how this bug hid -- the
-    // macro it replaces was written to fail loudly and failed obscurely.
+    // NOTE THE TWO FORMS IN THIS ONE MESSAGE, because neither is universally
+    // safe and getting it wrong is silent in one direction:
+    //
+    //   String(v)  correct for a NUMBER. THROWS on a string
+    //              ("Expected Real, found String").
+    //   "" + v     correct for a STRING. On a number it returns the EMPTY
+    //              STRING -- measured, not assumed: `"" + 42` has length 0.
+    //
+    // So a count goes through String() and a name is concatenated bare. Using
+    // one form everywhere would either throw or silently drop the number.
+    // Where a value's type is genuinely unknown, the only safe form is
+    // `if TypeOf(v) = "string" then v else String(v)`.
+    //
+    // This matters more than it looks: it is on the ERROR path, so getting it
+    // wrong replaces a diagnosis with a type error or a blank. That is exactly
+    // how the bug this macro replaces stayed hidden.
     if n_hit <> 1
         then Throw("Model Auto Time Core: expected exactly one 'dati' core " +
                    "and found " + String(n_hit) + ". The skim carries " +
                    String(names.length) + " cores, the first being '" +
-                   ("" + names[1]) + "'. HighwaySkimming.rsc names them " +
+                   names[1] + "'. HighwaySkimming.rsc names them " +
                    "dati<per>_<votclass>; if that changed, change this too.")
 
     Return(hits[1])

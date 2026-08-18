@@ -138,7 +138,7 @@ endMacro
 // ---------------------------------------------------------------------------
 Macro "Init Open Text Table" (name, file, delim)
     if GetFileInfo(file) = null
-        then Throw("Init Open Text Table: file not found: " + String(file))
+        then Throw("Init Open Text Table: file not found: " + file)
     vw = OpenTable(name, "CSV", {file, null},
                    {{"Delimiter", delim}, {"Read Only", "True"}})
     Return(CreateObject("Table", {View: vw}))
@@ -685,7 +685,7 @@ endMacro
 Macro "Init Apply Bus Lanes" (Args, lyr, per, p)
     if Args.TransitLanes = null or GetFileInfo(Args.TransitLanes) = null
         then Throw("Init Apply Bus Lanes: transit_lanes table not found: " +
-                   String(Args.TransitLanes))
+                   Args.TransitLanes)
 
     tbl = CreateObject("Table", {FileName: Args.TransitLanes})
     key_min = tbl.Statistics({FieldName: "IDX", Method: "Min"})

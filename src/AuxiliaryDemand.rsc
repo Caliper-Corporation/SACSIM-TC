@@ -102,7 +102,7 @@ endMacro
 Macro "AD Check Inputs" (Args)
     for f in {Args.TripsAirport, Args.PNRAutoPersonIK} do
         if GetFileInfo(f) = null
-            then Throw("AuxiliaryDemand: " + String(f) + " is missing. It is " +
+            then Throw("AuxiliaryDemand: " + f + " is missing. It is " +
                        "produced by AirportModel.rsc (Cube steps 30-40), " +
                        "which must run before this step. Step 46 adds the " +
                        "airport streams into the drive-alone and shared-ride " +
@@ -114,12 +114,12 @@ Macro "AD Check Inputs" (Args)
               Args.TripsExternal} do
         if GetFileInfo(f) = null
             then Throw("AuxiliaryDemand: required input not found: " +
-                       String(f) + ". The 2020 delivery contains no gateway " +
+                       f + ". The 2020 delivery contains no gateway " +
                        "table (S-21).")
     end
     if GetFileInfo(Args.Links) = null
         then Throw("AuxiliaryDemand: the working network is missing: " +
-                   String(Args.Links))
+                   Args.Links)
     Return(1)
 endMacro
 
@@ -350,7 +350,7 @@ Macro "AD Thru Trips" (Args)
     for k = 1 to nrec do
         key = String(r2i(nz(v_i[k]))) + "_" + String(r2i(nz(v_j[k])))
         if seen.(key) <> null
-            then Throw("AD Thru Trips: " + String(Args.ThruTrips) +
+            then Throw("AD Thru Trips: " + Args.ThruTrips +
                        " codes the pair " + key + " more than once. Cube's " +
                        "per-record matrix read is documented neither to add " +
                        "nor to replace on a repeated cell (S-19), so a " +
@@ -609,7 +609,7 @@ Macro "AD Read TOD Factors" (Args, n_periods)
     CloseFile(fh)
 
     if count <> n_periods
-        then Throw("AD Read TOD Factors: " + String(Args.TODFactors) +
+        then Throw("AD Read TOD Factors: " + Args.TODFactors +
                    " parsed " + String(count) + " period rows, expected " +
                    String(n_periods) + ".")
     Return(out)
@@ -680,7 +680,7 @@ Macro "AD Require Cores" (m, cores, what)
     have = m.GetCoreNames()
     for c in cores do
         if ArrayPosition(have, {c}, ) = 0
-            then Throw("AuxiliaryDemand: " + String(what) + " has no '" + c +
+            then Throw("AuxiliaryDemand: " + what + " has no '" + c +
                        "' core.")
     end
     Return(1)

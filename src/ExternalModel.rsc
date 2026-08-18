@@ -152,13 +152,13 @@ Macro "EM Check Inputs" (Args)
     for f in {Args.ExternalIXXI, Args.ZonalSummary15, Args.FrictionFactors,
               Args.HwySkimH08V1, Args.HwySkimMd5V1} do
         if GetFileInfo(f) = null
-            then Throw("ExternalModel: required input not found: " + String(f) +
+            then Throw("ExternalModel: required input not found: " + f +
                        ". The 2020 delivery contains no ixxi table (S-21); " +
                        "the external model cannot run without one.")
     end
     if GetFileInfo(Args.Links) = null
         then Throw("ExternalModel: the working network is missing: " +
-                   String(Args.Links))
+                   Args.Links)
     Return(1)
 endMacro
 
@@ -427,7 +427,7 @@ Macro "EM Read Friction Table" (Args, ff_column)
                     CloseFile(fh)
                     Throw("EM Read Friction Table: more than " +
                           String(max_rows) + " rows in " +
-                          String(Args.FrictionFactors))
+                          Args.FrictionFactors)
                 end
                 count = count + 1
                 keys[count] = s2r(parts[1])

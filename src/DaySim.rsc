@@ -147,7 +147,7 @@ Macro "DaySim Stage Layout" (Args)
 
     if GetFileInfo(Args.DaySimExe) = null
         then Throw("DaySim Stage Layout: the mirror finished but " +
-                   String(Args.DaySimExe) + " is not there. Args.DaySimExe must " +
+                   Args.DaySimExe + " is not there. Args.DaySimExe must " +
                    "point INTO the support folder, not into the model home.")
 
     Return(1)
@@ -181,7 +181,7 @@ Macro "DaySim Check Layout" (Args)
               Args.SkimRoster, Args.RosterCombinations, Args.TAZIndexes,
               Args.RawParcelPNR, Args.PNRNodes} do
         if GetFileInfo(f) = null
-            then Throw("DaySim: required input not found: " + String(f))
+            then Throw("DaySim: required input not found: " + f)
     end
 
     Return(1)
@@ -281,7 +281,7 @@ endMacro
 // ---------------------------------------------------------------------------
 Macro "DaySim Write Config" (Args, src, dst, extra)
     if GetFileInfo(src) = null
-        then Throw("DaySim Write Config: source config not found: " + String(src))
+        then Throw("DaySim Write Config: source config not found: " + src)
     if GetFileInfo(dst) <> null then DeleteFile(dst)
 
     CopyFile(src, dst)

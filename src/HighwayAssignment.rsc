@@ -170,7 +170,7 @@ endMacro
 Macro "HA Check Inputs" (Args)
     if Args.HwyVDF = null or GetFileInfo(Args.HwyVDF) = null
         then Throw("HighwayAssignment: the SACSIM volume-delay function is " +
-                   "not present at " + String(Args.HwyVDF) + ". Build it " +
+                   "not present at " + Args.HwyVDF + ". Build it " +
                    "from converted_model\\vdf\\sacsim.c -- see S-23 and " +
                    "vdf\\README.md. Do NOT substitute bpr.vdf: no shipped " +
                    "curve reproduces this one, and swapping it would change " +
@@ -180,7 +180,7 @@ Macro "HA Check Inputs" (Args)
     for f in {Args.Links, Args.TollTable, Args.TollSegLength} do
         if GetFileInfo(f) = null
             then Throw("HighwayAssignment: required input not found: " +
-                       String(f))
+                       f)
     end
 
     for per in Args.periods do
@@ -189,7 +189,7 @@ Macro "HA Check Inputs" (Args)
                   Args.("VehAux" + sfx)} do
             if GetFileInfo(f) = null
                 then Throw("HighwayAssignment: period " + per +
-                           " is missing an input: " + String(f))
+                           " is missing an input: " + f)
         end
     end
 
@@ -568,7 +568,7 @@ Macro "HA Run Assignment" (Args, per)
     if !ret
         then Throw("HA Run Assignment: the " + per + " assignment did not " +
                    "run. Check the network preprocessing log under " +
-                   String(Args.OutputFolder) + "; the delay function's own " +
+                   Args.OutputFolder + "; the delay function's own " +
                    "bounds are enforced there, before any iteration.")
 
     r = o.GetResults()
@@ -1261,7 +1261,7 @@ Macro "HA Require Cores" (m, cores, what)
         if ArrayPosition(have, {c}, ) = 0
             then Throw("HighwayAssignment: " + what + " has no '" + c +
                        "' core. It carries " + String(have.length) +
-                       ", the first being " + String(have[1]) + ".")
+                       ", the first being " + have[1] + ".")
     end
     Return(1)
 endMacro

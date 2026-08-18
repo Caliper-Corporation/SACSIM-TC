@@ -1,0 +1,9 @@
+form                     result   length
+a = "" + 42            ''   0
+b = "" + 3.5           ''   0
+c = "" + str           'str'   3
+e = String(42)         '42'   2
+f = String(3.5)        '3.5'   3
+TypeOf-guarded          '42'   type=int
+TypeOf-guarded          '3.5'   type=double
+TypeOf-guarded          'str'   type=string

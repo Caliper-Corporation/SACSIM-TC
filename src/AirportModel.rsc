@@ -158,7 +158,7 @@ Macro "AM Check Inputs" (Args)
               Args.PNRLots, Args.TAZData, Args.AirportMCCoef,
               Args.RawHouseholds} do
         if GetFileInfo(f) = null
-            then Throw("AirportModel: required input not found: " + String(f) +
+            then Throw("AirportModel: required input not found: " + f +
                        ". The 2020 delivery contains no ixxi table (S-21); " +
                        "steps 33 and 34 cannot run without one.")
     end
@@ -166,11 +166,11 @@ Macro "AM Check Inputs" (Args)
               Args.("TranSkim" + RunMacro("AM Transit Tag", Args))} do
         if GetFileInfo(f) = null
             then Throw("AirportModel: a skim the airport model reads is " +
-                       "missing: " + String(f))
+                       "missing: " + f)
     end
     if GetFileInfo(Args.Links) = null
         then Throw("AirportModel: the working network is missing: " +
-                   String(Args.Links))
+                   Args.Links)
     Return(1)
 endMacro
 
@@ -1815,7 +1815,7 @@ Macro "AM Auto Core" (Args, m, base)
     if ArrayPosition(names, {want}, ) = 0
         then Throw("AM Auto Core: the auto skim has no core '" + want +
                    "'. It carries " + String(names.length) +
-                   " cores, the first being " + String(names[1]) + ".")
+                   " cores, the first being " + names[1] + ".")
     Return(want)
 endMacro
 
@@ -1829,7 +1829,7 @@ Macro "AM Transit Core" (Args, m, base)
     if ArrayPosition(names, {want}, ) = 0
         then Throw("AM Transit Core: the transit skim has no core '" + want +
                    "'. It carries " + String(names.length) +
-                   " cores, the first being " + String(names[1]) + ".")
+                   " cores, the first being " + names[1] + ".")
     Return(want)
 endMacro
 
