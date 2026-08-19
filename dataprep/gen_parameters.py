@@ -55,6 +55,11 @@ VOT = [1, 2, 3]
 # Args-name suffix -> the token Cube uses in the matching file name.
 CLASSES = {"OnlyLoc": "onlyloc", "MustRail": "mustrail",
            "MustComm": "mustcomm", "All": ""}
+# The three path classes Cube CONVERTMATs to OMX. The general class is skimmed
+# and written as a .mat and never exported, so DaySim's roster names 15 transit
+# OMX files and not 20. Deck lines 1216-1237.
+OMXCLASSES = {"OnlyLoc": "onlyloc", "MustRail": "mustrail",
+              "MustComm": "mustcomm"}
 SPITER = [0, 1, 2, 3, 4]
 
 BS = chr(92)
@@ -73,6 +78,7 @@ def pascal(per: str) -> str:
 #   @TrPer@ / @trper@  the five transit periods
 #   @N@ / @n@          the three VOT classes, or the five shadow-price passes
 #   @Cls@ / @cls@      the four transit path classes
+#   @OCls@ / @ocls@    the three path classes Cube exports to OMX
 # --------------------------------------------------------------------------
 
 SECTIONS = []
@@ -137,7 +143,7 @@ section("Feedback and Convergence", [
      "Cube `iter.m`, which household the sample starts from. Only meaningful "
      "when DaySimSampleRate is above 1"),
     ("[Disable Steps]", "array",
-     '{"Transit Skimming", "Bike And Daily Volume", "Transit Demand", '
+     '{"Bike And Daily Volume", "Transit Demand", '
      '"Transit Assignment", "Post Process"}',
      "Node names to skip. Framework-reserved spelling. These five are the "
      "steps not yet converted; remove a name when its file is written. Do NOT "
@@ -151,7 +157,6 @@ section("Model Constants", [
      "The nine highway periods, in todfactors order"),
     ("transitPeriods", "hidden", '{"am4", "md6", "pm3", "ev2", "ni9"}',
      "The five transit periods"),
-    ("votClasses", "hidden", "{1, 2, 3}", "The three VOT classes"),
     ("transitClasses", "hidden",
      '{"OnlyLoc", "MustRail", "MustComm", "All"}', "The four transit path classes"),
     ("periodCapFactor", "hidden", "{1, 1, 1, 5, 1, 1, 1, 2, 5.3}",
@@ -185,6 +190,80 @@ section("Model Constants", [
      "The highest gateway zone id. Zones 1-30 are external, 31+ internal"),
 ])
 
+section("Transit Skim", [
+    ("transitReverseFactor", "hidden", "{1.2, 1.1, 1.2, 1.05, 1.0}",
+     "Cube step 11, per transit period in transitPeriods order. The reverse "
+     "of a one-way link is in no loaded network, so Cube takes the FORWARD "
+     "free-flow time and scales it by this"),
+    ("TransitCongestedWeight", "double", "0.65",
+     "Cube step 11, the John Gibb blend: time = max(fftime, (1-w)*fftime + "
+     "w*congested). Reduces transit times that would otherwise inherit the "
+     "full auto congestion"),
+    ("TransitBusLaneWeight", "double", "0.15",
+     "The same blend where the link has a bus lane in this period, so the "
+     "time weights heavily toward free flow"),
+    ("TransitFloorSpeed", "double", "15.0",
+     "Miles per hour. Cube writes `distance*4`, which is 15 mph, wherever no "
+     "time could be derived or the link is disabled in the assignment "
+     "(time_1 >= 999)"),
+    ("TransitReverseSpeed", "double", "3.0",
+     "Miles per hour. Cube step 10 writes `fftime_r = distance*20`, which is "
+     "3 mph, for a link whose coded speed is zero. It feeds the reverse "
+     "direction only"),
+    ("TransitDeadTime", "double", "999.0",
+     "A loaded-highway time at or above this marks a link the assignment "
+     "disabled, and transit falls back to TransitFloorSpeed. Cube tests "
+     "`li.1.time_1 >= 999`; Initialization writes 9999 on such links"),
+    ("MinTransitZone", "int", "31",
+     "Cube step 12's access GENERATE runs fromnode=31-2999, so zones 1-30 -- "
+     "the external stations -- get NO walk access and come out of the skim "
+     "empty. The CentroidFilter reproduces it"),
+    ("MaxTransitZone", "int", "2999",
+     "The other end of the same range: the highest zone-node number"),
+    ("TransitVOT", "double", "6.13",
+     "Parameters({VOTPerHour:}), DOLLARS PER HOUR. Cube's "
+     "`valueoftime=3*6.13` is the same quantity in the same units. Leaving it "
+     "unset takes the platform default of 12 and roughly doubles the weight "
+     "fares carry in path cost"),
+    ("TransitMaxTransfers", "int", "3",
+     "Cube MAXFERS. NOT equivalent: Cube's real cap is adaptive per O-D pair, "
+     "min(MINXOD + EXTRAXFERS2, EXTRAXFERS1, MAXFERS). 3 is the loosest of "
+     "the three, so expect more transferring paths than Cube"),
+    ("TransitInterArrival", "double", "0.5",
+     "Parameters({InterArrival:}). Load-bearing: SACSIM's XWAITCURVE 2 is "
+     "exactly half the headway at every headway, so this one number "
+     "reproduces it and no transfer-wait override is needed"),
+    ("TransitMaxWalkAccessPaths", "int", "5",
+     "AccessControl({MaxWalkAccessPaths:}). Cube's access GENERATE codes "
+     "MAXNTLEGS=10*5. The transfer block's MAXNTLEGS=10*3 has no TransCAD "
+     "analogue at all"),
+    ("TransitMaxAccessWalk", "double", "40.0",
+     "Minutes. The access/egress GENERATE's MAXCOST[1]=10*40. One cap per "
+     "network is all there is, and SACSIM codes a single uniform value, so "
+     "that costs nothing here"),
+    ("TransitMaxTransferWalk", "double", "10.0",
+     "Minutes. The transfer GENERATE's MAXCOST[1]=10*10, and the only lever "
+     "acting on the transfer-leg COUNT cap TransCAD cannot express. Set to "
+     "Cube's coded value and deliberately not tuned below it"),
+    ("TransitCombinationFactor", "double", "1.0",
+     "Combination({CombinationFactor:}), NOT the platform default of 0.10. "
+     "Cube builds trunk links from overlapping route segments with a liberal "
+     "tolerance; a low factor combines almost nothing and shows as quantised "
+     "wait values"),
+    ("TransitInitialWaitWeight", "double", "2.0",
+     "GlobalWeights({InitialWait:}). Cube WAITFACTOR. It belongs here and "
+     "NOT in the wait fields: SACSIM skims IWAITA, the ACTUAL wait, so the "
+     "factor is a path-cost weight. Folding it into the field would double "
+     "every wait in the skim"),
+    ("TransitTransferWaitWeight", "double", "2.0",
+     "GlobalWeights({TransferWait:}), the same WAITFACTOR"),
+    ("TransitWalkTimeFactor", "double", "1.0",
+     "GlobalWeights({WalkTimeFactor:}). Stated as an intention and measured "
+     "to do NOTHING on this build -- skims at 1.0, 2.0 and 3.0 agree to three "
+     "decimals. Cube's walk weighting reaches the model through ModeWeights "
+     "RUNFACTOR instead. I-10"),
+])
+
 section("Scenario Inputs|Network", [
     ("InputLinks", "File", "%InputFolder%" + BS + "networks" + BS + "Highway.dbd",
      "Scenario highway network, imported from ?_base.net"),
@@ -192,8 +271,14 @@ section("Scenario Inputs|Network", [
      "Zone layer. NO DATA BEHIND THIS: the delivery contains no zone .dbd. "
      "Zones live as the 2,315 centroid nodes of the highway network. Declared "
      "but unbound until a step needs zone GEOMETRY"),
-    ("InputRoutes", "File", "%InputFolder%" + BS + "transit" + BS + "rts" + BS + "Transit.rts",
-     "Route system built from ?_tranline.lin"),
+    ("InputRoutes", "File",
+     "%InputFolder%" + BS + "transit" + BS + "rts" + BS + "TransitRoutes.rts",
+     "Route system built from ?_tranline.lin by dataprep rts0..rts4"),
+    ("InputTransitGeo", "File",
+     "%InputFolder%" + BS + "networks" + BS + "TransitGeo.dbd",
+     "The line geography the route system sits on: Highway.dbd plus the "
+     "transit-only, station and park-and-ride links Cube step 11 merges in. "
+     "Built by dataprep geo1/geo2"),
 ])
 
 section("Scenario Inputs|Tables", [
@@ -236,6 +321,26 @@ section("Scenario Inputs|Tables", [
     ("PTFare", "File", "%InputFolder%" + BS + "tables" + BS + "PTfare.txt", "Fare system"),
 ])
 
+section("Scenario Inputs|Transit Supply", [
+    ("TransitModeTable", "File",
+     "%InputFolder%" + BS + "transit" + BS + "mode_table.bin",
+     "ModeTable({TableName:}). One row per (Cube mode, fare system, TIMEFAC) "
+     "triple -- S-06, S-09. Carries the four MODEUSED_* net-definition columns, "
+     "which are the four Cube factor files"),
+    ("TransitModeTransfer", "File",
+     "%InputFolder%" + BS + "transit" + BS + "mode_transfer.bin",
+     "ModeTransfers({TableName:}). Cube's FAREFROMFS matrix and its "
+     "per-boarding BRDPEN, since TransCAD charges both once per path -- S-07"),
+    ("TransitTimeFacFields", "File",
+     "%InputFolder%" + BS + "transit" + BS + "timefac_fields.bin",
+     "FieldName / Factor: one TT_<n> link field per distinct Cube LINE "
+     "TIMEFAC. This is how a per-LINE factor reaches a per-LINK network -- S-09"),
+    ("TransitXferWait@TrPer@", "File",
+     "%InputFolder%" + BS + "transit" + BS + "xferwait_@trper@.bin",
+     "TransferWaitTable for @trper@: Cube's XWAITCURVE pulse-node overrides, "
+     "which outrank the half-headway default at the timed-transfer stations"),
+])
+
 section("Scenario Inputs|DaySim Raw", [
     ("RawParcels", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_parcel.txt",
      "102 columns for 2035/2050; 2020 ships a .csv with 104 -- S-16"),
@@ -254,16 +359,23 @@ section("Highway Network|Working Copies", [
      "loaded volume, time and V/C as AB_<per>_VOL / _TIME / _VC fields (U-01)"),
     ("TAZs", "File", "%OutputFolder%" + BS + "tazs" + BS + "TAZ.dbd",
      "Working zone layer. NO DATA -- see InputTAZs"),
-    ("Routes", "File", "%OutputFolder%" + BS + "transit" + BS + "Transit.rts",
+    ("Routes", "File",
+     "%OutputFolder%" + BS + "transit" + BS + "rts" + BS + "TransitRoutes.rts",
      "Working route system. Re-pointing a route system counts as mutation, so "
      "it happens on this copy and never on InputRoutes"),
+    ("TransitGeo", "File", "%NetworkFolder%" + BS + "TransitGeo.dbd",
+     "Working transit line geography. TransitSkimming rewrites its per-period "
+     "link times from the loaded highway on every feedback iteration, which is "
+     "a mutation, so it happens here and never on InputTransitGeo"),
     ("TollSegLength", "File", "%NetworkFolder%" + BS + "tollseg_length.bin",
      "TOLLSEG / TOLL_LEN / GP_LEN. Cube writes tollseg_length.csv and copies it "
      "nine times; one table replaces all nine"),
     ("HwyNet@Per@", "File", "%NetworkFolder%" + BS + "hwy_@per@.net",
      "Built highway network for the @per@ period"),
-    ("TransitBackgroundNet", "File", "%NetworkFolder%" + BS + "transitbackground.net",
-     "Transit background network, rebuilt from the loaded highway"),
+    ("TransitNet@TrPer@", "File", "%NetworkFolder%" + BS + "transit_@trper@.tnw",
+     "Built transit network for @trper@. A .tnw bakes its link attribute "
+     "VALUES at build time, where Cube keeps one network and selects the "
+     "period with TRANTIME. Rebuilt every feedback iteration"),
     ("DailyVolumeNet", "File", "%NetworkFolder%" + BS + "dailyvolume.net",
      "Daily volume network"),
     ("BikeNet", "File", "%NetworkFolder%" + BS + "bike07.net", "Bike network"),
@@ -300,7 +412,12 @@ section("Highway Skims", [
     ("BikeSkim", "File", "%SkimFolder%" + BS + "skim.bike.mtx",
      "Seven cores including WALKDIST"),
     ("TranSkim@TrPer@@Cls@", "File", "%SkimFolder%" + BS + "skim.tran.@trper@@cls@.mtx",
-     "Transit skim, @trper@ period, @Cls@ path class"),
+     "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores "
+     "under Cube's own names"),
+    ("TranSkimOMX@TrPer@@OCls@", "File",
+     "%SkimFolder%" + BS + "skim.tran.@trper@.@ocls@.omx",
+     "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does "
+     "not convert the general class. Row ORDER is the contract -- S-18"),
     ("PNRAirportSkim", "File", "%SkimFolder%" + BS + "skim.pnr.airport.mtx",
      "Ten cores. Read by airport steps 39 and 37"),
     ("ExpUtilTransitSkim", "File", "%SkimFolder%" + BS + "exputil.Tskim.mtx",
@@ -526,8 +643,6 @@ section("Transit Demand and Assignment", [
      "%DemandFolder%" + BS + "transittrips.@trper@.mtx", "Four cores"),
     ("TransitTripsAll", "File", "%DemandFolder%" + BS + "transittrips.all.bin",
      "All transit trips"),
-    ("TempLinkTable", "File", "%NetworkFolder%" + BS + "templink.bin",
-     "Reversed-direction walk links"),
     ("TransitLinkFlow@TrPer@", "File",
      "%OutputFolder%" + BS + "trans.link.@trper@.bin", "Transit link flows"),
     ("TransitReport@TrPer@", "File",
@@ -589,6 +704,7 @@ def expand(name, value):
     out = sub(out, "@TrPer@", "@trper@", [(pascal(p), p) for p in TRPERIODS])
     out = sub(out, "@Cls@", "@cls@",
               [(k, ("." + v) if v else "") for k, v in CLASSES.items()])
+    out = sub(out, "@OCls@", "@ocls@", list(OMXCLASSES.items()))
     if any("ShadowPricesIter" in n for n, _ in out):
         out = sub(out, "@N@", "@n@", [(str(i), str(i)) for i in SPITER])
     else:

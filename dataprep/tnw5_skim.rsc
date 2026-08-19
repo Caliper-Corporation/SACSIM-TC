@@ -23,6 +23,13 @@
 //
 // where tnw.lst names tnw4_pathfinder.rsc then this file.
 //
+// COMPILING THIS FILE NOW ALSO REQUIRES `src\Utilities.rsc` IN THE `.lst`.
+// On 2026-08-19 the pathfinder configuration moved out of tnw4 and into
+// `Model Transit Pathfinder` there, so that `src\TransitSkimming.rsc` and
+// this chain share one copy of the calibrated set. `rscc` cannot see through
+// `RunMacro`, and a missing macro returns NULL rather than erroring, so
+// omitting it produces a pathfinder that silently did nothing.
+//
 // WHY THE PATHFINDER RE-RUNS ONCE PER CLASS. A transit network carries ONE
 // current user class and the skimmer follows it, so each of Cube's four path
 // types needs its own pass.

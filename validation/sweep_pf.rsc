@@ -16,6 +16,14 @@
 //     dataprep\tnw5_skim.rsc
 //     validation\score2_extract.rsc
 //     validation\sweep_pf.rsc
+//     src\Utilities.rsc      <- REQUIRED since 2026-08-19, see below
+//
+// COMPILING THIS FILE NOW ALSO REQUIRES `src\Utilities.rsc` IN THE `.lst`.
+// On 2026-08-19 the pathfinder configuration moved out of tnw4 and into
+// `Model Transit Pathfinder` there, so that `src\TransitSkimming.rsc` and
+// this chain share one copy of the calibrated set. `rscc` cannot see through
+// `RunMacro`, and a missing macro returns NULL rather than erroring, so
+// omitting it produces a pathfinder that silently did nothing.
 //
 // THE QUESTION
 //

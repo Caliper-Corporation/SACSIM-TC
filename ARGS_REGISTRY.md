@@ -120,6 +120,8 @@ Cube steps 0-7, lines 100-620. Eight blocks.
 # Inputs
 Args.InputLinks           DATABASE  Scenario highway network (.dbd), from ?_base.net
 Args.InputTAZs            DATABASE  Zone layer                     -- NO DATA, see below
+Args.InputTransitGeo      DATABASE  Transit line geography, from dataprep geo1/geo2
+Args.InputRoutes          DATABASE  Route system, from dataprep rts0..rts4
 Args.RawParcels           Table     ?_raw_parcel.txt (2035/2050, 102 cols) | .csv (2020, 104). S-16
 Args.RawHouseholds        Table     ?_raw_household.txt
 Args.TollTable            Table     tolls.bin, converted from tolls.csv (U-03)
@@ -131,6 +133,8 @@ Args.AllLaneToll          int       0. Cube script constant, line 99. I-11
 # Outputs
 Args.Links                DATABASE  Working highway network, copied from InputLinks
 Args.TAZs                 DATABASE  Working zone layer             -- NO DATA, see below
+Args.TransitGeo           DATABASE  Working transit line geography, copied
+Args.Routes               DATABASE  Working route system, copied and re-pointed
 Args.TollSegLength        Table     tollseg_length.bin (Cube writes .csv; U-03 class)
 Args.HwyNet@Per@          NETWORK   9 built networks: HwyNetH07 .. HwyNetN11
 Args.VehAvg@Per@          Matrix    9 MSA demand matrices, 15 zero cores (U-02)
@@ -144,6 +148,17 @@ Args.PNRLookup            File      p_r_lookup.dat -- Cube `print file=`, line 4
 
 **Note**: one Cube `NETI` becomes TWO Args, a `.dbd` and a built `.net`.
 See the conversion skill's file-format mapping.
+
+**`Init Copy Transit` is a copy plus a RE-POINT, and the re-point is the part
+that matters.** An `.rts` stores the path of the line geography it sits on, so
+a copied route system still reads the INPUT geography until
+`ModifyRouteSystem` rewrites the reference. Without it the run writes its
+congested transit link times into the output copy and then skims the input
+one: nothing errors, and every transit skim comes back uncongested on every
+iteration. The route system is copied as a whole DIRECTORY rather than a name
+list, because an `.rts` is a pointer file with a companion family and a
+partial copy fails as "AddRouteSystemLayer returned an error" or silently
+loses attributes.
 
 **Three corrections made when the file was written (2026-08-16).** A registry
 entry is a NAME, not evidence the data exists, and these are what checking
@@ -215,40 +230,85 @@ Args.SkimDeltaLog         File      skimdeltas.txt
 
 ## TransitSkimming.rsc
 
-Cube steps 10-12, lines 934-1174. Three blocks. Loops 5 transit periods
-(the source loops to 6; the sixth is a cluster artifact, see I-04).
+Cube steps 10-12, lines 934-1237. Three blocks plus the OMX conversions.
+Loops 5 transit periods (the source loops to 6; the sixth is a cluster
+artifact, see I-04) by 4 path classes.
 
 ```
 # Inputs
-Args.Links                DATABASE
-Args.InputRoutes          DATABASE  ?_tranline.lin as a route system (.rts)
-Args.TransitLinks         Table     ?_transit_links.csv
-Args.StationLinks         Table     ?_station_links.csv
-Args.PNRLots              Table     ?_pnr.dbf
-Args.PTSystem             File      PTsystem.txt (modes, operators, wait curves)
-Args.PTFactorOnlyLoc      File      PTfactor.onlyloc.txt
-Args.PTFactorMustRail     File      PTfactor.mustlrt.txt
-Args.PTFactorMustComm     File      PTfactor.mustcom.txt
-Args.PTFactorAll          File      PTfactor.txt
-Args.PTFare               File      PTfare.txt
+Args.Links                    DATABASE  the working highway; the congested
+                                        times and bus lanes are FIELDS on it
+Args.TransitGeo               DATABASE  the working transit line geography
+Args.Routes                   DATABASE  the working route system
+Args.TransitModeTable         Table     mode_table.bin
+Args.TransitModeTransfer      Table     mode_transfer.bin
+Args.TransitTimeFacFields     Table     timefac_fields.bin
+Args.TransitXferWait@TrPer@   Table     5: xferwait_am4.bin .. xferwait_ni9.bin
+Args.transitPeriods           hidden    {am4 md6 pm3 ev2 ni9}
+Args.transitClasses           hidden    {OnlyLoc MustRail MustComm All}
+Args.transitPeriodNet         hidden    each transit period's representative
+                                        highway hour
+Args.transitReverseFactor     hidden    {1.2 1.1 1.2 1.05 1.0}
+Args.TransitCongestedWeight   double    0.65, the John Gibb blend
+Args.TransitBusLaneWeight     double    0.15, the same blend under a bus lane
+Args.TransitFloorSpeed        double    15 mph, Cube's `distance*4`
+Args.TransitReverseSpeed      double    3 mph, Cube's `distance*20`
+Args.TransitDeadTime          double    999, the assignment's disabled-link mark
+Args.MinTransitZone           int       31
+Args.MaxTransitZone           int       2999
+Args.TransitVOT               double    6.13 dollars per hour
+Args.TransitMaxTransfers      int       3, Cube MAXFERS
+Args.TransitInterArrival      double    0.5
+Args.TransitMaxWalkAccessPaths int      5
+Args.TransitMaxAccessWalk     double    40 minutes
+Args.TransitMaxTransferWalk   double    10 minutes
+Args.TransitCombinationFactor double    1.0
+Args.TransitInitialWaitWeight double    2.0, Cube WAITFACTOR
+Args.TransitTransferWaitWeight double   2.0
+Args.TransitWalkTimeFactor    double    1.0, and inert on this build (I-10)
+Args.SkimFolder               Folder
+Args.NetworkFolder            Folder
 
 # Outputs
-Args.Routes               DATABASE  Working route system
-Args.TransitBackgroundNet NETWORK   transitbackground.net
-Args.TempLinkTable        Table     templink.dbf (reversed-direction walk links)
-Args.TranSkim@TrPer@@Cls@ Matrix    20: TranSkimAm4OnlyLoc .. TranSkimNi9All
+Args.TransitNet@TrPer@        NETWORK   5 .tnw, rebuilt every iteration
+Args.TranSkim@TrPer@@Cls@     Matrix    20: TranSkimAm4OnlyLoc .. TranSkimNi9All
+Args.TranSkimOMX@TrPer@@OCls@ File      15 OMX exports for DaySim
 ```
 
-**The loaded volumes this step needs are FIELDS on `Args.Links`, not files.**
-The section used to declare `Args.HwyLoaded@Per@`, naming Cube's five
-representative `vo.<per>.net` files. Those files do not exist in the
+**The congested times this step needs are FIELDS on `Args.Links`, not
+files.** The section used to declare `Args.HwyLoaded@Per@`, naming Cube's
+five representative `vo.<per>.net` files. Those files do not exist in the
 converted model: U-01 and U-12 collapse Cube's 27 per-period, per-toll-pass
 networks into one geographic database carrying `AB_<per>_VOL`,
-`AB_<per>_TIME` and `AB_<per>_VC`, which is what `HA Write Back` writes. The
-declaration was removed in the R5.2 audit (2026-08-18); the periods it named
-are still the right five (see BLOCK_MAP: the mapping is a representative
-hour, not an average), and they are now field suffixes rather than
-filenames. Route-set output is omitted; see D-02 and I-05.
+`AB_<per>_TIME`, `AB_<per>_VC` and `AB_<per>_BUSLANE`, which is what
+`HA Write Back` and `Init Apply Bus Lanes` write. The declaration was removed
+in the R5.2 audit (2026-08-18); the periods it named are still the right five
+(BLOCK_MAP: the mapping is a representative hour, not an average), and they
+are now field suffixes rather than filenames.
+
+**`Args.TransitBackgroundNet` and `Args.TempLinkTable` are RETIRED** (both
+removed 2026-08-19). Cube keeps one `transitbackground.net` and selects the
+period with `PARAMETERS TRANTIME=(li.@trper@time)`; a `.tnw` bakes its link
+attribute VALUES at build time, so there is one network per period and the
+family is `Args.TransitNet@TrPer@`. `templink.dbf` exists only so Cube can
+flip A and B into reverse-direction records; `dataprep\geo2_build.rsc`
+reproduced that as `Dir = 0` on every link, so there is no table to declare.
+
+**Route-set output is omitted**; see D-02 and I-05.
+
+**The transit SUPPLY is a dataprep product, and its own inputs are declared
+but never opened by a step.** `Args.PTSystem`, the four `Args.PTFactor*`,
+`Args.PTFare`, `Args.TransitLinks` and `Args.StationLinks` are digested
+offline into the mode table, the mode-transfer table, the wait fields and the
+added links. `validation\audit_parameters.py` carries them in its
+`DATAPREP_ONLY` map with the stage that consumes each, so they are explained
+rather than merely exempted.
+
+**`Args.InputTransitGeo` and `Args.InputRoutes` belong to `Initialization`,
+not here.** `Init Copy Transit` copies both into the output tree and
+re-points the route system at the copy with `ModifyRouteSystem`, because this
+step rewrites the transit link times on every feedback iteration and the
+scenario input tree is never written during a run.
 
 ---
 

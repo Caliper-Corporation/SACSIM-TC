@@ -24,13 +24,24 @@ already exist in the 2020 network. The filter admits no 2035-only stations.
 The light rail alignment file is identical between years, so the borrowed
 records describe infrastructure that existed in 2020.
 
-**S-04. Transit link times stand at free-flow.** The five congested
-assignment networks the source reads for transit link times are absent from
-the delivery. Free-flow is exact under no congestion, and scoring against
-the DaySim reference showed the transit time gap flat across all five time
-periods, so this substitution is not driving any observed difference. It
-closes on its own when the converted highway assignment produces the
-equivalent networks.
+**S-04. Transit link times start uncongested on the first feedback
+iteration.** The source reads its transit link speeds from five congested
+assignment networks, and its own comment says those are left over from an
+earlier assignment-only run. They are not in the delivery, so the first pass
+of the converted model starts from free flow where the source starts warm.
+From the second pass onward the two behave identically: the converted highway
+assignment writes the congested times back and the transit step reads them.
+
+Free-flow is exact rather than approximate at its own inputs -- the source's
+own blending formula returns the free-flow time when the congested time
+equals it -- so the difference is confined to which times the first pass
+sees. Scoring against the reference showed the transit time gap flat across
+all five time periods, which is the signature of something other than
+congestion.
+
+Closing it needs data rather than code: five loaded networks from an earlier
+production run of the source model, loaded before the first pass. Nothing in
+the converted model would change.
 
 **D-04. One station walk connector has two conflicting coded lengths.**
 The source file codes the same node pair at 0.05 and 0.02 miles, Cube's

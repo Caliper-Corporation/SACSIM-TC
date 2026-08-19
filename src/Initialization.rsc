@@ -17,17 +17,17 @@
 //   step 6  Compile zonal housing             "Init Zonal Households"
 //   step 7  Compile zonal employment          "Init Zonal Employment"
 //
-// THE FIVE LEGACY CALLS, AND WHY THEY ARE HERE
-// ---------------------------------------------
+// THE SIX LEGACY CALLS, AND WHY THEY ARE HERE
+// --------------------------------------------
 // `tier_check.py` reports `contains_legacy` on this file, deliberately:
 // one `OpenTable` (the delimited-text open below), three `OpenFile`
 // (writing the three step-3 text files, which have no Tier-1 writer -- a
 // `Table.Export` cannot append to a copied file, and cannot write a
-// space-delimited file with no header), and one `CreateDirectory` (making
-// the output tree in "Init Check Folders", which is the only way to make a
-// folder from GISDK). Everything else is Tier 1, and the legacy surface
-// stops at the open: `OpenTable`'s view is handed straight to the Table
-// class.
+// space-delimited file with no header), and two `CreateDirectory` (making
+// the output tree in "Init Check Folders" and the route-system folder in
+// "Init Copy Transit", which is the only way to make a folder from GISDK).
+// Everything else is Tier 1, and the legacy surface stops at the open:
+// `OpenTable`'s view is handed straight to the Table class.
 //
 // READING THE DELIVERED DaySim POPULATION FILES
 // ---------------------------------------------
@@ -118,6 +118,7 @@
 Macro "Initialization" (Args, Result)
     RunMacro("Init Check Folders", Args)
     RunMacro("Init Copy Network", Args)
+    RunMacro("Init Copy Transit", Args)
     RunMacro("Init Base Fields", Args)
     RunMacro("Init Toll Segment Length", Args)
     RunMacro("Init Network Fields", Args)
@@ -190,6 +191,93 @@ Macro "Init Copy Network" (Args)
     CopyDatabase(Args.InputLinks, Args.Links)
     if GetFileInfo(Args.Links) = null
         then Throw("Initialization: the working network was not written: " + Args.Links)
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// The transit supply's own copy, for the same reason and with one extra step.
+//
+// `TransitSkimming` rewrites the per-period transit link times on every
+// feedback iteration, which is a mutation, so the geography it writes has to
+// be an output copy. The route system rides on that geography, so it has to
+// move with it.
+//
+// THREE THINGS MAKE THIS MORE THAN A `CopyDatabase`.
+//
+// 1. **An `.rts` is a POINTER FILE with a large companion family.** Route
+//    geometry lives in `<rs>.rtg`, stops in `<rs>.st1`, and the route, stop
+//    and physical-stop tables in `<rs>R.*`, `<rs>S.*`, `<rs>C.*` and `<rs>L.*`
+//    with their own index companions. A partial copy opens and then fails with
+//    "AddRouteSystemLayer returned an error", or silently loses attributes. So
+//    the whole SOURCE DIRECTORY is copied rather than a name list: the route
+//    system is the only thing in it, and a directory copy cannot miss a
+//    companion a name list has not heard of.
+//
+// 2. **The copy must not overwrite one companion in place.** Writing over a
+//    single companion corrupts a route system even when the replacement is
+//    byte-compatible, so the destination is CLEARED first and written whole.
+//
+// 3. **The copy still points at the INPUT geography until it is re-pointed.**
+//    `ModifyRouteSystem` with `Geography` rewrites the stored line-layer
+//    reference in place, preserving routes and stops. Its precondition holds
+//    here by construction: `CopyDatabase` preserves link ids, and a route is
+//    stored as an ordered sequence of them.
+//
+// Without step 3 the run silently writes its congested link times into the
+// output geography and then skims the INPUT one, because an `.rts` whose
+// stored path still resolves uses it. Nothing errors, and the skim comes back
+// uncongested on every iteration.
+// ---------------------------------------------------------------------------
+Macro "Init Copy Transit" (Args)
+    if GetFileInfo(Args.InputTransitGeo) = null
+        then Throw("Init Copy Transit: no transit geography at " +
+                   Args.InputTransitGeo + ". It is built by dataprep " +
+                   "geo1_topology.rsc and geo2_build.rsc.")
+    if GetFileInfo(Args.InputRoutes) = null
+        then Throw("Init Copy Transit: no route system at " + Args.InputRoutes +
+                   ". It is built by dataprep rts0..rts4.")
+
+    CopyDatabase(Args.InputTransitGeo, Args.TransitGeo)
+    if GetFileInfo(Args.TransitGeo) = null
+        then Throw("Init Copy Transit: the working transit geography was not " +
+                   "written: " + Args.TransitGeo)
+
+    src_parts = SplitPath(Args.InputRoutes)
+    dst_parts = SplitPath(Args.Routes)
+    src_dir = src_parts[1] + src_parts[2]
+    dst_dir = dst_parts[1] + dst_parts[2]
+
+    // Clear and recreate, so a re-run cannot leave a companion from an
+    // earlier build sitting beside a newer one.
+    if GetDirectoryInfo(dst_dir, "All") <> null then do
+        old = GetDirectoryInfo(dst_dir + "*.*", "File")
+        for f in old do
+            DeleteFile(dst_dir + f[1])
+        end
+    end
+    else CreateDirectory(dst_dir)
+
+    files = GetDirectoryInfo(src_dir + "*.*", "File")
+    if files = null
+        then Throw("Init Copy Transit: the route-system folder " + src_dir +
+                   " is empty.")
+    n = 0
+    for f in files do
+        CopyFile(src_dir + f[1], dst_dir + f[1])
+        n = n + 1
+    end
+
+    if GetFileInfo(Args.Routes) = null
+        then Throw("Init Copy Transit: copied " + String(n) + " files out of " +
+                   src_dir + " and " + Args.Routes + " is not among them. The " +
+                   "route system's own name must match Args.Routes.")
+
+    // The line layer name is the one the Cube import set through
+    // [Layer Name], and dataprep geo1 copied the database without renaming
+    // it, so it is known rather than discovered.
+    ModifyRouteSystem(Args.Routes, {{"Geography", Args.TransitGeo, "Highway"}})
+
     Return(1)
 endMacro
 

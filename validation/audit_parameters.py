@@ -67,6 +67,9 @@ PERIODS = ["H07", "H08", "H09", "Md5", "H15", "H16", "H17", "Ev2", "N11"]
 TRPERIODS = ["Am4", "Md6", "Pm3", "Ev2", "Ni9"]
 VOT = ["1", "2", "3"]
 CLASSES = ["OnlyLoc", "MustRail", "MustComm", "All"]
+# The three Cube CONVERTMATs to OMX. The general class is skimmed and never
+# exported, so the OMX family is three wide where the skim family is four.
+OMXCLASSES = ["OnlyLoc", "MustRail", "MustComm"]
 SPITER = ["0", "1", "2", "3", "4"]
 
 # Each computed `Args.(expr)` scan_args reports, mapped to the family or
@@ -100,18 +103,21 @@ COMPUTED = {
     '"HwySkim" + atag':                               ["HwySkimMd5V1"],
     '"TranSkim" + RunMacro("AM Transit Tag", Args':   ["TranSkimMd6All"],
     '"TranSkim" + ttag':                              ["TranSkimMd6All"],
+    # TransitSkimming loops the five transit periods and the four path
+    # classes; `cls` comes from Utilities' "Model Transit Class", whose
+    # ArgsSuffix field IS the registry's class token. The OMX family is three
+    # of the four, because Cube does not convert the general class.
+    '"TranSkim" + suffix + cls.ArgsSuffix':           ["TranSkim@TrPer@@Cls@"],
+    '"TranSkimOMX" + suffix + cls.ArgsSuffix':        ["TranSkimOMX@TrPer@@OCls@"],
+    '"TransitNet" + suffix':                          ["TransitNet@TrPer@"],
+    '"TransitXferWait" + suffix':                     ["TransitXferWait@TrPer@"],
+    '"TransitXferWait" + RunMacro("Model Period Suffix", tper':
+                                                      ["TransitXferWait@TrPer@"],
 }
 
 # Parameters that belong to a step file not yet written. Delete a line here
 # when its file lands; anything left over then shows up as a real finding.
 UNWRITTEN = {
-    "TransitSkimming.rsc": [
-        "InputRoutes", "TransitLinks", "StationLinks", "PTSystem",
-        "PTFactorOnlyLoc", "PTFactorMustRail", "PTFactorMustComm",
-        "PTFactorAll", "PTFare", "Routes", "TransitBackgroundNet",
-        "TempLinkTable", "TranSkim@TrPer@@Cls@", "transitPeriods",
-        "transitClasses", "transitPeriodNet",
-    ],
     "BikeAndDailyVolume.rsc": [
         "DailyVolumeNet", "BikeNet", "BikeLinkTable", "BikeNodeTable",
         "BikeSkim",
@@ -128,6 +134,22 @@ UNWRITTEN = {
         "TransitLinkFlowAll", "LineSummary", "DailyNet", "DailyVMTTable",
         "TripsWithSkims",
     ],
+}
+
+# Scenario inputs the CONVERTED CODE never opens, because the offline data
+# build digested them into the tables the model does read. They are declared
+# so a scenario folder carries a complete manifest of what it was built from,
+# and deleting them would lose the only record of that provenance in the
+# schema. Each names the dataprep stage that consumes it.
+DATAPREP_ONLY = {
+    "TransitLinks": "dataprep build_transit_nodes.py -> links_add / links_merge",
+    "StationLinks": "dataprep build_transit_nodes.py -> links_add / links_merge",
+    "PTSystem": "dataprep pt1_parse_support.py -> mode_table.bin, route_wait.bin",
+    "PTFactorOnlyLoc": "dataprep tnw1d_mode_table.py -> the MODEUSED_LOC column",
+    "PTFactorMustRail": "dataprep tnw1d_mode_table.py -> the MODEUSED_LRT column",
+    "PTFactorMustComm": "dataprep tnw1d_mode_table.py -> the MODEUSED_COM column",
+    "PTFactorAll": "dataprep tnw1d_mode_table.py -> the MODEUSED_ALL column",
+    "PTFare": "dataprep tnw1e_mode_transfer.py -> mode_transfer.bin",
 }
 
 # Declared for the framework or the path cascade, and read by no step macro.
@@ -156,7 +178,8 @@ def expand(name):
     """A family name -> its concrete members."""
     out = [name]
     for tok, members in (("@Per@", PERIODS), ("@TrPer@", TRPERIODS),
-                         ("@Cls@", CLASSES), ("@N@", VOT), ("@S@", SPITER)):
+                         ("@Cls@", CLASSES), ("@OCls@", OMXCLASSES),
+                         ("@N@", VOT), ("@S@", SPITER)):
         nxt = []
         for n in out:
             if tok in n:
@@ -249,11 +272,13 @@ def main():
             unwritten_names.update(expand(fam))
 
     unused = sorted(d for d in declared if d not in used)
-    real, expected, framework = [], [], []
+    real, expected, framework, prep = [], [], [], []
     for d in unused:
         bare = d.strip("[]")
         if d in NOT_CODE_FACING or bare in NOT_CODE_FACING:
             framework.append(d)
+        elif d in DATAPREP_ONLY or bare in DATAPREP_ONLY:
+            prep.append(d)
         elif d in unwritten_names:
             expected.append(d)
         else:
@@ -265,6 +290,8 @@ def main():
     out.append("  %4d  belong to a step file not yet written" % len(expected))
     out.append("  %4d  framework or path-cascade, each with a reason below"
                % len(framework))
+    out.append("  %4d  consumed by the offline data build, not by a step"
+               % len(prep))
     out.append("  %4d  UNEXPLAINED -- a name with nothing on either side of it"
                % len(real))
     out.append("")
@@ -274,6 +301,11 @@ def main():
         for d in real:
             out.append("   " + d)
         out.append("")
+    out.append("Consumed by the offline data build:")
+    for d in prep:
+        out.append("   %-22s %s" % (d, DATAPREP_ONLY.get(d.strip("[]"),
+                                                         DATAPREP_ONLY.get(d, ""))))
+    out.append("")
     out.append("Framework and path-cascade entries:")
     for d in framework:
         out.append("   %-22s %s" % (d, NOT_CODE_FACING.get(d.strip("[]"),

@@ -1006,53 +1006,73 @@ have ended this in one step.
 if a build ever does fail, restart the process before the next attempt so
 the `.err` lock clears and the next diagnosis is not reading history.
 
-### S-04 -- Transit link times stand at free flow, and the networks are unconfigured
+### S-04 -- The transit link times start cold on feedback iteration 1
 
-**Status**: OPEN | **Module**: transit network
+**Status**: NARROWED 2026-08-19, and the residual is one iteration |
+**Module**: transit network
 
-Two limits carried by every `.tnw` this conversion currently builds. Both
-are missing INPUTS, not modelling choices, and both close on their own
-once the named files exist.
+This entry originally carried two limits, and one of them is now closed.
 
-**1. The congested term has no source.** Cube step 11 derives each
-period's transit time from the congested times in five assignment output
-networks: `vo.h07.net`, `vo.md5.net`, `vo.h15.net`, `vo.ev2.net`,
-`vo.n11.net`. **None is in the delivery** -- only the base networks are.
-The script itself says they "are result of an assignment-only model run
-following main model run", so they are intermediates rather than inputs.
+**1. The congested term is WIRED IN, and the residual is the warm start.**
 
-Reproduced as: the whole of step 11's chain, with the congested time
-standing at free flow. That is exact rather than approximate under no
-congestion, because the chain is
+Cube step 11 derives each period's transit time from the congested times in
+five assignment output networks -- `vo.h07.net`, `vo.md5.net`, `vo.h15.net`,
+`vo.ev2.net`, `vo.n11.net`. None is in the delivery, and the entry used to
+read that as "the congested term has no source". That was true of the offline
+data build and is no longer true of the model: U-01 and U-12 collapse those
+five files into per-period fields on the one working link database, and
+`HA Write Back` fills them from every assignment. `TransitSkimming.rsc` reads
+`AB_<per>_TIME` and `BA_<per>_TIME` through `Args.transitPeriodNet`, rebuilds
+the transit link times and the five `.tnw` networks on every feedback pass,
+and reproduces the whole of step 11's chain -- the John Gibb blend, the
+bus-lane weighting, the reverse-direction factors, the 15 mph floor and the
+`transit_links.csv` speed override.
 
-```
-am4time = max(fftime, 0.35*fftime + 0.65*li.1.time_1)
-```
+**What is left is the FIRST iteration, and it cannot be closed from the
+delivery.** The deck's own comment says the `vo.*.net` files "are result of
+an assignment-only model run following main model run", so Cube enters
+iteration 1 with a previous run's LOADED network already on disk. The
+converted model enters it with `Init Network Fields`' free-flow seed. So:
 
-and substituting `li.1.time_1 = fftime` returns `fftime`. The
-`transit_links.csv` speed override and the 15 mph floor for disabled
-links are reproduced as coded. Measured on 2020: 235 links take the speed
-override and 3,217 take the floor.
+| feedback iteration | Cube | here |
+|---|---|---|
+| 1 | congested, from a prior run | free flow |
+| 2 | congested, from iteration 1 | congested, from iteration 1 |
+| 3 | congested, from iteration 2 | congested, from iteration 2 |
 
-**The fix**: when the converted assignment produces the equivalent of
-`vo.*.net`, swap the congested term into `tnw2_prepare.rsc`. Nothing else
-in the chain changes. Until then transit times are uncongested and every
-transit skim built on them is optimistic.
+On iteration 1 the chain is exact rather than approximate at its own inputs,
+because `max(fftime, 0.35*fftime + 0.65*congested)` returns `fftime` when
+congested equals fftime. It is the INPUT that differs, not the arithmetic.
 
-**2. The networks are built but NOT configured, and are transit-only.**
-**CLOSED IN CODE 2026-08-14, NOT YET RUN.** `tnw4_pathfinder.rsc` now
-carries the full `Network.SetPublicPathFinder` configuration, walk links
-are on with Cube's own `EXCLUDELINK` rule transcribed into `WalkOK`, and
-the walk speed is Cube's coded 4 mph rather than the 3 mph placeholder.
-Drive links stay off, which is faithful and not unfinished: `PTsystem.txt`
-declares mode 15 (PNRS) and no `GENERATE` block in the delivered script
-emits legs for it, so Cube builds no drive access either. See I-03.
+**The fix**, if SACOG wants it: deliver the five `vo.*.net` files from a prior
+production run, convert their `time_1` field into the working network's
+`AB_<per>_TIME` before the first pass, and the difference disappears. Nothing
+in the code changes -- the fields are already read.
 
-Until `tnw2` / `tnw3` / `tnw4` have actually been RUN against a live
-TransCAD, the `.tnw` files on disk are still the old unconfigured,
-transit-only ones. Treat them as a structural result only. The order is a
-hard dependency, and `CreatePublic` silently reverts the pathfinder
-settings, so every rebuild must be followed by `tnw4`.
+**What it costs**: transit level of service is optimistic on iteration 1 only,
+and DaySim's iteration-1 mode choice sees it. Whether that survives to the
+converged answer is a question about the feedback loop's own convergence, not
+about this step, and it is measurable once three passes have run.
+
+**2. The networks are built AND configured.** CLOSED. `TransitSkimming.rsc`
+builds each `.tnw` and immediately applies `Model Transit Pathfinder`, which
+is the single owner of the calibrated pathfinder settings and is shared with
+`dataprep\tnw4_pathfinder.rsc`. Walk links are on with Cube's own
+`EXCLUDELINK` rule transcribed into `WalkOK`, at Cube's coded 4 mph. Drive
+links stay off, which is faithful and not unfinished: `PTsystem.txt` declares
+mode 15 (park-and-ride) and no `GENERATE` block in the delivered script emits
+legs for it, so Cube builds no drive access either. See I-03.
+
+**A note on the two implementations of the link time, which are NOT a
+duplication.** `dataprep\tnw2_prepare.rsc` writes a non-directional
+`TransitTime` at free flow, so the supply chain can be built and validated
+standing alone. `TransitSkimming.rsc` writes an `AB_TransitTime` /
+`BA_TransitTime` PAIR from the loaded highway and builds its own networks on
+those. The pair is required and the single field is not merely a
+simplification: Cube gives the reverse direction of a ONE-WAY link the forward
+free-flow time scaled by 1.2 / 1.1 / 1.2 / 1.05 / 1.0 by period, and one
+non-directional field cannot say that. Do not read tnw2's field as the model's
+input, and do not "unify" them by making the model step read it.
 
 ### S-09 -- Cube's LINE `TIMEFAC` is not applied to in-vehicle time
 
@@ -2031,6 +2051,40 @@ The gapped case is the finding: the values are all present and plausible, they
 are simply in the wrong rows from the gap onward. That is what a subset export
 would produce, and it is why the converted export writes the full contiguous
 zone set ascending.
+
+### THE TRANSIT SKIMS TAKE THE OTHER CODE PATH, 2026-08-19
+
+Measured on the first `Transit Skimming` run. The auto skims and the transit
+skims write DIFFERENT lookup groups, and it is the transit ones that exercise
+the branch this entry is about:
+
+| export | `lookup` datasets | what DaySim does |
+|---|---|---|
+| `skim.auto.h07.1.omx` | 2 -- `RowZoneIndex`, `ColumnZoneIndex` | IGNORES them, falls back to `zone = row + 1` |
+| `skim.tran.am4.onlyloc.omx` | 1 -- `RCIndex` | READS the map |
+
+The cause is how each matrix was created. The auto skims are built through
+`Matrix.CreateFromArrays` with a separate `RowIndexName` and `ColIndexName`,
+so TransCAD writes one lookup per dimension. A pathfinder skim built with
+`SkimByNodes` carries ONE index used for both, so it writes one.
+
+**Both give the same answer here, and that is checked rather than assumed.**
+`RCIndex` reads 1, 2, 3 ... 2313, 2314, 2315 -- ascending, complete, 2,315
+entries -- so the map it supplies is exactly the `row + 1` the fallback would
+have used. The datasets are `float64` and each is named for its core, so the
+roster's addresses (`skim.tran.am4.onlyloc.omx/data/ivttam4lo`) resolve
+unchanged.
+
+What this changes is the RISK PROFILE, in opposite directions for the two
+families. The transit exports are now the safer half: a gap or a reordering in
+their zone set would be carried by the lookup and handled, where the same
+fault in an auto export would be read positionally and be silently wrong. The
+auto skims still depend on S-18's row-order contract; the transit skims no
+longer do.
+
+Do not "fix" this by making the two consistent. Neither behaviour is a defect,
+and forcing the transit skims through `CreateFromArrays` to match the auto
+ones would give up the lookup for nothing.
 
 ### CONFIRMED ON A PRODUCTION SKIM, 2026-08-18
 

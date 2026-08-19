@@ -33,7 +33,20 @@
 //    below carries the full reasoning, including why the transfer curve needs
 //    no override at all.
 //
-// THE LINK TIME IS A DOCUMENTED SUBSTITUTION -- SEE S-04.
+// THE LINK TIME HERE IS A SEED. `src\TransitSkimming.rsc` OWNS THE
+// PRODUCTION VALUES.
+// Since 2026-08-19 the model step recomputes the transit link times from the
+// LOADED highway on every feedback iteration, into an `AB_TransitTime` /
+// `BA_TransitTime` PAIR on its own output copy of the geography. What this
+// file writes is the free-flow, non-directional version, which exists so the
+// supply chain can be built and validated standing alone -- tnw3 through tnw7
+// run against it with no model.
+//
+// The two are deliberately different and must not be unified. Cube gives the
+// reverse direction of a ONE-WAY link the forward free-flow time scaled by a
+// per-period factor, and a non-directional field cannot say that. See S-04.
+//
+// THE ORIGINAL NOTE, which still describes what this file does:
 // Cube step 11 derives each period's transit time from the CONGESTED times in
 // five assignment output networks (vo.h07.net, vo.md5.net, vo.h15.net,
 // vo.ev2.net, vo.n11.net). NONE of those is in the delivery; only the base

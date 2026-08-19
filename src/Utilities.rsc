@@ -256,3 +256,292 @@ Macro "Feedback Iteration Params" (Args)
 
     Return(fb)
 endMacro
+
+
+// ---------------------------------------------------------------------------
+// The four transit path classes, and the four different names each one has.
+//
+// Cube's step 12 runs one network against four PT factor files, and the names
+// that come out of that are genuinely different vocabularies rather than
+// spellings of one:
+//
+//   ArgsSuffix   the Args registry's family token   TranSkimAm4MustRail
+//   PFName       the pathfinder user-class name     UserClasses / CurrentClass
+//   ModeUsed     the mode table's net-def column    MODEUSED_LRT
+//   FileToken    Cube's own file-name token         skim.tran.am4.mustrail.mat
+//   CoreSuffix   Cube's own matrix-core suffix      ivttam4ra
+//
+// The ORDER IS CUBE'S FACTORI[1..4] and it is load-bearing: the pathfinder's
+// per-class arrays are positional against UserClasses, and a per-class array
+// in the wrong order misaligns the classes silently rather than erroring.
+//
+// Cube's inconsistency is reproduced, not tidied: the factor files say
+// `mustlrt` / `mustcom` where the skim files for the same two classes say
+// `mustrail` / `mustcomm`.
+// ---------------------------------------------------------------------------
+Macro "Model Transit Class" (i)
+    cls = {{ArgsSuffix: "OnlyLoc",  PFName: "onlyloc", ModeUsed: "LOC",
+            FileToken: "onlyloc",  CoreSuffix: "lo"},
+           {ArgsSuffix: "MustRail", PFName: "mustlrt", ModeUsed: "LRT",
+            FileToken: "mustrail", CoreSuffix: "ra"},
+           {ArgsSuffix: "MustComm", PFName: "mustcom", ModeUsed: "COM",
+            FileToken: "mustcomm", CoreSuffix: "co"},
+           {ArgsSuffix: "All",      PFName: "walk",    ModeUsed: "ALL",
+            FileToken: "",         CoreSuffix: ""}}
+    if i < 1 or i > cls.length
+        then Throw("Model Transit Class: " + String(i) + " is not one of the " +
+                   "four Cube path classes.")
+    Return(cls[i])
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// `Network.SetPublicPathFinder` over one built `.tnw`, for one user class.
+//
+// THIS MACRO IS THE ONLY PLACE THE PATHFINDER IS CONFIGURED. `TransitSkimming`
+// calls it inside the feedback loop and `dataprep\tnw4_pathfinder.rsc` calls
+// it for a standalone rebuild, so the calibrated set has exactly one home. Two
+// copies of a parameter set drift, and the run succeeds against whichever one
+// it read.
+//
+// It takes a plain options array rather than `Args`, because the dataprep
+// caller has no `Args` and compiles outside the model.
+//
+// REQUIRED KEYS
+//   Label RS Network ModeTable ModeTransfer XferWaitTable Period Class
+//   MinZone MaxZone VOT MaxTransfers InterArrival MaxWalkAccessPaths
+//   MaxAccessWalk MaxTransferWalk CombinationFactor
+//   InitialWaitWeight TransferWaitWeight WalkTimeFactor
+//
+// OPTIONAL, AND ONLY FOR A CALIBRATION SWEEP
+//   SkipModeWeights          1   omit ModeWeights entirely
+//   SkipInitialWaitOverride  1   leave TransCAD to compute the initial wait
+// Every such override must be TEMPORARY. When a sweep settles a value, the
+// value goes into the parameter and the sweep is deleted.
+//
+// WHY IT RE-APPLIES EVERYTHING TO MOVE ONE POINTER. A transit network carries
+// ONE current user class and the skimmer follows it, so Cube's four skim
+// matrices need four passes. That cannot be a one-line poke, because
+// `SetPublicPathFinder` starts from PLATFORM DEFAULTS on construction: an
+// object created to set nothing but `CurrentClass` would write those defaults
+// over every setting here and report success doing it.
+//
+// `Network.PublicTransportSkims.AddSkimClass` would collapse the four passes
+// into one call. It is fully documented and is NOT AVAILABLE IN BUILD
+// 10.0.40755 OR EARLIER, which answers `Object macro "AddSkimClass" not found`
+// (tested 2026-08-14). Check `GetProgram()[4]` before assuming either way.
+//
+// A CLEAN `Run()` IS NECESSARY AND NOWHERE NEAR SUFFICIENT. Some field
+// references are validated and raise; others are accepted and silently do
+// nothing. The only proof a setting took is a skim that CHANGED.
+// ---------------------------------------------------------------------------
+Macro "Model Transit Pathfinder" (spec)
+    for f in {spec.RS, spec.Network, spec.ModeTable, spec.ModeTransfer,
+              spec.XferWaitTable} do
+        if f = null or GetFileInfo(f) = null
+            then Throw("Model Transit Pathfinder: " + spec.Label +
+                       ": missing input " + (if f = null then "(null)" else f))
+    end
+
+    o = CreateObject("Network.SetPublicPathFinder",
+                     {RS: spec.RS, NetworkName: spec.Network})
+
+    // Cube's FACTORI[1..4], in that order, so class i writes what its mato[i]
+    // holds. UserClasses is REQUIRED: every setter below sizes its per-class
+    // arrays from it.
+    ucls = null
+    used = null
+    for i = 1 to 4 do
+        c = RunMacro("Model Transit Class", i)
+        ucls = ucls + {c.PFName}
+        used = used + {"MODEUSED_" + c.ModeUsed}
+    end
+    o.UserClasses = ucls
+
+    // Set AFTER UserClasses, which validates it. The guard tests the LOCAL
+    // array: reading the property back does not return what was written.
+    ok_cls = 0
+    for u in ucls do
+        if u = spec.Class then ok_cls = 1
+    end
+    if ok_cls = 0
+        then Throw("Model Transit Pathfinder: " + spec.Label + ": '" +
+                   spec.Class + "' is not one of the four user classes.")
+    o.CurrentClass = spec.Class
+
+    // Cube's access GENERATE runs `fromnode=31-2999`, so the external stations
+    // get NO walk access and appear in Cube's skim as empty rows and columns.
+    // Designating only that range reproduces it AND fixes the platform default
+    // of zero centroids, under which the path builder treats every zone as a
+    // through-node and routes straight through it.
+    o.CentroidFilter = "ID >= " + String(spec.MinZone) +
+                       " and ID <= " + String(spec.MaxZone)
+
+    // A PROPERTY assignment, not a setter; written as a method call it does
+    // not bind and does not complain. One global field rather than a per-mode
+    // column, because AddLinkField already resolved the split: the network
+    // attribute reads vehicle minutes on a route link and walk minutes on a
+    // walk link.
+    o.LinkImpedance = "TransitTime"
+
+    // Also a PROPERTY. It OUTRANKS both the InterArrival half-headway default
+    // and any per-route wait field, but only where it has a row -- which by
+    // construction is only at the pulse nodes Cube names with
+    // XWAITCURVE ... NODES=. Skipping it overstated transfer wait by a median
+    // of 17 minutes per route-node-period, at exactly the stations whose
+    // purpose is to make transfers cheap.
+    o.TransferWaitTable = spec.XferWaitTable
+
+    o.Parameters({MaxTransfers: spec.MaxTransfers,
+                  VOTPerHour:   spec.VOT,
+                  InterArrival: spec.InterArrival})
+
+    // PermitWalkOnly must ALWAYS be false and its default is true. A walk-only
+    // path satisfies an O-D pair without boarding anything and is written into
+    // the skim indistinguishable from real transit level of service, so mode
+    // choice reads a walk trip as a transit trip. Cube's own convention is the
+    // opposite: a zero in-vehicle time zeroes the whole skim vector, which is
+    // the no-service signal downstream steps rely on.
+    o.AccessControl({PermitWalkOnly: false,
+                     MaxWalkAccessPaths: spec.MaxWalkAccessPaths})
+
+    // The two GENERATE blocks' MAXCOST values, which is the only place they
+    // differ from each other. Access and egress share one block coded
+    // DIRECTION=3, so both take the access cap.
+    //
+    // THE REST OF THIS CALL EXISTS TO TURN PLATFORM DEFAULTS OFF, and every
+    // number in it was found by reading the baked configuration back off a
+    // built .tnw rather than by reasoning about it. Leaving an option unset
+    // does NOT mean the behaviour is absent; it means the platform's value
+    // applies, and none of these has a counterpart in SACSIM.
+    //
+    //   read back before this block existed        Cube's value
+    //   XPENT = 3     global transfer penalty      XFERPEN is not coded: 0
+    //   MINIW = 2     min initial wait             evaluation does not clamp
+    //   MAXIW = 60    max initial wait             evaluation does not clamp
+    //   MINXW = 2     min transfer wait            evaluation does not clamp
+    //   MAXXW = 60    max transfer wait            evaluation does not clamp
+    //   LYOVR = 5     layover                      not coded
+    //   DWLON = 0.25  dwell on                     not coded
+    //   DWLOF = 0.25  dwell off                    not coded
+    //   MAXTT = 240   max modal total impedance    RECOSTMAX defaults 999999
+    //
+    // S-08 decided NOT to bind Cube's REWAITMIN=5 / REWAITMAX=30, because Cube
+    // clamps only during enumeration while evaluation reads the curves
+    // unclamped. That stands -- but "not bound" left the PLATFORM clamping at
+    // [2, 60] instead. Getting the unclamped behaviour requires SAYING SO.
+    o.TimeGlobals({MaxAccessWalk: spec.MaxAccessWalk,
+                   MaxEgressWalk: spec.MaxAccessWalk,
+                   MaxTransferWalk: spec.MaxTransferWalk,
+                   TransferPenalty: 0,
+                   MinInitialWait: 0, MaxInitialWait: 999,
+                   MinTransferWait: 0, MaxTransferWait: 999,
+                   Layover: 0, DwellOn: 0, DwellOff: 0,
+                   MaxModalTotal: 9999})
+
+    // Headway drives everything TransCAD computes from frequency. The initial
+    // wait then OVERRIDES what it would have computed, because Cube reads it
+    // off IWAITCURVE 1, a real curve that half the headway does not reproduce
+    // -- 7 minutes at a 15-minute headway against 7.5, 45 at 240 against 120.
+    //
+    // The field carries a period suffix even though a .tnw is one period,
+    // because the class data calls InitialWaitOverride a "Route layer field"
+    // while every sibling option in this same setter is a "Network route
+    // field". It is registered under the identical name on both sides, so it
+    // resolves either way.
+    iw = "TN_IWAIT" + String(spec.Period)
+    if spec.SkipInitialWaitOverride = 1
+        then o.RouteTimeFields({Headway: "Headway"})
+        else o.RouteTimeFields({Headway: "Headway", InitialWaitOverride: iw})
+
+    // MUST come before every mode-level setter; ModeTimeFields, ModeWeights
+    // and the mode fare options all throw "Mode table is not defined" ahead
+    // of it.
+    //
+    // NEVER OMIT ModesUsedField. With no column named it falls back to Mode_ID
+    // and reads every id of 2 or more as a PRIORITY, so a table numbered 1..N
+    // comes back ranked by its own numbering. Nothing errors and the skim can
+    // run for a very long time.
+    //
+    // TimeByMode names the mode-table column holding, per mode, the LINK FIELD
+    // that mode reads its in-vehicle time from. That is how Cube's per-LINE
+    // TIMEFAC reaches a per-LINK network (S-09). The column is per PERIOD
+    // because a route can carry different factors in different periods.
+    //
+    // OnlyCombineSameMode is false. A TransCAD mode here is a (Cube mode, fare
+    // system) pair, so "same mode" is far narrower than Cube's own notion, and
+    // restricting combination to it would stop two bus routes on different
+    // fare systems sharing a wait.
+    o.ModeTable({TableName: spec.ModeTable,
+                 TimeByMode: "IMP_FLD" + String(spec.Period),
+                 ModesUsedField: used,
+                 OnlyCombineSameMode: "false"})
+
+    // BRDPEN as an InitialPenalty is charged ONCE PER PATH -- the option is
+    // documented as the penalty for the FIRST boarding -- while Cube charges
+    // it at every boarding. Every LATER boarding is charged in the
+    // mode-transfer table's Time column instead, which is why the same BRDPEN
+    // appears in two places and they are not duplicates.
+    o.ModeTimeFields({InitialPenalty: "BRDPEN"})
+
+    // Cube's RUNFACTOR, verbatim off the mode table: 1.0 on every transit mode
+    // and 2.0 on the walk modes. The transit rows sitting at 1.0 is a fact
+    // about SACSIM, not a placeholder.
+    if spec.SkipModeWeights <> 1 then o.ModeWeights({Time: "RUNFACTOR"})
+
+    // WAITFACTOR = 2.0 belongs HERE and nowhere else. Cube separates actual
+    // wait from perceived wait and SACSIM skims the actual pair, IWAITA and
+    // XWAITA, so the factor is a path-cost weight rather than part of the wait
+    // value. Folding it into TN_IWAIT would have doubled every wait in the
+    // skim and looked plausible doing it.
+    o.GlobalWeights({InitialWait: spec.InitialWaitWeight,
+                     TransferWait: spec.TransferWaitWeight,
+                     WalkTimeFactor: spec.WalkTimeFactor})
+
+    // NOT the platform default of 0.10. Cube builds trunk links from
+    // overlapping route segments with a liberal tolerance, so a Cube rider at
+    // a stop served by three 30-minute routes waits about 5 minutes rather
+    // than 15. A low factor combines almost nothing and shows up as QUANTISED
+    // wait values against a reference's curve points.
+    o.Combination({CombinationFactor: spec.CombinationFactor})
+
+    // All twenty SACSIM fare systems are STRUCTURE=flat, so there are no fare
+    // matrices and no fare zones. TN_FARE is the route's own IBOARDFARE and is
+    // charged ONCE PER PATH.
+    //
+    // ModeXFareField is an ENABLER, not a fare. The transfer-fare stage needs
+    // three things at once and every partial combination is a byte-identical
+    // do-nothing skim with Run() returning 1: this column nonzero somewhere, a
+    // FareMethod on ModeTransfers, and a pair-fare column with no negative in
+    // it. A column of zeros reads as the option being ABSENT.
+    //
+    // TransferFareValue is stated because a read-back showed the global
+    // sitting at 0.4, a platform default nothing asked for.
+    o.Fare({Type: "Flat",
+            RouteFareField: "TN_FARE",
+            ModeXFareField: "MODEXFARE",
+            FareValue: 0,
+            TransferFareValue: 0})
+
+    // Cube's FAREFROMFS matrix and its per-boarding BRDPEN, in one table.
+    // FareMethod is absent from the documented option list and appears only in
+    // the class's shipped examples; it is nonetheless required. Add rather
+    // than Replace because the base it adds to is 0 for a flat route fare at a
+    // transfer, and Add is the form that stays right if a zonal system is ever
+    // introduced.
+    o.ModeTransfers({TableName:   spec.ModeTransfer,
+                     FromMode:    "From",
+                     ToMode:      "To",
+                     AtStop:      "Stop",
+                     PenaltyTime: "Time",
+                     Fare:        "Fare",
+                     FareMethod:  "Add"})
+
+    ok = o.Run()
+    if !ok
+        then Throw("Model Transit Pathfinder: " + spec.Label +
+                   ": SetPublicPathFinder.Run failed on " + spec.Network)
+    o = null
+
+    Return(1)
+endMacro

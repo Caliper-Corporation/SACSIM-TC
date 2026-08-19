@@ -1,0 +1,85 @@
+Parameters audit -- sacsim23.parameters vs src/*.rsc
+========================================================================
+
+parameters file : C:\projects\SACOG\converted_model\src\flow_chart\sacsim23.parameters
+step files      : 15
+declared        : 444
+literal Args    : 168
+computed forms  : 29
+
+------------------------------------------------------------------------
+UNMAPPED COMPUTED FORMS (5)
+------------------------------------------------------------------------
+A computed Args.(expr) with no entry in this script's COMPUTED
+map. The audit cannot tell what key it builds, so it cannot
+check it. Read the call site and add the mapping.
+
+   "TranSkim" + suffix + cls.ArgsSuffix
+   "TranSkimOMX" + suffix + cls.ArgsSuffix
+   "TransitNet" + suffix
+   "TransitXferWait" + RunMacro("Model Period Suffix", tper
+   "TransitXferWait" + suffix
+
+------------------------------------------------------------------------
+A. USED IN CODE, NOT DECLARED (0)
+------------------------------------------------------------------------
+none
+
+------------------------------------------------------------------------
+B. DECLARED, NOT USED (103)
+------------------------------------------------------------------------
+    66  belong to a step file not yet written
+    12  framework or path-cascade, each with a reason below
+    25  UNEXPLAINED -- a name with nothing on either side of it
+
+UNEXPLAINED:
+   TranSkimOMXAm4MustComm
+   TranSkimOMXAm4MustRail
+   TranSkimOMXAm4OnlyLoc
+   TranSkimOMXEv2MustComm
+   TranSkimOMXEv2MustRail
+   TranSkimOMXEv2OnlyLoc
+   TranSkimOMXMd6MustComm
+   TranSkimOMXMd6MustRail
+   TranSkimOMXMd6OnlyLoc
+   TranSkimOMXNi9MustComm
+   TranSkimOMXNi9MustRail
+   TranSkimOMXNi9OnlyLoc
+   TranSkimOMXPm3MustComm
+   TranSkimOMXPm3MustRail
+   TranSkimOMXPm3OnlyLoc
+   TransitNetAm4
+   TransitNetEv2
+   TransitNetMd6
+   TransitNetNi9
+   TransitNetPm3
+   TransitXferWaitAm4
+   TransitXferWaitEv2
+   TransitXferWaitMd6
+   TransitXferWaitNi9
+   TransitXferWaitPm3
+
+Framework and path-cascade entries:
+   DaySimHouseholdDays    DaySim writes it; nothing in the converted scope reads it
+   DaySimHouseholds       DaySim writes it; nothing in the converted scope reads it
+   DaySimPersonDays       DaySim writes it; nothing in the converted scope reads it
+   DaySimTours            DaySim writes it; nothing in the converted scope reads it
+   InputFolder            path cascade only; every input path is built from it
+   InputTAZs              declared but unbound -- the delivery has no zone .dbd
+   ScenarioYear           identifies the scenario in reports; no step branches on it
+   ScenariosFolder        path cascade only; resolved into ScenarioFolder
+   TAZs                   declared but unbound -- see InputTAZs
+   [Base Folder]          framework-reserved root alias; the engine reads it
+   [Disable Steps]        framework-reserved; the engine reads it to skip steps. Currently names the five unconverted ones
+   votClasses             the highway files loop on TollClasses; kept for the transit files, which key on it
+
+Waiting on an unwritten step file:
+   BikeAndDailyVolume.rsc       5
+   PostProcess.rsc              5
+   TransitAssignment.rsc       15
+   TransitDemand.rsc           13
+   TransitSkimming.rsc         28
+
+========================================================================
+VERDICT: FAIL
+========================================================================

@@ -16,6 +16,42 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-16 -- One transit background network becomes five, one per period
+
+**Module**: TransitSkimming.rsc | **Cube**: step 11, lines 957-1065
+
+Cube builds ONE `transitbackground.net` carrying all five transit periods'
+link times as five separate fields -- `am4time`, `md6time`, `pm3time`,
+`ev2time`, `ni9time` -- and step 12 selects one of them per skim run with
+
+    PARAMETERS TRANTIME = (li.@trper@time)
+
+A TransCAD `.tnw` cannot do that. `Network.CreatePublic` bakes its link
+attribute VALUES into the network file at build time, and the pathfinder's
+`LinkImpedance` names one attribute, so the period has to be chosen before
+the build rather than after it. There is one network per period:
+`Args.TransitNet@TrPer@`, five files under `%NetworkFolder%`.
+
+The `RouteFilter` follows the same split. Cube expresses "this route runs in
+this period" as `HDWAYPERIOD = @hdp@`, reading one of the line's five coded
+headways; here a route enters a period's network only if its `Headway<n>` is
+above zero, which is the same test made at build time instead of at run time.
+
+**No value changes.** The five networks carry exactly the five columns Cube's
+one network carries, and each skim reads the same period's times either way.
+What changes is when the selection happens.
+
+Two consequences worth knowing, neither of them a number:
+
+- **Five builds per feedback iteration instead of one.** Cube rebuilds its
+  single network once per pass; this rebuilds five.
+- **`Args.TransitBackgroundNet` and `Args.TempLinkTable` are retired.** The
+  first is replaced by the family above. The second was Cube's device for
+  making the network two-way -- step 10 dumps every base link to
+  `templink.dbf` and step 11 reads it back with A and B swapped -- and
+  `dataprep\geo2_build.rsc` reproduced that as `Dir = 0` on every link, which
+  is the same topology without the intermediate table.
+
 ## U-15 -- The household sample rate and the shadow-price pass count become parameters
 
 **Module**: Utilities.rsc, DaySim.rsc | **Cube**: lines 629-648, 1789-1839

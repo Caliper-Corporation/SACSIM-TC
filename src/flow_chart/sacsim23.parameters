@@ -43,13 +43,12 @@ Section = "Feedback and Convergence"
     Args.ShadowPriceIters = { "Type": "int", "Value": 4, "Description": "Cube `loop spiter=1,4`. Five work/school-location runs on iteration 1 with the raw-conversion run, six DaySim invocations with the trips run. Lower ONLY for a pipeline test: shadow prices need the passes. U-15" }
     Args.DaySimSampleRate = { "Type": "int", "Value": 1, "Description": "Cube `iter.s`, the household sampling rate as 1-in-X. 1 is every household, which is what the deck runs. 20 gives a 5 percent pipeline test, and a sampled run is NOT a validation run. U-15" }
     Args.DaySimSampleStart = { "Type": "int", "Value": 1, "Description": "Cube `iter.m`, which household the sample starts from. Only meaningful when DaySimSampleRate is above 1" }
-    Args.[Disable Steps] = { "Type": "array", "Value": {"Transit Skimming", "Bike And Daily Volume", "Transit Demand", "Transit Assignment", "Post Process"}, "Description": "Node names to skip. Framework-reserved spelling. These five are the steps not yet converted; remove a name when its file is written. Do NOT author a Disabled attribute on a step instead -- the framework normalizes that from this list and overwrites it" }
+    Args.[Disable Steps] = { "Type": "array", "Value": {"Bike And Daily Volume", "Transit Demand", "Transit Assignment", "Post Process"}, "Description": "Node names to skip. Framework-reserved spelling. These five are the steps not yet converted; remove a name when its file is written. Do NOT author a Disabled attribute on a step instead -- the framework normalizes that from this list and overwrites it" }
 
 Section = "Model Constants"
 
     Args.periods = { "Type": "hidden", "Value": {"h07", "h08", "h09", "md5", "h15", "h16", "h17", "ev2", "n11"}, "Description": "The nine highway periods, in todfactors order" }
     Args.transitPeriods = { "Type": "hidden", "Value": {"am4", "md6", "pm3", "ev2", "ni9"}, "Description": "The five transit periods" }
-    Args.votClasses = { "Type": "hidden", "Value": {1, 2, 3}, "Description": "The three VOT classes" }
     Args.transitClasses = { "Type": "hidden", "Value": {"OnlyLoc", "MustRail", "MustComm", "All"}, "Description": "The four transit path classes" }
     Args.periodCapFactor = { "Type": "hidden", "Value": {1, 1, 1, 5, 1, 1, 1, 2, 5.3}, "Description": "Hours per period, converting an hourly per-lane capacity to the period's. n11 is 5.3 and NOT 11 despite the name -- see DOC_FINDINGS" }
     Args.transitPeriodNet = { "Type": "hidden", "Value": {am4: "h07", md6: "md5", pm3: "h15", ev2: "ev2", ni9: "n11"}, "Description": "Each transit period inherits congested speeds from ONE representative highway period, not from an average across the hours it spans" }
@@ -70,11 +69,33 @@ Section = "Model Constants"
     Args.AllLaneToll = { "Type": "int", "Value": 0, "Description": "Cube script constant, line 99 -- I-11" }
     Args.ExternalZoneMax = { "Type": "int", "Value": 30, "Description": "The highest gateway zone id. Zones 1-30 are external, 31+ internal" }
 
+Section = "Transit Skim"
+
+    Args.transitReverseFactor = { "Type": "hidden", "Value": {1.2, 1.1, 1.2, 1.05, 1.0}, "Description": "Cube step 11, per transit period in transitPeriods order. The reverse of a one-way link is in no loaded network, so Cube takes the FORWARD free-flow time and scales it by this" }
+    Args.TransitCongestedWeight = { "Type": "double", "Value": 0.65, "Description": "Cube step 11, the John Gibb blend: time = max(fftime, (1-w)*fftime + w*congested). Reduces transit times that would otherwise inherit the full auto congestion" }
+    Args.TransitBusLaneWeight = { "Type": "double", "Value": 0.15, "Description": "The same blend where the link has a bus lane in this period, so the time weights heavily toward free flow" }
+    Args.TransitFloorSpeed = { "Type": "double", "Value": 15.0, "Description": "Miles per hour. Cube writes `distance*4`, which is 15 mph, wherever no time could be derived or the link is disabled in the assignment (time_1 >= 999)" }
+    Args.TransitReverseSpeed = { "Type": "double", "Value": 3.0, "Description": "Miles per hour. Cube step 10 writes `fftime_r = distance*20`, which is 3 mph, for a link whose coded speed is zero. It feeds the reverse direction only" }
+    Args.TransitDeadTime = { "Type": "double", "Value": 999.0, "Description": "A loaded-highway time at or above this marks a link the assignment disabled, and transit falls back to TransitFloorSpeed. Cube tests `li.1.time_1 >= 999`; Initialization writes 9999 on such links" }
+    Args.MinTransitZone = { "Type": "int", "Value": 31, "Description": "Cube step 12's access GENERATE runs fromnode=31-2999, so zones 1-30 -- the external stations -- get NO walk access and come out of the skim empty. The CentroidFilter reproduces it" }
+    Args.MaxTransitZone = { "Type": "int", "Value": 2999, "Description": "The other end of the same range: the highest zone-node number" }
+    Args.TransitVOT = { "Type": "double", "Value": 6.13, "Description": "Parameters({VOTPerHour:}), DOLLARS PER HOUR. Cube's `valueoftime=3*6.13` is the same quantity in the same units. Leaving it unset takes the platform default of 12 and roughly doubles the weight fares carry in path cost" }
+    Args.TransitMaxTransfers = { "Type": "int", "Value": 3, "Description": "Cube MAXFERS. NOT equivalent: Cube's real cap is adaptive per O-D pair, min(MINXOD + EXTRAXFERS2, EXTRAXFERS1, MAXFERS). 3 is the loosest of the three, so expect more transferring paths than Cube" }
+    Args.TransitInterArrival = { "Type": "double", "Value": 0.5, "Description": "Parameters({InterArrival:}). Load-bearing: SACSIM's XWAITCURVE 2 is exactly half the headway at every headway, so this one number reproduces it and no transfer-wait override is needed" }
+    Args.TransitMaxWalkAccessPaths = { "Type": "int", "Value": 5, "Description": "AccessControl({MaxWalkAccessPaths:}). Cube's access GENERATE codes MAXNTLEGS=10*5. The transfer block's MAXNTLEGS=10*3 has no TransCAD analogue at all" }
+    Args.TransitMaxAccessWalk = { "Type": "double", "Value": 40.0, "Description": "Minutes. The access/egress GENERATE's MAXCOST[1]=10*40. One cap per network is all there is, and SACSIM codes a single uniform value, so that costs nothing here" }
+    Args.TransitMaxTransferWalk = { "Type": "double", "Value": 10.0, "Description": "Minutes. The transfer GENERATE's MAXCOST[1]=10*10, and the only lever acting on the transfer-leg COUNT cap TransCAD cannot express. Set to Cube's coded value and deliberately not tuned below it" }
+    Args.TransitCombinationFactor = { "Type": "double", "Value": 1.0, "Description": "Combination({CombinationFactor:}), NOT the platform default of 0.10. Cube builds trunk links from overlapping route segments with a liberal tolerance; a low factor combines almost nothing and shows as quantised wait values" }
+    Args.TransitInitialWaitWeight = { "Type": "double", "Value": 2.0, "Description": "GlobalWeights({InitialWait:}). Cube WAITFACTOR. It belongs here and NOT in the wait fields: SACSIM skims IWAITA, the ACTUAL wait, so the factor is a path-cost weight. Folding it into the field would double every wait in the skim" }
+    Args.TransitTransferWaitWeight = { "Type": "double", "Value": 2.0, "Description": "GlobalWeights({TransferWait:}), the same WAITFACTOR" }
+    Args.TransitWalkTimeFactor = { "Type": "double", "Value": 1.0, "Description": "GlobalWeights({WalkTimeFactor:}). Stated as an intention and measured to do NOTHING on this build -- skims at 1.0, 2.0 and 3.0 agree to three decimals. Cube's walk weighting reaches the model through ModeWeights RUNFACTOR instead. I-10" }
+
 Section = "Scenario Inputs|Network"
 
     Args.InputLinks = { "Type": "File", "Value": "%InputFolder%\\networks\\Highway.dbd", "Description": "Scenario highway network, imported from ?_base.net" }
     Args.InputTAZs = { "Type": "File", "Value": "%InputFolder%\\tazs\\TAZ.dbd", "Description": "Zone layer. NO DATA BEHIND THIS: the delivery contains no zone .dbd. Zones live as the 2,315 centroid nodes of the highway network. Declared but unbound until a step needs zone GEOMETRY" }
-    Args.InputRoutes = { "Type": "File", "Value": "%InputFolder%\\transit\\rts\\Transit.rts", "Description": "Route system built from ?_tranline.lin" }
+    Args.InputRoutes = { "Type": "File", "Value": "%InputFolder%\\transit\\rts\\TransitRoutes.rts", "Description": "Route system built from ?_tranline.lin by dataprep rts0..rts4" }
+    Args.InputTransitGeo = { "Type": "File", "Value": "%InputFolder%\\networks\\TransitGeo.dbd", "Description": "The line geography the route system sits on: Highway.dbd plus the transit-only, station and park-and-ride links Cube step 11 merges in. Built by dataprep geo1/geo2" }
 
 Section = "Scenario Inputs|Tables"
 
@@ -98,6 +119,17 @@ Section = "Scenario Inputs|Tables"
     Args.PTFactorAll = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfactor.txt", "Description": "All-modes path factors" }
     Args.PTFare = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfare.txt", "Description": "Fare system" }
 
+Section = "Scenario Inputs|Transit Supply"
+
+    Args.TransitModeTable = { "Type": "File", "Value": "%InputFolder%\\transit\\mode_table.bin", "Description": "ModeTable({TableName:}). One row per (Cube mode, fare system, TIMEFAC) triple -- S-06, S-09. Carries the four MODEUSED_* net-definition columns, which are the four Cube factor files" }
+    Args.TransitModeTransfer = { "Type": "File", "Value": "%InputFolder%\\transit\\mode_transfer.bin", "Description": "ModeTransfers({TableName:}). Cube's FAREFROMFS matrix and its per-boarding BRDPEN, since TransCAD charges both once per path -- S-07" }
+    Args.TransitTimeFacFields = { "Type": "File", "Value": "%InputFolder%\\transit\\timefac_fields.bin", "Description": "FieldName / Factor: one TT_<n> link field per distinct Cube LINE TIMEFAC. This is how a per-LINE factor reaches a per-LINK network -- S-09" }
+    Args.TransitXferWaitAm4 = { "Type": "File", "Value": "%InputFolder%\\transit\\xferwait_am4.bin", "Description": "TransferWaitTable for @trper@: Cube's XWAITCURVE pulse-node overrides, which outrank the half-headway default at the timed-transfer stations" }
+    Args.TransitXferWaitMd6 = { "Type": "File", "Value": "%InputFolder%\\transit\\xferwait_md6.bin", "Description": "TransferWaitTable for @trper@: Cube's XWAITCURVE pulse-node overrides, which outrank the half-headway default at the timed-transfer stations" }
+    Args.TransitXferWaitPm3 = { "Type": "File", "Value": "%InputFolder%\\transit\\xferwait_pm3.bin", "Description": "TransferWaitTable for @trper@: Cube's XWAITCURVE pulse-node overrides, which outrank the half-headway default at the timed-transfer stations" }
+    Args.TransitXferWaitEv2 = { "Type": "File", "Value": "%InputFolder%\\transit\\xferwait_ev2.bin", "Description": "TransferWaitTable for @trper@: Cube's XWAITCURVE pulse-node overrides, which outrank the half-headway default at the timed-transfer stations" }
+    Args.TransitXferWaitNi9 = { "Type": "File", "Value": "%InputFolder%\\transit\\xferwait_ni9.bin", "Description": "TransferWaitTable for @trper@: Cube's XWAITCURVE pulse-node overrides, which outrank the half-headway default at the timed-transfer stations" }
+
 Section = "Scenario Inputs|DaySim Raw"
 
     Args.RawParcels = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_parcel.txt", "Description": "102 columns for 2035/2050; 2020 ships a .csv with 104 -- S-16" }
@@ -108,7 +140,8 @@ Section = "Highway Network|Working Copies"
 
     Args.Links = { "Type": "File", "Value": "%NetworkFolder%\\Highway.dbd", "Description": "The working highway network. Read and WRITTEN. Carries every period's loaded volume, time and V/C as AB_<per>_VOL / _TIME / _VC fields (U-01)" }
     Args.TAZs = { "Type": "File", "Value": "%OutputFolder%\\tazs\\TAZ.dbd", "Description": "Working zone layer. NO DATA -- see InputTAZs" }
-    Args.Routes = { "Type": "File", "Value": "%OutputFolder%\\transit\\Transit.rts", "Description": "Working route system. Re-pointing a route system counts as mutation, so it happens on this copy and never on InputRoutes" }
+    Args.Routes = { "Type": "File", "Value": "%OutputFolder%\\transit\\rts\\TransitRoutes.rts", "Description": "Working route system. Re-pointing a route system counts as mutation, so it happens on this copy and never on InputRoutes" }
+    Args.TransitGeo = { "Type": "File", "Value": "%NetworkFolder%\\TransitGeo.dbd", "Description": "Working transit line geography. TransitSkimming rewrites its per-period link times from the loaded highway on every feedback iteration, which is a mutation, so it happens here and never on InputTransitGeo" }
     Args.TollSegLength = { "Type": "File", "Value": "%NetworkFolder%\\tollseg_length.bin", "Description": "TOLLSEG / TOLL_LEN / GP_LEN. Cube writes tollseg_length.csv and copies it nine times; one table replaces all nine" }
     Args.HwyNetH07 = { "Type": "File", "Value": "%NetworkFolder%\\hwy_h07.net", "Description": "Built highway network for the @per@ period" }
     Args.HwyNetH08 = { "Type": "File", "Value": "%NetworkFolder%\\hwy_h08.net", "Description": "Built highway network for the @per@ period" }
@@ -119,7 +152,11 @@ Section = "Highway Network|Working Copies"
     Args.HwyNetH17 = { "Type": "File", "Value": "%NetworkFolder%\\hwy_h17.net", "Description": "Built highway network for the @per@ period" }
     Args.HwyNetEv2 = { "Type": "File", "Value": "%NetworkFolder%\\hwy_ev2.net", "Description": "Built highway network for the @per@ period" }
     Args.HwyNetN11 = { "Type": "File", "Value": "%NetworkFolder%\\hwy_n11.net", "Description": "Built highway network for the @per@ period" }
-    Args.TransitBackgroundNet = { "Type": "File", "Value": "%NetworkFolder%\\transitbackground.net", "Description": "Transit background network, rebuilt from the loaded highway" }
+    Args.TransitNetAm4 = { "Type": "File", "Value": "%NetworkFolder%\\transit_am4.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
+    Args.TransitNetMd6 = { "Type": "File", "Value": "%NetworkFolder%\\transit_md6.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
+    Args.TransitNetPm3 = { "Type": "File", "Value": "%NetworkFolder%\\transit_pm3.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
+    Args.TransitNetEv2 = { "Type": "File", "Value": "%NetworkFolder%\\transit_ev2.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
+    Args.TransitNetNi9 = { "Type": "File", "Value": "%NetworkFolder%\\transit_ni9.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
     Args.DailyVolumeNet = { "Type": "File", "Value": "%NetworkFolder%\\dailyvolume.net", "Description": "Daily volume network" }
     Args.BikeNet = { "Type": "File", "Value": "%NetworkFolder%\\bike07.net", "Description": "Bike network" }
     Args.DailyNet = { "Type": "File", "Value": "%NetworkFolder%\\day_ghg.net", "Description": "Cube ?day_ghg.net, the daily greenhouse-gas network" }
@@ -220,26 +257,41 @@ Section = "Highway Skims"
     Args.HwySkimOMXN11V3 = { "Type": "File", "Value": "%SkimFolder%\\skim.auto.n11.3.omx", "Description": "The OMX export DaySim's roster reads. Row ORDER is the contract -- S-18" }
     Args.DistanceSkim = { "Type": "File", "Value": "%SkimFolder%\\skim.auto.distance.mtx", "Description": "Free-flow distance skim, built once before the loop" }
     Args.BikeSkim = { "Type": "File", "Value": "%SkimFolder%\\skim.bike.mtx", "Description": "Seven cores including WALKDIST" }
-    Args.TranSkimAm4OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimAm4MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimAm4MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimAm4All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimMd6OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimMd6MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimMd6MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimMd6All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimPm3OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimPm3MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimPm3MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimPm3All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimEv2OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimEv2MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimEv2MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimEv2All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimNi9OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimNi9MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimNi9MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
-    Args.TranSkimNi9All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class" }
+    Args.TranSkimAm4OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimAm4MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimAm4MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimAm4All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimMd6OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimMd6MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimMd6MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimMd6All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimPm3OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimPm3MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimPm3MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimPm3All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimEv2OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimEv2MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimEv2MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimEv2All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimNi9OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.onlyloc.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimNi9MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mustrail.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimNi9MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mustcomm.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimNi9All = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mtx", "Description": "Transit skim, @trper@ period, @Cls@ path class. Cube's eleven cores under Cube's own names" }
+    Args.TranSkimOMXAm4OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.onlyloc.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXAm4MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mustrail.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXAm4MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.am4.mustcomm.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXMd6OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.onlyloc.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXMd6MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mustrail.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXMd6MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.md6.mustcomm.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXPm3OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.onlyloc.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXPm3MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mustrail.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXPm3MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.pm3.mustcomm.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXEv2OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.onlyloc.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXEv2MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mustrail.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXEv2MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ev2.mustcomm.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXNi9OnlyLoc = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.onlyloc.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXNi9MustRail = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mustrail.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
+    Args.TranSkimOMXNi9MustComm = { "Type": "File", "Value": "%SkimFolder%\\skim.tran.ni9.mustcomm.omx", "Description": "The OMX export DaySim's roster reads. Fifteen, not twenty: Cube does not convert the general class. Row ORDER is the contract -- S-18" }
     Args.PNRAirportSkim = { "Type": "File", "Value": "%SkimFolder%\\skim.pnr.airport.mtx", "Description": "Ten cores. Read by airport steps 39 and 37" }
     Args.ExpUtilTransitSkim = { "Type": "File", "Value": "%SkimFolder%\\exputil.Tskim.mtx", "Description": "Two exponentiated generalized costs, step 30 -> steps 31 and 39" }
 
@@ -451,7 +503,6 @@ Section = "Transit Demand and Assignment"
     Args.TransitTripsEv2 = { "Type": "File", "Value": "%DemandFolder%\\transittrips.ev2.mtx", "Description": "Four cores" }
     Args.TransitTripsNi9 = { "Type": "File", "Value": "%DemandFolder%\\transittrips.ni9.mtx", "Description": "Four cores" }
     Args.TransitTripsAll = { "Type": "File", "Value": "%DemandFolder%\\transittrips.all.bin", "Description": "All transit trips" }
-    Args.TempLinkTable = { "Type": "File", "Value": "%NetworkFolder%\\templink.bin", "Description": "Reversed-direction walk links" }
     Args.TransitLinkFlowAm4 = { "Type": "File", "Value": "%OutputFolder%\\trans.link.am4.bin", "Description": "Transit link flows" }
     Args.TransitLinkFlowMd6 = { "Type": "File", "Value": "%OutputFolder%\\trans.link.md6.bin", "Description": "Transit link flows" }
     Args.TransitLinkFlowPm3 = { "Type": "File", "Value": "%OutputFolder%\\trans.link.pm3.bin", "Description": "Transit link flows" }
