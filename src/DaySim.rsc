@@ -106,7 +106,7 @@ Macro "DaySim" (Args, Result)
 
     // Cube line 1785: the roster is copied local because the config names it
     // as `.\sacsim_roster_mat.csv`.
-    CopyFile(Args.SkimRoster, Args.DaySimRunFolder + "\\sacsim_roster_mat.csv")
+    RunMacro("DaySim Stage Roster", Args)
 
     if Args.Iteration = 1 then RunMacro("DaySim Shadow Prices", Args)
     RunMacro("DaySim Trips", Args)
@@ -346,6 +346,68 @@ endMacro
 // file -- DaySim is its only consumer -- so it had no registry entry until
 // the first real DaySim run asked for it by name.
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Stage the skim roster into the run folder, repointing every skim file at
+// the SkimFolder.
+//
+// The roster's `name` column carries a bare filename plus an HDF5 group and
+// dataset -- `skim.auto.h07.2.omx/data/datih07_2` -- and DaySim resolves that
+// filename against the RUN FOLDER. Cube satisfies it by writing the .omx
+// files into the run folder itself; the converted model keeps skims in
+// `Args.SkimFolder`, so a straight copy of the roster sends DaySim looking in
+// the wrong directory:
+//
+//     System.IO.FileNotFoundException: The skim file
+//     ...daysim_run\skim.auto.ev2.1.omx could not be found.
+//
+// There is no config key for a skim base directory -- every `*Path` key in
+// the delivered configs names a single file -- so the roster is the only
+// place this can be fixed. Each filename is made ABSOLUTE on the way in. The
+// DELIVERED roster is not modified; the rewrite lands on the run folder's
+// copy, which is a run output.
+//
+// `null` in that column is a real value (a blend entry with no file) and
+// passes through untouched, as does the header.
+// ---------------------------------------------------------------------------
+Macro "DaySim Stage Roster" (Args)
+    src = Args.SkimRoster
+    dst = Args.DaySimRunFolder + "\\sacsim_roster_mat.csv"
+    skims = Args.SkimFolder + "\\"
+
+    if GetFileInfo(src) = null
+        then Throw("DaySim Stage Roster: the skim roster is missing: " + src)
+    if GetFileInfo(dst) <> null then DeleteFile(dst)
+
+    in_fh = OpenFile(src, "r")
+    out_fh = OpenFile(dst, "w")
+    n_repointed = 0
+    while not FileAtEOF(in_fh) do
+        line = ReadLine(in_fh)
+        parts = ParseString(line, ",")
+        // Column 9 is `name`. The header and any short line copy verbatim.
+        if parts.length >= 9 and Position(parts[9], ".omx/") > 0 then do
+            parts[9] = skims + parts[9]
+            n_repointed = n_repointed + 1
+            out = parts[1]
+            for k = 2 to parts.length do
+                out = out + "," + parts[k]
+            end
+            WriteLine(out_fh, out)
+        end
+        else WriteLine(out_fh, line)
+    end
+    CloseFile(in_fh)
+    CloseFile(out_fh)
+
+    if n_repointed = 0
+        then Throw("DaySim Stage Roster: no roster row named a .omx file, so " +
+                   "nothing was repointed. The roster format has changed.")
+    AppendToLogFile(0, "DaySim Stage Roster: repointed " +
+                       String(n_repointed) + " rows at " + skims)
+    Return(1)
+endMacro
+
+
 Macro "DaySim Raw Paths" (Args)
     for f in {Args.RawParcelPNR, Args.RawHouseholds, Args.RawPersons} do
         if f = null
