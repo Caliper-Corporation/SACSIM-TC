@@ -558,6 +558,11 @@ Macro "Hwy Skim Export OMX" (Args)
             if GetFileInfo(omx_file) <> null then DeleteFile(omx_file)
 
             m = CreateObject("Matrix", mtx_file)
+            // OMX has no null and TransCAD writes one as -DBL_MAX, which
+            // DaySim reads as a number. Six of these twelve cores carry it on
+            // their diagonal, because the intrazonal fill does not reach the
+            // cost and toll cores. See "Model Zero Nulls".
+            RunMacro("Model Zero Nulls", m)
             names = m.GetCoreNames()
 
             // CopyMatrix takes a matrix CURRENCY, which is what `m.(core)`

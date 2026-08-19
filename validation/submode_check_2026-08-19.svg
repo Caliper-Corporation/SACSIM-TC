@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="400" fill="#ffffff"/>
+
+  <text x="24" y="32" font-size="17" font-weight="600" fill="#1a1a1a">Transit submode mechanism, first run</text>
+  <text x="24" y="52" font-size="12.5" fill="#555">mtp_2035, am4, 500 x 500 zone block. Bars are percentages.</text>
+
+  <!-- plot frame -->
+  <line x1="90" y1="90" x2="90" y2="300" stroke="#333" stroke-width="1"/>
+  <line x1="90" y1="300" x2="640" y2="300" stroke="#333" stroke-width="1"/>
+
+  <!-- y gridlines and labels -->
+  <line x1="90" y1="300" x2="640" y2="300" stroke="#ddd"/>
+  <line x1="90" y1="247.5" x2="640" y2="247.5" stroke="#eee"/>
+  <line x1="90" y1="195" x2="640" y2="195" stroke="#eee"/>
+  <line x1="90" y1="142.5" x2="640" y2="142.5" stroke="#eee"/>
+  <line x1="90" y1="90" x2="640" y2="90" stroke="#eee"/>
+  <text x="82" y="304" font-size="11" fill="#555" text-anchor="end">0</text>
+  <text x="82" y="251" font-size="11" fill="#555" text-anchor="end">25</text>
+  <text x="82" y="199" font-size="11" fill="#555" text-anchor="end">50</text>
+  <text x="82" y="146" font-size="11" fill="#555" text-anchor="end">75</text>
+  <text x="82" y="94" font-size="11" fill="#555" text-anchor="end">100</text>
+
+  <!-- onlyloc: served 98.2, rail 0.0 -->
+  <rect x="130" y="93.8" width="58" height="206.2" fill="#3b6ea5"/>
+  <rect x="196" y="300" width="58" height="0.5" fill="#c94f3d"/>
+  <text x="159" y="88" font-size="11.5" fill="#1a1a1a" text-anchor="middle">98.2</text>
+  <text x="225" y="294" font-size="11.5" font-weight="600" fill="#c94f3d" text-anchor="middle">0.0</text>
+  <text x="192" y="322" font-size="12.5" fill="#1a1a1a" text-anchor="middle">onlyloc</text>
+  <text x="192" y="338" font-size="11" fill="#666" text-anchor="middle">modes 1 and 2 DELETED</text>
+
+  <!-- mustrail: served 72.5, rail 100.0 -->
+  <rect x="308" y="147.8" width="58" height="152.2" fill="#3b6ea5"/>
+  <rect x="374" y="90" width="58" height="210" fill="#c94f3d"/>
+  <text x="337" y="142" font-size="11.5" fill="#1a1a1a" text-anchor="middle">72.5</text>
+  <text x="403" y="84" font-size="11.5" font-weight="600" fill="#c94f3d" text-anchor="middle">100.0</text>
+  <text x="370" y="322" font-size="12.5" fill="#1a1a1a" text-anchor="middle">mustrail</text>
+  <text x="370" y="338" font-size="11" fill="#666" text-anchor="middle">mode 1 required</text>
+
+  <!-- mustcomm: served 79.8, rail 40.1 -->
+  <rect x="486" y="132.4" width="58" height="167.6" fill="#3b6ea5"/>
+  <rect x="552" y="215.8" width="58" height="84.2" fill="#c94f3d"/>
+  <text x="515" y="127" font-size="11.5" fill="#1a1a1a" text-anchor="middle">79.8</text>
+  <text x="581" y="210" font-size="11.5" fill="#c94f3d" text-anchor="middle">40.1</text>
+  <text x="548" y="322" font-size="12.5" fill="#1a1a1a" text-anchor="middle">mustcomm</text>
+  <text x="548" y="338" font-size="11" fill="#666" text-anchor="middle">mode 2 required, mode 1 allowed</text>
+
+  <!-- legend -->
+  <rect x="130" y="358" width="14" height="14" fill="#3b6ea5"/>
+  <text x="152" y="370" font-size="12" fill="#333">zone pairs served</text>
+  <rect x="300" y="358" width="14" height="14" fill="#c94f3d"/>
+  <text x="322" y="370" font-size="12" fill="#333">of those, share using rail (Cube mode 1)</text>
+</svg>

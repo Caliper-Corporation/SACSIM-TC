@@ -545,3 +545,60 @@ Macro "Model Transit Pathfinder" (spec)
 
     Return(1)
 endMacro
+
+
+// ---------------------------------------------------------------------------
+// Turn every null and every negative sentinel in a matrix into a ZERO, across
+// all cores. Call it on any matrix on its way to an OMX export.
+//
+// WHY THIS EXISTS, AND WHY IT IS NOT TIDYING
+// -------------------------------------------
+// TransCAD represents a missing matrix cell as a null. **OMX has no null**,
+// and TransCAD's OMX writer emits one as the raw double
+// -1.7976931348623157e+308, which is -DBL_MAX. DaySim reads every dataset
+// into a `double[,]` with no missing-value handling at all, so it takes that
+// value as a travel time, a distance, a toll or a fare.
+//
+// Measured on the first three converted skim families, 2026-08-19, over a
+// 600 x 600 zone block:
+//
+//   skim.auto.h07.1.omx        6 of 12 cores, 600 cells each -- the DIAGONAL
+//                              of the three cost and three toll cores, which
+//                              the intrazonal fill does not reach
+//   skim.tran.am4.onlyloc.omx  8 of 11 cores, 164,276 cells -- every pair the
+//                              pathfinder could not serve
+//   skim.bike.omx              the whole diagonal of any core that is
+//                              entirely zero, because no neighbour qualifies
+//
+// None of it errors and none of it is visible in the `.mtx`, where a null
+// displays as blank and reads as missing exactly as intended.
+//
+// ZERO IS CUBE'S OWN ANSWER, not a convenient one. `NOACCESS=0` on every
+// PATHLOAD writes 0 for an unreachable pair; Cube's matrices are
+// zero-initialised, so a `lowest()` that finds nothing leaves 0; and the
+// transit convention downstream is that a zero in-vehicle time zeroes the
+// whole vector for that pair. So the conversion is not choosing a fill value
+// here -- it is restoring the one the source model uses.
+//
+// THE TEST IS `>= 0`, NEVER A NULL TEST. A null fails every comparison, so it
+// falls to the else branch; -DBL_MAX fails it too. One expression covers both
+// and never compares a matrix currency to null, which is not the scalar test
+// it reads as.
+//
+// WHAT IT COSTS: S-13's deliberate nulls. `rabrds` and `cobrds` are left null
+// on a mixed path to say "not known" rather than allocating a number, and
+// this flattens them to 0. The distinction is not lost, because the rule that
+// produced it is recoverable from the data -- an unknown cell is exactly one
+// where `0 < railt < ivtt` -- but a reader of the matrix alone would no
+// longer see it. Weighed against -DBL_MAX reaching a choice model, and
+// against DaySim not reading those two cores at all, the flattening wins.
+// S-13 and S-18 both say so.
+// ---------------------------------------------------------------------------
+Macro "Model Zero Nulls" (m)
+    n = 0
+    for c in m.GetCoreNames() do
+        m.(c) := if m.(c) >= 0 then m.(c) else 0
+        n = n + 1
+    end
+    Return(n)
+endMacro

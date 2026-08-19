@@ -143,8 +143,7 @@ section("Feedback and Convergence", [
      "Cube `iter.m`, which household the sample starts from. Only meaningful "
      "when DaySimSampleRate is above 1"),
     ("[Disable Steps]", "array",
-     '{"Bike And Daily Volume", "Transit Demand", '
-     '"Transit Assignment", "Post Process"}',
+     '{"Transit Demand", "Transit Assignment", "Post Process"}',
      "Node names to skip. Framework-reserved spelling. These five are the "
      "steps not yet converted; remove a name when its file is written. Do NOT "
      "author a Disabled attribute on a step instead -- the framework "
@@ -186,6 +185,17 @@ section("Model Constants", [
     ("TollClasses", "int", "3",
      "HA Auxiliary Shares THROWS on any other value"),
     ("AllLaneToll", "int", "0", "Cube script constant, line 99 -- I-11"),
+    ("IntrazonalFloor", "double", "0.005",
+     "Miles. Cube's `lowest(core, 1, 0.005, 10000)`: an interzonal distance "
+     "below this is ignored when the intrazonal is taken, so two centroids a "
+     "few feet apart cannot set a zone's intrazonal. See BikeIntrazonalFloor"),
+    ("IntrazonalCeiling", "double", "10000.0",
+     "The other end of the same `lowest` argument list. Above it a value is "
+     "a no-path sentinel rather than a distance"),
+    ("BikeIntrazonalFloor", "double", "0.0005",
+     "Miles. The bike skim's own `lowest(n, 1, 0.0005, 10000)`. TEN TIMES "
+     "LOWER than the distance skim's, in the same deck, and reproduced as "
+     "coded rather than reconciled"),
     ("ExternalZoneMax", "int", "30",
      "The highest gateway zone id. Zones 1-30 are external, 31+ internal"),
 ])
@@ -214,10 +224,6 @@ section("Transit Skim", [
      "A loaded-highway time at or above this marks a link the assignment "
      "disabled, and transit falls back to TransitFloorSpeed. Cube tests "
      "`li.1.time_1 >= 999`; Initialization writes 9999 on such links"),
-    ("MinTransitZone", "int", "31",
-     "Cube step 12's access GENERATE runs fromnode=31-2999, so zones 1-30 -- "
-     "the external stations -- get NO walk access and come out of the skim "
-     "empty. The CentroidFilter reproduces it"),
     ("MaxTransitZone", "int", "2999",
      "The other end of the same range: the highest zone-node number"),
     ("TransitVOT", "double", "6.13",
@@ -376,9 +382,10 @@ section("Highway Network|Working Copies", [
      "Built transit network for @trper@. A .tnw bakes its link attribute "
      "VALUES at build time, where Cube keeps one network and selects the "
      "period with TRANTIME. Rebuilt every feedback iteration"),
-    ("DailyVolumeNet", "File", "%NetworkFolder%" + BS + "dailyvolume.net",
-     "Daily volume network"),
-    ("BikeNet", "File", "%NetworkFolder%" + BS + "bike07.net", "Bike network"),
+    ("BikeNet", "File", "%NetworkFolder%" + BS + "bike07.net",
+     "Bike network. Cube's capclass DELETE becomes Network.Create's Filter, "
+     "and only zones 1-30 are designated centroids, which is what Cube's "
+     "THRUNODE=31 does -- D-21"),
     ("DailyNet", "File", "%NetworkFolder%" + BS + "day_ghg.net",
      "Cube ?day_ghg.net, the daily greenhouse-gas network"),
     ("TransitLoaded@TrPer@", "File", "%NetworkFolder%" + BS + "trans.load.@trper@.net",
@@ -409,6 +416,12 @@ section("Highway Skims", [
      "The OMX export DaySim's roster reads. Row ORDER is the contract -- S-18"),
     ("DistanceSkim", "File", "%SkimFolder%" + BS + "skim.auto.distance.mtx",
      "Free-flow distance skim, built once before the loop"),
+    ("BikeSkimWalk", "File", "%SkimFolder%" + BS + "_work.bike.walk.mtx",
+     "Transient. The second PATHLOAD, minimising plain distance, whose one "
+     "core becomes WALKDIST. Deleted once copied in"),
+    ("BikeSkimOMX", "File", "%SkimFolder%" + BS + "skim.bike.omx",
+     "The OMX export DaySim's roster reads: six of the seven cores by name. "
+     "Row ORDER is the contract -- S-18"),
     ("BikeSkim", "File", "%SkimFolder%" + BS + "skim.bike.mtx",
      "Seven cores including WALKDIST"),
     ("TranSkim@TrPer@@Cls@", "File", "%SkimFolder%" + BS + "skim.tran.@trper@@cls@.mtx",
@@ -654,8 +667,6 @@ section("Transit Demand and Assignment", [
 ])
 
 section("Bike and Post Process", [
-    ("BikeLinkTable", "File", "%OutputFolder%" + BS + "bike07l.bin", "Bike links"),
-    ("BikeNodeTable", "File", "%OutputFolder%" + BS + "bike07n.bin", "Bike nodes"),
     ("DailyVMTTable", "File", "%SummaryFolder%" + BS + "daynet_vmt.bin",
      "Daily VMT by county, from the RAD link attribute -- D-01"),
     ("TripsWithSkims", "File", "%OutputFolder%" + BS + "trips_with_skims.bin",

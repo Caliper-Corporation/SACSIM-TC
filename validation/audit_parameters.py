@@ -118,10 +118,6 @@ COMPUTED = {
 # Parameters that belong to a step file not yet written. Delete a line here
 # when its file lands; anything left over then shows up as a real finding.
 UNWRITTEN = {
-    "BikeAndDailyVolume.rsc": [
-        "DailyVolumeNet", "BikeNet", "BikeLinkTable", "BikeNodeTable",
-        "BikeSkim",
-    ],
     "TransitDemand.rsc": [
         "TripTable", "TransitTrips@TrPer@Tab", "TransitTrips@TrPer@",
         "TransitTripsAirportOD", "TransitTripsAll",
@@ -162,7 +158,7 @@ NOT_CODE_FACING = {
     "ScenarioYear": "identifies the scenario in reports; no step branches on it",
     "FeedbackIterations": "read by the Feedback Control decision macro",
     "Disable Steps": "framework-reserved; the engine reads it to skip steps. "
-                     "Currently names the five unconverted ones",
+                     "Currently names the three unconverted ones",
     "InputTAZs": "declared but unbound -- the delivery has no zone .dbd",
     "TAZs": "declared but unbound -- see InputTAZs",
     "votClasses": "the highway files loop on TollClasses; kept for the "

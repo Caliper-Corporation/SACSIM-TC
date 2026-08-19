@@ -314,25 +314,47 @@ scenario input tree is never written during a run.
 
 ## BikeAndDailyVolume.rsc
 
-Cube steps 13-15, lines 1239-1468. Five blocks.
+Cube steps 13-15, lines 1239-1456. Five blocks plus the OMX conversion.
+Inside the feedback loop, once per pass.
 
 ```
 # Inputs
-Args.Links                DATABASE  carries all nine periods' loaded volumes as
-                                    AB_<per>_VOL / BA_<per>_VOL fields (U-01)
+Args.Links                DATABASE  read AND written. Carries all nine periods'
+                                    loaded volumes as AB_<per>_VOL / BA_<per>_VOL
+                                    (U-01), and the imported `AB BIKE` column
+Args.periods              hidden    the nine highway periods
+Args.ExternalZoneMax      int       30. Cube's THRUNODE=31 is this plus one -- D-21
+Args.BikeIntrazonalFloor  double    0.0005 miles, Cube's own `lowest` threshold
+Args.IntrazonalCeiling    double    10000, the other end of the same argument list
+Args.NetworkFolder        Folder
+Args.SkimFolder           Folder
 
 # Outputs
-Args.DailyVolumeNet       NETWORK
 Args.BikeNet              NETWORK   bike07.net
-Args.BikeLinkTable        Table     bike07l.dbf
-Args.BikeNodeTable        Table     bike07n.dbf
-Args.BikeSkim             Matrix    skim.bike.mat (7 cores incl. WALKDIST)
+Args.BikeSkim             Matrix    skim.bike.mtx, Cube's seven cores
+Args.BikeSkimWalk         Matrix    transient; the walk-distance pass, deleted
+Args.BikeSkimOMX          File      skim.bike.omx, the last of DaySim's 43
 ```
 
-The daily-volume input used to be declared as nine separate loaded networks.
-That entry was removed in the R5.2 audit (2026-08-18) for the same reason as
-the TransitSkimming one above: U-01 leaves one working network carrying every
-period as a field, so there are no per-period network files to read.
+**Three of Cube's intermediates are retired** (2026-08-19): `temp.net`
+(`Args.DailyVolumeNet`), `bike07l.dbf` (`Args.BikeLinkTable`) and
+`bike07n.dbf` (`Args.BikeNodeTable`). The first carries a running sum across
+two blocks because one Cube `RUN PGM=NETWORK` cannot read nine networks; U-01
+leaves one link database with all nine periods as fields. The other two are
+Cube's way of building a network with links removed; `Network.Create` takes a
+`Filter`. See U-17.
+
+**The link fields this step ADDS to `Args.Links`** are `DAILYVOL`
+(non-directional, Cube's two-way `dyv`), `BIKEOK` (the capclass exclusion,
+S-05), and the AB/BA pairs `BIKEDIST`, `DIST01`, `DIST02`, `DIST03`,
+`DIST04`. They are rewritten on every feedback pass and carry the last one's
+values between passes.
+
+**`AB BIKE` is read with its imported SPACE**, not through an underscore
+twin. `Init Base Fields` copies ten Cube columns into space-free names
+because `Network.Create`'s `Field` cannot resolve a name with a space; `BIKE`
+is not among them and does not need to be, because it is only read to compute
+`BIKEDIST` and never registered on a network.
 
 ---
 

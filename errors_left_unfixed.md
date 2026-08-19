@@ -39,9 +39,31 @@ sees. Scoring against the reference showed the transit time gap flat across
 all five time periods, which is the signature of something other than
 congestion.
 
-Closing it needs data rather than code: five loaded networks from an earlier
-production run of the source model, loaded before the first pass. Nothing in
-the converted model would change.
+Closing it is a run procedure rather than a code change or a data request.
+A warm start is a normal way to run a feedback model, and the converted model
+produces the file itself: run it through the feedback loop, with extra passes
+beyond the three the source codes, and keep the converged loaded network as
+the starting point for later runs. Nothing in the model changes.
+
+**D-20. The intrazonal walk distance is taken from the wrong quantity.**
+The source fills seven intrazonal values at the end of the bike skim, one per
+output measure. Six read their own measure and the seventh reads the sixth,
+so the walk distance for a trip that starts and ends in the same zone is
+derived from "distance ridden on very high-volume roads" instead of from
+walking distance. Where a zone's row contains none of that, the value comes
+out as zero. The demand model reads this as both walk distance and walk time,
+and it applies to exactly the short trips most likely to be walked. Preserved,
+with the one-character correction recorded.
+
+**D-21. Bike and walk paths may pass through zone centroids.** The source
+lifts a default that normally prevents a path from routing through a zone,
+leaving only the thirty external stations protected. A path may therefore
+enter a zone on one access connector and leave on another, which shortens
+distances wherever the real network is sparse. This may be deliberate: the
+bike network has already had freeways and ramps removed, and barring
+centroids on a network thinned that far can disconnect neighbourhoods a
+cyclist can plainly ride between. Preserved as coded, and the comparison that
+would settle it is a short run we can make on request.
 
 **D-04. One station walk connector has two conflicting coded lengths.**
 The source file codes the same node pair at 0.05 and 0.02 miles, Cube's

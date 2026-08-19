@@ -985,14 +985,32 @@ Macro "Init Distance Skim" (Args)
     m.SkimDist := if m.SkimDist >= 100000 then 0 else m.SkimDist
     m = null
 
-    // Cube: iz1 = lowest(1,1,0.005,10000)*0.5, the nearest neighbour halved.
-    // S-14: the 0.005 floor has no equivalent option here.
+    // Cube: iz1 = lowest(1,1,0.005,10000)*0.5 -- the single lowest value in
+    // the row that is at least 0.005 and at most 10000, halved.
+    //
+    // EVERY ONE OF THESE FOUR OPTIONS IS LOAD-BEARING, and two of them were
+    // wrong until 2026-08-19. The property is `Neighbors`, US spelling. This
+    // file wrote `Neighbours`, which is not a property of the class, so the
+    // assignment was SILENTLY IGNORED and the class kept its own default --
+    // the mean over several neighbours rather than the single nearest one.
+    // Nothing errored and the run completed. Verified against the installed
+    // help, `<install>\Help\GISDKpi\distributionintrazonal.htm`, on this
+    // build.
+    //
+    // `MinimumValue` and `MaximumValue` are Cube's own 0.005 and 10000 and
+    // they exist on this class. S-14 recorded them as having no equivalent
+    // and registered a substitution on that basis; the substitution was
+    // never needed. The floor is what stops a near-zero interzonal distance
+    // -- two centroids a few feet apart, or a zero left by an excluded link
+    // -- from becoming a zone's own intrazonal distance.
     iz = CreateObject("Distribution.Intrazonal")
     iz.SetMatrix({MatrixFile: Args.DistanceSkim, Matrix: "SkimDist"})
     iz.OperationType = "Replace"
     iz.TreatMissingAsZero = false
-    iz.Neighbours = 1
+    iz.Neighbors = 1
     iz.Factor = 0.5
+    iz.MinimumValue = Args.IntrazonalFloor
+    iz.MaximumValue = Args.IntrazonalCeiling
     ok = iz.Run()
     if !ok then Throw("Init Distance Skim: the intrazonal fill failed.")
 

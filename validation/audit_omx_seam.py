@@ -3,6 +3,8 @@
     python audit_omx_seam.py [report_tag]                 the probe files
     python audit_omx_seam.py [report_tag] --omx <file> --pair <o> <d> --core <name>
                                                           a real skim, one cell
+    python audit_omx_seam.py [report_tag] --sweep <dir>   every .omx in a folder,
+                                                          scanned for sentinels
 
 WHY THIS EXISTS
 ---------------
@@ -26,10 +28,27 @@ validates the MECHANISM. Once the model has run, point `--omx` at a real skim
 with `--pair` and the audit reports what DaySim would read for that pair,
 which is the production check.
 
+--sweep, AND WHY IT WAS ADDED LATE
+----------------------------------
+The two modes above check STRUCTURE: group names, dataset names, dtype, and
+which row a zone lands in. They passed on all 43 production exports while six
+of the twelve auto cores, eight of the eleven transit cores and three of the
+seven bike cores carried **-1.7976931348623157e+308** -- TransCAD's null,
+which the OMX writer emits as a raw double because the format has no null and
+which DaySim reads as a travel time. See S-18's third finding.
+
+Nothing in a structural check can see that, and it was found by accident
+while confirming core names. `--sweep` is the standing check that would have
+caught it: it reads every core of every `.omx` in a folder and reports any
+cell at or below -1e300, any other negative, and any NaN. All three are
+impossible in a skim of times, distances, tolls and fares.
+
 WHAT A PASS MEANS
 -----------------
-Only that the row order and the dataset type are right. It says nothing about
-whether the skim VALUES are correct.
+In the default and `--omx` modes, only that the row order and the dataset
+type are right; they say nothing about whether the skim VALUES are correct.
+`--sweep` adds one narrow value check -- that no cell is a sentinel or
+negative -- and still says nothing about whether the numbers are RIGHT.
 """
 
 import os
@@ -149,6 +168,47 @@ def check_pair(path, core, orig, dest):
     return out, agree
 
 
+def sweep(folder):
+    """Every .omx in a folder, every core, scanned for impossible values.
+
+    Reads by ROW rather than whole-matrix, because a 2,315 x 2,315 float64
+    core is 43 MB and a folder holds dozens of them across a hundred cores.
+    """
+    names = sorted(f for f in os.listdir(folder) if f.lower().endswith(".omx"))
+    if not names:
+        return ["no .omx files in " + folder], False
+
+    lines = ["sweep: %d files in %s" % (len(names), folder), ""]
+    ok = True
+    for name in names:
+        path = os.path.join(folder, name)
+        hits = []
+        with h5py.File(path, "r") as fh:
+            for core in sorted(fh["data"].keys()):
+                dset = fh["data"][core]
+                n_sent = n_neg = n_nan = 0
+                for r0 in range(0, dset.shape[0], 256):
+                    blk = dset[r0:r0 + 256, :]
+                    n_sent += int((blk <= -1e300).sum())
+                    n_neg += int(((blk < 0) & (blk > -1e300)).sum())
+                    n_nan += int((blk != blk).sum())
+                if n_sent or n_neg or n_nan:
+                    hits.append((core, n_sent, n_neg, n_nan))
+        if hits:
+            ok = False
+            lines.append("  %s" % name)
+            for core, n_sent, n_neg, n_nan in hits:
+                lines.append("      %-16s sentinel %-10d negative %-10d nan %d"
+                             % (core, n_sent, n_neg, n_nan))
+        else:
+            lines.append("  %-34s clean" % name)
+    lines += ["",
+              "A sentinel is TransCAD's null written through the OMX writer as",
+              "-DBL_MAX. DaySim reads it as a number. A skim of times, distances,",
+              "tolls and fares can hold none of these three."]
+    return lines, ok
+
+
 def main(argv):
     out_path = report_path(OUT_DIR, "omx_seam", hint=" (e.g. omx_seam_2026-08-17)")
 
@@ -159,7 +219,12 @@ def main(argv):
              "measured rather than assumed."]
 
     ok_all = True
-    if "--omx" in argv:
+    if "--sweep" in argv:
+        folder = argv[argv.index("--sweep") + 1]
+        block, ok = sweep(folder)
+        lines += ["", "-" * 66] + block
+        ok_all = ok_all and ok
+    elif "--omx" in argv:
         i = argv.index("--omx")
         omx = argv[i + 1]
         core = argv[argv.index("--core") + 1] if "--core" in argv else "datih07_2"

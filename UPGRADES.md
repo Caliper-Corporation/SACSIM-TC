@@ -16,6 +16,46 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-17 -- The bike network's three intermediate files collapse into two calls
+
+**Module**: BikeAndDailyVolume.rsc | **Cube**: steps 13, 14 and 14b,
+lines 1239-1414
+
+Cube writes three intermediate files to build one bike network, and all three
+exist to work around limits the converted model does not have.
+
+**`temp.net`.** Step 13 sums four periods' volumes into `dyv` and writes a
+whole network to carry the running total; step 14 reads it back and adds the
+other five. The split is there because one `RUN PGM=NETWORK` can only read so
+many `NETI` files. U-01 leaves one working link database carrying all nine
+periods as fields, so the sum is one expression over nine field pairs and
+there is no intermediate to write. `Args.DailyVolumeNet` is retired.
+
+**`bike07l.dbf` and `bike07n.dbf`.** Step 14 ends by deleting every link whose
+`capclass mod 10` is 1, 6, 8 or 9 and dumping the survivors to a link table
+and a node table; step 14b builds `bike07.net` from that pair. That is Cube's
+way of getting a network with links removed. `Network.Create` takes a
+`Filter`, so the exclusion is a query and the network is built in one call
+from the link layer directly. `Args.BikeLinkTable` and `Args.BikeNodeTable`
+are retired.
+
+**No value changes.** The same links are excluded by the same test, the same
+nine periods are summed, and the network the skim runs on carries the same
+attributes. What changes is that three files stop existing.
+
+Two things are deliberately NOT collapsed with them, because they are not
+plumbing:
+
+- The two-stage accumulation is a Cube file limit; the two-stage CLAMP inside
+  the distance factor is not. `distfac = 0`, then a formula above 10,000
+  vehicles, then a ceiling, then a floor: the floor is what a quiet link
+  actually gets, and folding the three statements into one expression loses
+  it. Transcribed as written.
+- `comp tsva=100` writes a constant into the link table this upgrade removes.
+  It is registered as inert (I-28) rather than quietly dropped with the file,
+  because "the file went away" and "nothing read the field" are different
+  facts and only the second one is a reason.
+
 ## U-16 -- One transit background network becomes five, one per period
 
 **Module**: TransitSkimming.rsc | **Cube**: step 11, lines 957-1065

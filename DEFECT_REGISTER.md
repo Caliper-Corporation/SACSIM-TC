@@ -887,6 +887,110 @@ zero-capacity links. Direction of the change is clear, magnitude is not.
 
 ---
 
+## D-20 -- The walk intrazonal distance is computed from the wrong core
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: BikeAndDailyVolume.rsc
+
+Deck lines 1436-1443, at the end of the bike skim. Seven intrazonal values
+are computed, one per output core, and the seventh reads the sixth's:
+
+```
+iz1=lowest(1,1,0.0005,10000)*0.5
+iz2=lowest(2,1,0.0005,10000)*0.5
+iz3=lowest(3,1,0.0005,10000)*0.5
+iz4=lowest(4,1,0.0005,10000)*0.5
+iz5=lowest(5,1,0.0005,10000)*0.5
+iz6=lowest(6,1,0.0005,10000)*0.5
+iz7=lowest(6,1,0.0005,10000)*0.5     <- SIX, where every sibling reads its own
+```
+
+Then `jloop j=i` writes `mw[7] = iz7`, so `WALKDIST`'s diagonal is set from
+`dist04`.
+
+**Why it is a defect and not a convention.** The pattern is six identical
+lines and a seventh that breaks it, in a block whose whole shape says "each
+core fills its own diagonal". `lowest(6,...)` and `lowest(7,...)` differ by
+one character. There is no reading under which the intrazonal WALK distance
+should come from the distance ridden on very high-volume roads.
+
+**What Cube actually computes.** `mw[6]` is `dist04`: the distance travelled
+along the chosen bike path on roads carrying more than 25,000 vehicles a day
+with a bike lane, or more than 20,000 on a gauntlet facility. It is ZERO on
+most pairs -- it only accumulates on the worst links. `lowest` takes the
+lowest value at or above 0.0005, so it skips those zeros and finds the
+smallest non-zero `dist04` in the row. On a zone whose row has NO non-zero
+`dist04` at all, there is nothing to find and the intrazonal comes out zero.
+
+So `WALKDIST`'s diagonal is one of two wrong things, depending on the zone:
+half the shortest scrap of very-high-volume road exposure anywhere in its
+row, or nothing at all.
+
+**Who reads it.** DaySim, twice. Its roster maps
+`skim.bike.omx/data/WALKDIST` to both `distance, walk` and `time, walk`, the
+latter at a factor of 20, which is three miles an hour. Intrazonal walk
+distance is what short-trip mode choice sees for a trip that begins and ends
+in the same zone, and those are exactly the trips most likely to be walked.
+
+**The exact fix**: change the core index from 6 to 7 -- in the conversion,
+add `"WALKDIST"` to the `Core` list on the `CalculateIntrazonals` call in
+`BK Skim` and delete the two lines that copy `dist04`'s diagonal across.
+One-line change on either side.
+
+**What changes if fixed**: every zone's intrazonal walk distance, to half its
+nearest walkable neighbour. `BK Skim` logs how many zones currently take a
+zero from the defect, which is the count that sizes it.
+
+## D-21 -- Bike and walk paths may route through zone centroids
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: BikeAndDailyVolume.rsc
+
+Both `PATHLOAD` statements in the bike skim carry `THRUNODE=31` (deck lines
+1423 and 1431). Bentley defines it as
+
+> Sets the minimum node number allowed to be included in the path building
+> process. ... The default value is ZONES+1. The default value excludes
+> centroids as intermediate points of a path.
+
+SACSIM has 2,315 zones, so the default would be 2316 and would bar every
+centroid. At 31 only nodes 1-30 are barred -- the external stations -- and
+**all 2,285 internal zone centroids become legal through-nodes**. A bike or
+walk path may therefore enter a zone on one centroid connector and leave on
+another, using the pair as a shortcut between two parts of the network.
+
+It is coded on the bike skim and NOWHERE ELSE in the deck. Every auto skim
+and the assignment take the default.
+
+**There are two readings and the register carries both.**
+
+*It is a defect.* A centroid connector is an abstraction of the local streets
+that provide access to a zone, not a road. Letting a path traverse two of
+them invents connectivity that does not exist, and it shortens paths
+systematically wherever the real network is sparse. This is the standard
+reason every travel model designates centroids in the first place.
+
+*It is deliberate.* The bike network has already deleted freeways, ramps and
+their kin (`capclass mod 10` in 1, 6, 8, 9), and what is left is arterials
+and locals. On a network thinned that far, barring centroids can disconnect
+neighbourhoods that a cyclist can plainly ride between. Setting the bound at
+31 rather than 1 -- keeping the external stations barred -- reads like a
+considered choice rather than a slip, and 31 is the same internal-zone
+boundary the transit access block uses.
+
+**What would settle it**: skim the bike network twice, once with only zones
+1-30 designated as centroids and once with all 2,315, and compare. If the
+generalized distances barely move, the deck's setting is harmless and the
+question is closed. If they collapse, it is doing real work and SACOG should
+be asked whether it was intended. The run is minutes and the comparison is a
+matrix diff.
+
+**Reproduced as**: `Network.Settings.CentroidFilter` on the bike network
+selects only `ID <= Args.ExternalZoneMax`, which is the exact inverse of what
+every other network in this model does. `BK Build Network` says so at the
+call site, because the next reader will otherwise "fix" it.
+
+**The exact fix, if it is ever wanted**: designate all centroids, i.e. the
+same filter every other network uses.
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -1044,15 +1148,22 @@ On iteration 1 the chain is exact rather than approximate at its own inputs,
 because `max(fftime, 0.35*fftime + 0.65*congested)` returns `fftime` when
 congested equals fftime. It is the INPUT that differs, not the arithmetic.
 
-**The fix**, if SACOG wants it: deliver the five `vo.*.net` files from a prior
-production run, convert their `time_1` field into the working network's
-`AB_<per>_TIME` before the first pass, and the difference disappears. Nothing
-in the code changes -- the fields are already read.
+**Closing it is a RUN PROCEDURE, not a delivery gap.** A warm start is an
+ordinary pattern for a feedback model, and the file that supplies it is one
+the converted model produces itself: run the model through the feedback loop
+-- with extra passes, past the three the deck codes -- and stash the converged
+loaded network. Subsequent runs then start from it exactly as Cube's do.
 
-**What it costs**: transit level of service is optimistic on iteration 1 only,
-and DaySim's iteration-1 mode choice sees it. Whether that survives to the
-converged answer is a question about the feedback loop's own convergence, not
-about this step, and it is measurable once three passes have run.
+So this does not need anything from SACOG, which matters because the standing
+decision is that no further data will be requested. It needs the model to run
+end to end first, which is what the rest of Phase 6 is for. The fields are
+already read; nothing in the code changes.
+
+**What it costs UNTIL then**: transit level of service is optimistic on
+iteration 1 only, and DaySim's iteration-1 mode choice sees it. Whether that
+survives to the converged answer is a question about the feedback loop's own
+convergence rather than about this step, and it is measurable once three
+passes have run -- which is the same run that produces the warm start.
 
 **2. The networks are built AND configured.** CLOSED. `TransitSkimming.rsc`
 builds each `.tnw` and immediately applies `Model Transit Pathfinder`, which
@@ -1667,6 +1778,31 @@ different query than a skim.
 Coverage is re-logged to a dated report on every run, so a partly-filled core
 can never be read as complete.
 
+### S-13's nulls do not survive the OMX export, 2026-08-19
+
+This entry's whole point is that a mixed-mode pair's boardings-by-mode is
+UNKNOWN and must stay null rather than be allocated in proportion. That
+still holds inside the model, and the rule that produced it is unchanged.
+
+It does NOT survive to the exported file, and the reason is a format limit
+rather than a decision about the model. OMX has no null; TransCAD writes one
+as `-DBL_MAX`; DaySim would read that as a number. So `Model Zero Nulls`
+flattens every null to 0 on the way out, and the `.mtx` is flattened with it
+rather than copied. See S-18's third finding.
+
+**The distinction is recoverable and that is what makes the flattening
+acceptable.** An unknown cell is exactly one where `0 < railt < ivtt` -- the
+rule is a property of the data, not of the null -- so any consumer that
+cares can reconstruct the unknown set from the matrix itself. Neither core
+is read by DaySim: its roster names `brds` and not `rabrds` or `cobrds`.
+
+**A zero here does mean "zero boardings" where the honest answer is "not
+known", and that is a real loss.** The alternative was a second 450 MB copy
+of every transit skim so the `.mtx` could keep its nulls while the OMX lost
+them, on 20 matrices per feedback iteration. If the unknown set is ever
+needed as data rather than as a rule, write it out as a count or a flag
+core, not by restoring the nulls.
+
 ### S-11 -- Cube's skims are route-set AVERAGES; a pathfinder skim is not
 
 **Status**: REPRODUCED | **Priority**: 1 | **Module**: tnw5_skim.rsc (D7: register, not approximate)
@@ -1795,9 +1931,10 @@ started without a decision to do so.
 This is the fifth structural gap under D4 and it subsumes the cost-band half
 of it.
 
-### S-14 -- The intrazonal distance has no minimum-neighbour floor
+### S-14 -- RETIRED. The intrazonal floor had an option all along
 
-**Status**: REPRODUCED | **Priority**: 3 | **Module**: Initialization.rsc
+**Status**: RETIRED 2026-08-19 -- not a substitution, a bug in our code |
+**Priority**: 3 | **Module**: Initialization.rsc
 
 Cube's distance skim fills its own diagonal at line 489:
 
@@ -1809,16 +1946,69 @@ near-zero interzonal distance -- a pair of centroids a few feet apart, or a
 zero left by a link the exclusion group removed -- cannot become the zone's
 own intrazonal distance.
 
-`Distribution.Intrazonal` takes `Neighbours` and `Factor`, which reproduce
-the "lowest one, halved" part exactly (`Neighbours: 1`, `Factor: 0.5`), and
-it has **no minimum-value option**. `Matrix.CalculateIntrazonals` does carry
-`MinimumValue`, but it is absent from the API reference entirely, so its
-option names cannot be confirmed without a live run.
+### RETRACTED 2026-08-19: BOTH PREMISES WERE WRONG, AND SO WAS THE CODE
 
-**Substitution**: the nearest neighbour halved, with no floor. The exposure
-is bounded and small: it can only differ on a zone whose nearest neighbour
-sits under 0.005 miles (26 feet), and the difference is at most the gap
-between that value and the next one up.
+This entry claimed that `Distribution.Intrazonal` "has **no minimum-value
+option**" and that `Matrix.CalculateIntrazonals` "is absent from the API
+reference entirely". Neither holds. Read off the INSTALLED help on this
+build, `<install>\Help\GISDKpi\distributionintrazonal.htm`:
+
+| Cube's `lowest(1, 1, 0.005, 10000) * 0.5` | the option |
+|---|---|
+| the single lowest value | `Neighbors: 1` |
+| halved | `Factor: 0.5` |
+| at least 0.005 | `MinimumValue: 0.005` |
+| at most 10000 | `MaximumValue: 10000` |
+
+All four map. There was never a substitution to register.
+
+**The code carried a second fault, and MEASURING it is what says how much it
+cost.** `Init Distance Skim` wrote `iz.Neighbours = 1` -- BRITISH SPELLING.
+The property is `Neighbors`, so the assignment named nothing and was silently
+ignored: an unknown property assignment on a GISDK class object is a NO-OP,
+not an error, so a misspelling reads as a setting that took.
+
+**It changed NOTHING, and that is measured rather than argued.** The skim was
+rebuilt with all four options correct and the diagonal is identical to the
+digit:
+
+| | before the fix | after |
+|---|---|---|
+| min | 0.085558 | 0.085558 |
+| max | 10.192652 | 10.192652 |
+| mean | 0.589888 | 0.589888 |
+| below 0.005 | 0 | 0 |
+
+(`validation\distance_skim_probe_before_neighbors_fix.txt` against
+`validation\distance_skim_probe.txt`, mtp_2035, 2,315 zones.)
+
+So `Distribution.Intrazonal`'s own default for `Neighbors` is 1 on this
+build, and the ignored assignment happened to name the value the class was
+going to use anyway. `MinimumValue` likewise moves nothing here, because the
+count of intrazonals under the floor was already zero.
+
+**Say the impact, not the diagnosis.** An earlier draft of this paragraph
+asserted the default was "a mean over several neighbours" and that the
+misspelling had therefore corrupted the diagonal. That was written from the
+sibling class's documented default of 3 and was never checked; the
+measurement above says otherwise. The bug was real, the fix is right, and
+the cost on this model is zero -- and only the third of those could be
+settled by running it.
+
+**What it would have cost on a different model** is the whole point of
+fixing it: a class default is not a contract, and the next build or the next
+class could default to 3. The correction removes the dependency.
+
+**Both are corrected**, in the same commit as `BikeAndDailyVolume.rsc`, which
+needed the identical call and would otherwise have inherited both mistakes.
+
+**The original substitution text, for the record:**
+
+> `Distribution.Intrazonal` takes `Neighbours` and `Factor`, which reproduce
+> the "lowest one, halved" part exactly, and it has no minimum-value option.
+> Substitution: the nearest neighbour halved, with no floor. The exposure is
+> bounded and small: it can only differ on a zone whose nearest neighbour
+> sits under 0.005 miles (26 feet).
 
 **MEASURED 2026-08-18 on the first real run, and the exposure is ZERO on
 this scenario.** `validation/probe_distance_skim.rsc` reads the built
@@ -1902,6 +2092,43 @@ This is registered as a substitution rather than an equivalence because the
 MECHANISM differs and a future step could reuse the same network with a
 different minimand and not inherit the exclusion. Any later step that must
 honour Cube's exclusion group has to minimize `SkimDist`, not `Distance`.
+
+### S-15's SECOND REASON, found on the bike network 2026-08-19
+
+S-15 records that Cube's skim exclusions are per DIRECTION and a TransCAD
+link disable is not, so the auto skims carry their class exclusions as a
+prohibitive impedance rather than by removing links. The bike network needed
+the same substitution for an unrelated reason, and it is worth stating
+because the obvious mapping exists and fails.
+
+Cube's bike step 14 ends with
+
+```
+comp _func = capclass - (10.0 * int(capclass * 0.1))
+if (_func = 1,6,8,9) delete
+```
+
+which removes the link outright, and `Network.Create` has a `Filter` property
+that does exactly that. Building the bike network that way **orphans nodes**:
+the external stations reach the network through ramps, and ramps are in the
+excluded set, so their centroids end up on no link at all. `Network.Skims`
+then refuses the entire run with
+
+    Procedure did not run 'SPMAT'
+    Some of the nodes were not found in the network.
+    See Selection Set 'Nodes Not Found'.
+
+where Cube reports no path for those pairs and writes a zero.
+
+So the same 999999 sentinel is used: an excluded link stays in the network
+and is priced out of every path. Both minimized fields carry it -- the bike
+generalized distance and the plain distance the walk path minimizes -- and
+the four exposure measures go to zero on those links, because a path that
+cannot use a link cannot accumulate miles on it.
+
+**The failure is loud, which is the only good thing about it.** A skim that
+silently dropped the orphaned zones would have produced a 2,285-row matrix
+against a 2,315-zone system, and S-18's OMX contract is positional.
 
 ### S-16 -- The 2020 and 2035 parcel files do not share a schema
 
@@ -2117,6 +2344,63 @@ skimmer's zone set or fails loudly. It cannot scramble quietly.
 <d>`, and reports what DaySim would read for that pair against what the file's
 own lookup says. Run it once the model has produced a skim. A wrong order
 still looks plausible in a total, so compare a SPECIFIC pair.
+
+### S-18's THIRD FINDING: OMX has no null, and TransCAD writes one as -DBL_MAX
+
+**Found 2026-08-19, on the first export of all three skim families.**
+
+The first two findings under S-18 are about the zone LOOKUP -- that DaySim
+ignores it when the group holds more than one dataset, so the row order is
+the contract. This one is about the VALUES, and it is worse, because it
+reaches DaySim as a plausible number rather than as a misalignment.
+
+TransCAD represents a missing matrix cell as a null. The OMX format has no
+null. TransCAD's OMX writer emits one as the raw double
+**-1.7976931348623157e+308**, which is `-DBL_MAX`. DaySim reads each dataset
+into a `double[,]` with no missing-value handling, so it takes that as a
+travel time, a distance, a toll or a fare.
+
+Measured over a 600 x 600 zone block of the first exports:
+
+| export | cores affected | cells | what they are |
+|---|---|---|---|
+| `skim.auto.h07.1.omx` | 6 of 12 | 600 each | the DIAGONAL of the three cost and three toll cores. The intrazonal fill runs on time and distance and does not reach them |
+| `skim.tran.am4.onlyloc.omx` | 8 of 11 | 164,276 | every pair the pathfinder could not serve |
+| `skim.tran.am4.mustrail.omx` | 2 of 11 | 309,149 / 50,850 | `railt` on masked pairs, and `rabrds` on the S-13 unknowns |
+| `skim.bike.omx` | 3 of 7 | 2,315 each | the whole diagonal of any core that is entirely zero |
+
+Nothing errors, and none of it is visible in the `.mtx`, where a null
+displays as blank and reads as missing exactly as intended. It appears only
+after the format conversion, in a file nobody opens by hand.
+
+**Zero is the fix, and it is Cube's own answer rather than a convenient
+one.** `NOACCESS=0` on every PATHLOAD writes 0 for an unreachable pair;
+Cube's matrices are zero-initialised, so a `lowest()` that finds nothing
+leaves 0; and the transit convention downstream is that a zero in-vehicle
+time zeroes the whole vector. The conversion is restoring the source's own
+no-value, not choosing one.
+
+**Reproduced as** `Model Zero Nulls` in `Utilities.rsc`, called by all three
+export macros immediately before `CopyMatrix`. The test is `>= 0` rather
+than a null test, because a null fails every comparison and so does
+-DBL_MAX, so one expression covers both without ever comparing a matrix
+currency to null.
+
+**What it costs**: S-13's deliberate nulls on `rabrds` and `cobrds`, which
+say "not known" rather than allocating a number. They flatten to 0 in the
+`.mtx` as well as the OMX, because the alternative is a second 450 MB copy
+of every transit skim. The distinction is recoverable from the data -- an
+unknown cell is exactly one where `0 < railt < ivtt` -- and DaySim does not
+read either core. Recorded in S-13.
+
+**How it was found**, because the route matters more than the finding: not
+by review, and not by any check that was looking for it. The bike skim's
+diagonal came back as `-inf` in a routine numpy read of the exported OMX,
+which was only being done to confirm the core names. Reading the same block
+of the auto and transit exports then showed the same value in both. **Every
+one of those files had already been reported as correct**, and the earlier
+OMX audit passed, because it checked structure -- group names, dataset
+names, dtype, row order -- and never looked at a value.
 
 ### S-19 -- Cube's per-record matrix read is reproduced as an ADD, on inference
 
@@ -3147,6 +3431,25 @@ and all four convert to nothing (U-06).
 Recorded rather than passed over because a reader diffing block counts will
 find two blocks in the source with no counterpart here, and the reason should
 be one lookup away.
+
+### I-28 -- A constant is written into the bike link table and read by nothing
+
+**Status**: INERT | **Module**: BikeAndDailyVolume.rsc
+
+Deck line 1268, inside step 14:
+
+```
+comp tsva=100
+```
+
+`tsva` is set to the same value on every link, written out with the rest of
+the link record to `bike07l.dbf`, and carried into `bike07.net` when the
+network is rebuilt from that table. Nothing reads it: not the skim, which
+minimizes `BikeDist` and traces five other fields; not any later block; not
+DaySim, whose roster names six cores of the bike skim and no link attribute.
+
+It is the only assignment in the block with no consumer, and a constant at
+that, so nothing about the model changes without it. Not converted.
 
 ### I-27 -- The shared-ride cost divisors are 1.00, and the deck says why
 

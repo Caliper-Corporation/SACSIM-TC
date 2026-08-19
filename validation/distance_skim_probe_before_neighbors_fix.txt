@@ -1,0 +1,26 @@
+distance skim probe -- mtp_2035
+==============================
+
+file  : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\skims\skim.auto.distance.mtx
+cores : 1, using 'SkimDist'
+
+whole-matrix extremes, via row marginals:
+  maximum = 162.525421
+  minimum = 0.085558
+
+the diagonal (intrazonal, S-14):
+  zones          = 2315
+  min            = 0.085558
+  max            = 10.192652
+  mean           = 0.589888
+  null cells     = 0
+  zero intrazonals = 0
+  below Cube's 0.005 floor = 0   <- this is the size of S-14
+
+row marginals:
+  rows summing to zero (unconnected centroid?) = 0
+
+S-15 threshold check:
+  the step zeroes anything >= 100000. A maximum in the
+  tens of thousands would mean a prohibitive path
+  SURVIVED the filter. Maximum above is the evidence.

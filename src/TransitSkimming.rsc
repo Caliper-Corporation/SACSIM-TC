@@ -664,7 +664,7 @@ Macro "TS Skim Class" (Args, p, tper, c)
         XferWaitTable: Args.("TransitXferWait" + suffix),
         Period: p,
         Class: cls.PFName,
-        MinZone: Args.MinTransitZone,
+        MinZone: Args.ExternalZoneMax + 1,
         MaxZone: Args.MaxTransitZone,
         VOT: Args.TransitVOT,
         MaxTransfers: Args.TransitMaxTransfers,
@@ -1041,6 +1041,11 @@ Macro "TS Export OMX" (Args)
             if GetFileInfo(omx_file) <> null then DeleteFile(omx_file)
 
             m = CreateObject("Matrix", mtx_file)
+            // OMX has no null and TransCAD writes one as -DBL_MAX, which
+            // DaySim reads as a travel time. Eight of these eleven cores carry
+            // it on every pair the pathfinder could not serve. See
+            // "Model Zero Nulls", and S-13 for what it costs.
+            RunMacro("Model Zero Nulls", m)
             names = m.GetCoreNames()
             // CopyMatrix takes a matrix CURRENCY, which is what `m.(core)` is.
             mc = m.(names[1])
