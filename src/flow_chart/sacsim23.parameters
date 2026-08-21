@@ -173,6 +173,7 @@ Section = "Highway Network|Delay Function"
     Args.HwyVDF = { "Type": "File", "Value": "%Base Folder%\\vdf\\sacsim.vdf", "Description": "The SACSIM volume-delay function: a customized conical, three variants by link class, each with a ceiling, plus an additive ramp delay. Built and verified against the deck's own TC[n]= expressions -- S-23" }
     Args.HwyVDFFields = { "Type": "array", "Value": {"FFTime", "ASGNCAP", "SpdCurv", "RAMPMTR", "None"}, "Description": "The DelayFunction Fields list. POSITIONAL against the plugin's own slot order, which is fixed in three places at once: sacsim.c's fieldname[], this array, and S-23" }
     Args.HwyVDFDefaults = { "Type": "array", "Value": {, , 1, 0, 0}, "Description": "The DelayFunction Defaults list, positional against the same slots" }
+    Args.HwyInfiniteCapacity = { "Type": "double", "Value": 1e9, "Description": "Cube treats a link capacity of 0 as INFINITE; the plugin's lower bound is 1, so zero is carried as this instead. Measured on curve 3: at 1e9 a link carrying 50,000 vehicles comes out 1.0000066 x free flow. S-25" }
 
 Section = "Highway Skims"
 

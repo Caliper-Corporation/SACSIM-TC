@@ -449,26 +449,58 @@ Macro "HA Prepare Network" (Args, per)
                 then v_ramp[i] = 1
         end
 
-        // The delay function declares a capacity LOWER BOUND of 1, and
-        // network preprocessing enforces it before any iteration, so a link
-        // whose capacity computes to zero would reject the whole network.
-        // Capacity classes 7, 62, 63 and 99 carry `SPDCAP CAPACITY=0`, and a
-        // link with no coded lanes computes to zero too. Those links carry a
-        // free-flow time of 9999 minutes (Cube step 1), so no path uses them
-        // and a nominal capacity of 1 changes nothing that is reachable --
-        // but it is a substitution and it is counted, not assumed.
+        // ZERO CAPACITY MEANS INFINITE CAPACITY. Bentley, HIGHWAY program,
+        // phases: "Note: The program treats a link capacity of 0 (zero) as
+        // infinite capacity." So a Cube link with `SPDCAP CAPACITY=0` never
+        // congests -- v/c is 0 at every volume and the curve returns exactly
+        // its free-flow time.
+        //
+        // The delay function declares a capacity LOWER BOUND of 1 and network
+        // preprocessing enforces it, so a zero cannot be passed through. It is
+        // replaced with a capacity so large that v/c is negligible, which is
+        // the same thing arithmetically. Measured on curve 3, the steepest at
+        // low v/c: at 1e9 a link carrying 50,000 vehicles comes out 1.0000066
+        // times its free-flow time, so the substitution is bounded at seven
+        // parts per million on a volume no connector approaches.
+        //
+        // FLOORING TO 1 INSTEAD IS THE OPPOSITE EXTREME AND IT IS RUINOUS.
+        // This is what the code did until 2026-08-21 and what S-25 recorded as
+        // harmless, on the reasoning that a zero-capacity link carries a
+        // free-flow time of 9999 and no path uses it. That reasoning is wrong
+        // and the network says so: Cube step 1 stamps 9999 on capacity classes
+        // 0, 7, 61 and 99 ONLY, while `SPDCAP CAPACITY=0` also covers classes
+        // 62 and 63 -- the park-and-ride dummy and THE CENTROID CONNECTOR --
+        // which fall through step 1's `else` to `spdcurv=3` with a real
+        // free-flow time. Measured on `mtp_2035` h07: of 9,471 AB and 13,148
+        // BA links reaching this guard, 5,870 and 5,857 are live, and 5,744
+        // and 5,736 of those are centroid connectors. Every trip in the model
+        // uses two. At a capacity of 1 a connector carrying 1,000 vehicles
+        // returns 505 times its free-flow time and one carrying 50,000
+        // returns 25,005 times, because curve 3's ceiling is `5.3 + 0.5*(v/c)`
+        // and grows without bound. See S-25, rewritten.
         v_asgncap = v_cap_lane * v_lanes * pp.CapFactor
+        n_infinite = 0
         n_floored = 0
         for i = 1 to v_asgncap.length do
-            if nz(v_asgncap[i]) < 1 then do
+            c = nz(v_asgncap[i])
+            if c <= 0 then do
+                v_asgncap[i] = Args.HwyInfiniteCapacity
+                n_infinite = n_infinite + 1
+            end
+            else if c < 1 then do
+                // Cannot arise on this data -- every per-lane capacity is a
+                // whole number of at least 500 and every factor is at least 1
+                // -- but the plugin's lower bound is 1 and a fractional
+                // capacity would be rejected by preprocessing rather than
+                // rounded.
                 v_asgncap[i] = 1
                 n_floored = n_floored + 1
             end
         end
-        if n_floored > 0
-            then AppendToLogFile(0, "HA Prepare Network " + per + " " + d +
-                                    ": " + String(n_floored) + " links " +
-                                    "floored to a capacity of 1 (S-25)")
+        AppendToLogFile(0, "HA Prepare Network " + per + " " + d + ": " +
+                           String(n_infinite) + " links at zero capacity " +
+                           "carried as INFINITE (S-25), " + String(n_floored) +
+                           " fractional capacities floored to 1")
         lyr.(d + "_" + per + "_ASGNCAP") = v_asgncap
         lyr.(d + "_" + per + "_RAMPMTR") = v_ramp
         lyr.(d + "_COSTCV") = nz(lyr.(d + "_AOCOST")) +
@@ -628,7 +660,15 @@ Macro "HA Assignment Classes" (Args, o, per)
     order = {1, 2, 3, 4, 5}
 
     vot = {Args.VOTBreak1, Args.VOTBreak2, Args.VOTBreak3}
-    div = {1.0, 1.0, Args.HOV2Divisor, Args.HOV3Divisor}
+    // ONE ENTRY PER STREAM, in `streams` order -- da, c2, c3, s2, s3. Written
+    // with four entries it read `div[3]` for the 3-axle truck (getting the
+    // HOV2 divisor), `div[4]` for shared-ride 2 (getting the HOV3 divisor),
+    // and ran off the end at shared-ride 3 with `Value 5 out of range 1 - 4`.
+    // Both divisors are 1.00 on this delivery (I-27), so the misalignment
+    // changed no number -- the run died on the overrun rather than on a wrong
+    // impedance. It would have moved every shared-ride toll response the
+    // moment either divisor left 1.00.
+    div = {1.0, 1.0, 1.0, Args.HOV2Divisor, Args.HOV3Divisor}
 
     filters = RunMacro("HA Exclusion Filters", Args, per)
 
@@ -704,8 +744,41 @@ endMacro
 Macro "HA Write Back" (Args, per)
     sfx = RunMacro("Model Period Suffix", per)
     flow = CreateObject("Table", Args.("HwyFlow" + sfx))
-    lyr = CreateObject("Table", {FileName: Args.Links, LayerType: "Line"})
 
+    // THE COLUMN NAMES ARE ASSERTED, NOT ASSUMED, and the per-class ones are
+    // why. `AB_Flow`, `AB_Time` and `AB_VOC` are the engine's documented
+    // names, but the fifteen per-class columns are named by the engine from
+    // the class list, and a name this file guessed wrong would be read through
+    // `nz()` as zero on every link -- fifteen all-zero volume fields, a toll
+    // optimizer reading zeros as a real class split, and nothing raised
+    // anywhere. The assertion prints what the table ACTUALLY carries, which is
+    // the one thing needed to fix it.
+    have = flow.GetFieldNames()
+    want = {"ID1"}
+    for d in {"AB", "BA"} do
+        want = want + {d + "_Flow", d + "_Time", d + "_VOC"}
+        for c = 1 to 15 do
+            want = want + {d + "_Flow_" + String(c)}
+        end
+    end
+    missing = null
+    for f in want do
+        if ArrayPosition(have, {f}, ) = 0 then missing = missing + {f}
+    end
+    if missing <> null then do
+        // The first twelve names are enough to recognise the scheme, and the
+        // whole list would not fit a GISDK string literal.
+        shown = ""
+        for i = 1 to Min(12, have.length) do
+            shown = shown + (if i = 1 then "" else ", ") + have[i]
+        end
+        Throw("HA Write Back: the " + per + " flow table is missing " +
+              String(missing.length) + " expected column(s), the first being " +
+              missing[1] + ". It carries " + String(have.length) +
+              " columns beginning: " + shown)
+    end
+
+    lyr = CreateObject("Table", {FileName: Args.Links, LayerType: "Line"})
     jv = lyr.Join({Table: flow, LeftFields: "ID", RightFields: "ID1"})
     for d in {"AB", "BA"} do
         jv.(d + "_" + per + "_VOL") = nz(jv.(d + "_Flow"))

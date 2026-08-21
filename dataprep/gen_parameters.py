@@ -409,6 +409,10 @@ section("Highway Network|Delay Function", [
      "this array, and S-23"),
     ("HwyVDFDefaults", "array", "{, , 1, 0, 0}",
      "The DelayFunction Defaults list, positional against the same slots"),
+    ("HwyInfiniteCapacity", "double", "1e9",
+     "Cube treats a link capacity of 0 as INFINITE; the plugin's lower bound "
+     "is 1, so zero is carried as this instead. Measured on curve 3: at 1e9 a "
+     "link carrying 50,000 vehicles comes out 1.0000066 x free flow. S-25"),
 ])
 
 section("Highway Skims", [

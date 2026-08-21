@@ -2830,36 +2830,149 @@ thousands. The intrazonal exclusion adds at most one further 5e-5.
 cores by 9 periods by 2,315 rows. It is expressible and it is slow, and
 nothing in the model is sensitive at 1e-4 trips.
 
-### S-25 -- A link whose capacity computes to zero is floored to one vehicle
+### S-25 -- A link whose capacity computes to zero is carried as INFINITE capacity, because that is what Cube does with it
 
-**Status**: REPRODUCED | **Priority**: 3 | **Module**: HighwayAssignment.rsc
+**Status**: REPRODUCED | **Priority**: 1 | **Module**: HighwayAssignment.rsc
 
-The delay function declares a capacity LOWER BOUND of 1, and TransCAD enforces
-a plugin's declared bounds during network preprocessing, before any iteration.
-A link reaching the curve with zero capacity would divide by zero deep inside
-the path builder and emit finite garbage with nothing raised anywhere, so the
-bound is declared honestly rather than permissively.
+**THIS ENTRY WAS WRONG UNTIL 2026-08-21 AND SO WAS THE CODE IT DESCRIBED.**
+What it recorded -- that a zero capacity is floored to one vehicle, and that
+this is harmless because the links concerned are unreachable -- was wrong on
+both halves. The first run of `Highway Assignment` is what exposed it, and the
+entry is rewritten below rather than amended, because nothing in the old
+reasoning survives. The old text is preserved at the end for anyone reading a
+commit that predates this.
 
-Cube has no such check, and two link families reach the assignment at zero
-capacity. `SPDCAP CAPACITY` is 0 for capacity classes 7, 62, 63 and 99 (a
-park-and-ride dummy link, a centroid connector, and two unusable classes), and
-any link with no coded lanes computes to zero whatever its class.
+#### What Cube does
 
-`HA Prepare Network` floors the computed capacity at 1 vehicle and LOGS the
-count per period and direction.
+Bentley, HIGHWAY program, "Phases":
 
-**It cannot reach a path.** Cube step 1 gives every one of those links a
-free-flow time of 9999 minutes, so no route uses them at any capacity. The
-substitution is recorded because it is a number the conversion changes, not
-because it is expected to matter.
+> Note: The program treats a link capacity of 0 (zero) as infinite capacity.
 
-**Watch it on the first run anyway.** The logged count is the evidence: a
-large number, or a number that includes links with an ordinary free-flow time,
-means the capacity build is wrong rather than that the guard is doing its job.
-This is also the counterpart to D-19, which records that Cube's own attempt to
-keep these links out of the assignment misses one class.
+So a link with `SPDCAP CAPACITY=0` never congests in Cube. Its v/c is zero at
+every volume, the speed-flow curve returns exactly 1.0, and its time stays at
+free flow for the whole assignment.
 
----
+#### Which links those are, and why it matters
+
+`SPDCAP CAPACITY=0` covers capacity classes 7, 62, 63 and 99, and any link
+with no coded lanes in the period computes to zero as well. **Two of those
+classes are live links**: 62 is the park-and-ride dummy link and **63 is the
+centroid connector**.
+
+The old entry claimed all of them carry a free-flow time of 9999 minutes and
+so cannot be reached by a path. That is Cube step 1's dead-link guard, and it
+names a DIFFERENT set:
+
+```
+if ((capclass=0,7,99,61) || speed=0)    ;walk, bike only, switched-off, transit only
+    spdcurv=0
+    time_1 = 9999
+else
+    time_1 = 60*distance/li.1.speed
+endif
+```
+
+Classes 62 and 63 are not in it. They fall through the `else`, take a real
+free-flow time from their own speed, and take `spdcurv=3` from the preceding
+block's own `else`. They are ordinary links carrying an ordinary speed-flow
+curve, and **every trip in the model uses two centroid connectors**.
+
+Measured on `mtp_2035`, period h07, by `validation\probe_capacity_floor.rsc`:
+
+| | AB | BA |
+|---|---|---|
+| links reaching the guard | 9,471 | 13,148 |
+| of those, dead (`spdcurv` 0 and 9999 minutes) | 3,601 | 7,291 |
+| **of those, LIVE** | **5,870** | **5,857** |
+| live, capclass 63 -- centroid connectors | 5,744 | 5,736 |
+| live, capclass 62 -- park-and-ride dummies | 125 | 121 |
+| live, other (one class-26 ramp with no lanes) | 1 | 0 |
+
+#### What flooring to 1 would have done
+
+Curve 3's ceiling term is `T0 * (5.3 + 0.5*(v/c))`, which grows without bound.
+At a capacity of 1, v/c is the volume:
+
+| volume on the connector | time returned |
+|---|---|
+| 1,000 vehicles | **505 x free flow** |
+| 50,000 vehicles | **25,005 x free flow** |
+
+Every trip would have paid that twice. The assignment would still have
+converged and still have reported a healthy relative gap -- the gap measures
+consistency between paths and costs, and these costs are perfectly consistent,
+merely wrong -- so there is no symptom anywhere in our own output. It would
+have surfaced only as an unexplainable validation difference.
+
+**It never produced a number.** The first assignment run died earlier, on an
+unrelated array-bounds bug in `HA Assignment Classes`, and the capacity count
+this entry's own acceptance test asked for was read off that aborted run.
+
+#### Reproduced as
+
+`HA Prepare Network` replaces a computed capacity of zero with
+`Args.HwyInfiniteCapacity`, default 1e9, rather than with 1. The plugin
+declares a capacity lower bound of 1 and TransCAD enforces a plugin's declared
+bounds during network preprocessing, so a literal zero cannot be passed
+through; a capacity large enough that v/c is negligible is the same thing
+arithmetically.
+
+**The substitution is bounded and measured.** On curve 3, the steepest of the
+three at low v/c, a link carrying 50,000 vehicles at a capacity of 1e9 returns
+1.0000066 times its free-flow time. That is seven parts per million, against a
+volume no centroid connector approaches. Cube's exact answer is 1.0000000.
+
+A fractional capacity -- greater than zero and less than one -- is still
+floored to 1 and counted separately. It cannot arise on this data, since every
+per-lane capacity is a whole number of at least 500 and every period factor is
+at least 1, but the plugin's lower bound is real and preprocessing would
+reject the network rather than round.
+
+Both counts are logged every period and every direction:
+
+```
+HA Prepare Network h07 AB: 9471 links at zero capacity carried as INFINITE
+(S-25), 0 fractional capacities floored to 1
+```
+
+#### What to watch, restated so it can actually fail
+
+The old acceptance test asked whether the count was large or included links
+with an ordinary free-flow time. It was both, and the entry still read as
+passing, because the reasoning it was checked against was itself wrong. The
+test that would have caught this is a different one:
+
+**Count the LIVE links reaching the guard, not the total.** Live means
+`spdcurv` in 1..3 and a free-flow time under 9999 -- what Cube step 1 actually
+means by a usable link -- not "not in a list of capacity classes I believe are
+unusable". `probe_capacity_floor.rsc` classifies it that way and prints the
+breakdown by capacity class, which is what named classes 62 and 63.
+
+If a future run shows live links at zero capacity in a class OTHER than 62 or
+63, that is a capacity build fault rather than this substitution, and the
+class breakdown is the evidence.
+
+#### D-19 is adjacent and unaffected
+
+D-19 records that Cube's own unusable-link guard (`speed = 0` or
+`capclass = 99`) excludes those links from three assignment classes and not
+from the fourth. That guard is about EXCLUSION from a path set; this entry is
+about the capacity a link is assigned once it is in one. Neither changes the
+other, and both are reproduced.
+
+#### The superseded text, for anyone reading an older commit
+
+> The delay function declares a capacity LOWER BOUND of 1 ... `HA Prepare
+> Network` floors the computed capacity at 1 vehicle and LOGS the count per
+> period and direction. **It cannot reach a path.** Cube step 1 gives every one
+> of those links a free-flow time of 9999 minutes, so no route uses them at any
+> capacity. The substitution is recorded because it is a number the conversion
+> changes, not because it is expected to matter.
+
+The error in it is the sentence beginning "Cube step 1 gives every one of those
+links": it generalised the dead-link guard from the classes it names to a
+different set of classes that happen to share a zero capacity, and the
+conclusion that followed was load-bearing for the whole entry.
 
 ### S-26 -- The 2020 scenario runs on 2035's auto cost per mile, because no 2020 value was delivered
 

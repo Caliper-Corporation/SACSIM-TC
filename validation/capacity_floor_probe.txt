@@ -1,0 +1,32 @@
+S-25 capacity floor -- which links, and are they reachable?
+==========================================================
+
+network : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\networks\Highway.dbd
+period  : h07
+unusable free-flow time at or above : 9000
+
+AB direction
+  links                     : 22147
+  floored to capacity 1     : 9471
+    ... DEAD (spdcurv 0, ff 9999), capacity cannot matter : 3601
+    ... LIVE, modelled at 1 vehicle                       : 5870
+        of the live ones, with no lanes coded : 1
+        of the live ones, capclass 7/62/63/99 : 5869
+
+  the LIVE floored links, by capacity class:
+    class 26  1 links
+    class 62  125 links
+    class 63  5744 links
+
+BA direction
+  links                     : 22147
+  floored to capacity 1     : 13148
+    ... DEAD (spdcurv 0, ff 9999), capacity cannot matter : 7291
+    ... LIVE, modelled at 1 vehicle                       : 5857
+        of the live ones, with no lanes coded : 0
+        of the live ones, capclass 7/62/63/99 : 5857
+
+  the LIVE floored links, by capacity class:
+    class 62  121 links
+    class 63  5736 links
+
