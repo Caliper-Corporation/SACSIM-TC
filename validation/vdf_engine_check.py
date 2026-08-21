@@ -1,6 +1,7 @@
 """Did the ENGINE drive the delay-function plugin, or did a slot read its default?
 
     python vdf_engine_check.py vdf_engine_mtp_2035_h07.csv [report_name]
+    python vdf_engine_check.py --selftest        prove the check can FAIL
 
 WHAT THIS ANSWERS THAT `vdf\\README.md` DOES NOT
 --------------------------------------------------
@@ -104,8 +105,66 @@ def summarize(name, sample):
                                     got, want))
 
 
+def selftest():
+    """Prove the check can FAIL, by planting a fault it is supposed to catch.
+
+    A checker that has only ever been run against correct data is not evidence
+    of anything: "no disagreement" and "the comparison is broken" look
+    identical from the outside. This builds a tiny export in memory -- four
+    correct links, one empty, one centroid connector at the infinite-capacity
+    sentinel -- plus ONE link whose curve-3 time was computed as curve 1,
+    which is exactly what a slot 3 that never bound would look like. It then
+    asserts that the correct rows come out EXACT and that the planted one is
+    caught.
+    """
+    deck = oracle.parse_tc(oracle.DECK)
+    tc = oracle.make_eval(deck)
+
+    rows = []
+    good = [(1, 0, 2000.0, 1800.0, 5.0),
+            (2, 0, 1500.0, 2000.0, 3.0),
+            (3, 1,  850.0,  400.0, 1.5),
+            (3, 0,   1e9,   900.0, 0.8),
+            (1, 1, 2000.0,    0.0, 4.0)]
+    for i, (curv, ramp, cap, vol, ff) in enumerate(good):
+        rows.append({"id": i + 1, "spdcurv": curv, "rampmtr": ramp,
+                     "asgncap": cap, "vol": vol, "fftime": ff,
+                     "time": tc(curv, ff, vol / cap, ramp)})
+    rows.append({"id": 99, "spdcurv": 3, "rampmtr": 0, "asgncap": 850.0,
+                 "vol": 1200.0, "fftime": 2.0,
+                 "time": tc(1, 2.0, 1200.0 / 850.0, 0)})
+    planted = 1
+
+    loaded, caught = [], []
+    for r in rows:
+        want = tc(r["spdcurv"], r["fftime"], r["vol"] / r["asgncap"],
+                  r["rampmtr"])
+        rel = abs(r["time"] - want) / max(abs(want), 1e-9)
+        if r["vol"] > 0:
+            loaded.append(rel)
+            if rel > TOL:
+                caught.append((r["id"], rel))
+
+    exact = [r for r in loaded if r <= TOL]
+    print("self-test: %d loaded rows, %d exact, %d caught"
+          % (len(loaded), len(exact), len(caught)))
+    for link, rel in caught:
+        print("  caught link %d at rel %.3e" % (link, rel))
+    if len(caught) != planted:
+        raise SystemExit("SELF-TEST FAILED: expected %d planted fault(s), "
+                         "caught %d" % (planted, len(caught)))
+    if len(exact) != len(loaded) - planted:
+        raise SystemExit("SELF-TEST FAILED: a correct row did not come out "
+                         "exact, so the tolerance or the oracle is wrong")
+    print("self-test PASSED: correct rows are exact and the planted slot-3 "
+          "fault is caught.")
+    return 0
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "--selftest":
+        return selftest()
     if not argv or argv[0].startswith("-"):
         raise SystemExit(__doc__.strip().split("\n\n")[1].strip())
     csv_path = argv[0]

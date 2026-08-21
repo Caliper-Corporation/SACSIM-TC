@@ -1157,6 +1157,16 @@ Macro "HA Apportion Tolls" (Args, per, loop_n)
         lyr.(d + "_COSTS2") = nz(lyr.(d + "_AOCOST")) + o_s2
         lyr.(d + "_COSTS3") = nz(lyr.(d + "_AOCOST")) + o_s3
         lyr.(d + "_COSTCV") = nz(lyr.(d + "_AOCOST")) + o_cv
+
+        // PER DIRECTION. `applied` is reset each pass, so a single line after
+        // the loop reports the BA count and silently discards the AB one --
+        // and "0 repriced" then reads as a dead toll update when the AB
+        // direction may have repriced every priced link. This model codes its
+        // tolls in the AB direction, so the two counts are expected to differ
+        // and BOTH are the evidence.
+        AppendToLogFile(0, "HA Apportion Tolls " + per + " loop " +
+                           String(loop_n) + " " + d + ": " + String(applied) +
+                           " links repriced of " + String(n))
     end
     lyr = null
 
@@ -1174,9 +1184,6 @@ Macro "HA Apportion Tolls" (Args, per, loop_n)
     end
     upd.Run()
 
-    AppendToLogFile(0, "HA Apportion Tolls " + per + " loop " +
-                       String(loop_n) + ": " + String(applied) +
-                       " directional links repriced")
     Return(1)
 endMacro
 
