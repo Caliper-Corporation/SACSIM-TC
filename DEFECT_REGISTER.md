@@ -1025,11 +1025,25 @@ Measured on `mtp_2035`, period `h07`, off the staged network and
 | links with a nonzero `AB TOLLID` | 598 (393 of capclass 8, **205 of capclass 99**) |
 | links with a nonzero `BA TOLLID` | 0 -- this network prices one direction only |
 | segments containing at least one switched-off tolled link | 33 of 79 |
-| segments whose implied toll came out NEGATIVE | 34 of 79 |
+| segments whose implied toll came out NEGATIVE | 33 to 34 of 79, by pass |
 | most negative implied toll | -$77,120.90 |
 
-The 34th is not a defect: a segment can be legitimately slower than its free
-alternative on a given pass. The other 33 are arithmetic.
+The negative count moves between 33 and 34 across the five toll passes and the
+structural count -- segments containing a switched-off tolled link -- is 33.
+The difference is not a defect: a segment can be legitimately slower than its
+free alternative on a given pass, and one was on the pass where the count read
+34.
+
+**The escalation branch does NOT compound this, and that was worth checking
+rather than assuming.** The optimizer doubles a toll when
+`iniDA > vottoll and maxvoc > 0.8`, and a hugely negative `vottoll` makes the
+first half of that test true by construction, so a poisoned segment that is
+also congested would double its toll every pass. Measured on h07: 33 segments
+negative, 10 segments above the 0.8 congestion threshold, and **zero in both
+sets**. The damage is confined to the `else` branch -- tolls driven to their
+floor -- on this scenario and period. It is a coincidence of the data rather
+than a property of the algorithm, so it is worth re-reading on another period
+or scenario before relying on it.
 
 #### Most of it is harmless, and three segments are not
 
