@@ -168,8 +168,20 @@ endMacro
 // that order and not sorted.
 // ---------------------------------------------------------------------------
 Macro "Init Check Folders" (Args)
+    // `DaySimRunFolder` is in this list because THIS STEP WRITES INTO IT:
+    // step 3 puts `raw_parcel_pnr.txt`, `p_r_Nodes.dat` and `p_r_lookup.dat`
+    // there, long before the DaySim step runs and creates the rest of the
+    // DaySim layout.
+    //
+    // It was missing until 2026-08-19 and nothing caught it, because every
+    // scenario that had been run already had the folder left over from an
+    // earlier DaySim attempt. The first run of a CLEAN scenario -- 2020 --
+    // failed in step 3 with a bare "SetView returned an error", which names
+    // neither the folder nor the file. U-14 is the upgrade that says the
+    // run-start step MAKES the output tree; this is that list being one entry
+    // short of the tree the run actually uses.
     folders = {Args.OutputFolder, Args.NetworkFolder, Args.SkimFolder,
-               Args.DemandFolder, Args.SummaryFolder}
+               Args.DemandFolder, Args.SummaryFolder, Args.DaySimRunFolder}
     for f in folders do
         if GetDirectoryInfo(f, "All") = null then do
             CreateDirectory(f)
@@ -1066,11 +1078,57 @@ Macro "Init Park And Ride Data" (Args)
     // DROPPED on the way out rather than copied through. On 2035 and 2050,
     // where there is no such column, the parcel block is copied byte for
     // byte.
+    //
+    // TWO columns go, not one, and the count is the check. 2020 carries a
+    // LEADING row-number `ID` and a TRAILING `Geocoding Precision`; dropping
+    // both leaves exactly the 102-column schema 2035 and 2050 ship, which is
+    // what makes the output positionally the file both readers expect. The
+    // trailing one also has a SPACE in its name, and a field name with a
+    // space in an `Export` FieldNames list fails with "ExportView returned an
+    // error" followed by "SetView returned an error" -- measured on the first
+    // 2020 run, 2026-08-19. Dropping it fixes the schema and the export at
+    // once, which is a coincidence worth not relying on: the ASSERTION below
+    // is what actually holds this together.
+    // The names are matched NORMALIZED -- brackets stripped, lower case,
+    // spaces as underscores -- and the bracket half is the one that matters.
+    //
+    // **`GetFieldNames` RETURNS A NAME CONTAINING A SPACE WRAPPED IN SQUARE
+    // BRACKETS.** 2020's trailing column reads back as `[Geocoding Precision]`,
+    // 21 characters, not as `Geocoding Precision`. That is TransCAD quoting
+    // the name the way a query would have to write it, and it means a literal
+    // comparison against the header's own text silently fails to match.
+    // Measured by `validation\probe_parcel_header.rsc` after two runs guessed
+    // at the spelling; the probe prints names with their LENGTHS for exactly
+    // that reason.
+    extra = {"id", "geocoding_precision"}
     has_id = ArrayPosition(names, {"ID"}, ) > 0
     out_names = null
+    dropped = null
     for nm in names do
-        if nm <> "ID" then out_names = out_names + {nm}
+        key = Trim(nm)
+        if Left(key, 1) = "[" and Right(key, 1) = "]"
+            then key = Substring(key, 2, StringLength(key) - 2)
+        key = Lower(Substitute(key, " ", "_", ))
+        keep = 1
+        for x in extra do
+            if key = x then keep = 0
+        end
+        if keep = 1 then out_names = out_names + {nm}
+                    else dropped = dropped + {nm}
     end
+
+    // THE ASSERTION IS THE POINT. Both readers take this file POSITIONALLY,
+    // so a column count that is right is the one property that matters and
+    // the one nothing downstream checks. 102 is the delivered 2035 and 2050
+    // schema, counted field for field.
+    if out_names.length <> 102
+        then Throw("Init Park And Ride Data: the parcel file resolves to " +
+                   String(out_names.length) + " columns and both Cube and " +
+                   "DaySim read it positionally against 102. Its own header " +
+                   "has " + String(names.length) + " columns, of which " +
+                   String(if dropped = null then 0 else dropped.length) +
+                   " were dropped. A new column has to be named in `extra` " +
+                   "above, or the schema changed.")
 
     lots = CreateObject("Table", {FileName: Args.PNRLots})
     lot_fields = lots.GetFieldNames()
@@ -1102,7 +1160,62 @@ Macro "Init Park And Ride Data" (Args)
         ex = parcels.Export({FileName: tmp_csv, FieldNames: out_names})
         ex = null
         if GetFileInfo(Args.RawParcelPNR) <> null then DeleteFile(Args.RawParcelPNR)
-        RenameFile(tmp_csv, Args.RawParcelPNR)
+
+        // ---- THE HEADER IS REWRITTEN, AND IT IS NOT COSMETIC --------------
+        // `Table.Export` writes a CSV header with every name QUOTED and a
+        // byte-order mark in front of the first one. The DATA rows are bare,
+        // so the file looks right at a glance and is wrong in exactly one
+        // line.
+        //
+        // DaySim's `RawConverter.WriteParcelHeader` renames the parcel
+        // columns BY POSITION and inspects the names for one purpose only:
+        // detecting the short-distance circuity block. `"Circ_NE1"` with
+        // quotes does not match `Circ_NE1`, so the block is not found, and
+        // the run dies with
+        //
+        //     MissingShortDistanceCircuityMeasuresException: The
+        //     configuration file is set to use short distance circuity
+        //     measures but the data is missing from the parcel input.
+        //
+        // -- naming the DATA, not the header, so it reads as a missing
+        // column rather than a quoting artifact. Measured 2026-08-19 on the
+        // first 2020 run.
+        //
+        // 2035 and 2050 never hit this, because their file has no extra
+        // column to drop and is copied byte for byte. This whole branch is
+        // 2020's.
+        //
+        // The body is copied LINE BY LINE rather than re-parsed: the
+        // expensive per-field work already happened inside `Export`, and
+        // this loop only moves whole lines.
+        head = ""
+        for i = 1 to out_names.length do
+            if i > 1 then head = head + ","
+            head = head + out_names[i]
+        end
+
+        fin = OpenFile(tmp_csv, "r")
+        fout = OpenFile(Args.RawParcelPNR, "w")
+        WriteLine(fout, head)
+        junk = ReadLine(fin)              // Export's quoted header, discarded
+        n_body = 0
+        while not FileAtEOF(fin) do
+            line = ReadLine(fin)
+            if line <> null then do
+                WriteLine(fout, line)
+                n_body = n_body + 1
+            end
+        end
+        CloseFile(fin)
+        CloseFile(fout)
+        DeleteFile(tmp_csv)
+
+        AppendToLogFile(0, "Init Park And Ride Data: re-emitted the parcel " +
+                        "file without " +
+                        String(if dropped = null then 0 else dropped.length) +
+                        " extra column(s), " + String(out_names.length) +
+                        " columns and " + String(n_body) + " rows, with a " +
+                        "plain header (S-16)")
     end
     else CopyFile(Args.RawParcels, Args.RawParcelPNR)
 

@@ -16,10 +16,21 @@
 // line, which is what makes a comparison possible at all.
 // ==========================================================================
 
+// The ONE input path any scenario restates, and it is a delivery fact rather
+// than a preference: 2020 ships its parcel file as `raw_parcel.csv` where
+// 2035 and 2050 ship `raw_parcel.txt`. The delivered name is kept rather than
+// renamed on the way in, so a converted input always traces back to the file
+// SACOG sent.
+//
+// The SCHEMA differs too -- 104 columns against 102, with a leading
+// row-number column `ID` -- and that half is handled in code: the parcel
+// columns are read by NAME and the extra column is dropped on the way out,
+// because both Cube and DaySim read the file POSITIONALLY. S-16.
 Scenario "base_2020"
     ScenarioFolder  = "%ScenariosFolder%\\base_2020"
     ScenarioYear    = 2020
     AutoCostPerMile = 0.1810
+    RawParcels      = "%InputFolder%\\daysim\\raw_parcel.csv"
 EndScenario
 
 Scenario "mtp_2035"

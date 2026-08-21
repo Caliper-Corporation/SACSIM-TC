@@ -136,6 +136,7 @@ Section = "Scenario Inputs|DaySim Raw"
 
     Args.RawParcels = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_parcel.txt", "Description": "102 columns for 2035/2050; 2020 ships a .csv with 104 -- S-16" }
     Args.RawHouseholds = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_household.txt", "Description": "Read by Initialization step 6, by airport step 33, and by DaySim's raw conversion as RawHouseholdPath" }
+    Args.InputWorkerIXXIFractions = { "Type": "File", "Value": "%InputFolder%\\daysim\\worker_ixxifractions.dat", "Description": "STAGED, 2020 only. External Model normally computes this into the run folder; 2020 has no ?_ixxi.dbf so it cannot (S-21). Recovered and PROVED to be 2020's own -- S-27. Absent for 2035 and 2050" }
     Args.RawPersons = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_person.txt", "Description": "Read ONLY by DaySim's raw conversion, as RawPersonPath. No converted step opens it, which is why it had no registry entry until the first DaySim run asked for it" }
 
 Section = "Highway Network|Working Copies"

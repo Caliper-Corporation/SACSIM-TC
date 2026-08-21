@@ -2176,10 +2176,27 @@ therefore shifts every one of those, in DaySim as well as in Cube. So the
   24 fields respectively on both delivered schemas, verified); everything else
   is 0. Every position gets a value, because DaySim's reader drops empty
   fields and shifts the rest left.
-- **The leading `ID` column is DROPPED from the output.** On 2035 and 2050
-  there is none and the parcel block is copied byte for byte; on 2020 the file
-  is re-emitted without it, so the output is positionally the schema both Cube
-  and DaySim expect.
+- **BOTH extra columns are DROPPED from the output.** On 2035 and 2050 there
+  are none and the parcel block is copied byte for byte; on 2020 the file is
+  re-emitted without the leading `ID` and without the trailing
+  `Geocoding Precision`, so the output is positionally the 102-column schema
+  both Cube and DaySim expect.
+
+  **The trailing column was added to the drop list on 2026-08-19, on the first
+  2020 run.** The original entry named it and dropped only the leading one, on
+  the reasoning that a trailing column shifts nothing before it. That is true
+  of the READERS and false of the WRITER: this step appends synthetic
+  park-and-ride parcels built by field name, so a 103-column output would have
+  carried 103-column lot rows into a file DaySim renames by position. It also
+  broke the export outright -- `Geocoding Precision` has a SPACE in its name,
+  and a field name with a space in an `Export` FieldNames list fails with
+  "ExportView returned an error" followed by "SetView returned an error".
+
+  **The real fix is the assertion, not the second name.** `Init Park And Ride
+  Data` now throws unless the output resolves to exactly 102 columns, naming
+  both counts. A positional file whose column count nothing checks is the
+  whole shape of this defect, and the next delivery with a new column will now
+  stop rather than shift.
 
 On 2035 and 2050 this produces the source's values exactly, column for
 column. On 2020 it produces the only arrangement either reader can consume.
@@ -2486,6 +2503,52 @@ report it, so the two models can be compared on Cube's own measure even
 though neither stops on it.
 
 ---
+
+### S-21 IS A HARD BLOCKER ON DaySim, NOT ONLY ON EXTERNAL DEMAND -- 2026-08-19
+
+**Measured, on the first attempt to run DaySim on 2020.** This entry read as
+a demand-side gap: three tables missing, external trips and thru trips and
+tolls unavailable, the reference year unable to run *complete*. The toll half
+behaves exactly that way -- nine log lines, unpriced, carry on.
+
+The ixxi half does not. It stops the reference scenario before any choice
+model runs:
+
+```
+Unhandled Exception: System.IO.FileNotFoundException: Could not find file
+'...\daysim_run\worker_ixxifractions.dat'.
+   at DaySim.RawConverter.ImportIxxi() ... RawConverter.cs:line 183
+   at DaySim.RawConverter.Run() ... line 69
+   at DaySim.Engine.BeginRunRawConversion() ... line 690
+```
+
+The chain is one-way and every link is required:
+
+    ?_ixxi.dbf  ->  EM Worker PA  ->  EM Worker Distribution
+                ->  EM IXXI Fractions  ->  worker_ixxifractions.dat
+                ->  DaySim RawConverter.ImportIxxi
+
+`EM Check Inputs` throws without `?_ixxi.dbf`, and `ImportIxxi` is called
+unconditionally from `RawConverter.Run` -- there is no config key that skips
+it. So **2020 cannot run DaySim at all**, which is a different statement from
+"2020 cannot run complete".
+
+**Searched and confirmed absent**: no `2020_ixxi.dbf` and no 2020
+`worker_ixxifractions.dat` anywhere in the delivery. Both exist for 2035 and
+2050.
+
+**This changes what the decision costs, not what the options are.** Borrowing
+2035's gateway table is still DECLINED on the record, and it is still demand
+data. What has changed is that declining it now means the VALIDATION
+REFERENCE cannot be run, where before it meant the reference could not be run
+complete. That is worth putting back to SACOG as a specific, bounded request
+-- one file -- rather than leaving as a standing limitation.
+
+**An oracle worth knowing about while this is open.** The delivery ships
+`worker_ixxifractions.dat` for BOTH 2035 and 2050, as SACOG's own step 19
+output. So `EM IXXI Fractions` can be validated against the source model's
+answer directly, on two scenarios, without running Cube. That is an external
+check on a converted step and it should be taken before this entry closes.
 
 ### S-21 -- The 2020 scenario is missing three hand-maintained input tables, so the reference year cannot run complete
 
@@ -2840,6 +2903,91 @@ This is the cheapest of the three open 2020 data questions to close -- one
 number, against S-21's three hand-maintained tables.
 
 ---
+
+### S-27 -- 2020's ixxi worker fractions are RECOVERED from the delivery, and proved
+
+**Status**: REPRODUCED 2026-08-21 | **Priority**: 2 | **Module**: DaySim.rsc,
+dataprep/daysim2_recover_ixxi.py
+
+S-21 leaves 2020 without `?_ixxi.dbf`, so `ExternalModel.rsc` cannot run,
+so step 19 cannot compute `worker_ixxifractions.dat`, so DaySim's
+`RawConverter.ImportIxxi()` -- called unconditionally, with no config key to
+skip it -- throws before any choice model runs. The VALIDATION REFERENCE
+could not be run at all.
+
+**The file did not have to be computed. The delivery already contains it.**
+
+#### The proof
+
+`from_client\DaySim Outs\` is SACOG's own 2020 production run: 910,298
+households, matching `2020_raw_household.txt` line for line. Its
+`_household.tsv` carries a column named **`fraction_with_jobs_outside`** --
+the `ix` fraction DaySim was HANDED, stamped on every household record.
+
+| check | result |
+|---|---|
+| zones carrying two different values | **0** of 2,105 |
+| zones in both the run output and the delivered file | 2,105 |
+| `ix` identical to the digit | **2,105 (100.0%)** |
+
+Three decimals across 2,105 zones is not coincidence. The delivered
+`worker_ixxifractions.dat` is the file SACOG's 2020 run consumed.
+
+#### Why it is 2020's and not a horizon year's
+
+The 2035 and 2050 packages ship **byte-identical** copies of it, md5
+`d1c23da5ce6715294fea4ced224f8d0e`. A per-scenario computation cannot produce
+the same file for two different years, so it is neither horizon year's
+output. It is DaySim engine-folder boilerplate: step 19 wrote it during a
+2020 run, it was left in `daysim\`, and that folder was packaged unchanged
+into both horizon-year deliveries.
+
+#### What this is NOT
+
+**It is not the borrow that was declined on the record.** Borrowing
+`2035_ixxi.dbf` would put 2035 travel demand into the 2020 reference. This
+uses 2020's OWN fractions, identified by matching 2020's OWN run output.
+
+**It does not close S-21.** `?_ixxi.dbf` and `?_thru.dbf` are still absent and
+still needed by the External, Airport and Auxiliary Demand steps, which
+produce DEMAND rather than fractions. What this unblocks is Initialization
+through DaySim and DaySim Outputs -- which is exactly the half
+`DaySim Outs\` can validate.
+
+#### The limit, stated rather than smoothed over
+
+**Only `ix` is proved.** The household record stamps the ix fraction and
+nothing in the DaySim outputs carries `xi`, so the `xi` column rides across
+on the file being one unit whose other half matches perfectly. That is strong
+evidence and it is not the same evidence, and both the script and this entry
+say so.
+
+#### How it is carried
+
+- `dataprep\daysim2_recover_ixxi.py` re-runs the whole proof on every
+  invocation and **refuses to stage anything** if any of its three checks
+  fails: the delivered copies must be byte-identical, no zone may carry two
+  fractions, and every shared zone must match to the digit. `--write` stages
+  it to `scenarios\base_2020\input\daysim\`.
+- `DaySim Stage IXXI` in `DaySim.rsc` copies it into the run folder ONLY when
+  the External Model step has not already written one, and **logs which of
+  the two happened, every run**. A computed file and a staged file are the
+  same eleven characters on disk and mean entirely different things; a run
+  whose provenance is not in the log cannot be attributed afterwards.
+- The computed file always wins, so staging a file into a scenario that can
+  compute its own does nothing rather than silently overriding it.
+
+**Verified end to end 2026-08-21**: DaySim on `base_2020` logged
+`ixxi fractions STAGED ... (S-21)` and cleared `ImportIxxi` and the raw
+conversion.
+
+#### If SACOG ever sends `2020_ixxi.dbf`
+
+Delete the staged file. `ExternalModel.rsc` then runs on 2020, step 19
+computes the fractions into the run folder, `DaySim Stage IXXI` logs
+`COMPUTED`, and nothing else changes. The comparison is then worth making:
+our computed 2020 fractions against this recovered file is a genuine external
+check on step 19, which the conversion currently has no way to run.
 
 ## Inert mechanisms
 
@@ -3431,6 +3579,35 @@ and all four convert to nothing (U-06).
 Recorded rather than passed over because a reader diffing block counts will
 find two blocks in the source with no counterpart here, and the reason should
 be one lookup away.
+
+### I-29 -- The per-run DaySim log copy never fires, because the engine already timestamps
+
+**Status**: INERT | **Module**: DaySim.rsc
+
+Cube line 1807 copies DaySim's `last-run.log` to a per-run name, because the
+engine overwrites that file on every invocation and Cube wants one log per
+run.
+
+**The delivered engine does not write `last-run.log` at all.** It writes
+`run_<yyyy-mm-dd>_<HH>h<MM>m.log` into the RUN FOLDER, already timestamped
+per invocation. Observed on every run so far, 2020 and 2035:
+
+    run_2026-08-21_09h05m.log
+    run_2026-08-21_09h11m.log
+    run_2026-08-21_09h22m.log
+
+So Cube's archival intent is satisfied natively and the copy has nothing to
+copy. `Args.DaySimLog` names a file this build never produces.
+
+Carried rather than deleted, because the branch is correct for an engine that
+does write `last-run.log` and the conversion should not quietly assume this
+one never will. What changed is the MESSAGE: it fired on all six invocations
+of a healthy run reading like a warning, and a warning that always fires
+teaches a reader to stop reading the log. It now says the absence is expected
+and cites this entry.
+
+**If it ever needs closing**: repoint `Args.DaySimLog` at the run folder's
+timestamped name, or delete the branch. Neither changes a number.
 
 ### I-28 -- A constant is written into the bike link table and read by nothing
 

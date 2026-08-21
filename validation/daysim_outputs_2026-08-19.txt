@@ -1,0 +1,43 @@
+DaySim outputs -- mtp_2035, pipeline test scenario
+========================================================================
+run folder: C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\daysim_run
+
+A SAMPLED RUN IS NOT A VALIDATION RUN (U-15). Everything below is
+about shape and plumbing; none of it says a number is right.
+
+------------------------------------------------------------------------
+1. the DaySim invocations
+------------------------------------------------------------------------
+  trips.1          clean
+  wkscloc0.1       clean
+  wkscloc1.1       clean
+
+------------------------------------------------------------------------
+2. shadow prices
+------------------------------------------------------------------------
+  shadow_prices.txt                            53.1 MB
+  shadow_prices_0.txt                          53.9 MB
+  shadow_prices_1.txt                          53.1 MB
+  shadow_prices_save.txt                       53.1 MB
+  park_and_ride_shadow_prices.txt              3.9 MB
+  park_and_ride_shadow_prices_save.txt         3.8 MB
+
+------------------------------------------------------------------------
+3/4. _trip.tsv and the sample expansion factor
+------------------------------------------------------------------------
+  _trip.tsv          72.7 MB, 529810 trip records
+  columns            28, first few: id, tour_id, hhno, pno, day, tour, half, tseg
+  trexpfac values    {'20': 529810}
+      At a 1-in-N sample every record should carry N. A
+      sampled run reporting 1 would understate demand by N.
+
+------------------------------------------------------------------------
+5. the other DaySim outputs
+------------------------------------------------------------------------
+  _person.tsv            12.1 MB
+  _household.tsv         3.5 MB
+  _tour.tsv              26.3 MB
+  _person_day.tsv        11.7 MB
+  _household_day.tsv     1.4 MB
+
+========================================================================

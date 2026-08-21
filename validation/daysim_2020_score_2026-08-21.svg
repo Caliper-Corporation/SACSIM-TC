@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="860" height="560" fill="#ffffff"/>
+
+  <text x="26" y="34" font-size="18" font-weight="600" fill="#1a1a1a">Our 2020 DaySim run against SACOG's own 2020 run</text>
+  <text x="26" y="55" font-size="12.5" fill="#555">Full sample, 910,298 households. Seed fixed at 1234 in both, so none of this is run-to-run noise.</text>
+  <text x="26" y="73" font-size="12.5" fill="#555">Feedback iteration 1: no assignment has run, so every skim feeding this is FREE FLOW.</text>
+
+  <!-- ================= panel 1: mode share ================= -->
+  <text x="26" y="112" font-size="14" font-weight="600" fill="#1a1a1a">Mode share difference, percentage points</text>
+
+  <!-- zero line and grid -->
+  <line x1="200" y1="130" x2="200" y2="330" stroke="#333" stroke-width="1.2"/>
+  <text x="196" y="345" font-size="10.5" fill="#666" text-anchor="middle">0</text>
+  <line x1="80"  y1="130" x2="80"  y2="330" stroke="#eee"/>
+  <line x1="140" y1="130" x2="140" y2="330" stroke="#eee"/>
+  <line x1="260" y1="130" x2="260" y2="330" stroke="#eee"/>
+  <line x1="320" y1="130" x2="320" y2="330" stroke="#eee"/>
+  <text x="80"  y="345" font-size="10.5" fill="#666" text-anchor="middle">-2.0</text>
+  <text x="140" y="345" font-size="10.5" fill="#666" text-anchor="middle">-1.0</text>
+  <text x="260" y="345" font-size="10.5" fill="#666" text-anchor="middle">+1.0</text>
+  <text x="320" y="345" font-size="10.5" fill="#666" text-anchor="middle">+2.0</text>
+
+  <!-- rows: 60px per point, zero at x=200; bar height 16, pitch 25 -->
+  <!-- transit walk-access +0.65 -->
+  <rect x="200" y="134" width="39" height="16" fill="#c94f3d"/>
+  <text x="194" y="146" font-size="11.5" fill="#1a1a1a" text-anchor="end">transit walk-access</text>
+  <text x="245" y="146" font-size="11" font-weight="600" fill="#c94f3d">+0.65</text>
+
+  <!-- shared ride 3+ +0.64 -->
+  <rect x="200" y="159" width="38" height="16" fill="#3b6ea5"/>
+  <text x="194" y="171" font-size="11.5" fill="#1a1a1a" text-anchor="end">shared ride 3+</text>
+  <text x="244" y="171" font-size="11" fill="#555">+0.64</text>
+
+  <!-- shared ride 2 +0.45 -->
+  <rect x="200" y="184" width="27" height="16" fill="#3b6ea5"/>
+  <text x="194" y="196" font-size="11.5" fill="#1a1a1a" text-anchor="end">shared ride 2</text>
+  <text x="233" y="196" font-size="11" fill="#555">+0.45</text>
+
+  <!-- bike +0.20 -->
+  <rect x="200" y="209" width="12" height="16" fill="#3b6ea5"/>
+  <text x="194" y="221" font-size="11.5" fill="#1a1a1a" text-anchor="end">bike</text>
+  <text x="218" y="221" font-size="11" fill="#555">+0.20</text>
+
+  <!-- school bus +0.01 -->
+  <rect x="200" y="234" width="1" height="16" fill="#3b6ea5"/>
+  <text x="194" y="246" font-size="11.5" fill="#1a1a1a" text-anchor="end">school bus</text>
+  <text x="207" y="246" font-size="11" fill="#555">+0.01</text>
+
+  <!-- other -0.04 -->
+  <rect x="197" y="259" width="3" height="16" fill="#8a8a8a"/>
+  <text x="194" y="271" font-size="11.5" fill="#1a1a1a" text-anchor="end">other</text>
+  <text x="206" y="271" font-size="11" fill="#555">-0.04</text>
+
+  <!-- walk -0.37 -->
+  <rect x="178" y="284" width="22" height="16" fill="#8a8a8a"/>
+  <text x="172" y="296" font-size="11.5" fill="#1a1a1a" text-anchor="end">walk</text>
+  <text x="206" y="296" font-size="11" fill="#555">-0.37</text>
+
+  <!-- drive alone -1.55 -->
+  <rect x="107" y="309" width="93" height="16" fill="#8a8a8a"/>
+  <text x="101" y="321" font-size="11.5" fill="#1a1a1a" text-anchor="end">drive alone</text>
+  <text x="206" y="321" font-size="11" fill="#555">-1.55</text>
+
+  <!-- ================= panel 2: totals ================= -->
+  <text x="470" y="112" font-size="14" font-weight="600" fill="#1a1a1a">Totals, difference from reference</text>
+
+  <line x1="640" y1="130" x2="640" y2="300" stroke="#333" stroke-width="1.2"/>
+  <text x="636" y="315" font-size="10.5" fill="#666" text-anchor="middle">0</text>
+  <line x1="560" y1="130" x2="560" y2="300" stroke="#eee"/>
+  <line x1="720" y1="130" x2="720" y2="300" stroke="#eee"/>
+  <text x="560" y="315" font-size="10.5" fill="#666" text-anchor="middle">-8%</text>
+  <text x="720" y="315" font-size="10.5" fill="#666" text-anchor="middle">+8%</text>
+
+  <!-- scale: 10px per 1% , zero at x=640 -->
+  <!-- person miles -0.18 -->
+  <rect x="638" y="136" width="2" height="18" fill="#3b6ea5"/>
+  <text x="632" y="149" font-size="11.5" fill="#1a1a1a" text-anchor="end">person miles</text>
+  <text x="648" y="149" font-size="11" font-weight="600" fill="#2e7d32">-0.18%</text>
+
+  <!-- trips -2.18 -->
+  <rect x="618" y="166" width="22" height="18" fill="#8a8a8a"/>
+  <text x="612" y="179" font-size="11.5" fill="#1a1a1a" text-anchor="end">trips</text>
+  <text x="648" y="179" font-size="11" fill="#555">-2.18%</text>
+
+  <!-- miles per trip +2.04 -->
+  <rect x="640" y="196" width="20" height="18" fill="#3b6ea5"/>
+  <text x="634" y="209" font-size="11.5" fill="#1a1a1a" text-anchor="end">miles per trip</text>
+  <text x="666" y="209" font-size="11" fill="#555">+2.04%</text>
+
+  <!-- minutes per trip -7.58 -->
+  <rect x="564" y="226" width="76" height="18" fill="#c94f3d"/>
+  <text x="558" y="239" font-size="11.5" fill="#1a1a1a" text-anchor="end">minutes per trip</text>
+  <text x="648" y="239" font-size="11" font-weight="600" fill="#c94f3d">-7.58%</text>
+
+  <!-- person minutes -9.60 -->
+  <rect x="544" y="256" width="96" height="18" fill="#c94f3d"/>
+  <text x="538" y="269" font-size="11.5" fill="#1a1a1a" text-anchor="end">person minutes</text>
+  <text x="648" y="269" font-size="11" font-weight="600" fill="#c94f3d">-9.60%</text>
+
+  <!-- ================= the reading ================= -->
+  <line x1="26" y1="376" x2="834" y2="376" stroke="#ddd"/>
+  <text x="26" y="400" font-size="13.5" font-weight="600" fill="#1a1a1a">One cause fits all of it: our network is faster, because every skim here is free-flow.</text>
+  <text x="26" y="424" font-size="12.5" fill="#333">Person MILES match to 0.18% while person MINUTES are 9.6% low. Same travel, less time.</text>
+  <text x="26" y="444" font-size="12.5" fill="#333">Transit gains most (+58% in count) because uncongested transit times flatter it hardest — S-04's</text>
+  <text x="26" y="464" font-size="12.5" fill="#333">registered prediction. Cube enters iteration 1 warm from a prior run's loaded network; we enter cold.</text>
+  <text x="26" y="490" font-size="12.5" font-weight="600" fill="#1a1a1a">This is iteration 1 of 3, with no assignment ever run. It is not yet a validation result.</text>
+  <text x="26" y="510" font-size="12.5" fill="#333">The test is whether the gap collapses once the feedback loop closes and the skims congest.</text>
+
+  <text x="26" y="540" font-size="11" fill="#777">Population tables (_household, _person, and both day tables) match EXACTLY, row for row — the seam is clean.</text>
+</svg>

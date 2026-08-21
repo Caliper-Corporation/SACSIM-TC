@@ -353,6 +353,11 @@ section("Scenario Inputs|DaySim Raw", [
     ("RawHouseholds", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_household.txt",
      "Read by Initialization step 6, by airport step 33, and by DaySim's raw "
      "conversion as RawHouseholdPath"),
+    ("InputWorkerIXXIFractions", "File",
+     "%InputFolder%" + BS + "daysim" + BS + "worker_ixxifractions.dat",
+     "STAGED, 2020 only. External Model normally computes this into the run "
+     "folder; 2020 has no ?_ixxi.dbf so it cannot (S-21). Recovered and "
+     "PROVED to be 2020's own -- S-27. Absent for 2035 and 2050"),
     ("RawPersons", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_person.txt",
      "Read ONLY by DaySim's raw conversion, as RawPersonPath. No converted "
      "step opens it, which is why it had no registry entry until the first "

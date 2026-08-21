@@ -1,0 +1,28 @@
+parcel header probe
+===================
+
+base_2020  C:\projects\SACOG\converted_model\scenarios\base_2020\input\daysim\raw_parcel.csv
+  columns: 104
+  first three:
+    [1] 'ID'  len 2
+    [2] 'parcelid'  len 8
+    [3] 'xcoord_p'  len 8
+  last five:
+    [100] 'Circ_S3'  len 7
+    [101] 'Circ_SE1'  len 8
+    [102] 'Circ_SE2'  len 8
+    [103] 'Circ_SE3'  len 8
+    [104] '[Geocoding Precision]'  len 21
+
+mtp_2035  C:\projects\SACOG\converted_model\scenarios\mtp_2035\input\daysim\raw_parcel.txt
+  columns: 102
+  first three:
+    [1] 'parcelid'  len 8
+    [2] 'xcoord_p'  len 8
+    [3] 'ycoord_p'  len 8
+  last five:
+    [98] 'Circ_S2'  len 7
+    [99] 'Circ_S3'  len 7
+    [100] 'Circ_SE1'  len 8
+    [101] 'Circ_SE2'  len 8
+    [102] 'Circ_SE3'  len 8

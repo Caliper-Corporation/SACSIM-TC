@@ -108,6 +108,10 @@ Macro "DaySim" (Args, Result)
     // as `.\sacsim_roster_mat.csv`.
     RunMacro("DaySim Stage Roster", Args)
 
+    // Must precede the first launch: the raw conversion reads it and there is
+    // no config key that skips that read.
+    RunMacro("DaySim Stage IXXI", Args)
+
     if Args.Iteration = 1 then RunMacro("DaySim Shadow Prices", Args)
     RunMacro("DaySim Trips", Args)
     Return(1)
@@ -500,12 +504,94 @@ Macro "DaySim Launch" (Args, config, tag)
                    ". Read " + err_log + " and " + out_log + ". A status of 2 " +
                    "means the executable or one of its DLLs was not found.")
 
-    // Cube keeps the engine's own log per run (line 1807).
+    // Cube keeps the engine's own log per run (line 1807), by copying
+    // `last-run.log` to a per-run name because the engine overwrites it.
+    //
+    // **THIS BRANCH NEVER FIRES ON THE DELIVERED ENGINE, AND IT DOES NOT NEED
+    // TO.** I-29: the DaySim build in the delivery writes
+    // `run_<yyyy-mm-dd>_<HH>h<MM>m.log` into the RUN FOLDER, already
+    // timestamped per invocation, and never writes `last-run.log` at all. So
+    // Cube's archival intent is satisfied natively and the copy is redundant.
+    //
+    // Kept rather than deleted, and the message now says "expected" rather
+    // than reading like a failure -- a warning that fires on every one of six
+    // invocations of a healthy run is noise that teaches a reader to ignore
+    // the log.
     if GetFileInfo(Args.DaySimLog) <> null
         then CopyFile(Args.DaySimLog, run_dir + "\\last-run." + stamp + ".log")
-        else AppendToLogFile(0, "DaySim: no last-run.log after " + stamp)
+        else AppendToLogFile(0, "DaySim: " + stamp + " wrote no last-run.log, " +
+                             "which is expected -- this engine timestamps its " +
+                             "own log per run in the run folder (I-29)")
 
     Return(1)
 endMacro
 
 
+
+
+// ---------------------------------------------------------------------------
+// The IX/XI worker fractions, which DaySim will not start without.
+//
+// `RawConverter.ImportIxxi()` is called UNCONDITIONALLY from
+// `RawConverter.Run()` -- there is no config key that skips it -- so a missing
+// `worker_ixxifractions.dat` is a `FileNotFoundException` before any choice
+// model runs. It is named by the delivered configs as `IxxiPath`, relative to
+// the run folder.
+//
+// TWO WAYS IT CAN GET THERE, AND THE LOG SAYS WHICH
+//
+//   COMPUTED   `ExternalModel.rsc` step 19 writes it into the run folder.
+//              This is the normal path and the only path on 2035 and 2050.
+//   STAGED     copied from the scenario input tree. 2020 ONLY, because 2020
+//              has no `?_ixxi.dbf`, so the External Model step cannot run at
+//              all and step 19 has nothing to compute from. S-21, S-27.
+//
+// **WHICH ONE RAN IS LOGGED, EVERY TIME.** A staged file and a computed file
+// are the same eleven characters on disk and mean entirely different things:
+// one is this scenario's own arithmetic, the other is a recovered input. A run
+// whose provenance is not in the log is a run whose results cannot be
+// attributed later.
+//
+// THE COMPUTED FILE WINS. If step 19 has already written one, the staged copy
+// is not used and not consulted -- so putting a staged file in a scenario that
+// can compute its own does nothing, rather than silently overriding it.
+//
+// WHY THE STAGED FILE IS NOT A BORROW. It is not 2035's data standing in for
+// 2020's. It is 2020's OWN step-19 output, recovered from the delivery and
+// verified against SACOG's own 2020 production run: the run's
+// `_household.tsv` stamps each household with the `ix` fraction DaySim was
+// handed, and that value matches the staged file on 2,105 of 2,105 zones, to
+// the digit. `dataprep\daysim2_recover_ixxi.py` re-proves it on every
+// invocation and refuses to stage anything if the match fails. S-27.
+// ---------------------------------------------------------------------------
+Macro "DaySim Stage IXXI" (Args)
+    target = Args.WorkerIXXIFractions
+
+    if GetFileInfo(target) <> null then do
+        AppendToLogFile(0, "DaySim: ixxi fractions COMPUTED by the External " +
+                        "Model step -- " + target)
+        Return("computed")
+    end
+
+    staged = Args.InputWorkerIXXIFractions
+    if staged <> null and GetFileInfo(staged) <> null then do
+        CopyFile(staged, target)
+        if GetFileInfo(target) = null
+            then Throw("DaySim Stage IXXI: the staged ixxi fractions did not " +
+                       "copy to " + target)
+        AppendToLogFile(0, "DaySim: ixxi fractions STAGED from the scenario " +
+                        "input tree, because this scenario cannot compute " +
+                        "them (S-21). Source " + staged + " -- see S-27 for " +
+                        "the evidence that it is this scenario's own file")
+        Return("staged")
+    end
+
+    Throw("DaySim Stage IXXI: no ixxi worker fractions at " + target +
+          ", and none staged at " +
+          (if staged = null then "(no Args entry)" else staged) +
+          ".\n\nDaySim's RawConverter.ImportIxxi is called unconditionally " +
+          "and will throw FileNotFoundException without this file. It is " +
+          "normally written by the External Model step, which needs " +
+          "?_ixxi.dbf -- absent for 2020 (S-21). For 2020, run " +
+          "dataprep\\daysim2_recover_ixxi.py --write.")
+endMacro

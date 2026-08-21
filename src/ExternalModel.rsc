@@ -462,11 +462,21 @@ endMacro
 // row-sum and one column-sum over the gateway columns and rows respectively,
 // which is how they are taken here.
 //
-// The 0.9 cap is the source's, and it binds: a zone whose entire workforce
-// commutes out would otherwise hand DaySim a fraction of 1.0 and leave it no
-// internal workers to locate. Carried, and the number of zones it clips is
-// logged, because a run where it clips many zones is telling you something
-// about the gravity model rather than about the region.
+// The 0.9 cap is the source's: a zone whose entire workforce commutes out
+// would otherwise hand DaySim a fraction of 1.0 and leave it no internal
+// workers to locate. Carried, and the number of zones it clips is logged,
+// because a run where it clips many zones is telling you something about the
+// gravity model rather than about the region.
+//
+// **IT DOES NOT BIND ON 2035, MEASURED 2026-08-19.** This comment used to say
+// "and it binds", which was an assumption written as a fact. On the first
+// real run it clips ZERO zones of 2,285: the highest `ix` is 0.798 and the
+// highest `xi` 0.865. The delivered ixxi files, which come from the retired
+// `CalculateIXXIFractions.exe` on 2008-vintage inputs, clip 13 and 31 -- so
+// the cap was real for that tool on that data and is inert here.
+//
+// Per scenario, not general. Re-read the count on 2020 and 2050; the log line
+// prints it.
 //
 // The file is written for zones ABOVE 30 only. DaySim reads it with
 // `IxxiDelimiter=32` and `IxxiFirstLineIsHeader=false`, positionally, and its

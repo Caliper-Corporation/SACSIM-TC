@@ -27,8 +27,8 @@ Macro "RunOneStep"
     model_path = "C:\\projects\\SACOG\\converted_model\\sacsim23.model"
     report = "C:\\projects\\SACOG\\converted_model\\validation\\run_step_result.txt"
 
-    STEP = "Bike And Daily Volume"
-    SCENARIO = "mtp_2035"
+    STEP = "DaySim"
+    SCENARIO = "base_2020"
 
     // DELETE THE REPORT FIRST. The macro writes it at the END, so a run that
     // throws leaves the PREVIOUS run's report on disk -- and a report naming

@@ -1,0 +1,58 @@
+EM IXXI Fractions against SACOG's own step-19 output
+==================================================================
+
+scenario  : mtp_2035
+reference : C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\daysim\worker_ixxifractions.dat
+ours      : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\daysim_run\worker_ixxifractions.dat
+
+rows in reference : 2285
+rows in ours      : 2285
+zones in both     : 2285
+only in reference : 0
+only in ours      : 0
+
+ix -- resident workers working OUTSIDE
+  identical to the digit : 57 of 2285
+  within rounding        : 57 of 2285
+  |difference| median 0.016000  p90 0.111000  p99 0.613000  max 0.892000
+  worst zones:
+    zone 707    reference 0.9000   ours 0.0080   diff -0.8920
+    zone 1806   reference 0.9000   ours 0.0090   diff -0.8910
+    zone 1808   reference 0.9000   ours 0.0090   diff -0.8910
+    zone 1811   reference 0.9000   ours 0.0100   diff -0.8900
+    zone 494    reference 0.9000   ours 0.0130   diff -0.8870
+    zone 1713   reference 0.9000   ours 0.0130   diff -0.8870
+    zone 66     reference 0.9000   ours 0.0170   diff -0.8830
+    zone 1406   reference 0.9000   ours 0.0240   diff -0.8760
+  distribution, which is what this can actually test:
+    median   reference 0.0140   ours 0.0220
+    p90      reference 0.0830   ours 0.0890
+    maximum  reference 0.9000   ours 0.7980
+    at the 0.9 cap  reference 13   ours 0
+
+xi -- jobs held from OUTSIDE
+  identical to the digit : 80 of 2285
+  within rounding        : 80 of 2285
+  |difference| median 0.015000  p90 0.120000  p99 0.871000  max 0.900000
+  worst zones:
+    zone 597    reference 0.9000   ours 0.0000   diff -0.9000
+    zone 1702   reference 0.9000   ours 0.0000   diff -0.9000
+    zone 1703   reference 0.9000   ours 0.0000   diff -0.9000
+    zone 1772   reference 0.9000   ours 0.0000   diff -0.9000
+    zone 1773   reference 0.9000   ours 0.0000   diff -0.9000
+    zone 1800   reference 0.9000   ours 0.0000   diff -0.9000
+    zone 1755   reference 0.9000   ours 0.0060   diff -0.8940
+    zone 1762   reference 0.9000   ours 0.0060   diff -0.8940
+  distribution, which is what this can actually test:
+    median   reference 0.0160   ours 0.0150
+    p90      reference 0.0880   ours 0.0550
+    maximum  reference 0.9000   ours 0.8650
+    at the 0.9 cap  reference 31   ours 0
+
+==================================================================
+OVERALL: the zone sets match and the distributions agree.
+
+That is the whole of what this can establish. The delivered
+files come from the RETIRED CalculateIXXIFractions.exe on
+2008-vintage inputs (I-01), so per-zone agreement was never
+expected and its absence is not evidence of an error.
