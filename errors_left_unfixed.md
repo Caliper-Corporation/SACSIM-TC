@@ -45,6 +45,25 @@ produces the file itself: run it through the feedback loop, with extra passes
 beyond the three the source codes, and keep the converged loaded network as
 the starting point for later runs. Nothing in the model changes.
 
+**The 2020 base year is missing two hand-maintained tables, and one derived
+file was recovered rather than requested.** The 2020 package contains no
+gateway table (`ixxi`) and no through-trip table, both of which exist for 2035
+and 2050. They are hand-maintained and derivable from nothing, so the external
+trip model, the airport model and the commercial vehicle model cannot run for
+2020.
+
+The activity model can, and that matters because 2020 is the validation year.
+It needs one file the external model would normally compute: the share of each
+zone's workers who work outside the region. That file turned out to be in the
+delivery already. Your own 2020 run records the value it was given for every
+household, and it matches the delivered copy on all 2,105 zones exactly, so
+the base year runs on its own numbers rather than on borrowed ones. The
+recovery re-verifies itself every time it runs and refuses to proceed if the
+match ever fails.
+
+Sending the two missing tables would let the 2020 assignment run as well.
+Until then the base-year comparison covers the activity model only.
+
 **D-20. The intrazonal walk distance is taken from the wrong quantity.**
 The source fills seven intrazonal values at the end of the bike skim, one per
 output measure. Six read their own measure and the seventh reads the sixth,
