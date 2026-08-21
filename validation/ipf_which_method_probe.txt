@@ -1,0 +1,11 @@
+Distribution.IPF -- which method actually ran?
+=============================================
+
+core           : NHB
+Run() returned : 1
+marginal total : 7492.7325
+
+worst row-sum error against P2 : 0.000021
+worst col-sum error against A2 : 0.000002
+
+DOUBLY-constrained -- the constructor option did NOT take.

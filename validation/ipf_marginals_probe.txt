@@ -1,0 +1,29 @@
+Airport IPF marginals -- can the compatibility matrix be balanced?
+=================================================================
+
+compat : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\demand\airportalloccompatibility.mtx
+ends   : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\demand\tripends.airport.bin
+zones  : 2315
+
+core HB / P1 / A1
+  seed total          : 4061449.86945
+  production total    : 22325.9941
+  attraction total    : 22325.9941
+  rows with a seed    : 2139 of 2315
+  cols with a seed    : 499 of 2315
+  zones with P > 0    : 2156
+  records with A > 0  : 499
+  P > 0 on a ZERO ROW : 17   <- unbalanceable
+  A > 0 on a ZERO COL : 0   <- unbalanceable
+
+core NHB / P2 / A2
+  seed total          : 491898
+  production total    : 7492.7325
+  attraction total    : 7492.7325
+  rows with a seed    : 1914 of 2315
+  cols with a seed    : 257 of 2315
+  zones with P > 0    : 1914
+  records with A > 0  : 257
+  P > 0 on a ZERO ROW : 0   <- unbalanceable
+  A > 0 on a ZERO COL : 0   <- unbalanceable
+

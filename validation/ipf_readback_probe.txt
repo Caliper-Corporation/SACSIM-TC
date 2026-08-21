@@ -1,0 +1,8 @@
+Distribution.IPF -- Method readback
+===================================
+
+no options, fresh object    : 
+constructor {Method: 'Production'} : 
+same object after ResetPurposes()  : 
+
+If the third line is not 'Production', ResetPurposes() must not be called after the constructor sets Method.

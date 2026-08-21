@@ -449,7 +449,7 @@ Macro "AD Compile Vehicle Trips" (Args)
     periods = Args.periods
     r = RunMacro("AD Rates", Args)
     tod = RunMacro("AD Read TOD Factors", Args, periods.length)
-    scratch = Args.DemandFolder + "\\_work_auxT.mtx"
+    scratch = Args.DemandFolder + "\\_work_auxT"
 
     thru = CreateObject("Matrix", Args.TripsThru)
     cv = CreateObject("Matrix", Args.TripsCV)
@@ -465,20 +465,31 @@ Macro "AD Compile Vehicle Trips" (Args)
              Args.PNRAutoPersonIK)
 
     // One transposed copy of each source, built once rather than per period.
-    if GetFileInfo(scratch) <> null then DeleteFile(scratch)
-    t_thru = thru.Transpose({OutputFile: scratch + ".thru",
+    // Every scratch file is dropped before it is written: a matrix
+    // writer handed an existing path can fail or append rather than
+    // replace, and a stale core from a previous run would be silent.
+    for s in {"_thru.mtx", "_cv.mtx", "_ext.mtx", "_air.mtx",
+              "_pnr.mtx", "_base.mtx"} do
+        if GetFileInfo(scratch + s) <> null then DeleteFile(scratch + s)
+    end
+
+    // THE SUFFIX GOES BEFORE THE EXTENSION. `scratch + ".thru"` on a
+    // stem already ending in `.mtx` yields `_work_auxT.mtx.thru`, and
+    // the matrix writer answers `Invalid file extension` without
+    // naming the file it refused.
+    t_thru = thru.Transpose({OutputFile: scratch + "_thru.mtx",
                              Cores: {"auxx", "c3xx"}})
-    t_cv = cv.Transpose({OutputFile: scratch + ".cv",
+    t_cv = cv.Transpose({OutputFile: scratch + "_cv.mtx",
                          Cores: {"CV2X", "CV3X"}})
-    t_ext = ext.Transpose({OutputFile: scratch + ".ext",
+    t_ext = ext.Transpose({OutputFile: scratch + "_ext.mtx",
                            Cores: {"xwk", "xpb", "xsh", "xsr"}})
-    t_air = air.Transpose({OutputFile: scratch + ".air",
+    t_air = air.Transpose({OutputFile: scratch + "_air.mtx",
                            Cores: {"apvtda", "apvts2", "apvts3"}})
-    t_pnr = pnr.Transpose({OutputFile: scratch + ".pnr",
+    t_pnr = pnr.Transpose({OutputFile: scratch + "_pnr.mtx",
                            Cores: {"ap1td", "ap2td", "ap3td"}})
 
     // The four daily non-directional streams, halved onto each direction.
-    base = RunMacro("Model New Matrix", scratch + ".base", zone_ids,
+    base = RunMacro("Model New Matrix", scratch + "_base.mtx", zone_ids,
                     {"xxau", "xxcv", "cv2", "cv3",
                      "apda", "aps2", "aps3", "apdaT", "aps2T", "aps3T",
                      "xwk", "xpb", "xsh", "xsr", "xx"},
@@ -553,7 +564,8 @@ Macro "AD Compile Vehicle Trips" (Args)
     t_air = null
     t_pnr = null
     base = null
-    for s in {".thru", ".cv", ".ext", ".air", ".pnr", ".base"} do
+    for s in {"_thru.mtx", "_cv.mtx", "_ext.mtx", "_air.mtx", "_pnr.mtx",
+              "_base.mtx"} do
         if GetFileInfo(scratch + s) <> null then DeleteFile(scratch + s)
     end
 

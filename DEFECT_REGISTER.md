@@ -2989,6 +2989,120 @@ computes the fractions into the run folder, `DaySim Stage IXXI` logs
 our computed 2020 fractions against this recovered file is a genuine external
 check on step 19, which the conversion currently has no way to run.
 
+### S-28 -- 17 zones ask the airport Fratar for trips no survey record can carry, and the two engines disagree about what that means
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: AirportModel.rsc
+
+Cube step 36 balances the zone-to-survey-record compatibility matrix to a
+production marginal by zone and an attraction marginal by survey record. On
+`mtp_2035`, **17 of the 2,156 zones carrying a home-based airport production
+have a compatibility ROW that is entirely zero**, so there is no record their
+demand can be allocated to. Measured, not inferred: the row sums come off the
+compatibility matrix itself and the productions off `tripends.airport.bin`.
+The non-home-based purpose is clean at 0 on both margins.
+
+No balancing method can scale a zero row up to a positive target, so both
+engines are stuck. They behave differently about it:
+
+| | |
+|---|---|
+| Cube | Issues a warning and continues. Bentley: "If a target value is specified for a zone that initially had no total, a warning message is issued." Those zones' trips are never allocated. |
+| TransCAD | Refuses the whole procedure: `Error running procedure 'Growth Factor' (Matrices could not be balanced.)` |
+
+**Reproduced as**: `AM Fratar Marginals` zeroes the unreachable targets on a
+WORK COPY of the trip-end table and hands the engine what remains, which
+reaches the same OUTCOME Cube reaches -- those zones contribute nothing --
+without the run dying. The count and the trips lost are logged every run:
+
+```
+AM Allocate Weights HB: 17 zones and 0 survey records carry a target the
+compatibility matrix cannot reach; 20.3223 productions and 0 attractions
+dropped (S-28)
+```
+
+**It costs 20.3223 trips of 22,325.9941, which is 0.09%.** The delivered
+`tripends.airport.bin` is never modified; three later steps read it and must
+see the unmasked marginal.
+
+**Where it differs from Cube, precisely.** Cube scales the attraction array
+against the FULL production total and then carries the unreachable residual
+into a balance that cannot close, ending at its iteration cap with the
+difference spread across the surviving zones by whatever the last pass did.
+The conversion removes the residual FIRST and scales the attractions against
+what is left, so the two marginals it hands the engine agree. Both leave the
+17 zones at zero; they differ in where the 20.3223 trips' worth of attraction
+lands. At 0.09% of the purpose this is below the noise of every downstream
+comparison, and the alternative -- reproducing an unconvergeable balance --
+is not available, because TransCAD refuses to start one.
+
+**The cause is upstream and is already registered.** D-15 reads the survey's
+income unsubscripted, which pins the income class to 1 for most zones. A zone
+whose home-based demand sits entirely in the other income class then has no
+compatible record at all. Correcting D-15 would close S-28 as a side effect,
+which is a reason to keep the two entries linked and not to treat this one as
+independently fixable.
+
+#### The same block carries two TransCAD platform traps, and both were silent
+
+Neither changes a number now, and both are recorded because each produced a
+complete, plausible, wrong result before it was found.
+
+**`Distribution.IPF.Method` cannot be set on TransCAD 10.0 build 40755.** The
+class reference and the installed help at
+`<install>\Help\GISDK\api\distributionipf.htm` both give it as
+`Method string -- Either 'Doubly', 'Production' or 'Attraction'`, and
+`obj.Method = "Production"` answers `Invalid balancing method` at the
+ASSIGNMENT. The class ships compiled in `gis_ui.4` and its setter reads
+`CheckValueInList(arr.Method, {"Doubly","Production","Attraction"}, ...)`
+where the setters either side of it read their assigned value directly, so it
+dereferences `.Method` off something that is not the value. Measured on this
+build: the bare string, `{Method: "Production"}` and
+`{{"Method", "Production"}}` are rejected outright, and passing it as a
+`CreateObject` option is accepted and then IGNORED -- a run configured that
+way reproduces BOTH margins, which is the doubly-constrained fingerprint.
+Anything other than `Doubly` needs the legacy `"Growth Factor"` procedure and
+its `Opts.Global.[Constraint Type]`.
+
+It costs this conversion nothing, because `Doubly` is what the block needs --
+see below.
+
+**`Distribution.IPF.OutputMatrix` REPLACES the file it names.** It does not
+write a core into an existing matrix. Running the class once per purpose
+against the same output path therefore discards every earlier purpose:
+`airportallocweight.mtx` came out with the single core `NHB`, `AM Mode Choice`
+read an all-zero allocation weight, and 0 of 786 survey records carried
+weight -- while both per-purpose balance checks had already reported healthy
+margins on their own runs. Both purposes now go through ONE `Run()`, which is
+also the shape the source has: Cube step 36 is one `FRATAR` block whose single
+`setpa` names both purposes. `AM Check Balance` asserts the core list before
+it looks at the margins, so the shape cannot come back silently.
+
+#### And the mapping of `control=p` was wrong, which this run corrected
+
+Recorded here rather than as its own entry because it was a conversion error
+found and fixed in the same session, not a property of the source.
+
+Step 36 is `RUN PGM=FRATAR`, and a Fratar is ALWAYS doubly constrained: rows
+are factored to the P targets, then columns to the A targets, repeatedly.
+`CONTROL` does not select a constraint type. It selects which grand total wins
+when the two disagree. Bentley, "Controlling target totals":
+
+> There are several options for adjustment; they are specified by the use of
+> the CONTROL keywords on the SETPA statement. ... The valid values for
+> CONTROL are: P, A, PA, PL, AL, and PAL.
+>
+> P - The P totals control; all values in the A array will be factored so that
+> the A totals will match the P totals.
+
+So `control=p` converts to: scale the attraction array by `sum(P) / sum(A)`,
+then balance doubly. It had been converted as `Method = "Production"`, which
+would have held the productions and left the attraction marginal entirely
+unenforced -- a different model, and one whose output would have been wrong in
+a way no check on the production side could see. The scale factor is applied
+and logged every run; on this data step 34 has already balanced the totals, so
+it comes out at 0.99909 for HB (after the S-28 masking above) and exactly 1
+for NHB.
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not

@@ -462,7 +462,8 @@ Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
     stats = CreateObject("Matrix", {Empty: TRUE})
     stats.CreateFromArrays({RowIDs: V2A(zone_ids), ColIDs: V2A(zone_ids),
         MatrixNames: {"TripDA", "TripS2", "TripS3", "DelDA", "DelS2", "DelS3",
-                      "AbsDA", "AbsS2", "AbsS3", "WAbs", "WSq", "VxT"},
+                      "AbsDA", "AbsS2", "AbsS3", "WAbs", "WSq", "VxT",
+                      "ImpDA", "ImpS2", "ImpS3"},
         RowIndexName: "RowZoneIndex", ColIndexName: "ColumnZoneIndex",
         NewMatrixInfo: {FileName: work_file, MatrixLabel: "skim deltas " + tag,
                         DataType: "Double", Compressed: 1, ColumnMajor: 0}})
@@ -476,20 +477,26 @@ Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
     // The impedance each skim implies, new minus old. Cube rebuilds it from
     // the reported cores rather than saving it, so the same arithmetic that
     // produced the skim's minimand is repeated here.
-    imp_da_new = newer.("dati" + tag) +
-                 (newer.("tollda" + tag) * ivot + newer.("daac" + tag) * ivot)
-    imp_s2_new = newer.("s2ti" + tag) +
-                 (newer.("tolls2" + tag) * ivot + newer.("s2ac" + tag) * ivot) / hov2_divisor
-    imp_s3_new = newer.("s3ti" + tag) +
-                 (newer.("tolls3" + tag) * ivot + newer.("s3ac" + tag) * ivot) / hov3_divisor
+    //
+    // The new impedance is held in THREE CORES rather than three variables.
+    // Matrix currency arithmetic exists only inside a `:=` statement, so
+    // `imp_da_new = newer.(...) + ...` on its own line raises "Wrong types to
+    // binary operator" at run time. This macro returns early on iteration 1,
+    // so the shape was never exercised until the feedback loop closed.
+    st.ImpDA := newer.("dati" + tag) +
+                (newer.("tollda" + tag) * ivot + newer.("daac" + tag) * ivot)
+    st.ImpS2 := newer.("s2ti" + tag) +
+                (newer.("tolls2" + tag) * ivot + newer.("s2ac" + tag) * ivot) / hov2_divisor
+    st.ImpS3 := newer.("s3ti" + tag) +
+                (newer.("tolls3" + tag) * ivot + newer.("s3ac" + tag) * ivot) / hov3_divisor
 
-    st.DelDA := imp_da_new -
+    st.DelDA := st.ImpDA -
                 (older.("dati" + tag) +
                  (older.("tollda" + tag) * ivot + older.("daac" + tag) * ivot))
-    st.DelS2 := imp_s2_new -
+    st.DelS2 := st.ImpS2 -
                 (older.("s2ti" + tag) +
                  (older.("tolls2" + tag) * ivot + older.("s2ac" + tag) * ivot) / hov2_divisor)
-    st.DelS3 := imp_s3_new -
+    st.DelS3 := st.ImpS3 -
                 (older.("s3ti" + tag) +
                  (older.("tolls3" + tag) * ivot + older.("s3ac" + tag) * ivot) / hov3_divisor)
 
@@ -500,7 +507,8 @@ Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
     st.WSq := st.DelDA * st.DelDA * st.TripDA +
               st.DelS2 * st.DelS2 * st.TripS2 +
               st.DelS3 * st.DelS3 * st.TripS3
-    st.VxT := imp_da_new * st.TripDA + imp_s2_new * st.TripS2 + imp_s3_new * st.TripS3
+    st.VxT := st.ImpDA * st.TripDA + st.ImpS2 * st.TripS2 +
+              st.ImpS3 * st.TripS3
 
     tot_trips = RunMacro("Hwy Core Total", st, "TripDA") +
                 RunMacro("Hwy Core Total", st, "TripS2") +

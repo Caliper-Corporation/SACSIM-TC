@@ -1,0 +1,7 @@
+Distribution.IPF -- how is `Method` assigned?
+============================================
+
+trying  : CreateObject opts {Method: 'Production'}
+compat  : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\demand\airportalloccompatibility.mtx
+
+If this file still ends here, the form above was REJECTED.

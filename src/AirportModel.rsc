@@ -283,13 +283,20 @@ Macro "AM PNR Exp Utility" (Args)
     // D-17 is `v_prk_orig`: the parking cost of the TRAVELLER'S ORIGIN, which
     // is what an unsubscripted `zi.2.prkcost` gives Cube. The lot is the
     // destination here, so its own parking cost never enters this cost.
-    au_cost = (auto.(c_dist) * (cost_per_mile + link_user_fee) +
-               v_prk_orig / 2) * veh_per_pers
+    //
+    // The auto cost is written INLINE rather than built into a variable
+    // first. MATRIX CURRENCY ARITHMETIC EXISTS ONLY INSIDE A `:=` STATEMENT:
+    // `au_cost = auto.(c_dist) * k` on its own line raises "Wrong types to
+    // binary operator" at run time, and the failure then cascades into a
+    // "SetView returned an error" at macro teardown that names neither the
+    // line nor the cause.
 
     // `if (AuTime > 0 && zi.2.pnrcap[j]>0)` -- the DESTINATION is the lot.
     m.eua := if (auto.(c_time) > 0 and v_cap_dest > 0)
              then Exp(scale * (wt_auto_time * auto.(c_time) + wt_walk_time +
-                               wt_cost * au_cost))
+                               wt_cost * ((auto.(c_dist) *
+                                   (cost_per_mile + link_user_fee) +
+                                   v_prk_orig / 2) * veh_per_pers)))
              else 0
     // `if (TWInVe > 0 && zi.2.pnrcap[i]>0)` -- the ORIGIN is the lot.
     m.eut := if (tran.(c_ivtt) > 0 and v_cap_orig > 0)
@@ -1000,60 +1007,337 @@ endMacro
 // the stopping rule does not. This is the same gap S-20 records against
 // `Distribution.Gravity`.
 //
-// `control=p` is production-constrained, so the productions hold and the
-// attractions are factored to match. Step 34 has already balanced them, so on
-// well-formed data this is a no-op.
+// `control=p` IS NOT A CONSTRAINT TYPE. IT IS A GRAND-TOTAL RULE.
+// ----------------------------------------------------------------
+// This block is `RUN PGM=FRATAR`, and a Fratar is ALWAYS doubly constrained:
+// rows are factored to the P targets, then columns to the A targets, and the
+// pass repeats. `CONTROL` decides only which grand total wins when the two
+// disagree. Bentley, "Controlling target totals":
+//
+//     There are several options for adjustment; they are specified by the use
+//     of the CONTROL keywords on the SETPA statement. ... The valid values
+//     for CONTROL are: P, A, PA, PL, AL, and PAL.
+//     P - The P totals control; all values in the A array will be factored so
+//         that the A totals will match the P totals.
+//
+// So `control=p` converts to: scale the ATTRACTION array by
+// `sum(P) / sum(A)`, then run a DOUBLY-constrained balance. It does NOT
+// convert to `Method = "Production"` -- that would hold the productions and
+// leave the attraction marginal entirely unenforced, which is a different
+// model. Step 34 has already balanced the two totals on this data, so the
+// scale factor comes out at 1 and the rule costs nothing; it is applied
+// anyway, because a scenario where the totals part is exactly where a silent
+// difference would appear.
+//
+// `Method` is therefore left at its `Doubly` default and never assigned --
+// which is as well, because IT CANNOT BE ASSIGNED. The class reference and
+// the INSTALLED help at `<install>\Help\GISDK\api\distributionipf.htm` both
+// give it as `Method string -- Either 'Doubly', 'Production' or
+// 'Attraction'`, and on TransCAD 10.0 build 40755 `obj.Method = "Production"`
+// answers `Invalid balancing method` AT THE ASSIGNMENT. The class ships
+// compiled in `gis_ui.4`, and its setter reads
+//
+//     Data.Method = CheckValueInList(arr.Method,
+//                       {"Doubly", "Production", "Attraction"},
+//                       "Invalid balancing method")
+//
+// where the setters either side of it read their assigned value directly
+// (`GetIntegerValue(val, ...)`, `GetNumericValue(val, ...)`). It dereferences
+// `.Method` off something that is not the value. Measured on this build: the
+// bare string, `{Method: "Production"}` and `{{"Method", "Production"}}` are
+// all rejected outright, and passing it as a CreateObject option is accepted
+// and then IGNORED -- a run configured that way reproduces BOTH margins,
+// which is the doubly-constrained fingerprint. The vocabulary is right and
+// the property is unreachable. Anything other than `Doubly` needs the legacy
+// `"Growth Factor"` procedure and its `Opts.Global.[Constraint Type]`.
+//
+// S-28. **17 zones on 2035 carry a home-based production the compatibility
+// matrix cannot reach**, and the two engines disagree about what that means.
+// Cube warns and carries on -- Bentley: "If a target value is specified for a
+// zone that initially had no total, a warning message is issued." TransCAD
+// refuses the whole procedure with `Matrices could not be balanced`. A zero
+// seed row cannot be scaled to a positive target under either engine, so the
+// OUTCOME Cube produces is that those zones' airport trips are dropped. The
+// conversion produces the same outcome deliberately: the unreachable
+// productions and attractions are zeroed on a WORK COPY of the trip-end
+// table, the count and the trips lost are logged every run, and the delivered
+// table is never modified. It costs 20.3223 trips of 22,325.9941, which is
+// 0.09%, and the difference from Cube is that Cube carries the residual into
+// an unconvergeable balance while this removes it first. The cause sits
+// upstream in D-15, which pins most zones to income class 1 and so leaves a
+// zone whose demand is entirely in the other class with no compatible record.
 // ---------------------------------------------------------------------------
 Macro "AM Allocate Weights" (Args)
+    zone_ids = RunMacro("Model Zone IDs", Args)
+    purposes = {{"HB", "P1", "A1"}, {"NHB", "P2", "A2"}}
+
+    // S-28 and `control=p`. The marginals the engine is given, rather than the
+    // ones the delivered table carries. ONE work table for both purposes,
+    // because one Fratar run does both.
+    reach = RunMacro("AM Fratar Marginals", Args, purposes)
+    for k = 1 to purposes.length do
+        if reach.(purposes[k][1]).Reachable > 0 then continue
+        Throw("AM Allocate Weights: no zone carries a " + purposes[k][1] +
+              " production the compatibility matrix can reach, so there is " +
+              "nothing to balance. Step 35's masking or step 34's trip ends " +
+              "are empty.")
+    end
+
+    // ONE RUN, BOTH PURPOSES -- and it is not a tidiness choice.
+    // `OutputMatrix` REPLACES the file it names; it does not write a core into
+    // an existing one. Run per purpose against the same path and the second
+    // pass silently discards the first, leaving a one-core matrix that reads
+    // as an all-zero weight downstream while both balance checks still report
+    // healthy margins. Measured: `airportallocweight.mtx` came out with the
+    // single core `NHB`, and `AM Mode Choice` then found 0 of 786 survey
+    // records carrying weight.
+    //
+    // This is also the shape the source has. Cube's step 36 is ONE `FRATAR`
+    // block whose single `setpa` names both purposes.
     if GetFileInfo(Args.AirportAllocWeight) <> null
         then DeleteFile(Args.AirportAllocWeight)
 
-    zone_ids = RunMacro("Model Zone IDs", Args)
-    out = RunMacro("Model New Matrix", Args.AirportAllocWeight, zone_ids,
-                   {"HB", "NHB"}, "Airport allocation weights")
-    out = null
-
-    // Two purposes, each with its own seed core, so two IPF runs. The class
-    // takes ONE base matrix, and the two cores are balanced to different
-    // marginals.
-    purposes = {{"HB", "P1", "A1"}, {"NHB", "P2", "A2"}}
+    // `Method` is left at its `Doubly` default: a Fratar is doubly constrained
+    // and `control=p` is handled on the marginals above. See the block above
+    // for why it could not be set even if it should be.
+    obj = CreateObject("Distribution.IPF")
+    obj.ResetPurposes()
+    obj.DataSource = {TableName: reach.TripEnds}
+    // The compatibility matrix IS the seed, both cores of it, and the purpose
+    // names match its core names as `AddPurpose` requires.
+    obj.BaseMatrix = {MatrixFile: Args.AirportAllocCompat}
+    // S-22. Cube's own defaults, MAXITERS=9 and MAXRMSE=10 trips. The
+    // iteration cap converts; the trips-RMSE criterion has no equivalent,
+    // so a relative convergence stands in for it.
+    obj.Iterations = Args.AirportIPFIterations
+    obj.Convergence = Args.AirportIPFConvergence
     for k = 1 to purposes.length do
         spec = purposes[k]
-        seed = Args.DemandFolder + "\\_work_airportseed_" + spec[1] + ".mtx"
-        if GetFileInfo(seed) <> null then DeleteFile(seed)
+        obj.AddPurpose({Name: spec[1], Production: spec[2],
+                        Attraction: spec[3]})
+    end
+    obj.OutputMatrix({MatrixFile: Args.AirportAllocWeight,
+                      MatrixLabel: "Airport allocation weights"})
+    ret = obj.Run()
+    if !ret
+        then Throw("AM Allocate Weights: the Fratar did not run. Both " +
+                   "marginals must be reachable from the compatibility " +
+                   "matrix, which step 35's masking is what supplies.")
+    obj = null
 
-        // A single-core seed per purpose, so `BaseMatrix` has exactly one core
-        // to balance and does not have to be told which.
-        src = CreateObject("Matrix", Args.AirportAllocCompat)
-        s = src.CopyStructure({Cores: {spec[1]}, OutputFile: seed,
-                               Label: "Airport IPF seed " + spec[1]})
-        s.(spec[1]) := src.(spec[1])
-        src = null
-        s = null
+    RunMacro("AM Check Balance", Args, zone_ids, reach, purposes)
+    RunMacro("AM Drop Work Table", reach.TripEnds)
 
-        obj = CreateObject("Distribution.IPF")
-        obj.ResetPurposes()
-        obj.DataSource = {TableName: Args.AirportTripEnds}
-        obj.BaseMatrix = {MatrixFile: seed}
-        obj.Method = "Production"
-        // S-22. Cube's own defaults, MAXITERS=9 and MAXRMSE=10 trips. The
-        // iteration cap converts; the trips-RMSE criterion has no equivalent,
-        // so a relative convergence stands in for it.
-        obj.Iterations = Args.AirportIPFIterations
-        obj.Convergence = Args.AirportIPFConvergence
-        obj.AddPurpose({Name: spec[1], Production: spec[2], Attraction: spec[3]})
-        obj.OutputMatrix({MatrixFile: Args.AirportAllocWeight,
-                          Matrix: spec[1]})
-        ret = obj.Run()
-        if !ret
-            then Throw("AM Allocate Weights: the " + spec[1] + " IPF did not " +
-                       "run. Both marginals must be reachable from the " +
-                       "compatibility matrix, which step 35's masking is what " +
-                       "supplies.")
-        obj = null
-        if GetFileInfo(seed) <> null then DeleteFile(seed)
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// The marginals the Fratar is actually given, and why neither is the one the
+// delivered table carries.
+//
+// `control=p` (Cube's grand-total rule): the ATTRACTION array is factored so
+// that its total matches the production total, PER PURPOSE. On this data step
+// 34 has already balanced the two, so the factor is 1 -- it is applied anyway,
+// because a scenario where the totals part is exactly where a silent
+// difference would appear, and the factor is logged whenever it is not 1.
+//
+// S-28 (the unreachable targets): a zone whose seed ROW is entirely zero
+// cannot be scaled to a positive production, and a record whose seed COLUMN is
+// entirely zero cannot be scaled to a positive attraction. Cube issues a
+// warning and carries on, which loses those trips; TransCAD refuses the whole
+// procedure with `Matrices could not be balanced`. This zeroes those targets
+// on a WORK COPY so the run reaches the outcome Cube reaches, and logs what it
+// cost. The delivered `tripends.airport.bin` is never modified -- three later
+// steps read it and they must see the unmasked marginal.
+//
+// ORDER MATTERS: the unreachable targets are removed FIRST and the attraction
+// scale is computed against what is left, so the engine is handed two totals
+// that agree. Cube scales against the full production total and then carries
+// the unreachable residual into a balance that cannot close it.
+//
+// ONE work table carries both purposes, because one Fratar run does both.
+// Returns {TripEnds: <file>, <purpose>: {DroppedP, LostP, DroppedA, LostA,
+// AScale, Reachable, TotalP}, ...}.
+// ---------------------------------------------------------------------------
+Macro "AM Fratar Marginals" (Args, purposes)
+    compat = CreateObject("Matrix", Args.AirportAllocCompat)
+    ids = compat.GetVector({Core: purposes[1][1], Index: "Row"})
+    n = ids.length
+    max_zone = r2i(ids[n])
+
+    work = Args.DemandFolder + "\\_work_airportends.bin"
+    RunMacro("AM Drop Work Table", work)
+    src = CreateObject("Table", Args.AirportTripEnds)
+    t = src.Export({FileName: work})
+    src = null
+    v_z = t.Z
+
+    out = null
+    out.TripEnds = work
+
+    for k = 1 to purposes.length do
+        spec = purposes[k]
+        core = spec[1]
+
+        v_row = compat.GetVector({Core: core, Marginal: "Row Sum"})
+        v_col = compat.GetVector({Core: core, Marginal: "Column Sum"})
+        dim rowsum[max_zone]
+        dim colsum[max_zone]
+        for i = 1 to n do
+            z = r2i(nz(ids[i]))
+            if z >= 1 and z <= max_zone then do
+                rowsum[z] = nz(v_row[i])
+                colsum[z] = nz(v_col[i])
+            end
+        end
+
+        v_p = t.(spec[2])
+        v_a = t.(spec[3])
+        dropped_p = 0
+        lost_p = 0
+        dropped_a = 0
+        lost_a = 0
+        reachable = 0
+        tot_p = 0
+        tot_a = 0
+
+        for r = 1 to v_z.length do
+            z = r2i(nz(v_z[r]))
+            rs = 0
+            cs = 0
+            if z >= 1 and z <= max_zone then do
+                rs = nz(rowsum[z])
+                cs = nz(colsum[z])
+            end
+
+            p = nz(v_p[r])
+            if p > 0 then do
+                if rs > 0 then do
+                    reachable = reachable + 1
+                    tot_p = tot_p + p
+                end
+                else do
+                    v_p[r] = 0
+                    dropped_p = dropped_p + 1
+                    lost_p = lost_p + p
+                end
+            end
+
+            a = nz(v_a[r])
+            if a > 0 then do
+                if cs > 0
+                    then tot_a = tot_a + a
+                else do
+                    v_a[r] = 0
+                    dropped_a = dropped_a + 1
+                    lost_a = lost_a + a
+                end
+            end
+        end
+
+        // Cube's `control=p`, applied to what survived.
+        scale = 1
+        if tot_a > 0 and tot_p > 0 then scale = tot_p / tot_a
+        if scale <> 1 then v_a = v_a * scale
+
+        t.(spec[2]) = v_p
+        t.(spec[3]) = v_a
+
+        if dropped_p > 0 or dropped_a > 0
+            then AppendToLogFile(0, "AM Allocate Weights " + core + ": " +
+                                    String(dropped_p) + " zones and " +
+                                    String(dropped_a) + " survey records " +
+                                    "carry a target the compatibility matrix " +
+                                    "cannot reach; " + String(lost_p) +
+                                    " productions and " + String(lost_a) +
+                                    " attractions dropped (S-28)")
+        AppendToLogFile(0, "AM Allocate Weights " + core + ": control=p " +
+                           "scaled the attractions by " + String(scale) +
+                           " onto a production total of " + String(tot_p))
+
+        out.(core) = {DroppedP: dropped_p, LostP: lost_p,
+                      DroppedA: dropped_a, LostA: lost_a, AScale: scale,
+                      Reachable: reachable, TotalP: tot_p}
     end
 
+    t = null
+    compat = null
+    Return(out)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// How close did the balance get, on BOTH margins and BOTH purposes?
+//
+// A Fratar is doubly constrained, and Cube stops it at nine iterations rather
+// than at a tolerance (S-22), so neither margin is guaranteed exact and a
+// residual is not a fault. What this catches is the shape that ISN'T a
+// residual: a purpose whose core never reached the output file at all. That
+// happened -- `OutputMatrix` replaces the file it names, so a per-purpose run
+// left one core behind and the missing purpose read as zero everywhere
+// downstream while its own balance check had already passed. The core list is
+// therefore checked before the margins are.
+// ---------------------------------------------------------------------------
+Macro "AM Check Balance" (Args, zone_ids, reach, purposes)
+    m = CreateObject("Matrix", Args.AirportAllocWeight)
+    names = m.GetCoreNames()
+
+    for k = 1 to purposes.length do
+        core = purposes[k][1]
+        if ArrayPosition(names, {core}, ) = 0
+            then Throw("AM Allocate Weights: the balanced matrix has no '" +
+                       core + "' core. It carries " + String(names.length) +
+                       ", the first being '" + names[1] + "'. `OutputMatrix` " +
+                       "REPLACES the file it names, so a per-purpose run " +
+                       "discards every earlier purpose -- both purposes have " +
+                       "to go through one Run().")
+    end
+
+    t = CreateObject("Table", reach.TripEnds)
+    for k = 1 to purposes.length do
+        spec = purposes[k]
+        core = spec[1]
+
+        v_row = m.GetVector({Core: core, Marginal: "Row Sum"})
+        v_col = m.GetVector({Core: core, Marginal: "Column Sum"})
+        framed = RunMacro("Model Frame By Zone", zone_ids, t.Z,
+                          {t.(spec[2]), t.(spec[3])})
+        v_p = framed[1]
+        v_a = framed[2]
+
+        total = 0
+        worst_p = 0
+        worst_a = 0
+        for i = 1 to zone_ids.length do
+            p = nz(v_p[i])
+            total = total + p
+            dp = Abs(nz(v_row[i]) - p)
+            da = Abs(nz(v_col[i]) - nz(v_a[i]))
+            if dp > worst_p then worst_p = dp
+            if da > worst_a then worst_a = da
+        end
+
+        AppendToLogFile(0, "AM Allocate Weights " + core + ": worst zone off " +
+                           "by " + String(worst_p) + " productions and " +
+                           String(worst_a) + " attractions, on a total of " +
+                           String(total))
+    end
+    t = null
+    m = null
+    Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// A table exported to `.bin` carries a `.DCB` beside it, and deleting only the
+// data file leaves a schema that the next export trips over.
+// ---------------------------------------------------------------------------
+Macro "AM Drop Work Table" (path)
+    if GetFileInfo(path) <> null then DeleteFile(path)
+    parts = SplitPath(path)
+    dcb = parts[1] + parts[2] + parts[3] + ".DCB"
+    if GetFileInfo(dcb) <> null then DeleteFile(dcb)
     Return(1)
 endMacro
 
@@ -1153,6 +1437,21 @@ Macro "AM Mode Choice" (Args)
     w.W := alloc.HB + alloc.NHB
     alloc = null
 
+    // The record loop reads this matrix ONE COLUMN AT A TIME and skips a
+    // column that carries nothing, so a matrix that came out empty would look
+    // exactly like a survey none of whose records were used. The total is
+    // logged here, where it can be compared against the two marginals
+    // `AM Allocate Weights` logged a moment earlier.
+    v_wcol = w.GetVector({Core: "W", Marginal: "Column Sum"})
+    n_wcol = 0
+    for i = 1 to v_wcol.length do
+        if nz(v_wcol[i]) > 0 then n_wcol = n_wcol + 1
+    end
+    AppendToLogFile(0, "AM Mode Choice: allocation weight totals " +
+                       String(v_wcol.Sum()) + " over " +
+                       String(n_wcol) + " non-empty columns of " +
+                       String(v_wcol.length))
+
     // Cube's van cost and its availability bound are both on the auto
     // distance, so both are zone vectors.
     v_van_cost = if sk.AuDist <= set.VanDistMax
@@ -1162,7 +1461,11 @@ Macro "AM Mode Choice" (Args)
     used = 0
     for j = 1 to max_rno do
         v_w = w.GetVector({Core: "W", Column: j})
-        if v_w = null then continue
+        // `TypeOf`, not `= null`: an equality test against a VECTOR compares
+        // elementwise and yields a vector, which the `if` reads as true -- so
+        // written `if v_w = null then continue` this loop skipped EVERY survey
+        // record and the mode choice produced nothing, silently.
+        if TypeOf(v_w) = "null" then continue
         if v_w.Sum() <= 0 then continue
         used = used + 1
 
@@ -1431,8 +1734,13 @@ endMacro
 // a gap would read the wrong column without saying so.
 Macro "AM Column To Dest" (m, core, zone_id)
     v = m.GetVector({Core: core, Column: zone_id})
-    if v = null
-        then Throw("AM Column To Dest: core '" + String(core) +
+    // `if v = null` on a VECTOR is an ELEMENTWISE COMPARISON, not a null test:
+    // it yields a vector of flags, which the `if` then reads as true, so the
+    // guard fired on every healthy call. `TypeOf` asks the question that was
+    // meant. `core` is a STRING and goes in bare -- `String()` on a string
+    // throws "Expected Real, found String", which is how this surfaced.
+    if TypeOf(v) = "null"
+        then Throw("AM Column To Dest: core '" + core +
                    "' returned nothing at column zone " + String(zone_id))
     Return(nz(v))
 endMacro

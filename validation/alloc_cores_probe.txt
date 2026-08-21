@@ -1,0 +1,7 @@
+airportallocweight.mtx
+======================
+
+file  : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\demand\airportallocweight.mtx
+cores : 1
+
+  NHB   total 7492.732498
