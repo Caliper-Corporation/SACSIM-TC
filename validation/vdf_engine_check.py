@@ -1,14 +1,16 @@
 """Did the ENGINE drive the delay-function plugin, or did a slot read its default?
 
-    python vdf_engine_check.py vdf_engine_mtp_2035_h07.csv [report_name]
+    python vdf_engine_check.py [scenario] [period] [report_name]
     python vdf_engine_check.py --selftest        prove the check can FAIL
+
+    defaults: mtp_2035 h07
 
 WHAT THIS ANSWERS THAT `vdf\\README.md` DOES NOT
 --------------------------------------------------
 The two verification layers under `vdf\\` prove the PLUGIN: layer 1 matches
 `VDFValue` against the deck's own `TC[n]=` expressions on 832 grid rows, layer
-2 confirms the slot order TransCAD reads. Both hand the plugin its inputs
-directly.
+2 confirms the slot order a live TransCAD reads. Both hand the plugin its
+inputs directly.
 
 Nothing there proves the ASSIGNMENT ENGINE hands it the same inputs.
 `DelayFunction` binds its `Fields` list POSITIONALLY, and a slot that never
@@ -25,11 +27,36 @@ evaluated by `vdf/oracle.py`, which PARSES the three `TC[n]=` lines out of the
 Cube deck rather than reimplementing them, so this compares the engine against
 the source text and not against a second copy of our own constants.
 
+IT READS THE NETWORK DIRECTLY, AND THAT IS NOT AN OPTIMISATION
+---------------------------------------------------------------
+The first version of this check exported the six fields to CSV from GISDK and
+read that. It reported FAIL on a correct network: 29,828 of 31,101 loaded link
+directions "disagreed", worst residual 1.97e-04 relative.
+
+All of it was the export. GISDK's `String()` writes a double to six decimal
+places, and `fftime` on a short link is 0.00954, so the rounding lands in the
+fourth significant figure and the curve multiplies it by up to ten near
+capacity. Worst absolute residual: 4.69e-06 minutes, exactly that arithmetic.
+
+The link layer stores these as 8-byte reals -- the `4` in the data dictionary
+is display precision, not storage -- so reading the `.bin` through
+`scripts/ffb.py` gets the full double and the comparison is exact again. It
+also means this check needs no TransCAD and can run while a model run holds
+the workspace.
+
+The lesson is the one this project keeps relearning: a check that loses
+precision in its own plumbing produces a FAIL that looks exactly like the
+defect it was built to find. Verify the instrument before believing the
+reading.
+
 HOW TO READ THE RESULT
 ----------------------
-A correct run is EXACT, not close. The plugin returns a double, the engine
-writes a double, and both sides evaluate the same expression, so the residual
-is floating-point noise -- around 1e-12 relative, not 1e-3.
+A correct run sits at FLOAT32 EPSILON, not at zero. The plugin receives its
+parameters as `float **Cost`, so the engine evaluates the curve on
+single-precision inputs while this oracle uses the doubles on the link layer.
+Measured on a correct network: 1.14e-07 relative. A real slot failure is five
+orders of magnitude larger -- the self-test plants one and it lands at
+4.5e-01.
 
 The failure shapes are what the per-slot breakdown is for:
 
@@ -44,7 +71,8 @@ The failure shapes are what the per-slot breakdown is for:
 
 That is why the report groups by curve and by ramp flag rather than printing
 one number: a single RMS hides which slot failed, and "which slot" is the whole
-question.
+question. A residual that is UNIFORM across every group is not a slot failure
+-- look at the plumbing first, as above.
 
 Links that carry no volume are reported separately. They are not evidence
 either way -- at v/c = 0 the three curves nearly coincide and the ramp term
@@ -52,56 +80,79 @@ vanishes -- so a run whose only agreement is on empty links has proved nothing,
 and the report says so rather than averaging them in.
 """
 
-import csv
-import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "vdf"))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "vdf"))
+sys.path.insert(0, os.path.expanduser(r"~\.claude\skills\gisdk\scripts"))
 
 import oracle                                            # noqa: E402
+from ffb import read_ffb                                 # noqa: E402
 from report_out import report_path, write_report         # noqa: E402
 
 OUT_DIR = HERE
 
-# A relative residual above this is a real disagreement, not arithmetic noise.
-# Both sides evaluate the same expression in double precision, so the honest
-# threshold is a few ULP of the accumulated expression, not an engineering
-# tolerance.
-TOL = 1e-9
+# THE PLUGIN RECEIVES ITS PARAMETERS AS FLOAT32, so this cannot be a
+# double-precision tolerance and it was wrong when it was one.
+#
+# The SDK entry point is
+#     double VDFValue(double *FlowVal, long *link, float **Cost, short *Disabled)
+# and `Cost` is where free-flow time, capacity, curve id and ramp flag arrive.
+# The engine therefore evaluates the curve on single-precision inputs while
+# this oracle evaluates it on the doubles stored in the link layer, so a
+# relative difference around float32 epsilon (1.19e-07) is STRUCTURAL and not
+# a defect. Measured on mtp_2035 h07: worst 1.14e-07 relative, 1.04e-06
+# minutes absolute, uniform across all three curves.
+#
+# 1e-6 sits comfortably above that and five orders of magnitude below a real
+# slot failure, which the self-test plants and catches at 4.5e-01. The worst
+# observed residual is printed on every run so drift toward the threshold is
+# visible rather than silently absorbed.
+TOL = 1e-6
 
 
-def load(path):
+def nz(v):
+    return 0.0 if v is None else float(v)
+
+
+def load(scenario, period):
+    """Every link direction, straight off the working network at full precision."""
+    path = os.path.join(ROOT, "scenarios", scenario, "output", "networks",
+                        "Highway.bin")
+    if not os.path.exists(path):
+        raise SystemExit("no working network at %s" % path)
+    fields, recs = read_ffb(path)
+    names = {f.name for f in fields}
+
     rows = []
-    with open(path, "r", newline="") as fh:
-        for r in csv.DictReader(fh):
-            try:
-                rows.append({
-                    "id": int(r["id"]),
-                    "dir": r["dir"],
-                    "fftime": float(r["fftime"]),
-                    "spdcurv": int(float(r["spdcurv"])),
-                    "asgncap": float(r["asgncap"]),
-                    "rampmtr": int(float(r["rampmtr"])),
-                    "vol": float(r["vol"]),
-                    "time": float(r["time"]),
-                })
-            except (TypeError, ValueError) as exc:
-                raise SystemExit("row %r will not parse: %s" % (r, exc))
-    if not rows:
-        raise SystemExit("%s has no rows" % path)
-    return rows
+    for d in ("AB", "BA"):
+        need = ["%s_FFTIME" % d, "%s_SPDCURV" % d,
+                "%s_%s_ASGNCAP" % (d, period), "%s_%s_RAMPMTR" % (d, period),
+                "%s_%s_VOL" % (d, period), "%s_%s_TIME" % (d, period)]
+        for n in need:
+            if n not in names:
+                raise SystemExit(
+                    "the network has no '%s' field. Highway Assignment has "
+                    "not run on %s period %s." % (n, scenario, period))
+        for r in recs:
+            rows.append({
+                "id": r["ID"], "dir": d,
+                "fftime": nz(r[need[0]]), "spdcurv": int(nz(r[need[1]])),
+                "asgncap": nz(r[need[2]]), "rampmtr": int(nz(r[need[3]])),
+                "vol": nz(r[need[4]]), "time": nz(r[need[5]]),
+            })
+    return path, rows
 
 
 def summarize(name, sample):
-    """One line per group: count, worst relative residual, and where."""
     if not sample:
         return "  %-22s     0 links" % name
     worst = max(sample, key=lambda s: s[0])
     rel, link, side, got, want = worst
-    return ("  %-22s %5d links   worst rel %.3e   link %d %s "
-            "got %.6f want %.6f" % (name, len(sample), rel, link, side,
+    return ("  %-22s %5d links   worst rel %.3e   link %s %s "
+            "got %.9f want %.9f" % (name, len(sample), rel, link, side,
                                     got, want))
 
 
@@ -110,16 +161,13 @@ def selftest():
 
     A checker that has only ever been run against correct data is not evidence
     of anything: "no disagreement" and "the comparison is broken" look
-    identical from the outside. This builds a tiny export in memory -- four
+    identical from the outside -- and this check has already produced one
+    false FAIL from its own plumbing, so that is not hypothetical. Four
     correct links, one empty, one centroid connector at the infinite-capacity
-    sentinel -- plus ONE link whose curve-3 time was computed as curve 1,
-    which is exactly what a slot 3 that never bound would look like. It then
-    asserts that the correct rows come out EXACT and that the planted one is
-    caught.
+    sentinel, plus ONE link whose curve-3 time was computed as curve 1, which
+    is what a slot 3 that never bound looks like.
     """
-    deck = oracle.parse_tc(oracle.DECK)
-    tc = oracle.make_eval(deck)
-
+    tc = oracle.make_eval(oracle.parse_tc(oracle.DECK))
     rows = []
     good = [(1, 0, 2000.0, 1800.0, 5.0),
             (2, 0, 1500.0, 2000.0, 3.0),
@@ -165,29 +213,23 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--selftest":
         return selftest()
-    if not argv or argv[0].startswith("-"):
-        raise SystemExit(__doc__.strip().split("\n\n")[1].strip())
-    csv_path = argv[0]
-    if not os.path.isabs(csv_path):
-        csv_path = os.path.join(OUT_DIR, csv_path)
-    if not os.path.exists(csv_path):
-        raise SystemExit("no export at %s -- run "
-                         "validation\\vdf_engine_export.rsc first" % csv_path)
 
-    # argv[1], if given, is the report name; report_out reads sys.argv itself,
-    # so shift the CSV out of the way first.
-    sys.argv = [sys.argv[0]] + argv[1:]
-    out_path = report_path(OUT_DIR, "vdf_engine_check",
-                           hint=" (e.g. vdf_engine_mtp_2035_h07)")
+    positional = [a for a in argv if not a.startswith("-")]
+    scenario = positional[0] if len(positional) > 0 else "mtp_2035"
+    period = positional[1] if len(positional) > 1 else "h07"
+
+    # report_out reads sys.argv itself; the report name is the THIRD
+    # positional, so hide the first two from it.
+    sys.argv = [sys.argv[0]] + positional[2:]
+    out_path = report_path(OUT_DIR, "vdf_engine_check_%s_%s"
+                           % (scenario, period))
 
     deck = oracle.parse_tc(oracle.DECK)
     tc = oracle.make_eval(deck)
-    rows = load(csv_path)
+    net_path, rows = load(scenario, period)
 
     loaded, empty, zerocap = [], [], []
-    by_curve = {}
-    by_ramp = {0: [], 1: []}
-
+    by_curve, by_ramp = {}, {0: [], 1: []}
     for r in rows:
         if r["asgncap"] <= 0:
             zerocap.append(r)
@@ -195,8 +237,7 @@ def main(argv=None):
         vc = r["vol"] / r["asgncap"]
         want = tc(r["spdcurv"], r["fftime"], vc, r["rampmtr"])
         got = r["time"]
-        denom = max(abs(want), 1e-9)
-        rel = abs(got - want) / denom
+        rel = abs(got - want) / max(abs(want), 1e-9)
         item = (rel, r["id"], r["dir"], got, want)
         if r["vol"] > 0:
             loaded.append(item)
@@ -207,76 +248,80 @@ def main(argv=None):
 
     bad = [i for i in loaded if i[0] > TOL]
     worst_rel = max((i[0] for i in loaded), default=0.0)
+    worst_abs = max((abs(i[3] - i[4]) for i in loaded), default=0.0)
 
-    lines = []
-    lines.append("Did the ENGINE drive the delay function?")
-    lines.append("=" * 72)
-    lines.append("")
-    lines.append("export     : %s" % csv_path)
-    lines.append("deck       : %s" % oracle.DECK)
-    lines.append("tolerance  : %.0e relative" % TOL)
-    lines.append("")
-    lines.append("link directions      : %d" % len(rows))
-    lines.append("  carrying volume    : %d   <- the only ones that prove "
-                 "anything" % len(loaded))
-    lines.append("  empty              : %d" % len(empty))
-    lines.append("  zero capacity      : %d   (skipped; see S-25)"
-                 % len(zerocap))
-    lines.append("")
+    L = []
+    L.append("Did the ENGINE drive the delay function?")
+    L.append("=" * 72)
+    L.append("")
+    L.append("network    : %s" % net_path)
+    L.append("scenario   : %s   period: %s" % (scenario, period))
+    L.append("deck       : %s" % oracle.DECK)
+    L.append("tolerance  : %.0e relative" % TOL)
+    L.append("")
+    L.append("link directions      : %d" % len(rows))
+    L.append("  carrying volume    : %d   <- the only ones that prove "
+             "anything" % len(loaded))
+    L.append("  empty              : %d" % len(empty))
+    L.append("  zero capacity      : %d   (skipped; see S-25)" % len(zerocap))
+    L.append("")
 
     if not loaded:
-        lines.append("NO LINK CARRIES VOLUME. The assignment has not run on "
-                     "this period, or it")
-        lines.append("loaded nothing. This report proves NOTHING either way.")
-        write_report(out_path, "\n".join(lines))
+        L.append("NO LINK CARRIES VOLUME. The assignment has not run on this "
+                 "period, or it")
+        L.append("loaded nothing. This report proves NOTHING either way.")
+        write_report(out_path, "\n".join(L))
         return 1
 
-    lines.append("Per SPDCURV -- a clean split here means slot 3 never bound")
+    L.append("Per SPDCURV -- a clean split here means slot 3 never bound")
     for k in sorted(by_curve):
-        lines.append(summarize("curve %d" % k, by_curve[k]))
-    lines.append("")
-    lines.append("Per ramp-meter flag -- a clean split here means slot 4 "
-                 "never bound")
-    lines.append(summarize("rampmtr 0", by_ramp[0]))
-    lines.append(summarize("rampmtr 1", by_ramp[1]))
-    lines.append("")
-    lines.append("Empty links, for completeness only -- the three curves "
-                 "nearly coincide at v/c = 0")
-    lines.append(summarize("vol = 0", empty))
-    lines.append("")
+        L.append(summarize("curve %d" % k, by_curve[k]))
+    L.append("")
+    L.append("Per ramp-meter flag -- a clean split here means slot 4 never "
+             "bound")
+    L.append(summarize("rampmtr 0", by_ramp[0]))
+    L.append(summarize("rampmtr 1", by_ramp[1]))
+    L.append("")
+    L.append("Empty links, for completeness only -- the three curves nearly "
+             "coincide at v/c = 0")
+    L.append(summarize("vol = 0", empty))
+    L.append("")
 
     if not bad:
-        lines.append("VERDICT: PASS")
-        lines.append("")
-        lines.append("Every loaded link direction reproduces the deck's own "
-                     "TC expression to")
-        lines.append("%.3e relative. The engine passed all five slots to the "
-                     "plugin, and the" % worst_rel)
-        lines.append("congested times on this network are the SACSIM curve "
-                     "rather than a default.")
+        L.append("VERDICT: PASS")
+        L.append("")
+        L.append("Every loaded link direction reproduces the deck's own TC "
+                 "expression to")
+        L.append("%.3e relative and %.3e minutes absolute. The engine passed "
+                 "all five" % (worst_rel, worst_abs))
+        L.append("slots to the plugin, and the congested times on this "
+                 "network are the SACSIM")
+        L.append("curve rather than a default.")
         rc = 0
     else:
-        lines.append("VERDICT: FAIL -- %d of %d loaded link directions "
-                     "disagree" % (len(bad), len(loaded)))
-        lines.append("")
-        lines.append("Worst relative residual %.3e. Read the two breakdowns "
-                     "above before" % worst_rel)
-        lines.append("anything else: a disagreement confined to one SPDCURV "
-                     "value or to the")
-        lines.append("metered links names the slot that failed to bind. A "
-                     "disagreement spread")
-        lines.append("evenly across every group is more likely a capacity or "
-                     "free-flow-time")
-        lines.append("field that the assignment and this export disagree "
-                     "about.")
-        lines.append("")
-        lines.append("The twenty worst:")
+        L.append("VERDICT: FAIL -- %d of %d loaded link directions disagree"
+                 % (len(bad), len(loaded)))
+        L.append("")
+        L.append("Worst residual %.3e relative, %.3e minutes absolute."
+                 % (worst_rel, worst_abs))
+        L.append("")
+        L.append("Read the two breakdowns above before anything else. A "
+                 "disagreement confined")
+        L.append("to one SPDCURV value or to the metered links names the slot "
+                 "that failed to")
+        L.append("bind. A residual UNIFORM across every group is not a slot "
+                 "failure at all --")
+        L.append("suspect the plumbing, and check the precision of every "
+                 "value on both sides")
+        L.append("before reading it as a model fault.")
+        L.append("")
+        L.append("The twenty worst:")
         for rel, link, side, got, want in sorted(bad, reverse=True)[:20]:
-            lines.append("  link %-8d %s  got %12.6f  want %12.6f  "
-                         "rel %.3e" % (link, side, got, want, rel))
+            L.append("  link %-8s %s  got %15.9f  want %15.9f  rel %.3e"
+                     % (link, side, got, want, rel))
         rc = 1
 
-    write_report(out_path, "\n".join(lines))
+    write_report(out_path, "\n".join(L))
     return rc
 
 
