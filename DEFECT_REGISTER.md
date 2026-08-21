@@ -991,6 +991,102 @@ call site, because the next reader will otherwise "fix" it.
 **The exact fix, if it is ever wanted**: designate all centroids, i.e. the
 same filter every other network uses.
 
+## D-22 -- Switched-off links carry a toll segment id, so the toll optimizer prices against a 9999-minute travel time
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: HighwayAssignment.rsc
+
+The toll optimizer decides each segment's next toll by pricing the time its
+tolled facility saves against the free alternative:
+
+```
+tseg_time_saved = tseg_gp_time - tseg_toll_time
+tseg_vottoll    = tseg_time_saved / 60 * avg_vot
+```
+
+and it builds both sums in `PHASE=LINKMERGE` (deck lines 3918-3960) with no
+filter at all beyond a nonzero id:
+
+```
+if (TOLLID > 0)
+    tseg_toll_time[TOLLID] = tseg_toll_time[TOLLID] + TIME_1
+```
+
+**205 of the 598 tolled links are capacity class 99**, which is Cube's
+switched-off class. Step 1 gives every one of them `time_1 = 9999`, and
+`LINKMERGE` adds all of it to the segment's travel time. The sums are exact
+multiples of 9999 and can be read straight off the optimizer's own output.
+
+Measured on `mtp_2035`, period `h07`, off the staged network and
+`nexttoll_h07.bin`:
+
+| | |
+|---|---|
+| toll segments | 79 |
+| links with a nonzero `AB TOLLID` | 598 (393 of capclass 8, **205 of capclass 99**) |
+| links with a nonzero `BA TOLLID` | 0 -- this network prices one direction only |
+| segments containing at least one switched-off tolled link | 33 of 79 |
+| segments whose implied toll came out NEGATIVE | 34 of 79 |
+| most negative implied toll | -$77,120.90 |
+
+The 34th is not a defect: a segment can be legitimately slower than its free
+alternative on a given pass. The other 33 are arithmetic.
+
+#### Most of it is harmless, and three segments are not
+
+Of the 33, **thirty have no live tolled link at all** -- the priced facility
+does not exist in this scenario, its links are switched off, and whatever toll
+the optimizer computes is apportioned onto links no path can use. Wrong, and
+free.
+
+**Three segments carry both live and switched-off links**, and those are where
+a real facility is mispriced:
+
+| segment | live tolled links | switched-off | `tolltime` | `gptime` | implied toll |
+|---|---|---|---|---|---|
+| 6 | 8 | 1 | 10,001.79 | 5.77 | -$2,965.49 |
+| 45 | 2 | 24 | 239,976.85 | 15.05 | -$71,188.67 |
+| 46 | 2 | 26 | 259,974.88 | 16.78 | -$77,120.90 |
+
+Segment 6 is the clearest: eight live tolled links whose real travel time sums
+to about 2.79 minutes, against a free alternative at 5.77. The honest time
+saving is roughly 2.98 minutes, which at the optimizer's own $17.80/hour is a
+toll near **$0.88**. One switched-off link sharing the id turns that into
+-$2,965, and the branch below sends the toll to its FLOOR instead:
+
+```
+if (iniDA > vottoll and maxvoc > 0.8)  nextDA = min(iniDA*2.0, maxDA)
+else                                   nextDA = max(min(vottoll, maxDA), minDA)
+```
+
+With `vottoll` hugely negative the first test's left half is always true, so
+the outcome turns on congestion alone. Segment 6 measured `maxvoc` 0.348, well
+under the 0.8 threshold, so it takes the `else` branch and lands on `minDA`.
+A live, uncongested priced facility is therefore driven to its minimum toll
+every pass, and because each pass moves halfway there
+(`avgTollDA = (iniDA + nextDA)/2`) it decays toward the floor across the five
+toll loops rather than arriving in one step.
+
+#### Reproduced, and the evidence is a source read rather than an inference
+
+`HA Optimize Tolls` accumulates exactly what `LINKMERGE` accumulates, over the
+same links, with the same absence of a filter. This is not a conversion
+artifact: the AB/BA question was checked and settled -- `BA TOLLID` is zero on
+every link in the network, so the converted code's two-direction accumulation
+adds nothing Cube does not have, and the `0 links repriced` the BA
+apportionment reports is correct rather than a fault.
+
+**What would fix it, if SACOG wants it fixed**: exclude a link from both sums
+when it is one Cube step 1 already declared dead -- `spdcurv = 0`, equivalently
+a free-flow time of 9999. That is one condition in one place and it changes no
+segment that has no switched-off links, which is 46 of 79.
+
+**Not taken here.** It moves the toll on three live facilities and therefore
+the assigned volumes around them, and this conversion reproduces source
+behaviour rather than correcting it. It is worth putting to SACOG as a
+question, because a toll segment id on a switched-off link is more likely an
+oversight in network coding than a modelling intention, and their own runs
+carry the same result.
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
