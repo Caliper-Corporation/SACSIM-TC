@@ -1,0 +1,30 @@
+The assignment's demand matrix
+==============================
+
+file  : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\demand\veh.avg.h07.mtx
+cores : 15
+
+    da1
+    s21
+    s31
+    c21
+    c31
+    da2
+    s22
+    s32
+    c22
+    c32
+    da3
+    s23
+    s33
+    c23
+    c33
+
+index names, as GetIndexNames returns them:
+    [1]  RowZoneIndex
+    [2]  ColumnZoneIndex
+
+rows on the base index : 2315
+first id / last id     : 1 / 2315
+
+all fifteen expected cores are present.

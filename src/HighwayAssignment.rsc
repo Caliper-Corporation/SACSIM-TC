@@ -586,9 +586,43 @@ Macro "HA Run Assignment" (Args, per)
     o.DelayFunction = {Function: Args.HwyVDF,
                        Fields: Args.HwyVDFFields,
                        Defaults: Args.HwyVDFDefaults}
+    // THE INDEX NAMES ARE ASSERTED, because this model writes matrices under
+    // TWO conventions and they disagree. `Model New Matrix` in Utilities.rsc
+    // names its indices `Origin` / `Destination`, and sixteen call sites
+    // across five step files use it. Three explicit `CreateFromArrays` calls
+    // -- `Init MSA Matrices` and two in `HighwaySkimming.rsc` -- name theirs
+    // `RowZoneIndex` / `ColumnZoneIndex` instead, and `Init MSA Matrices` is
+    // the one that seeds THIS file.
+    //
+    // Naming an index that does not exist is not a missing-name error. The
+    // currency simply fails to resolve and TransCAD answers
+    // `MMA: Incorrect Definition for option Value 'OD Matrix Currency'`, which
+    // names the currency and not the part of it that is wrong -- a currency is
+    // {file, core, row index, column index} and any of the four can be the
+    // fault. The assertion below is what turns that into a sentence.
+    dm_row = "RowZoneIndex"
+    dm_col = "ColumnZoneIndex"
+    dm = CreateObject("Matrix", Args.("VehAvg" + sfx))
+    // `GetIndexNames` RETURNS A NESTED ARRAY, one entry per dimension, so a
+    // flat `ArrayPosition` over it finds nothing even when the name is there.
+    // Written flat, this assertion fired on a correct matrix and then died
+    // building its own message, because the element it interpolated was an
+    // array and not a string.
+    dm_idx = RunMacro("HA Flatten Names", dm.GetIndexNames())
+    dm = null
+    for want in {dm_row, dm_col} do
+        if ArrayPosition(dm_idx, {want}, ) = 0
+            then Throw("HA Run Assignment: the " + per + " demand matrix has " +
+                       "no '" + want + "' index. It carries " +
+                       String(dm_idx.length) + ": " +
+                       RunMacro("HA Join Names", dm_idx) + ". `Init MSA " +
+                       "Matrices` names the indices it creates and this must " +
+                       "match it; the model uses two conventions and they are " +
+                       "not interchangeable.")
+    end
     o.DemandMatrix({MatrixFile: Args.("VehAvg" + sfx),
-                    RowIndex: "Origin",
-                    ColumnIndex: "Destination"})
+                    RowIndex: dm_row,
+                    ColumnIndex: dm_col})
     RunMacro("HA Assignment Classes", Args, o, per)
     o.FlowTable = flow_file
     o.IterationLog = log_file
@@ -648,12 +682,7 @@ endMacro
 // higher VOT bins". Carried as a divisor of 1 rather than dropped.
 // ---------------------------------------------------------------------------
 Macro "HA Assignment Classes" (Args, o, per)
-    // {demand core, PCE, cost field, exclusion filter key}
-    streams = {{"da", 1.0, "COSTDA", "DA"},
-               {"c2", Args.C2PCE, "COSTDA", "DA"},
-               {"c3", Args.C3PCE, "COSTCV", "CV"},
-               {"s2", 1.0, "COSTS2", "S2"},
-               {"s3", 1.0, "COSTS3", "S3"}}
+    streams = RunMacro("HA Stream Table", Args)
     // Cube's `mato` core order is da, s2, s3, c2, c3 per band; the class list
     // below is written in Cube's PATHLOAD order instead, which is what decides
     // the flow table's column order and nothing else.
@@ -690,6 +719,40 @@ Macro "HA Assignment Classes" (Args, o, per)
     end
 
     Return(1)
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// THE FIVE DEMAND STREAMS, DEFINED ONCE.
+//
+// `{demand core prefix, PCE, cost field, exclusion filter key}`, in Cube's
+// PATHLOAD order. Two things read this and they must agree: `HA Assignment
+// Classes` adds the classes from it, and `HA Write Back` builds the flow
+// table's per-class column names from it. TransCAD names those columns after
+// the DEMAND CORE (`AB_Flow_da1`), so the two orders are the same list or the
+// write-back silently lands class volumes in the wrong fields.
+// ---------------------------------------------------------------------------
+Macro "HA Stream Table" (Args)
+    Return({{"da", 1.0, "COSTDA", "DA"},
+            {"c2", Args.C2PCE, "COSTDA", "DA"},
+            {"c3", Args.C3PCE, "COSTCV", "CV"},
+            {"s2", 1.0, "COSTS2", "S2"},
+            {"s3", 1.0, "COSTS3", "S3"}})
+endMacro
+
+
+// The fifteen demand cores in the order the classes are added, which is the
+// order Cube's `VOL[01]` through `VOL[15]` are loaded and therefore the order
+// `V1_1` through `V15_1` are written.
+Macro "HA Class Cores" (Args)
+    streams = RunMacro("HA Stream Table", Args)
+    out = null
+    for v = 1 to 3 do
+        for k = 1 to streams.length do
+            out = out + {streams[k][1] + String(v)}
+        end
+    end
+    Return(out)
 endMacro
 
 
@@ -740,25 +803,47 @@ endMacro
 // The fifteen per-class volume columns are carried across too, because the
 // toll optimizer reads them one by one (`V1_1` through `V15_1`) to record the
 // class split on the segment's worst link.
+//
+// `AB_Flow` IS THE WRONG COLUMN AND IT IS THE ONE THAT LOOKS RIGHT.
+// ------------------------------------------------------------------
+// The flow table carries BOTH `AB_Flow` and `AB_Flow_PCE`, and what belongs in
+// `AB_<per>_VOL` is the PCE-weighted one. Bentley, HIGHWAY, on the variables
+// appended to the output network:
+//
+//     V _ = Total volume calculated applying the V function
+//
+// and this deck's V function is PCE-weighted at lines 3829-3831:
+//
+//     V = VOL[01]+VOL[02]*C2PCE+VOL[03]*C3PCE+VOL[04]+VOL[05] + ...
+//
+// so Cube's `v_1` -- which step 48 copies to `prevvol` and step 50 multiplies
+// by time -- already has the truck factors in it. `AddClass` carries the same
+// factors (1.0 for the passenger streams, `C2PCE` and `C3PCE` for the two
+// commercial ones), so `AB_Flow_PCE` is the same quantity.
+//
+// The per-class columns are the opposite: Bentley gives `Vn _ = Volume for
+// class n`, unweighted, and TransCAD names them `AB_Flow_<demand core>` rather
+// than by position. They are built from the same stream table the classes are
+// added from, so the two orders cannot drift apart.
 // ---------------------------------------------------------------------------
 Macro "HA Write Back" (Args, per)
     sfx = RunMacro("Model Period Suffix", per)
     flow = CreateObject("Table", Args.("HwyFlow" + sfx))
 
     // THE COLUMN NAMES ARE ASSERTED, NOT ASSUMED, and the per-class ones are
-    // why. `AB_Flow`, `AB_Time` and `AB_VOC` are the engine's documented
-    // names, but the fifteen per-class columns are named by the engine from
-    // the class list, and a name this file guessed wrong would be read through
-    // `nz()` as zero on every link -- fifteen all-zero volume fields, a toll
-    // optimizer reading zeros as a real class split, and nothing raised
-    // anywhere. The assertion prints what the table ACTUALLY carries, which is
-    // the one thing needed to fix it.
+    // why: they are named from the class list, and a name this file guessed
+    // wrong would be read through `nz()` as zero on every link -- fifteen
+    // all-zero volume fields, a toll optimizer reading zeros as a real class
+    // split, and nothing raised anywhere. The assertion prints what the table
+    // ACTUALLY carries, which is the one thing needed to fix it, and it is
+    // what named `AB_Flow_da1` where this file had guessed `AB_Flow_1`.
+    cores = RunMacro("HA Class Cores", Args)
     have = flow.GetFieldNames()
     want = {"ID1"}
     for d in {"AB", "BA"} do
-        want = want + {d + "_Flow", d + "_Time", d + "_VOC"}
-        for c = 1 to 15 do
-            want = want + {d + "_Flow_" + String(c)}
+        want = want + {d + "_Flow_PCE", d + "_Time", d + "_VOC"}
+        for c = 1 to cores.length do
+            want = want + {d + "_Flow_" + cores[c]}
         end
     end
     missing = null
@@ -781,12 +866,15 @@ Macro "HA Write Back" (Args, per)
     lyr = CreateObject("Table", {FileName: Args.Links, LayerType: "Line"})
     jv = lyr.Join({Table: flow, LeftFields: "ID", RightFields: "ID1"})
     for d in {"AB", "BA"} do
-        jv.(d + "_" + per + "_VOL") = nz(jv.(d + "_Flow"))
+        // PCE-weighted, because Cube's `v_1` is. See the block above.
+        jv.(d + "_" + per + "_VOL") = nz(jv.(d + "_Flow_PCE"))
         jv.(d + "_" + per + "_TIME") = nz(jv.(d + "_Time"))
         jv.(d + "_" + per + "_VC") = nz(jv.(d + "_VOC"))
-        for c = 1 to 15 do
+        // Unweighted per class, in Cube's PATHLOAD order, because Cube's
+        // `V1_1` through `V15_1` are.
+        for c = 1 to cores.length do
             jv.(d + "_" + per + "_V" + String(c)) =
-                nz(jv.(d + "_Flow_" + String(c)))
+                nz(jv.(d + "_Flow_" + cores[c]))
         end
     end
     jv = null
@@ -839,7 +927,13 @@ Macro "HA Optimize Tolls" (Args, per, loop_n)
     if tolls.Count = 0 then Return(0)
 
     lyr = CreateObject("Table", {FileName: Args.Links, LayerType: "Line"})
-    RunMacro("HA Require Fields", lyr, {"TOLLID", "GPID"},
+    // PER DIRECTION. The layer holds one record per link with an AB and a BA
+    // column for each Cube link attribute, so there is no bare `TOLLID` on it
+    // -- `Init Apply Tolls` writes and reads `AB_TOLLID` / `BA_TOLLID` the
+    // same way. Read once outside the direction loop, one direction's segment
+    // ids would have been used for both.
+    RunMacro("HA Require Fields", lyr,
+             {"AB_TOLLID", "BA_TOLLID", "AB_GPID", "BA_GPID"},
              "the link layer's toll segment columns")
 
     nseg = tolls.MaxSegment
@@ -851,14 +945,13 @@ Macro "HA Optimize Tolls" (Args, per, loop_n)
     dim last_cv[nseg]
     dim max_voc[nseg]
 
-    v_tollid = nz(lyr.TOLLID)
-    v_gpid = nz(lyr.GPID)
-    n = v_tollid.length
-
     // Cube's `phase = linkmerge` walks the network once. The link layer holds
     // both directions per record and Cube's network holds one per direction,
     // so both are accumulated here.
     for d in {"AB", "BA"} do
+        v_tollid = nz(lyr.(d + "_TOLLID"))
+        v_gpid = nz(lyr.(d + "_GPID"))
+        n = v_tollid.length
         v_time = nz(lyr.(d + "_" + per + "_TIME"))
         v_vc = nz(lyr.(d + "_" + per + "_VC"))
         v_da = nz(lyr.(d + "_" + per + "_TOLLDA"))
@@ -1023,10 +1116,14 @@ Macro "HA Apportion Tolls" (Args, per, loop_n)
     len = null
 
     lyr = CreateObject("Table", {FileName: Args.Links, LayerType: "Line"})
-    v_tollid = nz(lyr.TOLLID)
-    n = v_tollid.length
+    // Per direction, for the same reason `HA Optimize Tolls` reads it per
+    // direction: the layer has `AB_TOLLID` and `BA_TOLLID`, not a bare one.
+    RunMacro("HA Require Fields", lyr, {"AB_TOLLID", "BA_TOLLID"},
+             "the link layer's toll segment columns")
 
     for d in {"AB", "BA"} do
+        v_tollid = nz(lyr.(d + "_TOLLID"))
+        n = v_tollid.length
         v_dist = nz(lyr.(d + "_DISTANCE"))
         o_da = Vector(n, "Double", {{"Constant", 0}})
         o_s2 = Vector(n, "Double", {{"Constant", 0}})
@@ -1319,6 +1416,36 @@ endMacro
 
 // A `dim` array to a Vector, sized to the count rather than the bound, because
 // a `dim` tail is NULL and a table column will not take one.
+// ---------------------------------------------------------------------------
+// `GetIndexNames` and its relatives return ONE ARRAY PER DIMENSION, not a flat
+// list of names. Both helpers below exist so an assertion can search and
+// report that shape without assuming it.
+// ---------------------------------------------------------------------------
+Macro "HA Flatten Names" (nested)
+    out = null
+    for e in nested do
+        if TypeOf(e) = "array" then do
+            for x in e do
+                out = out + {x}
+            end
+        end
+        else out = out + {e}
+    end
+    Return(out)
+endMacro
+
+
+Macro "HA Join Names" (names)
+    s = ""
+    for i = 1 to names.length do
+        // A name is a string and goes in bare: `String()` on a string throws
+        // "Expected Real, found String", and this is an ERROR path.
+        s = s + (if i = 1 then "" else ", ") + names[i]
+    end
+    Return(s)
+endMacro
+
+
 Macro "HA Array To Vector" (arr, n)
     v = Vector(n, "Double", {{"Constant", 0}})
     for i = 1 to n do
