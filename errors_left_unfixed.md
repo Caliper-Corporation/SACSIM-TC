@@ -45,24 +45,48 @@ produces the file itself: run it through the feedback loop, with extra passes
 beyond the three the source codes, and keep the converged loaded network as
 the starting point for later runs. Nothing in the model changes.
 
-**The 2020 base year is missing two hand-maintained tables, and one derived
-file was recovered rather than requested.** The 2020 package contains no
-gateway table (`ixxi`) and no through-trip table, both of which exist for 2035
-and 2050. They are hand-maintained and derivable from nothing, so the external
-trip model, the airport model and the commercial vehicle model cannot run for
-2020.
+**S-21. The 2020 base year is missing three hand-maintained input tables.**
+The 2020 package contains no gateway table (`ixxi`), no through-trip table
+and no toll table, all three of which exist for 2035 and 2050. They are
+hand-maintained and derivable from nothing, so the external trip model, the
+airport model and the commercial vehicle model cannot run for 2020, and
+neither can the 2020 highway assignment that depends on their output.
 
-The activity model can, and that matters because 2020 is the validation year.
-It needs one file the external model would normally compute: the share of each
-zone's workers who work outside the region. That file turned out to be in the
-delivery already. Your own 2020 run records the value it was given for every
+This is the largest open item in the delivery and it is the one place where
+the standing decision not to request further data has a clear cost. The 2020
+scenario is the validation year.
+
+The toll table differs from the other two in a way worth separating. The
+obvious reading -- that 2020 predates the priced facilities -- is wrong, and
+the delivered networks say so: all three code the same 79 toll segments on
+the same 598 links. The 2020 network is fully tolled infrastructure with no
+rates to go with it. Borrowing the 2035 rates is the same class of act as
+borrowing the 2020 station links above, because a toll is a price on
+infrastructure that is present and identical in all three years, whereas the
+gateway and through tables are demand. That recommendation is on the record
+and the decision is not ours to take.
+
+**S-27. One derived 2020 file was recovered from the delivery rather than
+requested.** The activity model needs the share of each zone's workers who
+work outside the region, which the external model would normally compute from
+the missing gateway table. That file turned out to be in the delivery
+already. Your own 2020 run records the value it was given for every
 household, and it matches the delivered copy on all 2,105 zones exactly, so
 the base year runs on its own numbers rather than on borrowed ones. The
-recovery re-verifies itself every time it runs and refuses to proceed if the
-match ever fails.
+recovery re-verifies all three of its checks every time it runs and refuses
+to stage anything if one fails.
 
-Sending the two missing tables would let the 2020 assignment run as well.
-Until then the base-year comparison covers the activity model only.
+This unblocked the activity model on 2020. It does not close S-21: the
+external, airport and commercial vehicle models still cannot run there.
+
+**S-26. The 2020 scenario runs on 2035's auto cost per mile.** The delivered
+2035 and 2050 master scripts differ by exactly one line, the auto cost per
+mile (0.1810 and 0.1856). There is no delivered 2020 master script at all --
+the 2020 package is inputs, network and a DaySim output set -- so the one
+constant that distinguishes a scenario has no 2020 value anywhere. The
+conversion uses 0.1810 and says so at the point of use. One number from SACOG
+closes this, and it sits in the impedance of every auto skim the base-year
+comparison rests on.
 
 **D-20. The intrazonal walk distance is taken from the wrong quantity.**
 The source fills seven intrazonal values at the end of the bike skim, one per
@@ -89,7 +113,7 @@ The source file codes the same node pair at 0.05 and 0.02 miles, Cube's
 behavior for within-file duplicates is undefined, and settling which value
 the delivered run used would need a Cube run. The conversion keeps the first
 record (0.05). Worst case is one walk connector 2.5 times longer than
-intended. This is the one item in the register still formally open.
+intended.
 
 **S-02. 73 transit nodes have synthesized coordinates.** The light rail
 alignment references node numbers the delivered network does not contain;
@@ -154,9 +178,9 @@ stated.
 
 **Transfer behavior differs in two bounded ways.** The source's transfer cap
 adapts per origin-destination pair and its transfer walk legs are
-count-limited per stop; TransCAD has a single flat cap and no count limit
-(register: D4 structural gaps). Expect the conversion to connect somewhat
-more transfer-heavy paths than the source.
+count-limited per stop; TransCAD has a single flat cap and no count limit.
+Expect the conversion to connect somewhat more transfer-heavy paths than the
+source.
 
 **Fares are correct; the fare comparison inherits the route-set difference.**
 The transfer fare table was audited exhaustively against the source: 1,149 of
@@ -235,15 +259,182 @@ because a table join would have returned an empty value and an empty value is
 not what the source returns. Correcting it is a data change: either code a
 fallback in the lookup, or add a row for district 0.
 
-**S-14. The intrazonal distance has no minimum-neighbor floor.** The source
-fills the diagonal of the distance skim with half the lowest interzonal value
-in the row that is at least 0.005 miles. TransCAD's intrazonal calculation
-reproduces the "lowest one, halved" part exactly and has no minimum-value
-option, so the converted diagonal has no floor. The exposure is bounded and
-small: it can differ only for a zone whose nearest neighbor sits under 26
-feet, and the difference is at most the gap up to the next value. If it needs
-closing, it is a short pass over the finished matrix and needs no new
-capability.
+**S-14 was here and has been withdrawn.** It recorded that the converted
+intrazonal distance had no minimum-value floor where the source's has one.
+That turned out to be wrong: the platform's intrazonal calculation carries the
+option all along. The floor is applied and the diagonal matches the source's
+rule exactly. The entry is retained in the register as retired, because a
+withdrawn difference is worth as much on the record as a confirmed one.
+
+## The highway assignment
+
+**S-23. The volume-delay function has no TransCAD equivalent, so it was
+built.** SACSIM's delay curve is three conical functions selected per link,
+each with its own volume-capacity multiplier and its own ceiling, plus an
+additive ramp-metering delay with a second conical form and a second ceiling.
+No function shipped with TransCAD reproduces it: the closest, the conical
+congestion function, takes a single parameter and carries no per-curve
+multiplier, no ceiling and no additive term. This was checked by reading the
+parameter lists out of the shipped binaries rather than assumed.
+
+Refitting to a standard curve was rejected. It would change every congested
+time on every link, and a validation difference could then no longer be
+attributed to anything. TransCAD ships a C toolkit for authoring a delay
+function, which is the supported answer, and that is what was done.
+
+It is verified in two independent layers. The first evaluates the compiled
+function against the deck's own expressions -- parsed out of the master
+script rather than retyped, so a mistyped constant on our side would not
+cancel -- across 832 combinations of time, capacity, curve and ramp state,
+and the two agree exactly. The second loads it into a live TransCAD alongside
+two shipped functions as controls and confirms the platform reads its
+parameters in the order the model supplies them. A third check, that the
+assignment engine itself supplies all five parameters rather than falling
+back on defaults for any of them, runs against the loaded network.
+
+**S-25. A link whose capacity computes to zero is carried as infinite
+capacity, because that is what the source does with it.** Cube treats a coded
+capacity of zero as infinite, so such a link never congests and keeps its
+free-flow time at any volume. Four capacity classes carry a zero capacity,
+and two of them are ordinary usable links: the park-and-ride dummy link and
+the centroid connector, of which the 2035 network has about 5,740 per
+direction. Every trip in the model uses two centroid connectors.
+
+The converted delay function must be given a positive capacity, so zero is
+carried as a very large one. The substitution is bounded and measured: on the
+steepest of the three curves, a link carrying 50,000 vehicles comes out at
+1.0000066 times its free-flow time against the source's exact 1.0, which is
+seven parts per million at a volume no connector approaches.
+
+This entry previously recorded the opposite treatment -- a nominal capacity of
+one vehicle -- on the reasoning that the affected links are unreachable. That
+reasoning was wrong, and the first assignment run is what exposed it. It is
+recorded here rather than quietly amended because the failure mode is worth
+stating: a nominal capacity of one would have returned 505 times free-flow
+time on a connector carrying 1,000 vehicles, the assignment would still have
+converged, and it would still have reported a healthy convergence gap. The
+gap measures whether paths and costs agree with each other, and they would
+have agreed perfectly on the wrong number.
+
+**D-19. The unusable-link guard leaves those links open to one assignment
+class.** The source assigns every link with zero speed or an unusable capacity
+class into all four exclusion groups, which removes it from the drive-alone,
+commercial and two-person carpool classes. The three-plus carpool class
+excludes no group at all, so the guard does not reach it and those links stay
+open to that one class. A guard plainly intended to remove unusable links from
+the assignment therefore misses a quarter of it. Reproduced as coded.
+
+**D-22. Switched-off links carry a toll segment id, so the toll optimizer
+prices against a 9999-minute travel time.** The optimizer sets each priced
+segment's next toll by valuing the time the segment saves against its free
+alternative, and it builds both time sums over every link carrying a segment
+id, with no other filter. 205 of the 598 tolled links are in the source's
+switched-off capacity class, which the network preparation step stamps with a
+travel time of 9999 minutes, and all of it enters the sum.
+
+Measured on 2035 in the morning peak: 33 of the 79 segments contain at least
+one switched-off tolled link, and the implied toll comes out negative on 33 to
+34 of them depending on the pass, the worst at about minus $77,000.
+
+Most of that is harmless. Thirty of the 33 have no usable tolled link at all
+-- the priced facility does not exist in that scenario -- so whatever toll is
+computed is spread onto links no path can use. Three segments carry both, and
+those are mispriced: on the clearest of them, eight usable tolled links whose
+real travel time sums to about 2.8 minutes against a free alternative at 5.8
+imply a toll near $0.88, and one switched-off link sharing the id drives it to
+its coded minimum instead.
+
+Reproduced as coded. The correction is a single condition -- exclude the links
+the network preparation step has already marked unusable -- and it changes
+nothing on the 46 segments that contain none. It is worth a decision, because
+a toll segment id on a switched-off link reads more like a network coding
+oversight than an intention, and your own runs carry the same result.
+
+**S-24. Bucket rounding is replaced by per-cell rounding.** The source
+averages this iteration's vehicle demand with the previous iteration's, then
+integerizes each matrix row in a way that carries the remainder forward from
+cell to cell so the row total is preserved exactly. TransCAD has no
+row-conserving rounding, so each cell is rounded independently. The whole
+construct is a four-decimal quantization either way; the per-cell error is at
+most 5e-5 and the per-row error at most about 0.06 trips on a row carrying
+thousands.
+
+## The airport model
+
+**D-15. The compatibility matrix segments trips on the wrong entity's
+income.** The step that decides how much of each zone's home-based airport
+demand each survey record may represent chooses a class from two survey
+attributes, income and auto sufficiency. Every other survey reference in the
+block is subscripted by the survey record. The income one is not, so the
+source supplies the zone number in its place and reads it as a record number.
+For a zone numbered below the last survey record that returns some unrelated
+respondent's income; above it there is no record at all and the value reads
+zero, which falls in the low-income class. The effect is that the income class
+is pinned to 1 for most origin zones in the region.
+
+This is the highest-consequence source defect in the model that is not a data
+gap, because it changes the class split of every home-based airport trip.
+Reproduced exactly. Correcting it is one subscript, and it moves regional
+airport totals, so it is a decision rather than a fix.
+
+**D-18. The generalized cost adds a bare 2 where a walk time belongs.** A
+weight set to 2 beside the auto-time weight is added on its own rather than
+multiplying anything, because the quantity it was meant to weight -- the
+origin's terminal time -- is commented out on the same line, and the zonal
+file that would have supplied it is commented out fourteen lines above. Every
+drive-access utility in the step therefore carries a constant 2 where it
+should carry two times a terminal time. Reproduced.
+
+**D-17. The drive-access cost carries the origin's parking charge, not the
+lot's.** The same missing-subscript mechanism as D-15. The cost being built is
+the cost of driving from an origin to a candidate park-and-ride lot, and its
+own guard is written on the lot, so the parking charge in it should be the
+lot's. The unsubscripted read supplies the origin's instead. Reproduced.
+
+**D-16. The park-and-ride skim labels the drive-alone toll `audist`.** The
+step writes ten named output measures, and the one named for auto distance is
+filled from the auto skim's toll core rather than its distance core. The name
+is wrong, not the value's provenance: anything downstream reading `audist`
+receives a toll. Reproduced, with the label kept as coded.
+
+**S-22. The Fratar's stopping rule does not convert.** The step that balances
+the compatibility matrix codes neither an iteration cap nor an error
+tolerance, so the source's defaults apply: nine iterations, or a root mean
+square error of ten trips against the desired marginals, whichever comes
+first. Nine is a low cap, so the iteration limit rather than the tolerance is
+the likely stopping condition. TransCAD's equivalent has an iteration count
+and a relative convergence and no absolute trips-error criterion. The
+iteration cap converts; the stopping rule does not.
+
+**S-28. Seventeen zones ask that Fratar for trips no survey record can
+carry.** Seventeen of the 2,156 zones with home-based airport demand have a
+compatibility row that is entirely zero, so there is no record their demand
+can be allocated to. No balancing method can scale a zero row up to a positive
+target, and the two platforms differ in what they do about it: the source
+issues a warning and continues, losing those trips, while TransCAD refuses the
+procedure outright. The conversion removes those unreachable targets so the
+balance can run, which reaches the same outcome the source reaches. It costs
+20.3 trips of 22,326, or 0.09%. The cause is D-15 upstream, and correcting
+that would close this as a side effect.
+
+## The external and commercial vehicle models
+
+**D-14. An unconnected zone pair looks maximally attractive to the commercial
+vehicle model.** The commercial vehicle distribution reads friction factors
+from a table keyed 1 to 200 minutes and returns the table's most attractive
+value for any time below the range. A zero skim time means "no service"
+everywhere else in the model. Here it means "maximally attractive", and unlike
+the same hazard in the external model this one is reachable. Reproduced, with
+the count of pairs taking each boundary branch logged so the behavior is
+preserved without being silent.
+
+**S-20. The gravity model's stopping rule does not convert.** The external
+model's distribution codes both an iteration cap and an error tolerance, and
+only the cap converts. The tolerance is an absolute root mean square error in
+trips against the desired attractions; TransCAD's equivalent offers a relative
+convergence instead. The deck raises the iteration cap well above the default
+and leaves the error criterion at its default, so the cap is the more likely
+binding constraint, but that is an argument rather than a measurement.
 
 ## The DaySim interface
 
@@ -315,7 +506,7 @@ reproduction.
 
 ## Trip processing and vehicle demand
 
-These four items are in the step that reads DaySim's output back into trip
+These items are in the step that reads DaySim's output back into trip
 tables and matrices. Three of them affect only files that nothing reads.
 
 **D-10. A trip enters value-of-time class 1 at $7.23 per hour and is then
@@ -401,7 +592,7 @@ attractive value in the table) and above-range times return 0. A zero skim
 time means "no service" elsewhere in the model but "maximally attractive"
 here. The conversion reproduces the boundary rules exactly and logs how many
 zone pairs take each boundary branch, so the behavior is preserved but no
-longer silent.
+longer silent. D-14 is the same hazard on a path where it is reachable.
 
 **D-01. County VMT summaries silently drop external stations.** The
 source's county mapping leaves the external-station district unmapped.
@@ -415,6 +606,12 @@ nothing in the model ever reads them back. The conversion omits the output.
 **D-03. The model documentation contradicts itself on transit period 1**
 (9:00am boundary in section 3.5.1, 10:00am in 3.6.1). The code uses 9:00.
 Flagging for a documentation correction; no model impact.
+
+**D-05. Station walk connectors coded at zero length are never used as
+zeros.** Thirteen records in the station link file code a distance of 0.00 and
+a further 27 leave the field blank. That looked like a defect and is not: the
+step that would apply those lengths is guarded on a positive value, so the
+zeros never reach a connector. Investigated and retired.
 
 **S-09. The per-line time factor is applied, and finding that it had been
 missed was the single largest correction in the transit conversion.** Cube
@@ -484,26 +681,75 @@ scenario that codes the corresponding data.
 - I-20: the three autonomous-vehicle branches of the ride-hailing split never
   run on the 2020 scenario, which codes no autonomous fleet. All six branches
   are carried for the horizon years.
+- I-21: six accumulators in the external model are zeroed in a block that
+  already zeroes them; the redundant initialisation is omitted.
+- I-22: the external model writes an IX/XI text matrix whose own comment says
+  it is for DaySim, and nothing reads it -- not this deck, not either
+  auxiliary script, not either delivered DaySim configuration.
+- I-23: a rescale in the gravity impedance that converts a terminal time from
+  hundredths of a minute to whole minutes fires only above a threshold no
+  delivered value reaches.
+- I-24: two token network runs exist only to recover a zone count the
+  converted model already has; both convert to nothing.
+- I-25: the park-and-ride capacity constraint is switched off in both places
+  that use it, each carrying a flat weight with the varying expression
+  commented out. Carried as a weight rather than dropped, so restoring the
+  constraint is a one-macro change.
+- I-26: six quantities computed in the airport model are never read, including
+  a cost per minute that is superseded twelve lines later and a best-path
+  generalized cost that the output declaration excludes. Three of the six are
+  carried anyway, because each could become live from a one-line edit and
+  their absence would read as a conversion omission.
+- I-27: the two shared-ride cost divisors are set to 1.00, and the deck states
+  the reason (shared-ride trips are now placed in higher value-of-time bins
+  instead). Carried as divisors of 1 rather than dropped.
+- I-28: a constant is written into the bike link table and read by nothing.
+- I-29: a per-run DaySim log copy never fires, because the delivered engine
+  timestamps its own log rather than overwriting the name the copy expects.
 
 ## Register statistics
 
-**52 items: 13 source defects, 19 conversion substitutions, 20 inert
-mechanisms.** Of the source defects, four were retired after investigation
-(the behavior turned out to be correct or the original reading was wrong),
-two are pending conversion of their modules, one is open, and six are
-reproduced in converted code.
+**79 items: 22 source defects, 28 conversion substitutions, 29 inert
+mechanisms.**
 
-Priority 1 items, meaning they can move regional totals: S-11 (the route-set
-averaging difference), S-16 (the parcel file column layout) and S-18 (the
-skim row order at the DaySim interface). S-09 was priority 1 and is resolved,
-implemented and validated.
+Of the 22 source defects, four were retired after investigation (the behavior
+turned out to be correct or the original reading was wrong), two are pending
+conversion of their modules, one is formally open, and fifteen are reproduced
+in converted code.
 
-The one formally open item is D-04, the duplicated station connector length.
-S-19 is reproduced but rests on inference rather than measurement, and the
-measurement that would settle it is described above.
+Of the 28 substitutions, fifteen are reproduced in converted code, six were
+decided and closed, one was fixed and validated, one was narrowed, one was
+retired, one is pending its module, and two are open pending a decision from
+SACOG.
 
-Two classes of register entry are deliberately not listed in this document,
-because neither describes model behavior. D-05 records a conversion error
-that was found and corrected during development; S-03 records a
-platform-level misdiagnosis and the operating rule that came out of it. Both
-remain in `DEFECT_REGISTER.md`.
+**Priority 1 items, meaning they can move regional totals**, are seven:
+
+| | |
+|---|---|
+| D-15 | the airport income subscript |
+| S-11 | the transit route-set averaging difference |
+| S-16 | the parcel file column layout |
+| S-18 | the skim row order at the DaySim interface |
+| S-21 | the three missing 2020 input tables |
+| S-23 | the volume-delay function, built as a plugin and verified |
+| S-25 | zero capacity carried as infinite |
+
+S-09 was priority 1 and is resolved, implemented and validated.
+
+**Three items are open and two of them are yours to decide**: S-21 (the
+missing 2020 tables, and whether to borrow the 2035 toll rates), S-26 (the
+2020 auto cost per mile), and D-04 (the duplicated station connector length,
+which needs a Cube run to settle rather than a decision).
+
+**Two items rest on argument rather than measurement**, and both say so:
+S-19, whose per-record matrix read is inferred from three pieces of internal
+evidence, and S-20, whose stopping-rule analysis assumes the iteration cap
+binds before the error tolerance.
+
+One class of register entry is deliberately not listed in this document,
+because it does not describe model behavior: S-03 records a platform-level
+misdiagnosis during development and the operating rule that came out of it. It
+remains in `DEFECT_REGISTER.md`. Deliberate conversion changes that cannot
+alter a number -- output formats, file organisation, mechanisms with no
+numeric consequence -- are recorded separately in `UPGRADES.md` and are not
+repeated here.
