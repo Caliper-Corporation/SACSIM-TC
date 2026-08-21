@@ -600,26 +600,29 @@ Macro "HA Run Assignment" (Args, per)
     // names the currency and not the part of it that is wrong -- a currency is
     // {file, core, row index, column index} and any of the four can be the
     // fault. The assertion below is what turns that into a sentence.
-    dm_row = "RowZoneIndex"
-    dm_col = "ColumnZoneIndex"
+    // `GetIndexNames` TAKES A DIMENSION. Called bare it returns one array per
+    // dimension, and a flat search over that finds nothing even when the name
+    // is present -- written that way this assertion fired on a CORRECT matrix
+    // and then died interpolating an array into its own message. Asking per
+    // dimension is also the stronger check: it says the name is on the side it
+    // is about to be used as.
     dm = CreateObject("Matrix", Args.("VehAvg" + sfx))
-    // `GetIndexNames` RETURNS A NESTED ARRAY, one entry per dimension, so a
-    // flat `ArrayPosition` over it finds nothing even when the name is there.
-    // Written flat, this assertion fired on a correct matrix and then died
-    // building its own message, because the element it interpolated was an
-    // array and not a string.
-    dm_idx = RunMacro("HA Flatten Names", dm.GetIndexNames())
-    dm = null
-    for want in {dm_row, dm_col} do
-        if ArrayPosition(dm_idx, {want}, ) = 0
+    checks = {{"Row", "RowZoneIndex"}, {"Column", "ColumnZoneIndex"}}
+    for chk in checks do
+        got = RunMacro("HA Flatten Names", dm.GetIndexNames(chk[1]))
+        if ArrayPosition(got, {chk[2]}, ) = 0
             then Throw("HA Run Assignment: the " + per + " demand matrix has " +
-                       "no '" + want + "' index. It carries " +
-                       String(dm_idx.length) + ": " +
-                       RunMacro("HA Join Names", dm_idx) + ". `Init MSA " +
+                       "no '" + chk[2] + "' index on its " + chk[1] +
+                       " dimension. That dimension carries " +
+                       String(got.length) + ": " +
+                       RunMacro("HA Join Names", got) + ". `Init MSA " +
                        "Matrices` names the indices it creates and this must " +
                        "match it; the model uses two conventions and they are " +
                        "not interchangeable.")
     end
+    dm = null
+    dm_row = checks[1][2]
+    dm_col = checks[2][2]
     o.DemandMatrix({MatrixFile: Args.("VehAvg" + sfx),
                     RowIndex: dm_row,
                     ColumnIndex: dm_col})
