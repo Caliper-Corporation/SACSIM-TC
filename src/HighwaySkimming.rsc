@@ -108,6 +108,18 @@ Macro "HighwaySkimming" (Args, Result)
         for v = 1 to Args.TollClasses do
             // Cube: tolls.ivot1 = 60 / 7.25, MINUTES per dollar.
             ivot = 60.0 / vot[v]
+            // BEFORE the new skim overwrites it. Cube lines 677-679, in this
+            // same loop and with this same guard:
+            //
+            //     if (iter.i > 1)
+            //         *copy skim.auto.@per@.@votcl@.mat *.old.mat
+            //     endif
+            //
+            // Without it `Hwy Skim Deltas` has nothing to compare against and
+            // skips every period and class, which is what it did on the first
+            // feedback iteration that reached it: 27 of 27 skipped, and the
+            // step 9 convergence report was never written on any pass.
+            RunMacro("Hwy Skim Keep Previous", Args, per, v)
             RunMacro("Hwy Skim Period Class", Args, per, p, v, ivot)
             RunMacro("Hwy Skim Deltas", Args, per, p, v, ivot)
         end
@@ -427,6 +439,46 @@ endMacro
 // deck, so the toll perception factor cannot matter; that is carried as
 // written rather than simplified.
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Cube lines 677-679. The previous iteration's skim, kept aside so the
+// convergence report has something to difference against.
+//
+// The guard is `iter.i > 1` in the source, and it matters in both directions:
+// on iteration 1 there is no previous skim to keep, and from iteration 2 the
+// copy has to happen BEFORE the rebuild or the file it wants is already gone.
+//
+// `Hwy Skim Deltas` degrades quietly when the copy is missing -- it logs a
+// skip and returns 1 -- which is the right behaviour for a diagnostic but
+// means the absence of this block cost nothing visible until someone read the
+// log. It produced 27 skips on the first feedback iteration to reach it.
+// ---------------------------------------------------------------------------
+Macro "Hwy Skim Keep Previous" (Args, per, v)
+    if Args.Iteration <= 1 then Return(1)
+
+    suffix = RunMacro("Model Period Suffix", per)
+    cur = Args.("HwySkim" + suffix + "V" + String(v))
+    old = Args.("HwySkim" + suffix + "V" + String(v) + "Old")
+
+    // Nothing to keep is not an error: a scenario resumed mid-loop, or a
+    // period whose skim has not been built yet, both land here legitimately.
+    if GetFileInfo(cur) = null then do
+        AppendToLogFile(0, "Hwy Skim Keep Previous: nothing to keep for " +
+                           per + " class " + String(v) + "; " + cur +
+                           " does not exist yet")
+        Return(1)
+    end
+
+    if GetFileInfo(old) <> null then DeleteFile(old)
+    CopyFile(cur, old)
+    if GetFileInfo(old) = null
+        then Throw("Hwy Skim Keep Previous: could not copy " + cur + " to " +
+                   old + ". The step 9 convergence report differences the " +
+                   "two, so a silent failure here would read as a converged " +
+                   "skim rather than a missing one.")
+    Return(1)
+endMacro
+
+
 Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
     if Args.Iteration <= 1 then Return(1)
 
