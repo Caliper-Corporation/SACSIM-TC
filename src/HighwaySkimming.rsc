@@ -100,6 +100,7 @@ Macro "HighwaySkimming" (Args, Result)
     vot = {Args.VOTBreak1, Args.VOTBreak2, Args.VOTBreak3}
 
     RunMacro("Hwy Skim Fee Fields", Args)
+    kept = 0
 
     for p = 1 to periods.length do
         per = periods[p]
@@ -119,11 +120,22 @@ Macro "HighwaySkimming" (Args, Result)
             // skips every period and class, which is what it did on the first
             // feedback iteration that reached it: 27 of 27 skipped, and the
             // step 9 convergence report was never written on any pass.
-            RunMacro("Hwy Skim Keep Previous", Args, per, v)
+            kept = kept + RunMacro("Hwy Skim Keep Previous", Args, per, v)
             RunMacro("Hwy Skim Period Class", Args, per, p, v, ivot)
             RunMacro("Hwy Skim Deltas", Args, per, p, v, ivot)
         end
     end
+
+    // ONE line, not twenty-seven, and it exists because the block was
+    // INVISIBLE WHEN IT WORKED. `Hwy Skim Keep Previous` logged only on its
+    // nothing-to-keep path, so a reader checking whether it had run saw
+    // silence, plus the PREVIOUS iteration's skip lines still sitting at the
+    // tail of an accumulating log -- which reads exactly like the copy having
+    // failed again. It cost a wrong conclusion on 2026-08-22. A step that is
+    // silent on success cannot be told apart from a step that did not run.
+    AppendToLogFile(0, "Hwy Skim Keep Previous: kept " + String(kept) +
+                       " of " + String(periods.length * Args.TollClasses) +
+                       " previous skims for the step 9 delta report")
 
     RunMacro("Hwy Skim Export OMX", Args)
     Return(1)
@@ -453,7 +465,9 @@ endMacro
 // log. It produced 27 skips on the first feedback iteration to reach it.
 // ---------------------------------------------------------------------------
 Macro "Hwy Skim Keep Previous" (Args, per, v)
-    if Args.Iteration <= 1 then Return(1)
+    // Returns 1 if it kept a skim and 0 if it did not, so the caller can
+    // report a count rather than this macro reporting twenty-seven lines.
+    if Args.Iteration <= 1 then Return(0)
 
     suffix = RunMacro("Model Period Suffix", per)
     cur = Args.("HwySkim" + suffix + "V" + String(v))
@@ -465,7 +479,7 @@ Macro "Hwy Skim Keep Previous" (Args, per, v)
         AppendToLogFile(0, "Hwy Skim Keep Previous: nothing to keep for " +
                            per + " class " + String(v) + "; " + cur +
                            " does not exist yet")
-        Return(1)
+        Return(0)
     end
 
     if GetFileInfo(old) <> null then DeleteFile(old)
