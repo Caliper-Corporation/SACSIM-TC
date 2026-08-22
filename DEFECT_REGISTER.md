@@ -1246,7 +1246,7 @@ the `.err` lock clears and the next diagnosis is not reading history.
 
 ### S-04 -- The transit link times start cold on feedback iteration 1
 
-**Status**: NARROWED 2026-08-19, and the residual is one iteration |
+**Status**: NARROWED 2026-08-19; ACCEPTANCE TEST FAILED 2026-08-22 |
 **Module**: transit network
 
 This entry originally carried two limits, and one of them is now closed.
@@ -1398,6 +1398,68 @@ for this and has so far been documentation.
 **Until it is fixed, every transit skim understates in-vehicle time by roughly
 a factor of 1.86 on the routes that carry a 2.01**, and any mode choice
 calibrated on these skims would absorb the error into its constants.
+
+
+#### MEASURED 2026-08-22 on mtp_2035, and the acceptance test FAILED
+
+This entry's own standing test was written down in the session handoff:
+
+> The prediction is on record: person minutes (-9.60%) and the transit count
+> (+58%) both move toward zero as the skims congest. If they do not, the cause
+> is not S-04 and the diagnosis starts over.
+
+Feedback iteration 2 on `mtp_2035` is the first controlled run of that test.
+Same model, same scenario, same seed; the only thing that changed between the
+two passes is that iteration 1 fed DaySim free-flow skims and iteration 2 fed
+it the assignment's congested ones.
+
+| mode | free flow | congested | change | share pt |
+|---|---|---|---|---|
+| SOV | 4,393,132 | 4,367,677 | -0.58% | -0.116 |
+| HOV2 | 2,382,428 | 2,366,337 | -0.68% | -0.084 |
+| HOV3+ | 2,211,355 | 2,202,988 | -0.38% | -0.016 |
+| **auto** | **8,986,915** | **8,937,002** | **-0.56%** | **-0.216** |
+| walk | 938,949 | 981,108 | +4.49% | +0.429 |
+| **transit** | **239,031** | **241,621** | **+1.08%** | **+0.032** |
+| bike | 285,441 | 257,245 | -9.88% | -0.261 |
+| TNC / other | 34,468 | 35,730 | +3.66% | +0.013 |
+| total | 10,513,110 | 10,481,169 | -0.30% | |
+
+**The auto response is textbook and confirms the mechanism works.** Congesting
+the network costs auto 0.216 share points and non-auto gains exactly that.
+
+**The transit response is the WRONG SIGN for the prediction.** Congesting the
+skims moved transit UP by 1.08%. The 2020 scoring found our free-flow run
+carrying 58% MORE transit than SACOG's converged run, and the theory was that
+congestion would bring it down. It pushes it further up, and by about one
+percent against a fifty-eight percent gap -- two orders of magnitude short
+even if the sign had been right.
+
+**So the 2020 transit discrepancy is very unlikely to be S-04, and by this
+entry's own rule the diagnosis restarts.**
+
+The bike figure is not congestion and should not be read as part of this. The
+bike skim itself changed materially this iteration because daily volumes
+appeared on 17,713 links for the first time, which is the same event that
+inverted D-20. Bike and walk move in opposite directions here for that reason.
+
+**What this measurement is NOT.** It is 2035, not the 2020 reference year. It
+is an internal iteration-to-iteration comparison, not a comparison against
+SACOG's own run -- the only external reference this project has is the 2020
+DaySim output set. And it is iteration 2 of 3, though the deltas are shrinking
+rather than growing, so iteration 3 is unlikely to reverse a sign.
+
+**What would settle it** is the same thing S-21 has blocked all along: the
+2020 gateway table, which would let the base year reach an assignment and be
+re-scored against SACOG directly. Until then this is the strongest evidence
+available and it points away from S-04.
+
+**A measurement that was missed and should not be next time.** The prediction
+also names person MINUTES (-9.60%), and that could not be computed here: the
+comparison needs both iterations' `_trip.tsv`, and iteration 2 overwrote
+iteration 1's before anyone thought to keep it. The trip logs survive only
+because they APPEND per iteration. Snapshot `_trip.tsv`, or add a
+person-minutes line to the per-iteration log, before running iteration 3.
 
 ### S-05 -- The walk-link exclusion cannot be directional
 

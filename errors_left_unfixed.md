@@ -45,6 +45,22 @@ produces the file itself: run it through the feedback loop, with extra passes
 beyond the three the source codes, and keep the converged loaded network as
 the starting point for later runs. Nothing in the model changes.
 
+**Measured on the 2035 scenario, 2026-08-22, and it narrows what this can
+explain.** The second feedback iteration is the first pass in which the
+activity model sees congested skims, so the two passes differ in exactly one
+thing. Congesting the network costs the auto modes 0.22 share points and the
+non-auto modes gain the same, which is the response the mechanism should
+produce and confirms it is wired through correctly.
+
+Transit, however, moves UP by 1.08%. That matters because the base-year
+comparison showed our uncongested run carrying more transit than your own run,
+and the natural hypothesis was that congestion would account for it. It moves
+the wrong way to do so, and by about one percent where the base-year gap is
+far larger. Whatever explains that gap, this is not it. The base year itself
+cannot be re-run to settle the question until the missing 2020 tables arrive,
+so this is stated as the strongest available evidence rather than as a
+conclusion.
+
 **S-21. The 2020 base year is missing three hand-maintained input tables.**
 The 2020 package contains no gateway table (`ixxi`), no through-trip table
 and no toll table, all three of which exist for 2035 and 2050. They are
