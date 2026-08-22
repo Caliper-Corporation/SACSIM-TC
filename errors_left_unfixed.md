@@ -93,10 +93,17 @@ The source fills seven intrazonal values at the end of the bike skim, one per
 output measure. Six read their own measure and the seventh reads the sixth,
 so the walk distance for a trip that starts and ends in the same zone is
 derived from "distance ridden on very high-volume roads" instead of from
-walking distance. Where a zone's row contains none of that, the value comes
-out as zero. The demand model reads this as both walk distance and walk time,
-and it applies to exactly the short trips most likely to be walked. Preserved,
-with the one-character correction recorded.
+walking distance. The demand model reads this as both walk distance and walk
+time, and it applies to exactly the short trips most likely to be walked.
+Preserved, with the one-character correction recorded.
+
+Measured on a converged network, the value that results is a plausible
+non-zero distance rather than an obviously missing one, which is what makes it
+hard to spot: on the second feedback iteration, with daily volumes present on
+17,713 of 22,147 links, **none** of the 2,315 zones falls back to zero. On an
+unloaded first iteration all 2,315 do, because no link qualifies as
+high-volume yet. The step logs that count every run, so the two situations
+cannot be confused.
 
 **D-21. Bike and walk paths may pass through zone centroids.** The source
 lifts a default that normally prevents a path from routing through a zone,

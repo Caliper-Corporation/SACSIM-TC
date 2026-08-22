@@ -925,6 +925,30 @@ So `WALKDIST`'s diagonal is one of two wrong things, depending on the zone:
 half the shortest scrap of very-high-volume road exposure anywhere in its
 row, or nothing at all.
 
+**MEASURED ON BOTH FEEDBACK ITERATIONS 2026-08-22, and which of the two
+dominates is the OPPOSITE of what the first iteration suggested.** The step
+logs the count every run:
+
+| | daily volume on | zones taking the zero |
+|---|---|---|
+| iteration 1 | 0 of 22,147 links | **2,315 of 2,315** |
+| iteration 2 | 17,713 of 22,147 links, highest 156,192 | **0 of 2,315** |
+
+On iteration 1 no link carries a volume, so no link qualifies as
+very-high-volume, so `dist04` is zero on every pair and every zone takes the
+zero branch. That is an artifact of an unloaded network, not of this defect.
+
+**On a loaded network the zero branch does not fire at all.** Every zone gets
+the other wrong thing: half the shortest non-zero high-volume-road exposure in
+its row. So the defect's real shape is a plausible non-zero walk distance
+derived from the wrong quantity, which is strictly harder to notice than a
+zero, and any description of it that leads with "comes out as zero" describes
+the case that does not happen on a converged run.
+
+This is a good example of why an unconverged iteration is not evidence about a
+defect's magnitude. The count is logged every iteration precisely so the two
+can be told apart.
+
 **Who reads it.** DaySim, twice. Its roster maps
 `skim.bike.omx/data/WALKDIST` to both `distance, walk` and `time, walk`, the
 latter at a factor of 20, which is three miles an hour. Intrazonal walk
