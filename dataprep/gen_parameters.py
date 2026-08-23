@@ -142,12 +142,11 @@ section("Feedback and Convergence", [
     ("DaySimSampleStart", "int", "1",
      "Cube `iter.m`, which household the sample starts from. Only meaningful "
      "when DaySimSampleRate is above 1"),
-    ("[Disable Steps]", "array",
-     '{"Transit Demand", "Transit Assignment", "Post Process"}',
-     "Node names to skip. Framework-reserved spelling. These five are the "
-     "steps not yet converted; remove a name when its file is written. Do NOT "
-     "author a Disabled attribute on a step instead -- the framework "
-     "normalizes that from this list and overwrites it"),
+    ("[Disable Steps]", "array", "null",
+     "Node names to skip. Framework-reserved spelling. EMPTY: all fourteen "
+     "steps are converted. Do NOT author a Disabled attribute on a step "
+     "instead -- the framework normalizes that from this list and overwrites "
+     "it"),
 ])
 
 section("Model Constants", [
@@ -161,6 +160,15 @@ section("Model Constants", [
     ("periodCapFactor", "hidden", "{1, 1, 1, 5, 1, 1, 1, 2, 5.3}",
      "Hours per period, converting an hourly per-lane capacity to the period's. "
      "n11 is 5.3 and NOT 11 despite the name -- see DOC_FINDINGS"),
+    ("TransitPeriodDuration", "hidden", "{4, 6, 3, 2, 4}",
+     "Hours per transit period, for the line summary's revenue hours and "
+     "peak load. ni9 is 4 and NOT 9 despite spanning 20:00 to 05:00, and the "
+     "five sum to 19 rather than 24. Cube's own array and its own comment, "
+     "'8pm-12am'. Reproduced -- D-26"),
+    ("TransitReverseSuffix", "hidden", '"_R"',
+     "The name suffix dataprep gives the reverse of a Cube ONEWAY=F line. "
+     "The line summary EXCLUDES these routes, because Cube parks the reverse "
+     "direction in REV_ columns its summary never reads -- D-27"),
     ("transitPeriodNet", "hidden",
      '{am4: "h07", md6: "md5", pm3: "h15", ev2: "ev2", ni9: "n11"}',
      "Each transit period inherits congested speeds from ONE representative "
@@ -391,10 +399,12 @@ section("Highway Network|Working Copies", [
      "Bike network. Cube's capclass DELETE becomes Network.Create's Filter, "
      "and only zones 1-30 are designated centroids, which is what Cube's "
      "THRUNODE=31 does -- D-21"),
-    ("DailyNet", "File", "%NetworkFolder%" + BS + "day_ghg.net",
-     "Cube ?day_ghg.net, the daily greenhouse-gas network"),
-    ("TransitLoaded@TrPer@", "File", "%NetworkFolder%" + BS + "trans.load.@trper@.net",
-     "Loaded transit network for @trper@"),
+    ("TransitLoaded@TrPer@", "File",
+     "%OutputFolder%" + BS + "trans.load.@trper@.bin",
+     "Cube's `FILEO NETO = trans.load.@trper@.net`, the loaded transit "
+     "network. TransCAD's PT assignment has no loaded-network output; its "
+     "equivalent is the AGGREGATE LINK FLOW table, which is what this holds. "
+     "S-30"),
 ])
 
 section("Highway Network|Delay Function", [
@@ -668,11 +678,27 @@ section("Transit Demand and Assignment", [
     ("TransitLinkFlow@TrPer@", "File",
      "%OutputFolder%" + BS + "trans.link.@trper@.bin", "Transit link flows"),
     ("TransitReport@TrPer@", "File",
-     "%SummaryFolder%" + BS + "trans.load.@trper@.prn", "Transit assignment report"),
+     "%SummaryFolder%" + BS + "trans.load.@trper@.bin",
+     "Cube's `FILEO REPORTO`, a formatted text report, as a native summary "
+     "table. All four path classes append into one file per period, which is "
+     "what Cube's single four-class run produces. U-18"),
+    ("TransitOnOff@TrPer@", "File",
+     "%OutputFolder%" + BS + "trans.onoff.@trper@.bin",
+     "Cube's `onoffs=Y`: boardings and alightings at every route stop, "
+     "summed over the four path classes and split by how the rider reached "
+     "the stop. PostProcess's station summary reads the split"),
+    ("TransitWalkFlow@TrPer@", "File",
+     "%OutputFolder%" + BS + "trans.walk.@trper@.bin",
+     "Walk-leg flows by link and direction, summed over the four path "
+     "classes. Cube carries these as mode-12 and mode-13 rows inside "
+     "trans.link.@trper@.dbf; TransCAD keeps them separate. S-29"),
     ("TransitLinkFlowAll", "File", "%OutputFolder%" + BS + "trans.link.all.bin",
      "Transit link flows, all periods"),
     ("LineSummary", "File", "%SummaryFolder%" + BS + "line_summary.bin",
      "Route-level boardings summary"),
+    ("StationSummary", "File", "%SummaryFolder%" + BS + "sta_summary.bin",
+     "Cube's sta_summary.txt, a fixed-width text file, as a named table. "
+     "One row per light-rail station node -- U-20"),
 ])
 
 section("Bike and Post Process", [

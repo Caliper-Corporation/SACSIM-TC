@@ -448,7 +448,7 @@ Macro "AD Compile Vehicle Trips" (Args)
     zone_ids = RunMacro("Model Zone IDs", Args)
     periods = Args.periods
     r = RunMacro("AD Rates", Args)
-    tod = RunMacro("AD Read TOD Factors", Args, periods.length)
+    tod = RunMacro("Model Read TOD Factors", Args, periods.length)
     scratch = Args.DemandFolder + "\\_work_auxT"
 
     thru = CreateObject("Matrix", Args.TripsThru)
@@ -570,61 +570,6 @@ Macro "AD Compile Vehicle Trips" (Args)
     end
 
     Return(1)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// `todfactors.txt`, Cube's `zdati[1]` at line 3382. Nine rows, one per
-// highway period, keyed 1 to 9 in the same order as `Args.periods`.
-//
-// Read positionally because Cube reads it positionally (`z=#1, pb_pa=3, ...`).
-// Column 2 is the period's own name and is skipped by both.
-//
-// The two leading `;` lines are a description and a column header, and the
-// header is itself commented, which is why this is a hand parse rather than a
-// table open.
-// ---------------------------------------------------------------------------
-Macro "AD Read TOD Factors" (Args, n_periods)
-    names = {"pb_pa", "sh_pa", "sr_pa", "wk_pa", "pb_ap", "sh_ap", "sr_ap",
-             "wk_ap", "cv2", "cv3", "xxcv", "xxau", "ap_pa", "ap_ap"}
-    n_col = names.length + 2
-
-    dim slot[n_periods]
-    for k = 1 to n_periods do
-        slot[k] = 0
-    end
-    out = null
-    for nm in names do
-        out.(nm) = CopyArray(slot)
-    end
-
-    count = 0
-    fh = OpenFile(Args.TODFactors, "r")
-    while not FileAtEOF(fh) do
-        line = ReadLine(fh)
-        parts = null
-        if line <> null then parts = ParseString(line, " \t")
-        if parts <> null and parts.length >= n_col then do
-            if Left(parts[1], 1) <> ";" then do
-                p = r2i(s2r(parts[1]))
-                if p >= 1 and p <= n_periods then do
-                    for k = 1 to names.length do
-                        row = out.(names[k])
-                        row[p] = s2r(parts[k + 2])
-                        out.(names[k]) = row
-                    end
-                    count = count + 1
-                end
-            end
-        end
-    end
-    CloseFile(fh)
-
-    if count <> n_periods
-        then Throw("AD Read TOD Factors: " + Args.TODFactors +
-                   " parsed " + String(count) + " period rows, expected " +
-                   String(n_periods) + ".")
-    Return(out)
 endMacro
 
 

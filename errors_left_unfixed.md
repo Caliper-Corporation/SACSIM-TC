@@ -599,14 +599,176 @@ in the register whose reading is an argument rather than a measurement, and it
 is recorded so that it can be settled: one Cube run of that step, comparing
 the matrix total against the sum of the input column, decides it in minutes.
 
+## The transit assignment and the transit reports
+
+**S-32. One four-class transit assignment run becomes four runs, added
+together.** The source loads four path classes -- local only, must use light
+rail, must use commuter rail, and unrestricted -- in a single public transport
+run. TransCAD's pathfinder assignment takes one demand matrix per run, so the
+converted model runs each class separately over the same network and sums the
+resulting flows and boardings. TransCAD does have a method that takes several
+demand matrices at once, and it was rejected deliberately: that method is a
+capacity-constrained equilibrium, and the source codes no capacity restraint
+at all, so using it would have changed the model rather than the plumbing.
+Each class finds its own best path over an uncongested network in both
+systems, so the flows add the same way.
+
+**S-29. The transit loading file is written per stop-to-stop segment where
+the source writes it per link.** TransCAD reports a route's ridership between
+consecutive stops; the source reports it on every link the route uses. The
+route-level totals every summary is built from -- boardings, person minutes,
+person miles, peak load -- are identical either way, because ridership does
+not change between stops and the two ways of cutting the route partition the
+same distance and the same time.
+
+Four columns of that file do not carry across. Two of them, `SHORTNAME` and
+`LINECODE`, are written empty by the source itself. One, `LONGNAME`, is real
+data in the line file that the converted route system does not hold; nothing
+reads it, and recovering it means rebuilding the route system. The last five
+are the reverse-direction columns, and they are the subject of the next item.
+
+**D-27. The line and station summaries count only one direction of a two-way
+transit line.** The source's loading file puts a two-way line's reverse
+direction into a separate set of columns on the same row, and the summary step
+reads the forward columns and never the reverse ones. Boardings, person
+minutes, person miles, revenue hours and peak load on the reverse direction of
+every two-way line are therefore absent from both summaries.
+
+Twenty-five of the 2035 network's 376 lines are coded two-way. Measured on the
+2035 scenario:
+
+| | daily boardings |
+|---|---|
+| all routes, all five periods | 309,570 |
+| what the line summary reports | 275,724 |
+| the reverse direction of the 25 two-way lines, omitted | **33,846** |
+
+**Just under eleven per cent of the region's transit ridership is missing from
+the line summary and the station summary.** It is preserved, because
+correcting it would make every converted summary differ from the source's for
+a reason that could not then be told apart from a conversion error. The fix is
+a single change in either system and is written out in the register.
+
+**D-26. The night period is treated as four hours long in the summaries and
+nine hours everywhere else.** The source's summary step carries a table of
+period durations, and its fifth entry is 4 under a comment reading "8pm-12am".
+The night period runs from 8pm to 5am and is nine hours; the five durations
+sum to 19 hours rather than 24. The value divides into two reported
+quantities, so night revenue hours come out at 44 per cent of their correct
+value and a night peak load reads 2.25 times its correct value. Because peak
+load is reported as a maximum over the day, an inflated night figure can also
+displace a real peak-period maximum and take the reported peak period with it.
+Preserved; the fix is one number.
+
+**D-25. The last route in the line summary loses its five period boarding
+columns.** The step writes one route at a time and has two places that write a
+record: one used for every route but the last, and one used for the last. The
+second names five columns that were never declared, so those five values land
+nowhere and the last route's period columns come out blank. Its daily total,
+written on the line above with a correct name, is right. One route out of 376
+is affected, and the row is otherwise complete, which is what makes the blanks
+easy to misread as a fact about the route.
+
+**D-24. Airport transit trips are placed in periods that have no transit
+service.** The step spreads a daily airport transit matrix across the five
+periods in proportion to the auto time-of-day factors, and it correctly tests
+which periods actually have a transit path for each origin-destination pair --
+but it uses that test only to rescale the shares, never to decide which
+periods receive trips. So all five periods are written for every pair,
+including periods the test has just shown carry no service, and the daily
+total comes out slightly high as a result. Measured on the 2035 scenario:
+885 daily airport transit trips become 896 after the spread, about eleven
+trips against a regional transit demand of 242,011.
+
+**D-23. Transit trips with no assigned path type are dropped.** The step that
+sorts transit trips into periods contains three lines meant to give a trip
+with no path type the unrestricted one. Under the source language's own rule
+for that construct, those lines write a local variable rather than the output
+column, so the correction never reaches the file and the trip is later asked
+for a matrix that does not exist. Twenty-one trips of 100,323 in the 2020
+reference run; three of 242,011 in 2035. Preserved, and the exact one-line
+correction is in the register.
+
+**S-30 and U-18. Three transit assignment reports have no equivalent in their
+own form.** The source writes a loaded transit network, a formatted text
+report and a line-load text file. TransCAD's assignment produces an aggregate
+link-flow table, which carries the loaded network's information, and a run
+summary table, which carries more than the text report did -- assigned and
+unassigned demand, person miles and person time by class, and maximum
+ridership -- and less, in that it has no per-line breakdown. The per-line
+figures are not lost: they are the line summary, at a finer grain than the
+report gave them.
+
+**S-31. Transit segment distances are measured along the drawn route rather
+than from coded link lengths.** The source reports each link's coded distance;
+the converted model differences the route's mileposts, which accumulate the
+geometry. The two differ wherever a link's coded length differs from its drawn
+length, which on this network reaches 76 per cent on an individual link. It
+reaches exactly one reported quantity, person-miles in the line summary.
+Person-minutes are unaffected, because the segment time comes from the transit
+network's own travel time, which is built from the coded distance.
+
+## The daily volume and VMT report
+
+**U-19 and S-33. The daily link report is produced once rather than twice.**
+The source's daily volume script writes the same computed link fields both as
+a network file and as a table. Only the table is produced. A Cube network file
+is a data file a GIS reads; a TransCAD network file is a compiled routing
+structure that carries no readable link attributes, so producing one would
+give a reader nothing. The table carries the whole of the content, under the
+source's own column names.
+
+If SACOG's off-model greenhouse-gas tooling reads that network file directly,
+it will need to read the table instead. The columns are the same.
+
+**D-28. A typo in the source's column-exclusion list makes its two daily
+outputs differ by one column.** The network output excludes a field name that
+does not exist where the table output excludes the shared-ride-2 toll, so that
+column survives into one file and not the other. It has no effect here,
+because only the table is produced.
+
+**S-34. Two of the three companion scripts are not converted.** Three
+standalone scripts ship alongside the main model deck. None of the three is
+invoked by the deck itself; they are post-processing run by hand. The daily
+volume and VMT script is converted in full. The other two are not:
+
+- The skim-attachment script re-skims all nine time periods into a nine-core
+  skim the model does not otherwise produce, using its own cost-per-mile
+  values that appear nowhere else, and attaches a time-weighted average of
+  those skims to each of the 9.5 million trip records.
+- The regional indicator script reads that skim, together with the external
+  and commercial vehicle matrices, and writes two zonal indicator tables. It
+  cannot run before the first.
+
+Nothing in the model reads any of their outputs, so no modelled number depends
+on them. What is unavailable is a reporting capability that may be used
+outside the model. The register states what each script does and the shape of
+the work to convert them.
+
+**Two smaller items, both preserved and both without consequence here.** The
+transit trip tables declare an identifier column the trip file cannot fill, so
+it is written empty, exactly as the source writes it (I-31). The transit
+roll-up declares two route-name columns that neither it nor its input can
+fill, so both are blank in the source as well (I-32). A third, path type 2, is
+never read out of the transit trip table -- the source addresses four of the
+five path types and none of the delivered data uses the fifth (I-30).
+
+
 ## Source behavior investigated and kept as found
 
-**D-06. The model uses two different TAZ-to-district mappings.** The airport
-model and the VMT reporting read different TAZ-to-RAD files, and the two agree
-on only 142 of 2,315 zones (both are internally sane; they appear to be
-different vintages of the district system). Each step is converted reading its
-own file, exactly as the source does. Flagging because a reader assuming one
-district system spans the model will misread one of the two outputs.
+**D-06. The run folder ships two TAZ-to-district mappings and only one of
+them is read.** The two agree on 142 of 2,315 zones; both are internally sane
+and appear to be different vintages of the district system. Only the airport
+model reads either of them, and it reads the `.dbf`. Nothing reads the text
+file: the VMT report takes its district code from a link attribute, not from a
+lookup table.
+
+Recorded here because a reader finding two district files in the run folder
+will assume both are inputs, and because it was an audit of lookup coverage
+that found the disagreement rather than either step failing -- with the
+source's own miss rules, neither could fail. Earlier versions of this document
+said the VMT reporting read the second file; that was wrong, and correcting it
+is what re-opened D-01 above.
 
 **D-07. A zero or sub-minute travel time gets the maximum friction factor.**
 The external, airport and commercial vehicle gravity models read friction
@@ -617,10 +779,32 @@ here. The conversion reproduces the boundary rules exactly and logs how many
 zone pairs take each boundary branch, so the behavior is preserved but no
 longer silent. D-14 is the same hazard on a path where it is reachable.
 
-**D-01. County VMT summaries silently drop external stations.** The
-source's county mapping leaves the external-station district unmapped.
-Investigation showed this is intentional (gateways belong to no county), so
-the conversion reproduces the mapping exactly, gaps included.
+**D-01. Six per cent of daily vehicle miles land in the county VMT report
+with no county.** The source's daily VMT script maps a link's district code to
+a county through six range tests and one single-value test, and leaves
+anything outside them labelled `NA`. Measured on the 2035 scenario: 399 of
+39,882 link directions fall outside the mapping and carry **4,341,396 daily
+vehicle miles, 6.21 per cent of the region's 69,912,127**. Almost all of them
+carry a district code of zero, meaning unset rather than out of range, and
+they concentrate in centroid connectors and special-purpose link classes. The
+source has a line that would have removed those classes from the report and it
+is commented out.
+
+Three things would each close it and they are not equivalent: uncomment the
+suppressed filter, which also changes every county's total; code the missing
+district values on the network, which is the only option that puts the miles
+in a real county; or label them explicitly so the report says the miles are
+unattributed rather than implying a place. That is a decision, and the
+register carries all three.
+
+This item was recorded as retired in earlier versions of this document, on the
+grounds that the unmapped district was the external-station one and excluding
+gateways is intentional. **That was checked against the wrong file.** The
+investigation had enumerated a zone-keyed lookup table, and the script reads a
+link attribute and no lookup table at all. Re-measured against the data the
+step actually reads, the gap fires on 399 link directions. The external
+stations are a separate and much smaller case: 38 link directions, correctly
+labelled `External` by the source's seventh test.
 
 **D-02 / I-05. Route-set outputs are omitted.** The source writes four
 route enumeration files to a single filename, so at most one survives, and
@@ -729,21 +913,42 @@ scenario that codes the corresponding data.
 - I-28: a constant is written into the bike link table and read by nothing.
 - I-29: a per-run DaySim log copy never fires, because the delivered engine
   timestamps its own log rather than overwriting the name the copy expects.
+- I-30: the transit demand step addresses four of DaySim's five transit path
+  types and never the fifth, so a trip carrying it would be dropped. None of
+  the delivered data uses it: the 2020 reference run's transit trips carry
+  path types 3, 4, 5 and 0 and nothing else.
+- I-31: the five period transit trip tables declare an identifier column that
+  is assigned nowhere and does not exist in their input, so the source writes
+  it empty on every row. The sixth table declares a column that DOES exist and
+  is populated.
+- I-32: the transit roll-up declares two route-name columns, `SHORTNAME` and
+  `LINECODE`, that neither it nor its input can fill, so the source writes
+  both empty on all 33,025 rows. Their absence from the converted file
+  therefore costs nothing; a third name column, `LONGNAME`, is a real omission
+  and is S-29.
 
 ## Register statistics
 
-**79 items: 22 source defects, 28 conversion substitutions, 29 inert
-mechanisms.**
+**94 items: 28 source defects, 34 conversion substitutions, 32 inert
+mechanisms.** All fifteen model code files are now written, so no item is
+waiting on an unconverted module.
 
-Of the 22 source defects, four were retired after investigation (the behavior
-turned out to be correct or the original reading was wrong), two are pending
-conversion of their modules, one is formally open, and fifteen are reproduced
-in converted code.
+Of the 28 source defects, three were retired after investigation (the behavior
+turned out to be correct or the original reading was wrong), one is pending
+conversion of its module, one is formally open, and twenty-three are
+reproduced in converted code.
 
-Of the 28 substitutions, fifteen are reproduced in converted code, six were
-decided and closed, one was fixed and validated, one was narrowed, one was
-retired, one is pending its module, and two are open pending a decision from
-SACOG.
+**One item moved out of "retired" and back into "reproduced" on 2026-08-23**:
+D-01, the county VMT mapping, whose retirement had been argued against a file
+the step in question does not read. Re-measured against the data the step
+actually reads, the gap fires on 6.21 per cent of daily vehicle miles. A
+retirement is a claim like any other and is re-checked when its evidence
+moves.
+
+Of the 34 substitutions, fifteen are reproduced in converted code, five were
+accepted as the shape the target platform imposes, six were decided and
+closed, one was fixed and validated, one was narrowed, one was retired, one is
+pending its module, and three are open.
 
 **Priority 1 items, meaning they can move regional totals**, are seven:
 
@@ -759,10 +964,11 @@ SACOG.
 
 S-09 was priority 1 and is resolved, implemented and validated.
 
-**Three items are open and two of them are yours to decide**: S-21 (the
+**Four items are open and three of them are yours to decide**: S-21 (the
 missing 2020 tables, and whether to borrow the 2035 toll rates), S-26 (the
-2020 auto cost per mile), and D-04 (the duplicated station connector length,
-which needs a Cube run to settle rather than a decision).
+2020 auto cost per mile), S-34 (whether the two unconverted companion scripts
+are wanted), and D-04 (the duplicated station connector length, which needs a
+Cube run to settle rather than a decision).
 
 **Two items rest on argument rather than measurement**, and both say so:
 S-19, whose per-record matrix read is inferred from three pieces of internal

@@ -790,21 +790,32 @@ build the airport transit matrices, combine.
 ```
 # Inputs
 Args.DaySimTrips          Table     _trip.tsv
-Args.TranSkim@TrPer@All   Matrix
+Args.TranSkim@TrPer@All   Matrix    5, the general-class transit skim
 Args.TransitTripsAirport  Matrix    from AirportModel
 Args.TODFactors           File
 
 # Outputs
-Args.TripTable            Table     ?_trip.dbf
-Args.TransitTrips@TrPer@Tab Table   5, transittrips.<trper>.dbf
-Args.TransitTrips@TrPer@  Matrix    5, transittrips.<trper>.mat, 4 cores
-Args.TransitTripsAirportOD Matrix   transittrips.airportod.mat
-Args.TransitTripsAll      Table     transittrips.all.dbf
+Args.TripTable            Table     ?_trip.dbf, all 27 of Cube's columns
+Args.TransitTrips@TrPer@Tab Table   5, transittrips.<trper>.bin
+Args.TransitTrips@TrPer@  Matrix    5, transittrips.<trper>.mtx, 4 cores
+Args.TransitTripsAirportOD Matrix   transittrips.airportod.mtx, 5 cores
+Args.TransitTripsAll      Table     transittrips.all.bin
 ```
 
 **Period binning uses arrival time on the outbound half tour and
 departure time on the return**, plus two undocumented overrides that
 force drive-access work trips into the peaks. See BLOCK_MAP section 2.
+
+The four demand cores are the four PT factor files, and the mapping is fixed:
+DaySim pathtype 1 becomes `allpath` (the general class), 3 `loc`, 4 `lrt` and
+5 `prem`. Pathtype 2 is never read (I-30) and pathtype 0 is dropped (D-23).
+`TD Path Class Cores` holds the mapping and `TransitAssignment` reads the same
+macro, so the producer and the consumer cannot disagree.
+
+The airport skim read addresses the `ivtt<trper>` core BY NAME. Cube's
+`mi.p.1` is the in-vehicle time because that is `mw01` of its skim; our core
+order is the engine's, so core 1 is the generalized cost and reading it
+positionally would test the wrong quantity.
 
 ---
 
@@ -815,25 +826,34 @@ final loaded networks, then the PT assignment run.
 
 ```
 # Inputs
-Args.Links                DATABASE
+Args.Links                DATABASE  the loaded highway, for the congested times
+Args.TransitGeo           DATABASE  the working transit geography
 Args.Routes               DATABASE
-Args.TransitTrips@TrPer@  Matrix    from TransitDemand
-Args.PTSystem             File
-Args.PTFactorOnlyLoc      File
-Args.PTFactorMustRail     File
-Args.PTFactorMustComm     File
-Args.PTFactorAll          File
-Args.PTFare               File
-Args.TransitLinks         Table
-Args.StationLinks         Table
-Args.PNRLots              Table
+Args.TransitModeTable     Table
+Args.TransitModeTransfer  Table
+Args.TransitTimeFacFields Table
+Args.TransitXferWait@TrPer@ Table   5
+Args.TransitTrips@TrPer@  Matrix    5, from TransitDemand
 
 # Outputs
-Args.TransitBackgroundNet NETWORK   rebuilt
-Args.TransitLoaded@TrPer@ NETWORK   5, trans.load.<trper>.net
-Args.TransitLinkFlow@TrPer@ Table   5, trans.link.<trper>.dbf
-Args.TransitReport@TrPer@ File      5, trans.load.<trper>.prn
+Args.TransitNet@TrPer@    NETWORK   5, REBUILT here off the final assignment
+Args.TransitLinkFlow@TrPer@ Table   5, trans.link.<trper>.bin
+Args.TransitOnOff@TrPer@  Table     5, boardings and alightings by stop
+Args.TransitWalkFlow@TrPer@ Table   5, walk-leg link flows
+Args.TransitLoaded@TrPer@ Table     5, the aggregate link flows -- S-30
+Args.TransitReport@TrPer@ Table     5, the run summary -- U-18
 ```
+
+`Args.TransitBackgroundNet` was already retired (see above). U-16 makes one
+Cube background network into five `.tnw` files, and they are the SAME five
+`TransitSkimming` builds -- Cube steps 61 and 62 are byte-identical to steps
+10 and 11, so this step calls the same two macros rather than carrying a
+second copy. `Args.TransitNet@TrPer@` is therefore both a `TransitSkimming`
+output and a `TransitAssignment` output.
+
+The four PT factor files and `PTsystem.txt` are read by the OFFLINE data
+build, not by this step, and so is `PTfare.txt`; `TransitLinks`,
+`StationLinks` and `PNRLots` are the same case. See the dataprep note above.
 
 ---
 
@@ -843,26 +863,46 @@ Lines 4817-5127 plus the three companion `.S` scripts.
 
 ```
 # Inputs
-Args.TransitLinkFlow@TrPer@ Table   5
-Args.Links                DATABASE  all nine periods' loaded volumes and times as
-                                    AB_<per>_VOL / _TIME / _VC fields (U-01),
-                                    plus the RAD link attribute the county
-                                    mapping reads
+Args.TransitLinkFlow@TrPer@ Table   5, from TransitAssignment
+Args.TransitOnOff@TrPer@  Table     5, the boarding split the station
+                                    summary needs
+Args.Links                DATABASE  all nine periods' loaded PER-CLASS volumes
+                                    and V/C as AB_<per>_V1..V15 and
+                                    AB_<per>_VC fields (U-01), plus RAD,
+                                    LANES, DISTANCE and CAPCLASS
 Args.Routes               DATABASE
-Args.DaySimTrips          Table
-Args.HwySkim@Per@V@N@     Matrix
 
 # Outputs
-Args.TransitLinkFlowAll   Table     trans.link.all.dbf
-Args.LineSummary          Table     line_summary.dbf
-Args.DailyNet             NETWORK   ?day_ghg.net
-Args.DailyVMTTable        Table     ?daynet_vmt.dbf
-Args.TripsWithSkims       Table     DaySim trips with skim values attached
+Args.TransitLinkFlowAll   Table     trans.link.all.bin
+Args.LineSummary          Table     line_summary.bin
+Args.StationSummary       Table     sta_summary.bin -- U-20
+Args.DailyVMTTable        Table     ?daynet_vmt.bin
+
+# Declared and NOT written -- see S-34
+Args.TripsWithSkims       Table     for the unconverted attach-skims script
 ```
 
-Covers `sacsim23 DayNet vmt_new.s` (RAD to county, see D-01),
-`sacsim23 attach skims to trips_MTP_181.s`, and
-`sacsim23_ixxi_cveh_taz.s`.
+**`Args.DailyNet` was RETIRED.** Cube writes the same daily link content
+twice, as a network and as a table, and a TransCAD `.net` cannot carry it.
+U-19 and S-33.
+
+Covers `sacsim23 DayNet vmt_new.s` in full. The other two companion scripts
+are NOT converted and neither is invoked by the master deck: S-34 states what
+they do, what their absence costs, and the exact fix.
+
+**The daily volume is the sum of the FIFTEEN per-class columns, not `_VOL`.**
+Cube's script sums `V1_1` through `V15_1`, which Bentley documents as
+unweighted per-class volumes, where `_VOL` is the PCE-weighted total. Measured
+on `mtp_2035` iteration 3: 69,912,127 daily vehicle miles from the per-class
+sum against 78,698,459 from `_VOL`, and the first agrees to five significant
+figures with the nine assignment runs' own reported VMT.
+
+**`rad` is a LINK attribute here and NOT a zone lookup.**
+`sacsim23 DayNet vmt_new.s` has no `LOOKUP` statement, and `TAZ21RAD07.txt`
+-- the zone-keyed district file in the same run folder -- is read by nothing
+at all. That distinction re-opened D-01: measured on the link attribute, 399
+of 39,882 link directions carry no county and 6.21 per cent of daily vehicle
+miles with them.
 
 Two inputs were removed here in the R5.2 audit (2026-08-18), both folded
 into `Args.Links`: the nine per-period loaded networks, for the U-01 reason

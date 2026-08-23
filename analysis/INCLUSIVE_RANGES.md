@@ -26,7 +26,17 @@ assignment `GENERATE` blocks).
 
 ## Membership tests inside conditionals
 
-The silent-failure class. All 25 instances.
+The silent-failure class. **30 instances, not the 25 this file claimed
+until 2026-08-23.** The R0.3 sweep missed the five REAL-VALUED tests at
+lines 4437-4459, which are the airport transit proration asking whether a
+period's transit in-vehicle time falls between 0.01 and 300 minutes. They
+were found while converting `TransitDemand.rsc` and are added below.
+
+A real-valued range is the same construct and the same silent failure --
+`if (x = 0.01-300)` reads as a subtraction just as readily as
+`if (x = 1-5)` does -- and it is easier to miss by eye because the numbers
+do not look like ids. Sweep for the DECIMAL POINT as well as for the
+integer form.
 
 ### `RUN_sacsim23_2035_AO181_pricing.s`
 
@@ -46,6 +56,11 @@ The silent-failure class. All 25 instances.
 | 2293 | `mode = 3,4,5` | list | With `dorp=1` |
 | 2924 | `seg = 1,2` | list | Airport segment grouping |
 | 2925 | `seg = 3,4` | list | Airport segment grouping |
+| 4437 | `mi.1.1 = 0.01-300` | range | Airport transit proration, am4 skim |
+| 4443 | `mi.2.1 = 0.01-300` | range | ... md6 |
+| 4448 | `mi.3.1 = 0.01-300` | range | ... pm3 |
+| 4453 | `mi.4.1 = 0.01-300` | range | ... ev2 |
+| 4459 | `mi.5.1 = 0.01-300` | range | ... ni9 |
 | 4703 | `p = 1-5` | range | Transit assignment cluster process select |
 | 5036 | `ri.mode = 1-4` | range | Transit roll-up |
 
@@ -67,12 +82,15 @@ The silent-failure class. All 25 instances.
 | 22 | `rad = 50-57` | Yolo |
 | 23 | `rad = 70-82` | Placer |
 | 24 | `rad = 85-96` | El Dorado |
+| 25 | `rad = 97` | External -- a SINGLE VALUE, not a range |
 
-**Note the gaps**: 37-39, 48-49, 58-69, 83-84, and 97+ map to no county.
-A RAD in a gap leaves `county` unset. Whether that is intentional (no
-such RAD exists) or a latent defect needs checking against the actual
-RAD values in `TAZ21RAD07.txt` when this script is converted. Candidate
-for `DEFECT_REGISTER.md`.
+**Note the gaps**: 37-39, 48-49, 58-69, 83-84 and 98 or above map to no
+county, and a RAD in a gap leaves `county` at its initial `'NA'`.
+**SETTLED, and this table was wrong until 2026-08-23**: it previously
+omitted line 25 and said "97+ map to no county". Line 25 maps 97, and only
+98 and above fall in the final gap. Checked against the actual RAD values
+in `TAZ21RAD07.txt`: exactly one value outside the six county ranges
+occurs, and it is 97, the external-station RAD. See D-01, RETIRED.
 
 ## Ranges in keywords, not conditionals
 

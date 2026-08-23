@@ -16,6 +16,92 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-20 -- The light-rail station summary becomes a named table
+
+**Module**: PostProcess.rsc | **Cube**: step 66, lines 5118-5122
+
+Cube writes the station summary with `print file=`:
+
+```
+loop s=1, @matrix.maxnode@
+    if (n_lrt[s] >= 1) print file=sta_summary.txt, form=(12),
+        list=s(6), n_ons[s], n_offs[s], n_acc[s], n_egr[s],
+             n_bd_busx[s], n_al_busx[s]
+endloop
+```
+
+a fixed-width text file with one row per light-rail station node and no
+header, addressed by column position by whatever reads it. Nothing in the
+deck does.
+
+It is written as a table with named fields instead -- `node`, `n_ons`,
+`n_offs`, `n_acc`, `n_egr`, `n_bd_busx`, `n_al_busx` -- keeping Cube's own
+names and Cube's own column order. Same rows, same values, same selection
+(`n_lrt >= 1`, which is any node at either end of a mode-1 route segment).
+`Args.StationSummary`.
+
+This is U-04's case with the reader already absent, the same as U-07 and U-09.
+
+Measured on `mtp_2035` iteration 3: 63 station nodes.
+
+## U-19 -- The daily link report is written once, not twice
+
+**Module**: PostProcess.rsc | **Cube**: `sacsim23 DayNet vmt_new.s`, lines
+12-17
+
+Cube writes its computed daily link fields TWICE from one block:
+
+```
+fileo neto=?day_ghg.net exclude=bike,tollda,tollse,tolls3,prevvol,...
+      linko=?daynet_vmt.dbf format=dbf exclude=bike,tollda,tolls2,tolls3,...
+```
+
+The two exclusion lists are the same list bar one entry, which is a typo
+(D-28), so the two files carry the same content in two formats. Only the
+table is produced here.
+
+**Why this is an upgrade and not a substitution**: the CONTENT is unchanged
+and complete. What cannot be reproduced is the FORMAT of the second copy, and
+that is registered separately as S-33, because a Cube `.net` and a TransCAD
+`.net` are different objects and a reader that wanted the first is not served
+by the second.
+
+`Args.DailyNet` is retired.
+
+## U-18 -- Cube's transit assignment report becomes a native summary table
+
+**Module**: TransitAssignment.rsc | **Cube**: step 63, line 4732
+
+Cube's `FILEO REPORTO = trans.load.<trper>.prn` is a formatted text report
+governed by the `REPORT LINES=T, SORT=name, LINEVOLS=T, STOPSONLY=T, SKIP0=T,
+USERCLASSES=4` statement below it: line volumes, sorted by name, stops only,
+zero rows skipped, broken out by the four user classes.
+
+TransCAD's assignment object has `OutputSummary({FileName:, Description:})`,
+which writes a per-run summary TABLE. It is used instead, at
+`Args.TransitReport<TrPer>`, with `DeleteExisting` true on the first of the
+period's four class runs and false on the other three -- so one file per
+period carries all four classes, which is what Cube's single four-class run
+produces.
+
+The table carries more than Cube's report and less: it has no per-line volume
+breakdown, and it has `AssignedDemand`, `NotAssignedDemand`,
+`PersonDistancePT`, `PersonDistanceWalk`, `PersonTimePT`, `PersonTimeWalk` and
+`MaxRidership` per class, which Cube's report does not.
+
+**The per-line volumes are not lost.** They are `line_summary` in
+`PostProcess`, at a finer grain than the report gave them, and the
+`trans.link.<trper>.bin` the same step writes has one row per route segment.
+
+**No value changes**: this is a report format. What it settles is the shape of
+the file, and the numbers in it are read from the same run that writes the
+flows.
+
+Measured on `mtp_2035` iteration 3, `am4`: assigned demand 28,791 / 15,555 /
+7,437 / 139.79 across the four classes against a demand of 28,791 / 15,557 /
+7,439 / 140.16, so four trips in fifty-two thousand reached no path.
+
+
 ## U-17 -- The bike network's three intermediate files collapse into two calls
 
 **Module**: BikeAndDailyVolume.rsc | **Cube**: steps 13, 14 and 14b,

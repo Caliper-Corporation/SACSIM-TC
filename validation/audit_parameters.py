@@ -113,30 +113,48 @@ COMPUTED = {
     '"TransitXferWait" + suffix':                     ["TransitXferWait@TrPer@"],
     '"TransitXferWait" + RunMacro("Model Period Suffix", tper':
                                                       ["TransitXferWait@TrPer@"],
+    # TransitDemand, TransitAssignment and PostProcess, all looping the five
+    # transit periods through "Model Period Suffix".
+    '"TranSkim" + suffix + "All"':                    ["TranSkim@TrPer@All"],
+    '"TransitTrips" + suffix':                        ["TransitTrips@TrPer@"],
+    '"TransitTrips" + suffix + "Tab"':                ["TransitTrips@TrPer@Tab"],
+    '"TransitTrips" + RunMacro("Model Period Suffix", tper':
+                                                      ["TransitTrips@TrPer@Tab"],
+    '"TransitLinkFlow" + suffix':                     ["TransitLinkFlow@TrPer@"],
+    '"TransitLoaded" + suffix':                       ["TransitLoaded@TrPer@"],
+    '"TransitReport" + suffix':                       ["TransitReport@TrPer@"],
+    '"TransitOnOff" + suffix':                        ["TransitOnOff@TrPer@"],
+    '"TransitWalkFlow" + suffix':                     ["TransitWalkFlow@TrPer@"],
 }
 
 # Parameters that belong to a step file not yet written. Delete a line here
 # when its file lands; anything left over then shows up as a real finding.
-UNWRITTEN = {
-    "TransitDemand.rsc": [
-        "TripTable", "TransitTrips@TrPer@Tab", "TransitTrips@TrPer@",
-        "TransitTripsAirportOD", "TransitTripsAll",
-    ],
-    "TransitAssignment.rsc": [
-        "TransitLoaded@TrPer@", "TransitLinkFlow@TrPer@",
-        "TransitReport@TrPer@",
-    ],
-    "PostProcess.rsc": [
-        "TransitLinkFlowAll", "LineSummary", "DailyNet", "DailyVMTTable",
-        "TripsWithSkims",
-    ],
-}
+#
+# EMPTY since 2026-08-23: all fifteen step files are written. The bucket stays
+# because it is the right place for the next one, and because an empty bucket
+# is a checkable claim where a deleted one is not.
+UNWRITTEN = {}
 
 # Scenario inputs the CONVERTED CODE never opens, because the offline data
 # build digested them into the tables the model does read. They are declared
 # so a scenario folder carries a complete manifest of what it was built from,
 # and deleting them would lose the only record of that provenance in the
 # schema. Each names the dataprep stage that consumes it.
+# Outputs no step reads, each with the reason. An output written for a human
+# and read by nothing is normal in a reporting step and must still be
+# explained, because "nothing reads it" is also what a broken data flow looks
+# like.
+WRITE_ONLY = {
+    "TripsWithSkims": "declared for `sacsim23 attach skims to trips`, which "
+                      "is one of the two companion scripts NOT converted -- "
+                      "see PostProcess.rsc and errors_left_unfixed.md",
+    "TransitWalkFlow@TrPer@": "TransitAssignment writes the walk-leg link "
+                              "flows because Cube writes them (NTLEGS "
+                              "defaults to Y). The station summary they would "
+                              "have fed reads the on-off table instead, for "
+                              "the reason `TA On Offs` gives",
+}
+
 DATAPREP_ONLY = {
     "TransitLinks": "dataprep build_transit_nodes.py -> links_add / links_merge",
     "StationLinks": "dataprep build_transit_nodes.py -> links_add / links_merge",
@@ -158,7 +176,7 @@ NOT_CODE_FACING = {
     "ScenarioYear": "identifies the scenario in reports; no step branches on it",
     "FeedbackIterations": "read by the Feedback Control decision macro",
     "Disable Steps": "framework-reserved; the engine reads it to skip steps. "
-                     "Currently names the three unconverted ones",
+                     "EMPTY: all fourteen model steps are converted",
     "InputTAZs": "declared but unbound -- the delivery has no zone .dbd",
     "TAZs": "declared but unbound -- see InputTAZs",
     "votClasses": "the highway files loop on TollClasses; kept for the "
@@ -267,14 +285,21 @@ def main():
         for fam in fams:
             unwritten_names.update(expand(fam))
 
+    write_only_names = {}
+    for fam, why in WRITE_ONLY.items():
+        for m in expand(fam):
+            write_only_names[m] = why
+
     unused = sorted(d for d in declared if d not in used)
-    real, expected, framework, prep = [], [], [], []
+    real, expected, framework, prep, wonly = [], [], [], [], []
     for d in unused:
         bare = d.strip("[]")
         if d in NOT_CODE_FACING or bare in NOT_CODE_FACING:
             framework.append(d)
         elif d in DATAPREP_ONLY or bare in DATAPREP_ONLY:
             prep.append(d)
+        elif d in write_only_names:
+            wonly.append(d)
         elif d in unwritten_names:
             expected.append(d)
         else:
@@ -288,6 +313,8 @@ def main():
                % len(framework))
     out.append("  %4d  consumed by the offline data build, not by a step"
                % len(prep))
+    out.append("  %4d  written for a human and read by no step, with a reason"
+               % len(wonly))
     out.append("  %4d  UNEXPLAINED -- a name with nothing on either side of it"
                % len(real))
     out.append("")
@@ -297,6 +324,10 @@ def main():
         for d in real:
             out.append("   " + d)
         out.append("")
+    out.append("Written and read by no step:")
+    for d in wonly:
+        out.append("   %-22s %s" % (d, write_only_names[d]))
+    out.append("")
     out.append("Consumed by the offline data build:")
     for d in prep:
         out.append("   %-22s %s" % (d, DATAPREP_ONLY.get(d.strip("[]"),
@@ -307,11 +338,14 @@ def main():
         out.append("   %-22s %s" % (d, NOT_CODE_FACING.get(d.strip("[]"),
                                                            NOT_CODE_FACING.get(d, ""))))
     out.append("")
-    out.append("Waiting on an unwritten step file:")
-    for fname in sorted(UNWRITTEN):
-        got = [d for d in expected if d in set(
-            m for fam in UNWRITTEN[fname] for m in expand(fam))]
-        out.append("   %-26s %3d" % (fname, len(got)))
+    if UNWRITTEN:
+        out.append("Waiting on an unwritten step file:")
+        for fname in sorted(UNWRITTEN):
+            got = [d for d in expected if d in set(
+                m for fam in UNWRITTEN[fname] for m in expand(fam))]
+            out.append("   %-26s %3d" % (fname, len(got)))
+    else:
+        out.append("No step file is unwritten: all fifteen are in src/.")
     out.append("")
 
     out.append("=" * 72)

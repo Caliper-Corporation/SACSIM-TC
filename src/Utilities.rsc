@@ -602,3 +602,99 @@ Macro "Model Zero Nulls" (m)
     end
     Return(n)
 endMacro
+
+
+// ---------------------------------------------------------------------------
+// A delimited TEXT file as a Table. THE ONE OPEN THE TABLE CLASS CANNOT DO,
+// and therefore the one place a table open still goes through legacy
+// `OpenTable`. The legacy surface stops at the open: the view name goes
+// straight into the Table constructor and everything after is Tier 1.
+//
+// Moved here from `DaySimOutputs.rsc` when `TransitDemand` became the second
+// consumer, which is the rule at the top of this file.
+//
+// There is NO "TSV" table type. `OpenTable(..., "TSV", ...)` compiles clean
+// and fails at run time with `Unknown type: TSV.`, so the compiler cannot
+// catch it. A tab separated file is type "CSV" with a tab `Delimiter`, and
+// the DaySim text outputs are tab separated because `OutputTripDelimiter=9`
+// and its siblings say so in the delivered `.properties` files.
+//
+// `OpenTable` WRITES a `.DCC` dictionary beside the data file even under
+// Read Only, and a STALE one wins on the next open: it supplies the field
+// names and types, so a changed header is ignored until it is gone. DaySim
+// rewrites its outputs every feedback iteration under the same names, so the
+// dictionary is deleted first, every time.
+// ---------------------------------------------------------------------------
+Macro "Model Open Text Table" (name, file, delim)
+    if GetFileInfo(file) = null
+        then Throw("Model Open Text Table: file not found: " + file)
+
+    dcc = GetFilenamePart(file, "Path") + GetFilenamePart(file, "Title") +
+          ".DCC"
+    if GetFileInfo(dcc) <> null then DeleteFile(dcc)
+
+    vw = OpenTable(name, "CSV", {file, null},
+                   {{"Delimiter", delim}, {"Read Only", "True"}})
+    Return(CreateObject("Table", {View: vw}))
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// `todfactors.txt`, Cube's `zdati[1]`. Nine rows, one per highway period,
+// keyed 1 to 9 in the same order as `Args.periods`.
+//
+// Read positionally because Cube reads it positionally (`z=#1, pb_pa=3, ...`,
+// and `ap_pa=15, ap_ap=16` in the transit demand step). Column 2 is the
+// period's own name and is skipped by both.
+//
+// The two leading `;` lines are a description and a column header, and the
+// header is itself commented, which is why this is a hand parse rather than a
+// table open.
+//
+// Moved here from `AuxiliaryDemand.rsc` when `TransitDemand` became the
+// second consumer. `AuxiliaryDemand` reads the twelve auto and commercial
+// columns; `TransitDemand` reads the last two, `ap_pa` and `ap_ap`. One
+// parse, one column order.
+// ---------------------------------------------------------------------------
+Macro "Model Read TOD Factors" (Args, n_periods)
+    names = {"pb_pa", "sh_pa", "sr_pa", "wk_pa", "pb_ap", "sh_ap", "sr_ap",
+             "wk_ap", "cv2", "cv3", "xxcv", "xxau", "ap_pa", "ap_ap"}
+    n_col = names.length + 2
+
+    dim slot[n_periods]
+    for k = 1 to n_periods do
+        slot[k] = 0
+    end
+    out = null
+    for nm in names do
+        out.(nm) = CopyArray(slot)
+    end
+
+    count = 0
+    fh = OpenFile(Args.TODFactors, "r")
+    while not FileAtEOF(fh) do
+        line = ReadLine(fh)
+        parts = null
+        if line <> null then parts = ParseString(line, " \t")
+        if parts <> null and parts.length >= n_col then do
+            if Left(parts[1], 1) <> ";" then do
+                p = r2i(s2r(parts[1]))
+                if p >= 1 and p <= n_periods then do
+                    for k = 1 to names.length do
+                        row = out.(names[k])
+                        row[p] = s2r(parts[k + 2])
+                        out.(names[k]) = row
+                    end
+                    count = count + 1
+                end
+            end
+        end
+    end
+    CloseFile(fh)
+
+    if count <> n_periods
+        then Throw("Model Read TOD Factors: " + Args.TODFactors +
+                   " parsed " + String(count) + " period rows, expected " +
+                   String(n_periods) + ".")
+    Return(out)
+endMacro

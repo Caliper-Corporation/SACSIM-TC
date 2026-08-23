@@ -20,7 +20,7 @@
 // THE SIX LEGACY CALLS, AND WHY THEY ARE HERE
 // --------------------------------------------
 // `tier_check.py` reports `contains_legacy` on this file, deliberately:
-// one `OpenTable` (the delimited-text open below), three `OpenFile`
+// three `OpenFile`
 // (writing the three step-3 text files, which have no Tier-1 writer -- a
 // `Table.Export` cannot append to a copied file, and cannot write a
 // space-delimited file with no header), and two `CreateDirectory` (making
@@ -129,20 +129,6 @@ Macro "Initialization" (Args, Result)
     RunMacro("Init Zonal Households", Args)
     RunMacro("Init Zonal Employment", Args)
     Return(1)
-endMacro
-
-
-// ---------------------------------------------------------------------------
-// The one legacy call in this file, and why it is here: the Table class does
-// not open a delimited `.txt`. `OpenTable` with table type "CSV" does, and
-// the Table class takes it from there through `{View: ...}`.
-// ---------------------------------------------------------------------------
-Macro "Init Open Text Table" (name, file, delim)
-    if GetFileInfo(file) = null
-        then Throw("Init Open Text Table: file not found: " + file)
-    vw = OpenTable(name, "CSV", {file, null},
-                   {{"Delimiter", delim}, {"Read Only", "True"}})
-    Return(CreateObject("Table", {View: vw}))
 endMacro
 
 
@@ -1060,7 +1046,7 @@ endMacro
 // literal would land one column left from the start.
 // ---------------------------------------------------------------------------
 Macro "Init Park And Ride Data" (Args)
-    parcels = RunMacro("Init Open Text Table", "rawparcel", Args.RawParcels, ",")
+    parcels = RunMacro("Model Open Text Table", "rawparcel", Args.RawParcels, ",")
     names = parcels.GetFieldNames()
     if ArrayPosition(names, {"parcelid"}, ) = 0
         then Throw("Init Park And Ride Data: the parcel file has no 'parcelid' " +
@@ -1315,7 +1301,7 @@ endMacro
 // POSITION. Both ends are ours, so this is a named table instead. U-04.
 // ---------------------------------------------------------------------------
 Macro "Init Zonal Households" (Args)
-    hh = RunMacro("Init Open Text Table", "rawhh", Args.RawHouseholds, ",")
+    hh = RunMacro("Model Open Text Table", "rawhh", Args.RawHouseholds, ",")
     hh_fields = hh.GetFieldNames()
     for f in {"hhtaz", "hhsize", "hhwkrs", "hhexpfac"} do
         if ArrayPosition(hh_fields, {f}, ) = 0
@@ -1369,7 +1355,7 @@ Macro "Init Zonal Employment" (Args)
                      "empgov_p", "empind_p", "empmed_p", "empofc_p", "empret_p",
                      "empsvc_p", "empoth_p", "emptot_p"}
 
-    parcels = RunMacro("Init Open Text Table", "rawparcel2", Args.RawParcels, ",")
+    parcels = RunMacro("Model Open Text Table", "rawparcel2", Args.RawParcels, ",")
     have = parcels.GetFieldNames()
     for f in parcel_fields + {"taz_p"} do
         if ArrayPosition(have, {f}, ) = 0

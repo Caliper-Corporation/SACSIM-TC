@@ -46,6 +46,16 @@
 // says to retest on the real model before trusting it. If this hangs, that is
 // the first thing to suspect, and the fallback is a node-by-node driver.
 //
+// TWO SPANS ARE WORTH KNOWING, and the defaults below are the second:
+//
+//   "Highway Skimming" -> "Highway Assignment"   ONE feedback iteration.
+//        This is what the file was written for and what ITERATION means.
+//   "Transit Demand"   -> "Post Process"         the POST-LOOP chain.
+//        Runs after the last iteration and reads its outputs. `Args.Iteration`
+//        does not drive anything in these three steps, but set it to the last
+//        iteration anyway so the log header says which pass they read.
+//        Measured on mtp_2035: about four minutes for all three.
+//
 // Edit ITERATION / START / END below. The report is overwritten on purpose;
 // the kept evidence is the output tree and the model's own log.
 // ===========================================================================
@@ -57,8 +67,8 @@ Macro "RunOneIteration"
 
     SCENARIO = "mtp_2035"
     ITERATION = 3
-    START = "Highway Skimming"
-    END = "Highway Assignment"
+    START = "Transit Demand"
+    END = "Post Process"
 
     if GetFileInfo(report) <> null then DeleteFile(report)
 

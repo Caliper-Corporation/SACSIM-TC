@@ -22,38 +22,101 @@ numbers; those go in `UPGRADES.md`.
 
 ## D-01 -- RAD to county mapping has unassigned gaps
 
-**Status**: RETIRED | **Priority**: 3 | **Module**: PostProcess.rsc
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: PostProcess.rsc
 
-**Where**: `sacsim23 DayNet vmt_new.s`, lines 19-24. Six range tests map
-RAD to county, leaving 37-39, 48-49, 58-69, 83-84 and 97 or above unset.
+**Where**: `sacsim23 DayNet vmt_new.s`, lines 19-25. Six range tests plus one
+single-value test map `rad` to a county name:
 
-**Retired: the gap is correct behaviour.** Enumerated the actual RAD
-values in `TAZ21RAD07.txt` (2,313 TAZs, 73 distinct RADs). Exactly one
-unmapped value occurs: **RAD 97, carrying 28 TAZs**. Those TAZs are
-1 through 30 (10 and 14 are absent from the file), and the lowest TAZ
-outside RAD 97 is 31.
+```
+county='NA'
+if (rad=1-29)  county='Sacramento'
+if (rad=30-36) county='Sutter'
+if (rad=40-47) county='Yuba'
+if (rad=50-57) county='Yolo'
+if (rad=70-82) county='Placer'
+if (rad=85-96) county='El Dorado'
+if (rad=97)    county='External'
+```
 
-RAD 97 is therefore the **external station** RAD, and the first internal
-zone is 31. Excluding external gateways from county-level VMT summaries
-is intentional, not an oversight: a gateway sits on the model boundary
-and belongs to no county.
+leaving 0, 37-39, 48-49, 58-69, 83-84, and 98 or above at `'NA'`.
 
-This independently confirms the zone convention found twice elsewhere:
-step 19 sums `jloop j=1,30` then writes only `if (i>30)`, and the transit
-walk `GENERATE` takes `fromnode=31-2999` as the centroid range.
+### UN-RETIRED 2026-08-23, and this is the substantive correction
 
-**Reproduce as**: the six range tests exactly as written, with no else
-branch. Adding an `'Unassigned'` catch-all would put external gateways
-into the county report, which is worse than the current behaviour.
+**This entry read RETIRED from 2026-08-15 to 2026-08-23, and the retirement
+was argued against the wrong file.** It enumerated `TAZ21RAD07.txt`, found
+that the only value outside the six ranges was 97, and concluded the gap could
+not fire.
 
-Minor loose end, **now CLOSED (2026-08-15)**: TAZs 10 and 14 are absent from
-`TAZ21RAD07.txt`. They are retired external stations, confirmed from a third
-independent source by `validation/audit_zone_numbering.py` -- DaySim's own
-`sacog_taz_indexes.dat` defines 2,313 zones and omits exactly these two,
-while `TAZ21.dbf` carries all 2,315. Both omitted ids sit inside the external
-range 1-30, and the index marks exactly 28 zones external, which is 30 minus
-these two. A lookup source being a superset of the zone system is not a
-fault: the retired ids are simply never looked up.
+**`sacsim23 DayNet vmt_new.s` does not read `TAZ21RAD07.txt`.** It does not
+read any lookup file. `rad` in that script is a LINK ATTRIBUTE off the network
+-- there is no `LOOKUP` statement anywhere in it -- and `TAZ21RAD07.txt` is
+keyed by TAZ, not by link. Grepping all four delivered `.s` files for either
+name returns exactly one hit, `TAZ21.dbf` at master-script line 2658, the
+airport model's lookup. **`TAZ21RAD07.txt` is read by nothing at all.** See
+the correction to D-06.
+
+`ARGS_REGISTRY.md` had already recorded the right fact in the R5.2 audit --
+"`sacsim23 DayNet vmt_new.s` reads `rad` as a LINK attribute, so the county
+mapping needs the network and not a lookup file" -- and this entry was not
+revisited against it. A retirement is a claim like any other and has to be
+re-checked when its evidence moves.
+
+### Measured on the data the step actually reads
+
+`mtp_2035` iteration 3, the working link database, 39,882 link directions with
+a coded distance:
+
+| county | link directions |
+|---|---|
+| Sacramento | 21,886 |
+| Placer | 5,600 |
+| Yolo | 4,172 |
+| El Dorado | 3,543 |
+| Sutter | 2,327 |
+| Yuba | 1,917 |
+| External (`rad = 97`) | 38 |
+| **`'NA'` -- `rad = 0`** | **395** |
+| **`'NA'` -- `rad = 99`** | **4** |
+
+**399 link directions carry 4,341,396 daily vehicle miles, 6.21 per cent of
+the region's 69,912,127, and they appear in the county VMT report under
+`'NA'`.**
+
+The 395 are almost all `rad = 0`, an unset value rather than a district
+outside the ranges, and they concentrate in capacity classes 61 (197
+directions), 24 (84) and 63 (44) -- connectors and special-purpose links. The
+deck's own `if (capclass=7,99) delete` is COMMENTED OUT, so those links are in
+the report rather than filtered from it, and that comment is the other half of
+the mechanism.
+
+`rad = 99` is not 97 and is not in any range; four directions carry it.
+
+**Reproduce as**: the seven tests exactly as written, no else branch, and
+`'NA'` as the initial value. `PP Daily VMT Direction` transcribes them in
+Cube's order and the county column comes out with the same seven values plus
+`'NA'`.
+
+**The exact fix, and it is a decision rather than an edit.** Three things
+would each close it and they are not the same:
+
+1. **Uncomment `if (capclass=7,99) delete`.** That is the deck's own
+   suppressed line and it removes connectors and disabled links from the
+   report entirely, which is what a county VMT summary usually wants. It also
+   changes every county's total, not just `'NA'`.
+2. **Code the missing `rad` values on the network.** 399 of 39,882 directions
+   is a data fix in the network build, not a script change, and it is the only
+   option that puts the 4.3 million vehicle miles in a real county.
+3. **Add an explicit `'Unassigned'` label** so the report says the miles are
+   unattributed rather than implying a place called NA. Cheapest, changes no
+   number, and makes the gap visible to a reader instead of to whoever audits
+   the file.
+
+**What this does NOT change**: the zone-convention finding the old retirement
+also carried is independent and still stands. TAZ 1-30 are the external
+stations, the first internal zone is 31, and TAZs 10 and 14 are retired
+external ids absent from `TAZ21RAD07.txt` and from DaySim's own
+`sacog_taz_indexes.dat` while present in `TAZ21.dbf`. That was confirmed three
+independent ways and none of them was the DayNet script.
 
 ---
 
@@ -187,10 +250,32 @@ reading the guard that consumes them.
 
 ## D-06 -- The delivery carries TWO different TAZ-to-RAD mappings
 
-**Status**: PENDING | **Priority**: 2 | **Module**: airport model / PostProcess
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: airport model (the only reader)
 
 **Where**: `TAZ21.dbf` (read by step 34, the airport model's `rad` lookup)
-against `TAZ21RAD07.txt` (read by the DayNet VMT post-process, D-01's file).
+against `TAZ21RAD07.txt`.
+
+**CORRECTED 2026-08-23: `TAZ21RAD07.txt` IS READ BY NOTHING.** This entry
+said the DayNet VMT post-process read it. It does not, and neither does any
+other delivered script: `sacsim23 DayNet vmt_new.s` has no `LOOKUP` statement
+and takes `rad` from the LINK layer, and grepping all four `.s` files for
+either file name returns exactly one hit, `TAZ21.dbf` at master-script line
+2658. See the correction to D-01, whose retirement rested on the same wrong
+premise and has been withdrawn.
+
+**What survives the correction, and what does not.** The two files really do
+disagree, and the numbers below are unaffected -- they were measured off the
+files themselves. What does not survive is the claim that two model steps
+aggregate the region on two different district systems: only ONE of the two
+files is read by anything, so `TAZ21RAD07.txt` is an unused vintage shipping
+in the run folder rather than a live second mapping. The airport model reads
+`TAZ21.dbf`; the VMT report reads a link attribute that is neither.
+
+**Restated priority: 3, not 2.** No step reads the second file, so nothing
+downstream can differ because of it. It stays registered because a reader
+finding two RAD files in the run folder will assume both are inputs, and
+because it was the audit that found the disagreement rather than either step
+failing.
 
 **The two mappings agree on 142 of 2,315 TAZs.** Both carry 73 distinct RAD
 codes and both put the externals (TAZ 1-30) at RAD 97, so each is internally
@@ -1124,6 +1209,301 @@ behaviour rather than correcting it. It is worth putting to SACOG as a
 question, because a toll segment id on a switched-off link is more likely an
 oversight in network coding than a modelling intention, and their own runs
 carry the same result.
+
+## D-23 -- The pathtype remap in the transit binning step is dead code, so pathtype-0 trips are dropped
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: TransitDemand.rsc
+
+**Where**: deck lines 4341-4345, Cube step 58.
+
+```
+pathtype = ri.pathtype
+if (ri.pathtype=0)
+    pathtype=1
+endif
+```
+
+`pathtype` is also a declared `RECO` field on all six of that block's
+outputs, so the three lines LOOK like they write the column. Bentley's
+`RECOFIELDS` rule
+(`cube_voyager/matrix_program/222_control_statements.md`) says the `RO.`
+prefix may be dropped only when the name "has no matching RECI variable and
+it is not referenced with the RO. prefix anywhere in the script". This block
+reads `RI.pathtype`, so the input file HAS a field of that name, the first
+condition fails, and the bare `pathtype` is an ordinary local. `RO.pathtype`
+meanwhile already holds the input value, copied in when the record was read.
+
+**So the override never reaches the file.** Step 60 then reads the column as
+the matrix number M in `pattern=ijm:v`, a pathtype-0 row asks for matrix 0,
+and the trip is dropped.
+
+**What it costs.** Measured on the delivered 2020 `_trip.tsv`: of 100,323
+transit trips, 21 carry pathtype 0. On `mtp_2035` iteration 3, 3 of 242,011.
+Either way it is under a hundredth of a percent, and it is a DROP rather than
+a misallocation -- those trips are assigned nowhere.
+
+**Reproduce as**: `TD Trips By Period` passes `pathtype` through unchanged and
+`TD Combine` maps only 1, 3, 4 and 5 onto a demand core, so a pathtype-0 row
+lands in no core. The step logs the count it dropped.
+
+**The exact fix, if it is ever wanted**: give the bare name its prefix,
+`ro.pathtype = 1`, in the zero branch. Those trips then join `allpath`, the
+general path class, which is the right home for a trip DaySim gave no path
+type. Nothing else changes.
+
+**What is NOT settled**: Cube's own behaviour on `m = 0` in a `pattern=ijm:v`
+read. Bentley's MATI and PATTERN pages do not say whether the record is
+skipped or the run fails, and no Cube run of this deck is available. Skipping
+is the only reading consistent with the model running at all on data
+containing pathtype 0, and it is what this conversion does.
+
+---
+
+## D-24 -- The airport transit proration puts trips in periods with no transit service, and inflates the daily total
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: TransitDemand.rsc
+
+**Where**: deck lines 4413-4506, Cube step 59.
+
+The block spreads one daily airport transit matrix across the five transit
+periods in proportion to the auto time-of-day factors, renormalized onto the
+periods that HAVE transit service for the pair:
+
+```
+if (mi.1.1 = 0.01-300)  patotav = pa_am4        else patotav = 0
+if (mi.2.1 = 0.01-300)  patotav = patotav + pa_md6
+...
+pafac = mw[1] * patot / (patotav * grtot)
+mw[4] = pa_am4 * pafac  + ap_am4 * apfac
+mw[5] = pa_md6 * pafac  + ap_md6 * apfac
+...
+```
+
+**The availability test only reaches the DENOMINATOR.** Nothing gates which
+periods receive trips: `mw[4]` through `mw[8]` are written unconditionally.
+So a pair served only in `am4` gets `patotav = pa_am4`, every period's share
+is scaled up by `patot / pa_am4`, and all five periods including the four
+with no service receive trips.
+
+Two consequences, and they are the same arithmetic seen from two sides:
+
+- Trips are placed in periods the block has just established have no transit
+  path, where the assignment cannot serve them.
+- The daily total does not conserve. Summing the five gives
+  `PA * patot^2 / (patotav * grtot) + AP * aptot^2 / (aptotav * grtot)`, which
+  exceeds the one-directional daily total whenever `patotav < patot`.
+
+**What it costs.** Measured on `mtp_2035` iteration 3: 885.2 daily airport
+transit trips one-directionally, 896.28 after the spread. **Plus 1.25 per
+cent, about eleven trips**, against a regional transit demand of 242,011.
+Tiny, and the mechanism is what matters rather than the magnitude.
+
+**Reproduce as**: `TD Airport By Period` transcribes the arithmetic exactly,
+including writing all five period cores unconditionally, and logs both totals
+side by side so the gap is visible rather than inferred.
+
+**The exact fix, if it is ever wanted**: gate each output on the same test its
+denominator used --
+`mw[4] = if (mi.1.1 = 0.01-300) then pa_am4*pafac + ap_am4*apfac else 0` --
+and the five then sum to the daily total exactly. One condition per period.
+
+---
+
+## D-25 -- The line summary's last record loses its period boardings to five undeclared column names
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: PostProcess.rsc
+
+**Where**: deck lines 5006-5008 against 5107-5111, Cube step 66.
+
+The output is declared with five period columns:
+
+```
+reco[1] = line_summary.dbf, fields=name(c12), mode(4), operator(4),
+    revenuhrs(8.2), board_day, board_am, board_md, board_pm, board_ev,
+    board_ni, peakload, pkloadper(2), personmin, personmil
+```
+
+The mid-file flush, which runs on every route but the last, writes those five
+names. The END-OF-FILE flush, which writes the last route, writes five
+DIFFERENT names:
+
+```
+ro.board_am4   = _boardings[1]
+ro.board_md6   = _boardings[2]
+ro.board_pm3   = _boardings[3]
+ro.board_ev2   = _boardings[4]
+ro.board_ni9   = _boardings[5]
+```
+
+`board_am4` and its four siblings are not declared columns, so the five values
+land nowhere and the last route's period columns keep the empty value the
+record was created with. `board_day`, written on the line above from
+`arraysum(_boardings)`, IS a declared column and is correct.
+
+The other nine columns on that record are written with their declared names
+and are correct, so the row is not obviously broken -- it has a name, a mode,
+an operator, revenue hours, a daily boarding total, a peak load and both
+person totals, and five blanks in the middle.
+
+**What it costs.** One route out of 376, and only its five period columns. On
+`mtp_2035` iteration 3 that is `ZF_S65MB`, a Yuba-Sutter commuter route with
+34.2 daily boardings. Priority 2 rather than 3 because `line_summary` is a
+client-facing report and a blank cell in it invites a wrong conclusion about
+the route rather than about the file.
+
+**Reproduce as**: `PP Line Summary` writes the five period columns as null on
+the last emitted row and nowhere else, and logs which route that was.
+
+**The exact fix**: change the five names in the end-of-file flush to the
+declared ones. Nothing else moves.
+
+---
+
+## D-26 -- The night transit period is four hours long in the line summary and nine everywhere else
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: PostProcess.rsc
+
+**Where**: deck lines 5017-5023, Cube step 66.
+
+```
+; duration of periods (hours)
+array duration=5
+duration[1] = 4
+duration[2] = 6
+duration[3] = 3
+duration[4] = 2
+duration[5] = 4 ;8pm-12am
+```
+
+The five period names encode their own durations -- `am4` is 4 hours, `md6`
+is 6, `pm3` is 3, `ev2` is 2, `ni9` is 9 -- and the binning code at deck lines
+4363-4380 assigns `ni9` everything from 20:00 to 24:00 AND everything from
+00:00 to 05:00. So `ni9` is nine hours and this array says four. The five
+entries sum to 19 hours rather than 24.
+
+The deck's own comment, `;8pm-12am`, says what happened: the value describes
+the evening half of the period and the after-midnight half was not added.
+
+**What it costs.** `duration[per]` divides into two reported quantities:
+
+| | formula | effect at `ni9` |
+|---|---|---|
+| `revenuhrs` | `TIME / HEADWAY * duration[per]` | understated by 5/9, so night revenue hours are **44 per cent of what they should be** |
+| `peakload` | `VOL / duration[per] * HEADWAY / 60` | overstated by 9/4, so a night peak load reads **2.25 times** its correct value |
+
+`peakload` is a MAXIMUM over the route's rows, so the inflated night value can
+also displace a genuine peak-period maximum and take `pkloadper` with it.
+Nothing downstream reads either column, which is why this is priority 2 and
+not 1.
+
+**Reproduce as**: `Args.TransitPeriodDuration`, `{4, 6, 3, 2, 4}`, with the
+value and Cube's comment on it in the parameter's own description.
+
+**The exact fix**: `duration[5] = 9`. Then the five sum to 24 and both
+quantities are right at night. No other value changes.
+
+---
+
+## D-27 -- The line summary counts one direction of a two-way transit line
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: PostProcess.rsc
+
+**Where**: deck lines 5029-5075, Cube step 66, reading
+`trans.link.all.dbf`, whose columns come from
+`FILEO LINKO = trans.link.<trper>.dbf, onoffs=Y` at deck line 4734.
+
+Bentley documents that output's `REV_` columns
+(`cube_voyager/public_transport/236_control_statements.md`, `LINKO` /
+`ONOFFS`):
+
+> REV_xx* -- Link values for volume, ons, and offs in the reverse direction
+> of travel. These are only nonzero values for lines that have ONEWAY set to
+> F. In the reverse direction of travel, travelers reach the B-node before
+> the A-node.
+
+So a `ONEWAY=F` line's two directions share ONE row per link, the forward
+direction in `VOL` / `ONA` / `OFFA` / `ONB` / `OFFB` and the reverse in the
+five `REV_` columns beside them.
+
+**The line summary reads `ri.vol`, `ri.ona` and `ri.offb` and never touches a
+`REV_` column.** Its accumulations are:
+
+```
+_boardings[per] = _boardings[per] + ri.ona
+_personmin      = _personmin + ri.vol*ri.time
+_personmil      = _personmil + ri.vol*ri.dist
+_revenuhrs      = _revenuhrs + ri.time / ri.headway * duration[per]
+currpeakload    = ri.vol / duration[per] * ri.headway/60
+n_ons[ri.A]     = n_ons[ri.A]  + ri.ona
+n_offs[ri.B]    = n_offs[ri.B] + ri.offb
+```
+
+Every one of them is forward-only. The reverse direction of a two-way line
+contributes no boardings, no person minutes, no person miles and no peak load,
+and its riders are absent from the station summary too.
+
+**What it costs.** 25 of the 2035 deck's 376 lines carry `ONEWAY=F`.
+Measured on `mtp_2035` iteration 3, the arithmetic closes exactly:
+
+| | boardings |
+|---|---|
+| all routes, five periods, from the on-off tables | 309,570.4 |
+| forward routes -- what the summary reports | **275,724.3** |
+| reverse direction of the 25 two-way lines -- omitted | **33,846.1** |
+
+**33,846 daily boardings, 10.9 per cent of the region's transit ridership, are
+absent from the line and station summaries.** That is the largest single
+number this register carries against a report.
+
+**Reproduce as**: `dataprep\rts2_build_tables.py` expands a `ONEWAY=F` record
+into a second route named with a `_R` suffix, so the reverse direction is a
+route of its own here rather than five extra columns. `PP Line Summary`
+EXCLUDES those routes, which reproduces Cube's forward-only summary exactly --
+and the check that it does is that the converted summary has 376 rows against
+the deck's 376 `LINE NAME=` records. The step logs how many rows it excluded.
+
+The suffix is `Args.TransitReverseSuffix` rather than a literal, so the
+producer and the consumer cannot drift apart. It is safe on both delivered
+decks: no `LINE NAME=` ends in `_R`, and the count of `_R` routes equals the
+count of `ONEWAY=F` records.
+
+**The exact fix**: add the five `REV_` columns to each of the six
+accumulations, e.g. `_boardings[per] + ri.ona + ri.rev_ona`. In the converted
+model the equivalent is one line -- delete the suffix test in
+`PP Line Summary` -- and the summary then carries 401 rows, one per route,
+with the two directions of a two-way line reported separately rather than
+combined. Combining them into one row under the base name is a THIRD
+behaviour, matching neither, and should not be chosen by accident.
+
+---
+
+## D-28 -- A typo in the daily network's exclusion list leaves one column in one of two outputs
+
+**Status**: REPRODUCED (INERT) | **Priority**: 3 | **Module**: PostProcess.rsc
+
+**Where**: `sacsim23 DayNet vmt_new.s`, lines 12-17.
+
+```
+fileo neto=?day_ghg.net exclude=bike,tollda,tollse,tolls3,prevvol,prevvol,...
+      linko=?daynet_vmt.dbf format=dbf exclude=bike,tollda,tolls2,tolls3,...
+```
+
+The two lists are meant to be the same. The network output excludes `tollse`
+where the table output excludes `tolls2`; `tollse` is not a field of this
+network, so the exclusion matches nothing and `tolls2`, the shared-ride-2
+toll, survives into `?day_ghg.net` and not into `?daynet_vmt.dbf`.
+
+`prevvol` appears twice in both lists, which is harmless and is the same kind
+of hand-maintained-list error.
+
+**INERT in this conversion**, because `?day_ghg.net` is not produced at all
+(S-33). It is registered because it is a real difference between two outputs a
+reader would assume identical, and because if the network output is ever
+produced the difference comes back.
+
+**The exact fix**: `tollse` becomes `tolls2`.
+
+---
 
 ## Conversion substitutions
 
@@ -3412,6 +3792,198 @@ and logged every run; on this data step 34 has already balanced the totals, so
 it comes out at 0.99909 for HB (after the S-28 masking above) and exactly 1
 for NHB.
 
+### S-29 -- The transit loading table is per SEGMENT, and four Cube columns do not carry
+
+**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+
+Cube's `FILEO LINKO = trans.link.<trper>.dbf, onoffs=Y, BYCLASS=Y` (deck line
+4734) writes ONE ROW PER LINE PER LINK. TransCAD's pathfinder assignment
+writes one row per route per STOP-TO-STOP SEGMENT, plus a separate
+boarding-and-alighting table keyed by stop, plus two link-keyed tables for the
+walk legs. The converted `trans.link.<trper>.bin` is built from the first two.
+
+**The route-level aggregates are IDENTICAL either way**, which is what
+`PostProcess` computes from the file:
+
+- `sum(VOL * TIME)` and `sum(VOL * DIST)` are the same whether the route is
+  cut at every link or at every stop, because volume is constant between
+  stops and the times and distances partition the route the same way.
+- `sum(ONA)` is the same because a link carrying no stop contributes zero.
+- `max(VOL)` is the same number for the same reason.
+
+**What does NOT carry:**
+
+| column | why |
+|---|---|
+| `LONGNAME` | The Cube LINE deck codes it (376 records, differing from `NAME` on 79 of them by an `RTN_` prefix) and the converted route system carries only `Route_Name`. Nothing reads it |
+| `SHORTNAME`, `LINECODE` | Declared by Cube's own roll-up and written EMPTY by Cube itself -- see I-32 |
+| `REV_VOL`, `REV_ONA`, `REV_OFFA`, `REV_ONB`, `REV_OFFB` | A `ONEWAY=F` line's reverse direction. `dataprep\rts2_build_tables.py` expanded it into a route of its own with a `_R` suffix, so the data is present as extra ROWS instead of extra columns. The five are written as 0 |
+
+**Added beyond Cube**: a `DIR`-free `period` column (Cube's roll-up adds it
+one block later), and four `VOL_<class>` columns, which is what Cube's
+`BYCLASS=Y` produces under names this conversion chose because Cube's are not
+documented.
+
+**Also not carried, and separately**: Cube's `NTLEGS` defaults to Y, so its
+`linko` includes the nontransit legs as rows with mode 12 or 13. Those are in
+`Args.TransitWalkFlow<TrPer>`, per LINK and per DIRECTION, and in
+`Args.TransitOnOff<TrPer>` as a boarding split. `PostProcess` reads the
+second, not the first: a TransCAD walk flow is per LINK where a Cube
+nontransit leg is per LEG, so a walk path crossing three links would credit
+two intermediate nodes with an access boarding that never happened.
+
+**The exact fix for `LONGNAME`, if a consumer ever needs it**: add it to
+`dataprep\rts2_build_tables.py`'s route-attributes table and to
+`TA Link Flows`'s column list. It is a route-system REBUILD, which reassigns
+route ids and invalidates the whole transit supply chain, so it is worth doing
+only alongside another rebuild.
+
+---
+
+### S-30 -- Three Cube PT outputs have no TransCAD counterpart in their own form
+
+**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+
+Cube's step 63 writes four files this conversion cannot reproduce as such:
+
+| Cube | here |
+|---|---|
+| `FILEO NETO = trans.load.<trper>.net` | `Args.TransitLoaded<TrPer>`, the AGGREGATE LINK FLOW table. TransCAD's PT assignment has no loaded-network output; the aggregate table is the same information |
+| `FILEO REPORTO = trans.load.<trper>.prn` | `Args.TransitReport<TrPer>`, a native summary table. U-18 |
+| `fileo lineo = lineload.<trper>.txt` | NOT PRODUCED. It is a line-level load report and its content is exactly what `line_summary` produces in `PostProcess` |
+| `FILEO routeo[1..4] = tran<trper>.rte` | NOT PRODUCED. All four name one file (D-02) and nothing reads any of them (I-05) |
+
+The aggregate link-flow table is kept from the LAST class only, because the
+four classes' tables are not summable without a second key pass and the same
+information in summed form is the `VOL` column of
+`Args.TransitLinkFlow<TrPer>`.
+
+---
+
+### S-31 -- A transit segment's distance is a geometric milepost difference, not Cube's coded link distance
+
+**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+
+Cube's `DIST` column on `trans.link.<trper>.dbf` is the link's coded
+`DISTANCE`. The converted segment table computes `To_MP - From_MP` off the
+route system's mileposts, and a TransCAD milepost accumulates the route's
+GEOMETRIC length.
+
+The two differ wherever a link's coded distance differs from its drawn
+length. `dataprep\geo2_build.rsc` already met this on the highway side and
+resolved it into `Length2`, Cube's coded distance, precisely because `Length`
+is a TransCAD system field computed from the geometry and cannot carry a coded
+value: **the two differ by up to 76 per cent on a base link**.
+
+**What it reaches**: `personmil` in `line_summary`, and nothing else. `TIME`
+is unaffected -- it comes from `BaseIVTT`, which the network computes from the
+`TransitTime` link attribute, which `TS Link Times` builds from `Length2`.
+So person-MINUTES are Cube's quantity and person-MILES are not.
+
+**The exact fix**: accumulate `Length2` over the links each segment spans,
+through the route system's link membership, instead of differencing
+mileposts. That is a per-segment walk of the route-link table and is real
+work; it is worth doing if `personmil` ever acquires a consumer.
+
+---
+
+### S-32 -- One four-class Cube PT run becomes four TransCAD pathfinder runs, summed
+
+**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+
+Cube runs ONE `PGM=PUBLIC TRANSPORT` per period carrying four user classes at
+once (`FACTORI[1..4]` against `tripsij[1..4]`). **TransCAD's `PF` method
+accepts exactly one demand matrix per run**; a second `AddDemandMatrix`
+answers "Only one demand matrix allowed". So one Cube run becomes four PF
+runs whose segment flows and boardings are summed -- twenty in all across the
+five periods.
+
+**`PFE` was rejected, and not on effort.** The equilibrium pathfinder does
+accept several demand matrices, and it is a different algorithm:
+capacity-constrained, with an Alpha/Beta discomfort function and an
+iteration-to-convergence loop. Cube's run codes no capacity restraint at all,
+so PFE would converge on a different answer and the difference would be a
+modelling change made silently to save four `Run()` calls. Summing four
+independent pathfinder loads is what Cube does: each class finds its own best
+path over an uncongested network and the flows add.
+
+**What the split does NOT change**: each class's paths. A pathfinder load
+depends on the network and the class's own restrictions, neither of which the
+other classes' demand touches under PF. What it DOES change is nothing
+measurable here, which is why this is a substitution rather than a defect.
+
+**Measured, `mtp_2035` iteration 3**: the four runs take about 2 to 3 seconds
+each, so the whole twenty-assignment step runs in 98 seconds including five
+network rebuilds. Assigned demand 51,923 of 51,927 in `am4`, the four unmatched
+being pairs the pathfinder could not serve.
+
+---
+
+### S-33 -- Cube's daily greenhouse-gas network is not produced
+
+**Status**: ACCEPTED | **Module**: PostProcess.rsc
+
+`sacsim23 DayNet vmt_new.s` writes its computed link fields TWICE, as
+`?day_ghg.net` and as `?daynet_vmt.dbf`, under the same exclusion list bar the
+`tollse` typo (D-28). Only the table is produced here.
+
+**A Cube `.net` and a TransCAD `.net` are not the same object.** Cube's is a
+data file carrying link attributes that a GIS or a post-processor reads;
+TransCAD's is a compiled ROUTING network with no readable link attributes at
+all. Building one would give a reader nothing, and the table carries the whole
+of the content.
+
+`Args.DailyNet` was RETIRED from the registry and the parameters rather than
+left declared and unwritten, because a declared-and-never-written parameter is
+indistinguishable from a broken data flow.
+
+**If SACOG's off-model greenhouse-gas tooling reads `?day_ghg.net` directly**,
+that tooling needs a Cube network and this conversion cannot produce one. The
+table has the same columns; adapting the reader is the fix, and it is a
+decision for the owner rather than a code change here.
+
+---
+
+### S-34 -- Two of the three companion scripts are not converted
+
+**Status**: OPEN | **Priority**: 3 | **Module**: PostProcess.rsc
+
+`ARGS_REGISTRY.md` folded three standalone `.S` scripts into `PostProcess`.
+**None of the three is invoked by the master deck** -- there is no shell
+escape naming any of them, and none is among the deck's 64 `RUN PGM` blocks.
+They are post-processing a modeller runs by hand.
+
+`sacsim23 DayNet vmt_new.s` IS converted, as `PP Daily VMT`. The other two are
+not, and the reason is scope rather than difficulty:
+
+**`sacsim23 attach skims to trips_MTP_181.s`** re-skims all nine highway
+periods into a NINE-CORE skim this model does not otherwise produce
+-- drive-alone, shared-2 and shared-3 time, distance and CONGESTED distance,
+the last being link distance on links at a volume-capacity ratio of 1.0 or
+more -- on its own hard-coded cost per mile of 0.181 in the peaks and 0.16
+off peak, which is neither `Args.AutoCostPerMile` nor anything else the model
+carries. It then attaches a period-weighted average of those skims to every
+one of the 9.5 million trip records and writes them out as a CSV.
+`Args.TripsWithSkims` is declared and unwritten.
+
+**`sacsim23_ixxi_cveh_taz.s`** reads that skim plus the external and
+commercial matrices and writes two zonal indicator tables, `ixxi_taz.dbf` and
+`cveh_taz.dbf`. It has no Args at all. It cannot run before the first script
+does.
+
+**What it costs**: the two zonal indicator tables and the skim-attached trip
+file. Nothing in the model reads any of the three outputs, and no number that
+reaches an assignment or a choice model depends on them. What is lost is a
+reporting capability the client may use outside the model.
+
+**The exact fix**: convert `attach skims to trips` as a
+`Network.Skim`-per-period pass writing the nine cores, then the per-trip
+attach as a vectorised join over the trip table; then `ixxi_cveh_taz` as three
+matrix blocks. The first is the bulk of the work and is the same shape as
+`HighwaySkimming`, whose congested-distance core would have to be added.
+
+---
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -4150,3 +4722,101 @@ then not used -- and none changes a number.
 there is nothing for an unread scalar to become. Items 3, 5 and 6 ARE carried,
 because each could become live from a one-line edit and their absence would
 read as a conversion omission.
+
+---
+
+### I-30 -- Pathtype 2 is never read out of the transit trip table
+
+**Status**: INERT | **Module**: TransitDemand.rsc
+
+Cube step 60 (deck lines 4526-4536) reads the period trip table as a matrix
+with `pattern=ijm:v`, in which `pathtype` supplies M, and addresses four
+matrix numbers:
+
+```
+mw[01] = mi.1.1 + mi.2.@per@     ; pathtype 1 -> allpath
+mw[02] = mi.1.3                  ; pathtype 3 -> loc
+mw[03] = mi.1.4                  ; pathtype 4 -> lrt
+mw[04] = mi.1.5                  ; pathtype 5 -> prem
+```
+
+`mi.1.2` is never referenced, so a transit trip carrying pathtype 2 is
+silently dropped.
+
+**INERT on the delivered data.** Enumerated on the delivered 2020
+`_trip.tsv`: the 100,323 mode-6 trips carry pathtype 3 (55,157), 4 (40,943),
+5 (4,202) and 0 (21), and nothing else. No pathtype-2 transit trip exists, so
+the missing branch never fires.
+
+Carried rather than treated as a defect because it is a bound, not an error:
+DaySim's path-type enumeration has values this deck does not model, and a deck
+that reads four of them is making a modelling statement. It becomes a defect
+the day a DaySim configuration produces a pathtype-2 transit trip, and the
+converted step logs the count it dropped on every run so that would be
+visible.
+
+**Where it lives here**: `TD Path Class Cores` in `TransitDemand.rsc` lists
+the four (pathtype, core) pairs and nothing else, so a pathtype outside them
+lands in no core.
+
+---
+
+### I-31 -- The transit trip tables declare an `id` column the trip file cannot fill
+
+**Status**: INERT | **Module**: TransitDemand.rsc
+
+Cube step 58, deck lines 4335-4339:
+
+```
+fileo reco[1] = transittrips.am4.dbf, fields=id(8.0),otaz(5.0),dtaz(5.0),
+                                             pathtype(3.0),am4(7.2)
+```
+
+and its four siblings. `id` is assigned nowhere in the block, with or without
+the `RO.` prefix, and the input `?_trip.dbf` has no field of that name -- its
+own `FILEO RECO` at deck line 4236 begins at `tour_id`, and the `id` column of
+`_trip.tsv` is the one column that RECO does not declare. So Cube writes the
+column EMPTY on every row of all five files.
+
+The sixth output, `transittrips.all.dbf`, declares `tour_id` instead, which
+DOES exist in the input and is copied in by the same-name pass-through. That
+column is populated.
+
+Same shape as D-12, `pnrtrips.dbf`'s unassigned `votclass`, and reproduced the
+same way: the field is created and never written, so the converted table
+carries it as null rather than as a plausible zero.
+
+Nothing reads either column.
+
+---
+
+### I-32 -- The transit roll-up declares two name columns that neither it nor its input can fill
+
+**Status**: INERT | **Module**: PostProcess.rsc
+
+Cube step 65, deck lines 5028-5030:
+
+```
+fileo reco[1] = trans.link.all.dbf, fields=
+period,A(6),B(6),MODE(2),OPERATOR,NAME,LONGNAME,SHORTNAME(c4),LINECODE(4),
+DIST,TIME,LINKSEQ(6),HEADWAY,STOPA(2),STOPB(2), VOL,ONA,OFFA,ONB,OFFB,
+REV_VOL,REV_ONA,REV_OFFA,REV_ONB,REV_OFFB
+```
+
+The five per-period copy loops beneath it assign twenty-two of those
+twenty-four columns and never `SHORTNAME` or `LINECODE`. Neither name is in
+the input either: Bentley's field list for a `LINKO` under `ONOFFS=Y`
+(`cube_voyager/public_transport/236_control_statements.md`) is `MODE`,
+`OPERATOR`, `NAME`, `LONGNAME`, `DIST`, `TIME`, `LINKSEQ`, `HEADWAY`,
+`STOPA`, `STOPB`, `VOL`, `ONA`, `OFFA`, `ONB`, `OFFB` and the five `REV_`
+columns -- two names, not four.
+
+So Cube writes both columns EMPTY on all 33,025 rows, and the converted
+table's not carrying them costs nothing. Recorded because "the converted file
+is missing two of Cube's columns" is otherwise a finding a validation pass
+would raise, and the answer is that Cube's two are blank.
+
+`LONGNAME` is the opposite case and is a real omission: it is in the input,
+Cube copies it, and the converted route system does not carry it. S-29.
+
+---

@@ -147,25 +147,6 @@ endMacro
 
 
 // ---------------------------------------------------------------------------
-// One of this file's two legacy calls. The Table class does not open a
-// delimited text file; `OpenTable` with table type "CSV" does, whatever the
-// extension, and the Table class takes it from there.
-//
-// The DaySim text outputs are TAB delimited. That is set by
-// `OutputTripDelimiter=9` and its siblings in the delivered `.properties`
-// files, which this conversion never edits, so the delimiter is a property
-// of the delivered configuration and not a choice made here.
-// ---------------------------------------------------------------------------
-Macro "DSO Open Text Table" (name, file, delim)
-    if GetFileInfo(file) = null
-        then Throw("DSO Open Text Table: file not found: " + file)
-    vw = OpenTable(name, "CSV", {file, null},
-                   {{"Delimiter", delim}, {"Read Only", "True"}})
-    Return(CreateObject("Table", {View: vw}))
-endMacro
-
-
-// ---------------------------------------------------------------------------
 // Everything this file reads, checked before the first heavy pass. A missing
 // DaySim output means the engine did not finish, and the cheapest place to
 // say so is here rather than nine million rows into an export.
@@ -228,7 +209,7 @@ endMacro
 // it, so it is a named table here instead, with the same stamp. U-07.
 // ---------------------------------------------------------------------------
 Macro "DSO Workers And Students" (Args)
-    persons = RunMacro("DSO Open Text Table", "dsperson", Args.DaySimPersons, "\t")
+    persons = RunMacro("Model Open Text Table", "dsperson", Args.DaySimPersons, "\t")
     have = persons.GetFieldNames()
     for f in {"pwtaz", "pstaz", "psexpfac"} do
         if ArrayPosition(have, {f}, ) = 0
@@ -296,7 +277,7 @@ endMacro
 // overriding it, so the two blocks disagree about the same column.
 // ---------------------------------------------------------------------------
 Macro "DSO All Trips" (Args)
-    trips = RunMacro("DSO Open Text Table", "dstrip1", Args.DaySimTrips, "\t")
+    trips = RunMacro("Model Open Text Table", "dstrip1", Args.DaySimTrips, "\t")
     src = {"id", "otaz", "dtaz", "mode", "pathtype", "dorp", "deptm", "arrtm",
            "vot"}
     have = trips.GetFieldNames()
@@ -790,7 +771,7 @@ Macro "DSO Park And Ride Trips" (Args)
 
     pnr = RunMacro("DSO Read PNR Lookup", Args, max_lots)
 
-    trips = RunMacro("DSO Open Text Table", "dstrip2", Args.DaySimTrips, "\t")
+    trips = RunMacro("Model Open Text Table", "dstrip2", Args.DaySimTrips, "\t")
     src = {"id", "hhno", "pno", "otaz", "dtaz", "opcl", "dpcl", "opurp",
            "dpurp", "mode", "pathtype", "dorp", "deptm", "arrtm", "trexpfac"}
     have = trips.GetFieldNames()

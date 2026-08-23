@@ -107,8 +107,10 @@ Transit loop order is deliberately out of sequence: `p` 1 to 5 maps to
 
 ## Grouping rationale
 
-Twelve `.rsc` files. This differs from the conversion skill's standard
-grouping because SACSIM is an ABM wrapper: there is no internal trip
+Twelve `.rsc` files carrying the 64 blocks, plus `FeedbackControl.rsc` for
+the loop decision and `Utilities.rsc` for the shared helpers: fifteen files
+in `src\`, and ALL FIFTEEN ARE WRITTEN as of 2026-08-23. This differs from
+the conversion skill's standard grouping because SACSIM is an ABM wrapper: there is no internal trip
 generation, distribution, or mode choice to convert, and instead there is
 a large DaySim interface, an airport submodel, and a two-stage transit
 chain.

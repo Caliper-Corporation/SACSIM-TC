@@ -43,7 +43,7 @@ Section = "Feedback and Convergence"
     Args.ShadowPriceIters = { "Type": "int", "Value": 4, "Description": "Cube `loop spiter=1,4`. Five work/school-location runs on iteration 1 with the raw-conversion run, six DaySim invocations with the trips run. Lower ONLY for a pipeline test: shadow prices need the passes. U-15" }
     Args.DaySimSampleRate = { "Type": "int", "Value": 1, "Description": "Cube `iter.s`, the household sampling rate as 1-in-X. 1 is every household, which is what the deck runs. 20 gives a 5 percent pipeline test, and a sampled run is NOT a validation run. U-15" }
     Args.DaySimSampleStart = { "Type": "int", "Value": 1, "Description": "Cube `iter.m`, which household the sample starts from. Only meaningful when DaySimSampleRate is above 1" }
-    Args.[Disable Steps] = { "Type": "array", "Value": {"Transit Demand", "Transit Assignment", "Post Process"}, "Description": "Node names to skip. Framework-reserved spelling. These five are the steps not yet converted; remove a name when its file is written. Do NOT author a Disabled attribute on a step instead -- the framework normalizes that from this list and overwrites it" }
+    Args.[Disable Steps] = { "Type": "array", "Value": null, "Description": "Node names to skip. Framework-reserved spelling. EMPTY: all fourteen steps are converted. Do NOT author a Disabled attribute on a step instead -- the framework normalizes that from this list and overwrites it" }
 
 Section = "Model Constants"
 
@@ -51,6 +51,8 @@ Section = "Model Constants"
     Args.transitPeriods = { "Type": "hidden", "Value": {"am4", "md6", "pm3", "ev2", "ni9"}, "Description": "The five transit periods" }
     Args.transitClasses = { "Type": "hidden", "Value": {"OnlyLoc", "MustRail", "MustComm", "All"}, "Description": "The four transit path classes" }
     Args.periodCapFactor = { "Type": "hidden", "Value": {1, 1, 1, 5, 1, 1, 1, 2, 5.3}, "Description": "Hours per period, converting an hourly per-lane capacity to the period's. n11 is 5.3 and NOT 11 despite the name -- see DOC_FINDINGS" }
+    Args.TransitPeriodDuration = { "Type": "hidden", "Value": {4, 6, 3, 2, 4}, "Description": "Hours per transit period, for the line summary's revenue hours and peak load. ni9 is 4 and NOT 9 despite spanning 20:00 to 05:00, and the five sum to 19 rather than 24. Cube's own array and its own comment, '8pm-12am'. Reproduced -- D-26" }
+    Args.TransitReverseSuffix = { "Type": "hidden", "Value": "_R", "Description": "The name suffix dataprep gives the reverse of a Cube ONEWAY=F line. The line summary EXCLUDES these routes, because Cube parks the reverse direction in REV_ columns its summary never reads -- D-27" }
     Args.transitPeriodNet = { "Type": "hidden", "Value": {am4: "h07", md6: "md5", pm3: "h15", ev2: "ev2", ni9: "n11"}, "Description": "Each transit period inherits congested speeds from ONE representative highway period, not from an average across the hours it spans" }
     Args.AutoCostPerMile = { "Type": "double", "Value": 0.1810, "Description": "Cube CostPerMile. The ONE line that differs between the delivered 2035 and 2050 scripts. No 2020 value was delivered -- see S-26" }
     Args.UserFeePerMile = { "Type": "double", "Value": 0.008, "Description": "Cube UserFeePerMile" }
@@ -161,12 +163,11 @@ Section = "Highway Network|Working Copies"
     Args.TransitNetEv2 = { "Type": "File", "Value": "%NetworkFolder%\\transit_ev2.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
     Args.TransitNetNi9 = { "Type": "File", "Value": "%NetworkFolder%\\transit_ni9.tnw", "Description": "Built transit network for @trper@. A .tnw bakes its link attribute VALUES at build time, where Cube keeps one network and selects the period with TRANTIME. Rebuilt every feedback iteration" }
     Args.BikeNet = { "Type": "File", "Value": "%NetworkFolder%\\bike07.net", "Description": "Bike network. Cube's capclass DELETE becomes Network.Create's Filter, and only zones 1-30 are designated centroids, which is what Cube's THRUNODE=31 does -- D-21" }
-    Args.DailyNet = { "Type": "File", "Value": "%NetworkFolder%\\day_ghg.net", "Description": "Cube ?day_ghg.net, the daily greenhouse-gas network" }
-    Args.TransitLoadedAm4 = { "Type": "File", "Value": "%NetworkFolder%\\trans.load.am4.net", "Description": "Loaded transit network for @trper@" }
-    Args.TransitLoadedMd6 = { "Type": "File", "Value": "%NetworkFolder%\\trans.load.md6.net", "Description": "Loaded transit network for @trper@" }
-    Args.TransitLoadedPm3 = { "Type": "File", "Value": "%NetworkFolder%\\trans.load.pm3.net", "Description": "Loaded transit network for @trper@" }
-    Args.TransitLoadedEv2 = { "Type": "File", "Value": "%NetworkFolder%\\trans.load.ev2.net", "Description": "Loaded transit network for @trper@" }
-    Args.TransitLoadedNi9 = { "Type": "File", "Value": "%NetworkFolder%\\trans.load.ni9.net", "Description": "Loaded transit network for @trper@" }
+    Args.TransitLoadedAm4 = { "Type": "File", "Value": "%OutputFolder%\\trans.load.am4.bin", "Description": "Cube's `FILEO NETO = trans.load.@trper@.net`, the loaded transit network. TransCAD's PT assignment has no loaded-network output; its equivalent is the AGGREGATE LINK FLOW table, which is what this holds. S-30" }
+    Args.TransitLoadedMd6 = { "Type": "File", "Value": "%OutputFolder%\\trans.load.md6.bin", "Description": "Cube's `FILEO NETO = trans.load.@trper@.net`, the loaded transit network. TransCAD's PT assignment has no loaded-network output; its equivalent is the AGGREGATE LINK FLOW table, which is what this holds. S-30" }
+    Args.TransitLoadedPm3 = { "Type": "File", "Value": "%OutputFolder%\\trans.load.pm3.bin", "Description": "Cube's `FILEO NETO = trans.load.@trper@.net`, the loaded transit network. TransCAD's PT assignment has no loaded-network output; its equivalent is the AGGREGATE LINK FLOW table, which is what this holds. S-30" }
+    Args.TransitLoadedEv2 = { "Type": "File", "Value": "%OutputFolder%\\trans.load.ev2.bin", "Description": "Cube's `FILEO NETO = trans.load.@trper@.net`, the loaded transit network. TransCAD's PT assignment has no loaded-network output; its equivalent is the AGGREGATE LINK FLOW table, which is what this holds. S-30" }
+    Args.TransitLoadedNi9 = { "Type": "File", "Value": "%OutputFolder%\\trans.load.ni9.bin", "Description": "Cube's `FILEO NETO = trans.load.@trper@.net`, the loaded transit network. TransCAD's PT assignment has no loaded-network output; its equivalent is the AGGREGATE LINK FLOW table, which is what this holds. S-30" }
 
 Section = "Highway Network|Delay Function"
 
@@ -513,13 +514,24 @@ Section = "Transit Demand and Assignment"
     Args.TransitLinkFlowPm3 = { "Type": "File", "Value": "%OutputFolder%\\trans.link.pm3.bin", "Description": "Transit link flows" }
     Args.TransitLinkFlowEv2 = { "Type": "File", "Value": "%OutputFolder%\\trans.link.ev2.bin", "Description": "Transit link flows" }
     Args.TransitLinkFlowNi9 = { "Type": "File", "Value": "%OutputFolder%\\trans.link.ni9.bin", "Description": "Transit link flows" }
-    Args.TransitReportAm4 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.am4.prn", "Description": "Transit assignment report" }
-    Args.TransitReportMd6 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.md6.prn", "Description": "Transit assignment report" }
-    Args.TransitReportPm3 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.pm3.prn", "Description": "Transit assignment report" }
-    Args.TransitReportEv2 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.ev2.prn", "Description": "Transit assignment report" }
-    Args.TransitReportNi9 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.ni9.prn", "Description": "Transit assignment report" }
+    Args.TransitReportAm4 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.am4.bin", "Description": "Cube's `FILEO REPORTO`, a formatted text report, as a native summary table. All four path classes append into one file per period, which is what Cube's single four-class run produces. U-18" }
+    Args.TransitReportMd6 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.md6.bin", "Description": "Cube's `FILEO REPORTO`, a formatted text report, as a native summary table. All four path classes append into one file per period, which is what Cube's single four-class run produces. U-18" }
+    Args.TransitReportPm3 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.pm3.bin", "Description": "Cube's `FILEO REPORTO`, a formatted text report, as a native summary table. All four path classes append into one file per period, which is what Cube's single four-class run produces. U-18" }
+    Args.TransitReportEv2 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.ev2.bin", "Description": "Cube's `FILEO REPORTO`, a formatted text report, as a native summary table. All four path classes append into one file per period, which is what Cube's single four-class run produces. U-18" }
+    Args.TransitReportNi9 = { "Type": "File", "Value": "%SummaryFolder%\\trans.load.ni9.bin", "Description": "Cube's `FILEO REPORTO`, a formatted text report, as a native summary table. All four path classes append into one file per period, which is what Cube's single four-class run produces. U-18" }
+    Args.TransitOnOffAm4 = { "Type": "File", "Value": "%OutputFolder%\\trans.onoff.am4.bin", "Description": "Cube's `onoffs=Y`: boardings and alightings at every route stop, summed over the four path classes and split by how the rider reached the stop. PostProcess's station summary reads the split" }
+    Args.TransitOnOffMd6 = { "Type": "File", "Value": "%OutputFolder%\\trans.onoff.md6.bin", "Description": "Cube's `onoffs=Y`: boardings and alightings at every route stop, summed over the four path classes and split by how the rider reached the stop. PostProcess's station summary reads the split" }
+    Args.TransitOnOffPm3 = { "Type": "File", "Value": "%OutputFolder%\\trans.onoff.pm3.bin", "Description": "Cube's `onoffs=Y`: boardings and alightings at every route stop, summed over the four path classes and split by how the rider reached the stop. PostProcess's station summary reads the split" }
+    Args.TransitOnOffEv2 = { "Type": "File", "Value": "%OutputFolder%\\trans.onoff.ev2.bin", "Description": "Cube's `onoffs=Y`: boardings and alightings at every route stop, summed over the four path classes and split by how the rider reached the stop. PostProcess's station summary reads the split" }
+    Args.TransitOnOffNi9 = { "Type": "File", "Value": "%OutputFolder%\\trans.onoff.ni9.bin", "Description": "Cube's `onoffs=Y`: boardings and alightings at every route stop, summed over the four path classes and split by how the rider reached the stop. PostProcess's station summary reads the split" }
+    Args.TransitWalkFlowAm4 = { "Type": "File", "Value": "%OutputFolder%\\trans.walk.am4.bin", "Description": "Walk-leg flows by link and direction, summed over the four path classes. Cube carries these as mode-12 and mode-13 rows inside trans.link.@trper@.dbf; TransCAD keeps them separate. S-29" }
+    Args.TransitWalkFlowMd6 = { "Type": "File", "Value": "%OutputFolder%\\trans.walk.md6.bin", "Description": "Walk-leg flows by link and direction, summed over the four path classes. Cube carries these as mode-12 and mode-13 rows inside trans.link.@trper@.dbf; TransCAD keeps them separate. S-29" }
+    Args.TransitWalkFlowPm3 = { "Type": "File", "Value": "%OutputFolder%\\trans.walk.pm3.bin", "Description": "Walk-leg flows by link and direction, summed over the four path classes. Cube carries these as mode-12 and mode-13 rows inside trans.link.@trper@.dbf; TransCAD keeps them separate. S-29" }
+    Args.TransitWalkFlowEv2 = { "Type": "File", "Value": "%OutputFolder%\\trans.walk.ev2.bin", "Description": "Walk-leg flows by link and direction, summed over the four path classes. Cube carries these as mode-12 and mode-13 rows inside trans.link.@trper@.dbf; TransCAD keeps them separate. S-29" }
+    Args.TransitWalkFlowNi9 = { "Type": "File", "Value": "%OutputFolder%\\trans.walk.ni9.bin", "Description": "Walk-leg flows by link and direction, summed over the four path classes. Cube carries these as mode-12 and mode-13 rows inside trans.link.@trper@.dbf; TransCAD keeps them separate. S-29" }
     Args.TransitLinkFlowAll = { "Type": "File", "Value": "%OutputFolder%\\trans.link.all.bin", "Description": "Transit link flows, all periods" }
     Args.LineSummary = { "Type": "File", "Value": "%SummaryFolder%\\line_summary.bin", "Description": "Route-level boardings summary" }
+    Args.StationSummary = { "Type": "File", "Value": "%SummaryFolder%\\sta_summary.bin", "Description": "Cube's sta_summary.txt, a fixed-width text file, as a named table. One row per light-rail station node -- U-20" }
 
 Section = "Bike and Post Process"
 

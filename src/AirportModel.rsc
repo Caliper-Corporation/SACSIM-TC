@@ -625,13 +625,11 @@ Macro "AM Trip Generation" (Args)
     ext_max = Args.ExternalZoneMax
     rates = RunMacro("AM Trip Rates", Args)
 
-    // `?_raw_household.txt` is comma delimited with a header row, and
-    // `OpenTable` is the only way to open delimited text. The one legacy call
-    // in this file; see the header block. Same shape as
-    // `Init Open Text Table` and `DSO Open Text Table`.
-    hh = CreateObject("Table", {View:
-        OpenTable("airport_hh", "CSV", {Args.RawHouseholds, null},
-                  {{"Delimiter", ","}, {"Read Only", "True"}})})
+    // `?_raw_household.txt` is comma delimited with a header row, and the
+    // Table class does not open delimited text. `Model Open Text Table` owns
+    // that one legacy open for the whole model (U-13).
+    hh = RunMacro("Model Open Text Table", "airport_hh", Args.RawHouseholds,
+                  ",")
     RunMacro("AM Require Fields", hh,
              {"hhtaz", "hhsize", "hhvehs", "hhincome", "hhexpfac"},
              "the raw household file")
