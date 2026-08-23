@@ -1,0 +1,31 @@
+Did the ENGINE drive the delay function?
+========================================================================
+
+network    : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\networks\Highway.bin
+scenario   : mtp_2035   period: h07
+deck       : C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035\run_folder\RUN_sacsim23_2035_AO181_pricing.s
+tolerance  : 1e-06 relative
+
+link directions      : 44294
+  carrying volume    : 31057   <- the only ones that prove anything
+  empty              : 13237
+  zero capacity      : 0   (skipped; see S-25)
+
+Per SPDCURV -- a clean split here means slot 3 never bound
+  curve 1                 3773 links   worst rel 1.154e-07   link 14617 AB got 0.526871502 want 0.526871563
+  curve 2                 3833 links   worst rel 1.064e-07   link 25103 AB got 1.054932117 want 1.054932005
+  curve 3                23451 links   worst rel 1.131e-07   link 1463 BA got 1.013106585 want 1.013106699
+
+Per ramp-meter flag -- a clean split here means slot 4 never bound
+  rampmtr 0              30920 links   worst rel 1.154e-07   link 14617 AB got 0.526871502 want 0.526871563
+  rampmtr 1                137 links   worst rel 1.013e-07   link 13547 AB got 1.189178467 want 1.189178587
+
+Empty links, for completeness only -- the three curves nearly coincide at v/c = 0
+  vol = 0                13237 links   worst rel 6.437e-08   link 20138 AB got 0.379902840 want 0.379902864
+
+VERDICT: PASS
+
+Every loaded link direction reproduces the deck's own TC expression to
+1.154e-07 relative and 1.018e-06 minutes absolute. The engine passed all five
+slots to the plugin, and the congested times on this network are the SACSIM
+curve rather than a default.
