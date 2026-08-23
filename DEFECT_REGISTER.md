@@ -1505,6 +1505,738 @@ produced the difference comes back.
 
 ---
 
+## D-29 -- The transit roll-up indexes a per-CLASS column by PERIOD, and asks the night file for a class that has no factor file
+
+**Status**: OPEN | **Priority**: 2 | **Module**: PostProcess.rsc
+
+**Where**: deck lines 4859, 4888, 4917, 4946 and 4976, Cube step 65. Found by
+the semantic review of `TransitAssignment.rsc`, 2026-08-23.
+
+The roll-up reads one headway column per period file:
+
+```
+4859:   ro.HEADWAY = di.1.HEADWAY_1      ; dbi[1] = trans.link.am4.dbf
+4888:   ro.HEADWAY = di.2.HEADWAY_2      ; dbi[2] = trans.link.md6.dbf
+4917:   ro.HEADWAY = di.3.HEADWAY_3      ; dbi[3] = trans.link.pm3.dbf
+4946:   ro.HEADWAY = di.4.HEADWAY_4      ; dbi[4] = trans.link.ev2.dbf
+4976:   ro.HEADWAY = di.5.HEADWAY_5      ; dbi[5] = trans.link.ni9.dbf
+```
+
+which reads as "period k's headway from period k's file" and is not what the
+suffix means. Those files are written by
+`FILEO LINKO = trans.link.<trper>.dbf, onoffs=Y, BYCLASS=Y` at deck line 4724,
+and Bentley defines that suffix as the USER CLASS
+(`cube_voyager/public_transport/236_control_statements.md`, `LINKO` /
+`BYCLASS`):
+
+> Y -- Program writes the run totals, summed by user class, and the attributes
+> used in the run for each user class. User class-specific fields have names
+> with suffixes, like _1 and _2.
+
+Each period file is written by its OWN run and already carries only that
+period's headways, so the period is in the FILE and the suffix is the class.
+`di.5.HEADWAY_5` therefore asks the night file for **user class 5's** headway.
+
+**This deck has four user classes.** `FACTORI[1..4]` are the only ones defined,
+and Bentley's `FACTORI` entry says "Each user class that the program references
+must have FACTORI keywords defined".
+
+### Why this is OPEN rather than REPRODUCED
+
+Whether `HEADWAY_5` exists cannot be settled from the deck, and the two
+readings differ in consequence:
+
+- **If Cube emits column sets for all ten classes** -- Bentley's
+  `PARAMETERS USERCLASSES` says "By default, all ten user classes are available
+  in the Public Transport network", and this deck codes no
+  `PARAMETERS USERCLASSES` at all -- then `HEADWAY_5` exists, holds class 5's
+  headway, and is IDENTICAL to every other class's, because headway is a LINE
+  attribute and does not vary by user class. The read is then harmless and this
+  is a naming confusion with no numeric consequence.
+- **If Cube emits only the four defined classes**, `HEADWAY_5` does not exist,
+  `di.5.HEADWAY_5` returns empty, and every `ni9` row of `trans.link.all.dbf`
+  carries a blank headway. That divides into
+  `_revenuhrs = ri.time / ri.headway * duration[per]` and multiplies into
+  `currpeakload = ri.vol / duration[per] * ri.headway/60`, so `ni9` contributes
+  nothing to either quantity for every line that runs at night.
+
+Only a Cube run of this deck settles it. Nothing in the delivery contains a
+`trans.link.*.dbf`.
+
+**TWO ARGUMENTS ADDED 2026-08-23 by the PostProcess semantic review, both
+favouring the FOUR-class reading** -- which is the reading under which this
+conversion has silently corrected a Cube defect, so they raise the stakes
+rather than closing the entry:
+
+1. Bentley's `FACTORI` entry says "Each user class that the program references
+   must have FACTORI keywords defined". If all ten classes were emitted they
+   would be referenced, and the requirement would fire on classes 5 to 10,
+   which have no `FACTORI`.
+2. `BYCLASS=Y` suffixes every replicated attribute. At ten classes the roll-up's
+   own output would need `REV_OFFA_10` and `REV_OFFB_10`, which are eleven and
+   eleven characters against the DBF field-name limit of ten. They would
+   truncate into `REV_OFFA_1` and `REV_OFFB_1`, colliding with class 1's names.
+
+Neither is conclusive -- the second constrains the ROLL-UP's output rather than
+the assignment's, and Cube may simply not emit what it cannot name. **The entry
+stays OPEN and the code must not change on this.**
+
+### What the conversion does, and the risk that carries
+
+`TA Link Flows` writes ONE unsuffixed `HEADWAY` column, taken from the route
+layer's `Headway<p>` for the period being assigned, and `PP Line Summary` reads
+it. Measured on `mtp_2035` iteration 3: correct on all 33,025 rows, `ni9`
+included.
+
+**So if the second reading is the true one, this conversion has silently
+CORRECTED a Cube defect**, which is the one outcome this project's governing
+rule forbids. It is recorded here rather than reproduced because reproducing it
+would mean deliberately blanking a column on a guess about Cube behaviour that
+no available evidence settles, and a wrong guess in that direction destroys
+`ni9`'s revenue hours and peak load for nothing.
+
+**The exact fix, once the reading is known.** If Cube emits ten class sets,
+correct the register and leave the code alone -- there is no defect. If it
+emits four, reproduce it: in `PP Line Summary`, treat `HEADWAY` as null on
+`ni9` rows, which zeroes `ni9`'s contribution to `revenuhrs` and `peakload`
+exactly as the blank column would. Either way the source's own intent is
+`HEADWAY_1` in every file, since the period is already the file.
+
+**Related**: D-26 is the other defect in the same two quantities, and the two
+interact. If both hold, `ni9` revenue hours are computed from a four-hour
+duration on a nine-hour period AND from a blank headway.
+
+---
+
+## D-30 -- The skim convergence report dropped every intrazonal cell from its numerators and kept intrazonal trips in its denominator
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 3 | **Module**: HighwaySkimming.rsc
+
+**This is a CONVERSION defect, not a Cube one**, and it is registered here
+because the register is where a difference between the two platforms has to be
+explainable from. Found by the Phase 6 semantic review, 2026-08-23, and fixed
+the same day.
+
+**Where**: Cube step 9, deck lines 834-871, against `Hwy Skim Deltas`.
+
+Cube's accumulation is a bare `jloop`, so it runs over every `j` INCLUDING
+`j = i`:
+
+```
+jloop
+mw[1]=mi.1.da@votcl@ + mw[4]
+...
+TotTrips = TotTrips + mw[1]+mw[2]+mw[3]
+SSq     = SSq + mw[7]*mw[7]*mw[1] + mw[8]*mw[8]*mw[2] + mw[9]*mw[9]*mw[3]
+AbsDiff = AbsDiff + abs(mw[7])*mw[1] + abs(mw[8])*mw[2] + abs(mw[9])*mw[3]
+VxT     = VxT + mw[1]*mw[14] + mw[2]*mw[15] + mw[3]*mw[16]
+endjloop
+```
+
+Cube's matrices are zero-initialised and every `PATHLOAD` codes `noaccess=0`,
+so the diagonal of the cost and toll cores holds a ZERO. The diagonal therefore
+contributes to all four accumulators.
+
+**What went wrong here.** The converted intrazonal fill covers six of the
+twelve cores -- time and distance, which is what Cube fills -- so the three
+cost and three toll cores carried NULL on the diagonal rather than zero. S-18's
+third finding had already measured exactly that: "`skim.auto.h07.1.omx`, 6 of
+12 cores, 600 cells each: the DIAGONAL of the three cost and three toll cores.
+The intrazonal fill runs on time and distance and does not reach them."
+
+`Hwy Skim Deltas` reads that matrix upstream of the OMX export's zeroing, and
+GISDK null propagates through the whole `:=` chain, so `ImpDA`, `DelDA`,
+`AbsDA`, `WAbs`, `WSq` and `VxT` were all null on the diagonal and the row-sum
+marginals skipped them. `TripDA`, `TripS2` and `TripS3` come from the vehicle
+matrix and are NOT null, so the trips stayed in the denominator.
+
+    Cube:        (off-diagonal + diagonal) / (off-diagonal + diagonal)
+    as written:  (off-diagonal)            / (off-diagonal + diagonal)
+
+**What it cost**: `ATL`, `AvgAbs` and `RMS` in `skimdeltas.txt` were biased
+LOW, by roughly the intrazonal share of vehicle trips for `ATL` and close to it
+for the other two, since intrazonal impedance changes are small. `MaxAbs` is
+unaffected in practice. The magnitude was not measured, because it needs
+`veh.<per>.mtx` and a TransCAD session.
+
+**Nothing in the model reads `skimdeltas.txt`.** Feedback convergence is driven
+by the assignment relative gap, not by this report, so no model result moved.
+What moved is a DELIVERED report, whose three headline numbers were not the
+ones Cube would print.
+
+**The fix, applied**: `RunMacro("Model Zero Nulls", out)` at the end of
+`Hwy Skim Period Class`, after the intrazonal loop. That restores Cube's own
+zeros at the point Cube has them, which has three consequences and all three
+are wanted:
+
+1. `Hwy Skim Deltas` sees what Cube sees.
+2. The external, airport and auxiliary steps, which read
+   `Args.HwySkimMd5V1`, read a zero on those diagonals where Cube reads a zero.
+3. `Hwy Skim Export OMX`'s own `Model Zero Nulls` call becomes a no-op. It is
+   left in place, because it is also the guard for any core added later.
+
+**Re-run required for the fix to appear in results.** `skimdeltas.txt` on
+`mtp_2035` was written by the pre-fix code.
+
+**Why priority 3 and not 2**: the affected file is written and read by nobody,
+in this deck or in either auxiliary script. It is a diagnostic a modeller
+reads.
+
+---
+
+## D-31 -- The bike skim's no-access mask was consumed by its own first pass, so five of six cores were never zeroed
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 1 | **Module**: BikeAndDailyVolume.rsc
+
+**A CONVERSION defect, not a Cube one.** Found by the Phase 6 semantic review,
+2026-08-23, verified independently against the delivered OMX, and fixed the
+same day. **Priority 1 because four of the five wrong cores are named in
+DaySim's roster**, so wrong values reached a choice model.
+
+**Where**: Cube step 15, deck lines 1423-1429, against `BK Skim`.
+
+```
+PATHLOAD PATH=li.BikeDist, thrunode=31,
+   MW[1]=pathcost,NOACCESS=0,
+   MW[2]=PATHTRACE(LI.DISTANCE),NOACCESS=0,
+   MW[3]=PATHTRACE(LI.dist01),NOACCESS=0,
+   MW[4]=PATHTRACE(LI.dist02),NOACCESS=0,
+   MW[5]=PATHTRACE(LI.dist03),NOACCESS=0,
+   MW[6]=PATHTRACE(LI.dist04),NOACCESS=0
+```
+
+Every work matrix carries its own `NOACCESS=0`, so a pair with no path gets
+zero on all six.
+
+### What was written, and why it reads as correct
+
+```gisdk
+for c in {"BIKEDIST", "DISTANCE", "dist01", "dist02", "dist03", "dist04"} do
+    m.(c) := if m.("BIKEDIST") >= 100000 then 0 else m.(c)
+end
+```
+
+`"BIKEDIST"` is the FIRST element, so the first pass zeroes it wherever it was
+at or above 100000. Every later pass then evaluates `m.("BIKEDIST") >= 100000`
+against the core it has just zeroed, the condition is false everywhere, and
+each core copies onto itself unchanged.
+
+The comment above it stated the requirement correctly. The loop then broke it.
+This is the mask-consumed-by-its-own-first-write shape, and it survives review
+because the list reads like an unordered set of cores rather than a sequence
+with a dependency in it.
+
+`WALKDIST` was never affected: it is tested against itself in its own statement
+after the loop. `BIKEDIST` itself was correct, being the first pass. That
+asymmetry is what makes the defect visible in the data.
+
+### Measured, on `scenarios\mtp_2035\output\skims\skim.bike.omx`
+
+2,315 x 2,315. Verified twice, once by the reviewer and once independently
+with `h5py`, with identical results:
+
+| | |
+|---|---|
+| unreachable interzonal pairs (`BIKEDIST` = 0 off-diagonal) | **59,976** of 5,356,910 (1.120%) |
+| off-diagonal zeros on `WALKDIST`, which masks correctly | 59,976 |
+| off-diagonal zeros on `DISTANCE` | **0** |
+| of the 59,976, cells carrying a non-zero `DISTANCE` | **59,976** (mean 94.02 mi, max 184.89) |
+| non-zero `dist01` / `dist02` / `dist03` / `dist04` | 57,337 / 57,014 / 58,468 / 50,024 |
+| zones affected | all 2,315, as origin and as destination |
+
+**`DISTANCE` having exactly zero off-diagonal zeros while `BIKEDIST` has 59,976
+is the direct signature**: no cell on any core after the first was touched.
+
+### What it cost
+
+**Off the diagonal.** `dist01` through `dist04` are in DaySim's roster as
+attributes of the bike route. On 1.12 per cent of pairs DaySim was handed a set
+of exposure distances describing a route that does not exist, alongside a
+`BIKEDIST` of zero for the same pair. `DISTANCE` is the one wrong core the
+roster does not name, so its 59,976 wrong cells are inert.
+
+**On the diagonal.** `CalculateIntrazonals` takes the lowest value in the row
+at or above 0.0005, so a contaminated cell can become a zone's own intrazonal.
+Recomputed against a mask that excludes the unreachable pairs:
+
+| core | zones whose intrazonal came from an unreachable pair | largest change |
+|---|---|---|
+| `dist01` | 22 of 2,315 | 1.142 mi |
+| `dist02` | 15 of 2,315 | 0.299 mi |
+| `dist03` | 11 of 2,315 | 0.900 mi |
+| `dist04` | **12 of 2,315** | 0.899 mi |
+| `DISTANCE` | 6 of 2,315 | 6.209 mi |
+
+The `dist04` row carries furthest: **D-20 copies `dist04`'s diagonal into
+`WALKDIST`'s**, and DaySim reads `WALKDIST` as both the intrazonal walk
+distance and the intrazonal walk time. So twelve zones' intrazonal walk
+distance was derived from a path that does not exist, on top of being derived
+from the wrong core.
+
+### The fix, applied
+
+The mask goes into a scratch core, which is then dropped:
+
+```gisdk
+m.AddCores({"_bk_noaccess"})
+m.("_bk_noaccess") := if m.("BIKEDIST") >= 100000 then 1 else 0
+for c in {"BIKEDIST", "DISTANCE", "dist01", "dist02", "dist03", "dist04"} do
+    m.(c) := if m.("_bk_noaccess") = 1 then 0 else m.(c)
+end
+m.DropCores({"_bk_noaccess"})
+```
+
+**Moving `"BIKEDIST"` to the end of the list also works and is a one-line
+change. It was deliberately NOT chosen**, because it leaves the result
+depending on list order for a reason nothing in the list states, which is
+exactly how this survived review the first time.
+
+### Re-run required
+
+`skim.bike.omx` on EVERY scenario currently carries the wrong values, and the
+step runs inside the feedback loop, so every iteration's bike and walk skims
+are affected. DaySim consumed them on both the 2020 and the 2035 runs.
+
+**This is the first defect found in this conversion that changed an input to a
+choice model.** Everything the register held before it either moved a report or
+was reproduced on purpose.
+
+### What the register said before
+
+**Nothing.** S-15 registers the 999999 prohibitive-impedance substitution and
+states that the step "zeroes every cell at or above 100000 -- which is Cube's
+own `noaccess=0` for those pairs". That is what the code intended and not what
+it did, so the register asserted the defect away. Corrected there as well.
+
+---
+
+## D-32 -- The airport park-and-ride vehicle trips were built from the wrong two mode probabilities on every party size above one
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 1 | **Module**: AirportModel.rsc
+
+**A CONVERSION defect, not a Cube one.** Found by the Phase 6 semantic review,
+2026-08-23, verified line by line against the Cube source, and fixed the same
+day. Priority 1: it changes airport park-and-ride vehicle trips, which reach
+the highway assignment as demand.
+
+**Where**: Cube step 37, deck lines 3042-3063, against `AirportModel.rsc`
+lines 1585-1620.
+
+Cube builds six vehicle-trip matrices per record from the seven mode
+probabilities. Matrices 11 to 13 are the airport end (drive alone, shared 2,
+shared 3+); **matrices 14 to 16 are the park-and-ride LOT end**. The seven
+probabilities in order are `mw[1]` auto drop, `mw[2]` auto park, `mw[3]` taxi,
+`mw[4]` van, `mw[5]` transit walk, `mw[6]` transit drive, `mw[7]` transit drop.
+
+The lot-end expressions read `mw[6]` and `mw[7]` -- transit DRIVE and transit
+DROP, the two drive-access transit modes, which is what puts a vehicle at a
+lot. The conversion wrote `p5` and `p6` in two of the three branches, so it
+read **transit WALK and transit DRIVE** instead. Every term shifted down one
+slot.
+
+| Cube, `party = 2` | was written | now |
+|---|---|---|
+| `mw[14] = (mw[7]*0.8)/2` | `(p6 * 0.8) / 2` | `(p7 * 0.8) / 2` |
+| `mw[15] = (mw[6] + mw[7]*0.2)/2` | `(p5 + p6 * 0.2) / 2` | `(p6 + p7 * 0.2) / 2` |
+| `mw[16] = (mw[7])/2` | `(p6) / 2` | `(p7) / 2` |
+
+| Cube, `party >= 3` | was written | now |
+|---|---|---|
+| `mw[14] = (mw[7]*0.9)/div` | `(p6 * 0.9) / div` | `(p7 * 0.9) / div` |
+| `mw[15] = (mw[7]*0.1)/div` | `(p6 * 0.1) / div` | `(p7 * 0.1) / div` |
+| `mw[16] = (mw[6] + mw[7])/div` | `(p5 + p6) / div` | `(p6 + p7) / div` |
+
+**The `party <= 1` branch was CORRECT**, and that is what made this survive
+review. It reads `p6` and `p7` exactly as Cube does, so the block looks right
+until the three branches are read against each other rather than each against
+the Cube text.
+
+The airport-end matrices `mw[11]` to `mw[13]` were correct in all three
+branches. Only the six lot-end expressions moved.
+
+### What it cost
+
+Party size drives which branch fires, and only party 1 was right. A
+single-traveller airport party is a minority of records, so **most airport
+park-and-ride vehicle trips were built from the wrong probabilities**:
+
+- `mw[14]`, the drive-alone lot trips, took transit-drive probability where it
+  should take transit-drop.
+- `mw[16]`, the shared-3+ lot trips, took transit-walk plus transit-drive where
+  it should take transit-drive plus transit-drop. Transit WALK access puts no
+  vehicle at a lot at all, so that term is not merely the wrong number, it is a
+  category error: walk-access trips were being converted into vehicles.
+
+Not quantified. Quantifying it needs a re-run, because the delivered airport
+matrices were produced by the defective code and there is nothing to difference
+against. The magnitude is bounded by the size of the airport model, which is
+small against regional totals, but it enters the assignment as demand rather
+than as a report.
+
+**Re-run required.** Every airport output on every scenario carries the
+defective values.
+
+### Verification after the fix
+
+All eighteen expressions -- six matrices times three branches -- were re-read
+against Cube lines 3042-3063 term by term. All eighteen now agree.
+
+### What the register said before
+
+**Nothing.** Four defects are registered against this step's mode choice
+(D-15, D-16, D-17, D-18) and all four are Cube's own, reproduced deliberately.
+The same review confirmed all four are still reproduced and not corrected, and
+that the 120 calibrated coefficients in `airport_mc_coef.bin` are byte-exact
+against both delivered decks. The defect was in the arithmetic BELOW the
+choice model, which no entry covered.
+
+---
+
+## D-33 -- The transit composite cost was delivered in dollars where Cube's is in minutes, a tenth of its value
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 1 | **Module**: TransitSkimming.rsc
+
+**A CONVERSION defect, not a Cube one.** Found by the Phase 6 semantic review,
+2026-08-23, confirmed independently by regression on the delivered skim, and
+fixed the same day. Priority 1: it is an input to the airport mode choice.
+
+**Where**: Cube step 12, `mw11 = compcost(0)`, against `TS Cube Cores`, which
+mapped it onto TransCAD's `"Generalized Cost"` skim variable.
+
+### The two quantities are not the same quantity
+
+**Cube's `COMPCOST` is PERCEIVED MINUTES.** Bentley gives the identity
+(`cube_voyager/public_transport/234_processes.md`):
+
+```
+ValOfChoice(0) = ((IWAITP(0) + XWAITP(0) + TIMEP(0, ALLMODES) +
+                   BRDPEN(0, ALLMODES) + XFERPENP(0, ALLMODES)) - COMPCOST(0)
+```
+
+Every term on the left is a perceived TIME, so the term on the right is one
+too.
+
+**TransCAD's "Generalized Cost" is MONEY.** Measured by least squares on the
+delivered `scenarios\mtp_2035\output\skims\skim.tran.am4.onlyloc.omx`, over the
+3,926,564 pairs with in-vehicle time above zero:
+
+| regressor | fitted coefficient | coefficient / (VOT/60) |
+|---|---|---|
+| `ivtt` | 0.10217 | 1 |
+| `iwait` | 0.20433 | 2 |
+| `xwait` | 0.20433 | 2 |
+| `walk` | 0.20433 | 2 |
+| `brds` | 0.71517 | 7 |
+| `fare` | 1.00000 | 9.788 |
+
+**R2 = 1.00000000.** `VOT/60` is 6.13/60 = 0.10217, `Args.TransitVOT` being
+6.13 dollars per hour. The implied weights 1, 2, 2, 2, 7 are the pathfinder's
+own, and the fare enters at 1.0 because it is already money.
+
+So the core carried `(VOT/60) * weighted_minutes + fare_dollars`, which is
+**0.10217 of Cube's value** on the time terms and a different unit on the fare
+term.
+
+### The fix, applied, and it is exact rather than approximate
+
+```gisdk
+m.("Generalized Cost") := m.("Generalized Cost") * 60 / Args.TransitVOT
+```
+
+because
+
+```
+GC * 60/VOT = weighted_minutes + fare / (VOT/60) = Cube's COMPCOST
+```
+
+and `fare / (VOT/60)` is how Cube itself converts a fare into perceived time.
+The two expressions agree term for term, so this is a unit conversion and not
+a calibration.
+
+### What it reached, and what it did not
+
+**It did NOT reach DaySim.** The roster names seven of these eleven cores --
+`ivtt`, `railt`, `commt`, `iwait`, `xwait`, `fare`, `brds` -- and `compti` is
+not among them. The OMX seam is unaffected.
+
+**It reached the airport mode choice.** `AM Transit Cost` in `AirportModel.rsc`
+reads `compti` and applies Cube's own coefficient from deck line 2416:
+
+```
+mw[2] = exp(-0.07*(mi.2.compti@pertr@ + wtCost*TWFare))
+```
+
+`-0.07` is per MINUTE. Feeding it a value a tenth of the right size makes the
+exponent a tenth as negative, so `exp()` is far too large and the transit
+alternative is far too attractive in the airport nest. Not quantified: the
+delivered airport matrices were produced with the defective core and there is
+nothing to difference against without a re-run.
+
+**Re-run required.** Every transit skim on every scenario carries the wrong
+`compti`, and the airport model consumed it.
+
+### What the register said before
+
+**Nothing.** `TransitSkimming.rsc`'s header documents the eleven-core mapping
+in full and lists `mw11 compcost(0)` against `Generalized Cost` without
+questioning the units. S-13 covers the boarding reconstruction and S-11 the
+route-set averaging; neither touches this.
+
+**The general lesson**: the eleven-core mapping table in that header was
+checked for COMPLETENESS -- every Cube core has a TransCAD source -- and never
+for DIMENSIONAL AGREEMENT. Ten of the eleven happen to agree because they are
+times, distances or counts on both sides. The one that does not is the one
+where the two platforms chose different units for a composite, and a
+completeness check cannot see it.
+
+---
+
+## D-34 -- The external gravity size terms collapsed to their last rate, because a vector was tested against null
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 1 | **Module**: ExternalModel.rsc
+
+Found by the Phase 6 semantic review, 2026-08-23, and fixed the same day.
+
+**Where**: Cube step 19, deck lines 1619-1650, against `EM Weighted Sum`
+(`ExternalModel.rsc`, previously line 958).
+
+Cube sums one term per named rate into each external attraction size term:
+
+```
+sr.EMPEDU = 0.213 ... sr.EMPFOO = 0.351 ... sr.STUHGH = 0.173     (12 terms)
+```
+
+The converted helper accumulated with
+
+```gisdk
+out = null
+for i = 1 to rates.length do
+    term = coef * z.(name)
+    if out = null then out = term else out = out + term      // WRONG
+end
+```
+
+`out` holds a zonal VECTOR after the first pass. **`if out = null` on a vector
+is not a null test**: it is an ELEMENTWISE comparison yielding a vector of
+flags, which `if` reads as TRUE. So it REPLACED on every pass and each size
+term came out as its LAST rate alone:
+
+| size term | terms Cube sums | what survived |
+|---|---|---|
+| `xipb` | 11 | `0.113 * STUHGH` |
+| `xish` | 4 | `0.088 * EMPSVC` |
+| `xisr` | 12 | `0.173 * STUHGH` |
+
+**What it cost**: the size terms are the attraction side of the external
+gravity distribution, so the XI trip DISTRIBUTION was wrong. Trip TOTALS were
+not, the gravity model being balanced. Not quantified; quantifying it needs a
+re-run, since the delivered matrices were produced by the defective code.
+
+**Fixed** with a scalar first-time flag plus a throw on an empty rate list.
+
+**Third instance of this trap in this conversion**, after `PostProcess`'s daily
+VMT (D-30's neighbourhood) and one earlier case that skipped 786 records while
+reporting success. It is in the gisdk skill's syntax primer and the
+semantic-review brief now tells every reviewer to grep for it.
+
+---
+
+## D-35 -- The station summary counted direct transfers that Cube's mode-12 rows cannot contain
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 2 | **Module**: PostProcess.rsc
+
+Found by the Phase 6 semantic review, 2026-08-23, and fixed the same day.
+
+**Where**: Cube step 66's `elseif (ri.mode=12)` branch, deck lines 5100-5102,
+against `PP Station Summary`.
+
+Cube accumulates bus-transfer boardings and alightings from rows of
+`trans.link.all` carrying mode 12, the XFER nontransit mode. **A Cube DIRECT
+transfer -- the rider stays at the stop and boards another route -- is a
+NOTIONAL zero-length nontransit leg carrying mode -1.** It traverses no link,
+so `LINKO` writes no row for it, and it can never appear under mode 12.
+
+TransCAD's on-off table splits a boarding four ways and the conversion added
+both transfer kinds:
+
+```gisdk
+n_bdx[k] = n_bdx[k] + v_d1[i] + v_w1[i]     // DirectTransferOn + WalkTransferOn
+n_alx[k] = n_alx[k] + v_d2[i] + v_w2[i]
+```
+
+**Measured** over the 63 reported light-rail nodes, before the fix:
+
+| | conversion | Cube's equivalent | error |
+|---|---|---|---|
+| `n_bd_busx` | 15,660.7 | 13,365.8 | **+17.2%** |
+| `n_al_busx` | 17,981.3 | 15,686.5 | **+14.6%** |
+
+**Fixed** by dropping the two `Direct` terms.
+
+**What it cost**: `sta_summary` only, which nothing reads. Priority 2 rather
+than 3 because it is a delivered report and the error is large enough to change
+a conclusion drawn from it.
+
+---
+
+## D-36 -- The line summary reported peak period 0, which is not one of the five
+
+**Status**: FIXED (conversion defect, not a source defect) | **Priority**: 3 | **Module**: PostProcess.rsc
+
+Found by the Phase 6 semantic review, 2026-08-23, and fixed the same day.
+
+**Where**: Cube step 66, deck line 5081, against `PP Line Summary`.
+
+Cube seeds the peak period UNCONDITIONALLY when a route's group begins:
+
+```
+_peakload   = ri.vol / duration[per] * ri.headway/60
+_pkloadper  = per
+```
+
+The conversion seeded `pkp = 0` and set it only under the strict `if cpk > pkl`
+that follows, so a route whose peak load is zero on EVERY row kept the seed and
+reported period 0.
+
+**Measured**: 5 of 376 rows, where Cube writes 1, 1, 4, 1 and 3.
+
+**Fixed** by seeding `pkp = p` at the group start, as Cube does.
+
+---
+
+## D-37 -- THE DELAY FUNCTION IS FED THE DEAD-LINK SENTINEL WHERE CUBE RECOMPUTES THE FREE-FLOW TIME
+
+**Status**: OPEN -- NOT FIXED | **Priority**: 1 | **Module**: HighwayAssignment.rsc, Initialization.rsc
+
+**THIS IS THE FIRST THING TO FIX IN THE NEXT SESSION.** Found and verified by
+the Phase 6 semantic review, 2026-08-23. Left unfixed deliberately: the change
+spans three files and interacts with three existing register entries, so it
+wants its own pass rather than a tail-end patch.
+
+### What Cube does
+
+Step 49, `PHASE=LINKREAD`, deck line 3721:
+
+```
+t0 = li.distance * 60 / CmpNumRetNum(li.speed,'=',0,1,li.speed)
+```
+
+`t0` is recomputed FRESH on every link from distance and coded speed, with a
+divide-by-zero guard substituting 1 mph. **It is never a sentinel.**
+
+### What the conversion does
+
+The delay function's free-flow slot is bound to `AB_FFTIME` / `BA_FFTIME`
+(`Initialization.rsc:842`, `o.AddLinkField({Name: "FFTime", ...})`), and that
+field is written at `Initialization.rsc:404`:
+
+```gisdk
+lyr.(d + "_FFTIME") = if dead then 9999 else 60 * dist / safe_spd
+```
+
+So every link the assignment considers dead enters the delay function with a
+free-flow time of 9999 minutes.
+
+### Measured, on the built `mtp_2035` network
+
+| | |
+|---|---|
+| link directions with a coded distance | 39,882 |
+| of those, `FFTIME >= 999` | **6,480** |
+| by capacity class | 7: **3,837**; 99: 2,444; 61: 197; 62: 2 |
+| what Cube's `t0` would be on those | median **8.72 min**, min 0.03, max 1933.49 |
+
+**Capclass 7 is the one that matters.** Those 3,837 link-directions carry
+`USECLASS 1` and are in NO Cube exclusion group, so Cube's assignment routes on
+them with a real free-flow time of about nine minutes. In the conversion they
+enter the delay function at 9999 and are effectively removed from the network
+for all fifteen classes.
+
+### Why `AB_FFTIME` carries the sentinel, and why that is correct where it is
+
+`Initialization.rsc:627` seeds each period's congested time from it
+(`AB_<per>_TIME = AB_FFTIME`), and a 9999 there IS Cube-faithful: Cube's step 1
+sets `time_1 = 9999` on a disabled link and the SKIM is meant to see it. That
+behaviour is registered under S-25 and D-19 and must not change.
+
+**The two quantities are different and the conversion conflated them.** Cube
+has a 9999 `time_1` AND a recomputed `t0`, at the same time, on the same link.
+
+### The exact fix
+
+Add a field the assignment's free-flow slot reads, computed as Cube computes
+it, and leave `AB_FFTIME` alone:
+
+```gisdk
+// Initialization, beside the FFTIME write
+lyr.(d + "_T0") = 60 * dist / safe_spd        // no dead-link branch
+```
+
+then bind `AddLinkField({Name: "FFTime", Field: {"AB_T0", "BA_T0"}, ...})` in
+the ASSIGNMENT's network build only. Confirm `safe_spd` implements Cube's
+`speed = 0 -> 1` guard rather than a different floor.
+
+**Do not simply drop the sentinel from `AB_FFTIME`.** Line 627 and the skim
+depend on it.
+
+### What must be re-checked after the fix
+
+- **D-22's evidence is a CONSEQUENCE of this defect, not Cube's numbers.** Its
+  "sums are exact multiples of 9999" reading comes from the toll optimizer
+  seeing 9999-minute travel times that Cube never sees. Recomputed with Cube's
+  `t0`, segment 45 is 747.82 against the conversion's 239,976.85. The branch
+  OUTCOME is unchanged, so D-22's conclusion stands, but its stated magnitudes
+  do not and the entry must be rewritten once this is fixed.
+- **S-23's slot contract asserts the wrong field** and needs correcting.
+- `validation\vdf_engine_check.py` verifies the ENGINE drives the plugin, not
+  which field feeds the slot, so it passed throughout and will keep passing.
+  It is not a check on this.
+
+**Re-run required.** Every assignment on every scenario and every iteration.
+
+---
+
+## D-38 -- The auto operating cost is one field for nine periods, so six periods assign on the wrong money term
+
+**Status**: OPEN -- NOT FIXED | **Priority**: 1 | **Module**: HighwayAssignment.rsc, HighwaySkimming.rsc
+
+**SECOND THING TO FIX IN THE NEXT SESSION.** Found and verified by the Phase 6
+semantic review, 2026-08-23.
+
+**Where**: `HighwaySkimming.rsc:256` writes
+
+```gisdk
+lyr.(d + "_AOCOST") = dist * (cost_per_mile + fee)
+```
+
+under a name with **no period suffix**, inside the per-period skim loop. Every
+period overwrites the last, so the field ends the skim holding whichever period
+ran last.
+
+`HighwayAssignment.rsc` then reads it at lines 506 and 1159-1162 to build the
+four cost fields the assignment classes minimise on:
+
+```gisdk
+lyr.(d + "_COSTDA") = nz(lyr.(d + "_AOCOST")) + o_da
+```
+
+**What it costs**: the six peak periods run **$0.008 per mile short** on the
+money term -- in `COSTCV` from toll pass 1, and in all four `COST*` fields from
+pass 2 onward. $0.008 is `Args.UserFeePerMile`.
+
+**The exact fix**: give the field a period suffix, `AB_<per>_AOCOST`, written
+by the skim and read by the assignment, exactly as `AB_<per>_TOLLDA` and its
+siblings already are. Both readers are named above; there are five write sites
+in `HighwaySkimming.rsc` and five read sites in `HighwayAssignment.rsc`.
+
+**Check while there**: whether `Args.AutoCostPerMile` or the RAD user fee is
+the period-varying half, since that decides whether the skim's own impedance
+has the same problem.
+
+**Re-run required.**
+
+---
+
 ## Conversion substitutions
 
 Not source defects. Places where the delivery forced a choice, recorded
@@ -2522,6 +3254,31 @@ near-zero interzonal distance -- a pair of centroids a few feet apart, or a
 zero left by a link the exclusion group removed -- cannot become the zone's
 own intrazonal distance.
 
+
+### THIRD FILE FOUND UNFIXED, 2026-08-23
+
+The retraction below says the British-spelling bug and the dropped floor were
+corrected. They were corrected in `Initialization.rsc` and
+`BikeAndDailyVolume.rsc`. **`HighwaySkimming.rsc` was missed**, and it runs the
+same call 162 times per feedback iteration -- six cores times three value-of-
+time classes times nine periods. Found by the Phase 6 semantic review.
+
+It carried all three of the original problems: `Neighbours`, so the neighbour
+count sat on an undocumented class default; no `MinimumValue`; no
+`MaximumValue`. Corrected in place, and `grep -n "Neighbours" src\*.rsc` now
+returns only the two comments that describe the bug.
+
+No number moves on `mtp_2035`. Measured across four period-class skims and all
+six filled cores: smallest off-diagonal candidate 0.51335 min and 0.17112 mi
+against a floor of 0.005, largest value anywhere 210.24 min against a ceiling
+of 10000, zero off-diagonal zeros. Neither bound binds, and the diagonal is
+exactly half the nearest neighbour, which is what Cube returns. The 2020 and
+2050 networks remain unmeasured, which is what this entry already warns about.
+
+**The general lesson, and it is now in the semantic-review brief**: a RETIRED
+or RETRACTED entry records that a fix was MADE, not that it was made
+everywhere. When an entry is resolved, grep the whole `src\` tree for the
+pattern before closing it.
 ### RETRACTED 2026-08-19: BOTH PREMISES WERE WRONG, AND SO WAS THE CODE
 
 This entry claimed that `Distribution.Intrazonal` "has **no minimum-value
@@ -2669,6 +3426,21 @@ MECHANISM differs and a future step could reuse the same network with a
 different minimand and not inherit the exclusion. Any later step that must
 honour Cube's exclusion group has to minimize `SkimDist`, not `Distance`.
 
+
+### THE `noaccess` CLAIM IN THIS ENTRY WAS WRONG UNTIL 2026-08-23
+
+This entry stated that the step "zeroes every cell at or above 100000 -- which
+is Cube's own `noaccess=0` for those pairs". That is what the code INTENDED.
+What it did was zero one core of six, because the loop applying the mask
+consumed the mask on its own first pass. **The register therefore asserted the
+defect away**, and the Phase 6 semantic review found it by reading the code
+rather than the entry.
+
+Full evidence, measurement and fix: **D-31**, priority 1, the first defect in
+this conversion that changed an input to a choice model.
+
+The 999999 prohibitive-impedance substitution this entry is actually about is
+unaffected and stands as written.
 ### S-15's SECOND REASON, found on the bike network 2026-08-19
 
 S-15 records that Cube's skim exclusions are per DIRECTION and a TransCAD
@@ -3820,9 +4592,33 @@ walk legs. The converted `trans.link.<trper>.bin` is built from the first two.
 | `REV_VOL`, `REV_ONA`, `REV_OFFA`, `REV_ONB`, `REV_OFFB` | A `ONEWAY=F` line's reverse direction. `dataprep\rts2_build_tables.py` expanded it into a route of its own with a `_R` suffix, so the data is present as extra ROWS instead of extra columns. The five are written as 0 |
 
 **Added beyond Cube**: a `DIR`-free `period` column (Cube's roll-up adds it
-one block later), and four `VOL_<class>` columns, which is what Cube's
-`BYCLASS=Y` produces under names this conversion chose because Cube's are not
-documented.
+one block later), and four `VOL_<class>` columns for Cube's `BYCLASS=Y`.
+
+**CORRECTED 2026-08-23, same day this entry was written.** It first said the
+per-class names were chosen "because Cube's are not documented". They are:
+Bentley's `LINKO ... BYCLASS` reads "Program writes the run totals, summed by
+user class, and the attributes used in the run for each user class. User
+class-specific fields have names with suffixes, like _1 and _2." So Cube's
+names are `VOL_1` to `VOL_4` and this conversion uses `VOL_<classname>`
+instead, which is a naming choice and not a gap.
+
+**And `BYCLASS=Y` replicates the ATTRIBUTES used in the run per class, not
+only the volume.** Cube's table therefore carries `ONA_k`, `OFFA_k`, `ONB_k`,
+`OFFB_k` and `HEADWAY_k` as well; the converted table carries one unsuffixed
+set summed over the four classes, and the on-off table is summed the same way,
+so the per-class boarding split exists nowhere here. Nothing reads it, in this
+deck or downstream, which is why this stays a substitution rather than
+becoming a defect.
+
+**One consequence reaches a delivered number and is NOT settled**: Cube's
+roll-up reads `di.<k>.HEADWAY_<k>`, indexing a per-CLASS column by PERIOD, so
+the `ni9` file is asked for `HEADWAY_5` when only classes 1 to 4 carry
+`FACTORI` keywords. Whether Cube emits five class column sets cannot be
+settled from the deck. If it does not, `ni9`'s `HEADWAY` is blank in
+`trans.link.all` and divides into `revenuhrs` and multiplies into `peakload`
+in the line summary. The converted chain writes one unsuffixed `HEADWAY` and
+sidesteps the question, so if Cube's `HEADWAY_5` does not exist this
+conversion has silently CORRECTED a Cube defect. See D-29.
 
 **Also not carried, and separately**: Cube's `NTLEGS` defaults to Y, so its
 `linko` includes the nontransit legs as rows with mode 12 or 13. Those are in

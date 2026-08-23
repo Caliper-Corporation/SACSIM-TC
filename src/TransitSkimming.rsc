@@ -843,6 +843,35 @@ Macro "TS Cube Cores" (Args, tper, cls, mtx, groups)
     n_cob = RunMacro("TS By Mode", m, "commt", "cobrds")
     n_cells = RunMacro("TS Count", m, "brds", "> -1")
 
+    // ---- compti: DOLLARS BACK INTO MINUTES ---------------------------------
+    // Cube's `COMPCOST` is PERCEIVED MINUTES. Bentley gives the identity
+    // `ValOfChoice(0) = (IWAITP + XWAITP + TIMEP + BRDPEN + XFERPENP) -
+    // COMPCOST(0)`, and every term on the left is a perceived TIME, so the
+    // term on the right is one too.
+    //
+    // TransCAD's "Generalized Cost" is MONEY. Measured by regression on the
+    // delivered mtp_2035 skim, R2 = 1.000000:
+    //
+    //     GC = (VOT/60) * (ivtt + 2*iwait + 2*xwait + 2*walk + 7*brds) + fare
+    //
+    // with VOT the 6.13 dollars per hour this model codes. So the two differ
+    // by a scalar and the conversion is exact rather than approximate:
+    //
+    //     GC * 60/VOT = weighted_minutes + fare/(VOT/60) = Cube's COMPCOST
+    //
+    // the second term being how Cube itself converts a fare into perceived
+    // time. Without this the core came out 0.10217 of Cube's value.
+    //
+    // WHAT IT REACHED. DaySim's roster names seven of these eleven cores and
+    // `compti` is not among them, so the seam was unaffected. The consumer is
+    // `AM Transit Cost` in `AirportModel.rsc`, which feeds it Cube's own
+    // `-0.07` per-MINUTE coefficient (deck line 2416). A tenth of the right
+    // magnitude there makes the exponent a tenth as negative and the transit
+    // alternative far too attractive in the airport mode choice.
+    //
+    // Found by the Phase 6 semantic review, 2026-08-23. D-33.
+    m.("Generalized Cost") := m.("Generalized Cost") * 60 / Args.TransitVOT
+
     // ---- Cube's names, and only Cube's cores -------------------------------
     m.RenameCores({CurrentNames: {"In-Vehicle Time", "railt", "commt", "walk",
                                   "Initial Wait Time", "Transfer Wait Time",

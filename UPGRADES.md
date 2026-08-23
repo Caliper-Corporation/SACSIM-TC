@@ -75,7 +75,22 @@ by the second.
 Cube's `FILEO REPORTO = trans.load.<trper>.prn` is a formatted text report
 governed by the `REPORT LINES=T, SORT=name, LINEVOLS=T, STOPSONLY=T, SKIP0=T,
 USERCLASSES=4` statement below it: line volumes, sorted by name, stops only,
-zero rows skipped, broken out by the four user classes.
+zero rows skipped, with an individual loadings report for USER CLASS 4 in
+addition to the run total.
+
+**CORRECTED 2026-08-23, same day this entry was written.** It first read
+"broken out by the four user classes". `USERCLASSES` on a `REPORT LINES`
+statement is the `LINEVOLS` subkeyword, and Bentley defines it as a "List of
+user classes that require individual passenger loadings reports ... By
+default, none are included, and the program produces a single report, summed
+over all user classes". The value `4` is therefore a one-element list naming
+class 4, not a count. **The deck codes no `PARAMETERS USERCLASSES` anywhere**;
+the only `USERCLASSES` token in the whole script is this one.
+
+So Cube's `.prn` carries one summed report plus one breakout for class 4,
+where the converted table carries four per-class rows and no summed row. That
+is the opposite arrangement, and the conclusion below is unaffected only
+because neither is read by anything.
 
 TransCAD's assignment object has `OutputSummary({FileName:, Description:})`,
 which writes a per-run summary TABLE. It is used instead, at
@@ -443,10 +458,30 @@ existed and both were latent drift, not behaviour:
   ever takes two, and one spelling across the model is worth more than the
   argument.
 
-**Two helpers were deliberately NOT merged.** `* Require Fields` exists to
-raise an error naming its MODULE, and folding it would replace six specific
-messages with one generic one. `* Time Core` looks alike across two files and
-is not: the two search different core-name lists against different skims.
+**ONE helper is deliberately NOT merged.** `* Require Fields` exists to raise
+an error naming its MODULE, and folding it would replace six specific messages
+with one generic one. Three lines duplicated six times is the cheaper half of
+that trade.
+
+**CORRECTED 2026-08-23.** This paragraph named a SECOND helper, `* Time Core`,
+and said "the two search different core-name lists against different skims".
+That claim is false and `Utilities.rsc`'s own header retracts it in terms: the
+two searched the SAME list, `Time` / `CongTime` / `TravelTime`, and no skim
+this model writes carries any of those names, so BOTH were dead code that
+could only ever throw. They were merged into `Model Auto Time Core`, which
+matches on the `dati` prefix instead. The Phase 6 semantic review re-confirmed
+that `dati` is core 1 of the auto skim and matches exactly one of the twelve
+cores in all 27 families.
+
+The wrong sentence surviving here after the file that contradicts it was
+written is the same failure this project has now seen four times: **a document
+asserting that two things differ is a claim to CHECK, not a reason to skip the
+check.** It is also why `Utilities.rsc`'s header keeps the story rather than
+just the fix.
+
+**The helper count in this entry is also out of date.** It names five; the file
+now holds eleven, `Model Open Text Table` and `Model Read TOD Factors` having
+moved there on 2026-08-23.
 
 ## U-12 -- Step 48's network rebuild becomes a field copy
 

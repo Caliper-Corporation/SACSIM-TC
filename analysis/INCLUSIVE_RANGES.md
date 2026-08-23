@@ -26,8 +26,10 @@ assignment `GENERATE` blocks).
 
 ## Membership tests inside conditionals
 
-The silent-failure class. **30 instances, not the 25 this file claimed
-until 2026-08-23.** The R0.3 sweep missed the five REAL-VALUED tests at
+The silent-failure class. **31 instances, not the 25 this file claimed
+until 2026-08-23.** Two separate omissions were found that day, by two
+different Phase 6 semantic reviews: the five REAL-VALUED tests at lines
+4437-4459, and the ramp-meter test at line 3754. The R0.3 sweep missed the five REAL-VALUED tests at
 lines 4437-4459, which are the airport transit proration asking whether a
 period's transit in-vehicle time falls between 0.01 and 300 minutes. They
 were found while converting `TransitDemand.rsc` and are added below.
@@ -61,6 +63,7 @@ integer form.
 | 4448 | `mi.3.1 = 0.01-300` | range | ... pm3 |
 | 4453 | `mi.4.1 = 0.01-300` | range | ... ev2 |
 | 4459 | `mi.5.1 = 0.01-300` | range | ... ni9 |
+| 3754 | ramp-meter membership test | list | Highway assignment, step 49 -- MISSED by the R0.3 sweep, found 2026-08-23 |
 | 4703 | `p = 1-5` | range | Transit assignment cluster process select |
 | 5036 | `ri.mode = 1-4` | range | Transit roll-up |
 
@@ -86,11 +89,18 @@ integer form.
 
 **Note the gaps**: 37-39, 48-49, 58-69, 83-84 and 98 or above map to no
 county, and a RAD in a gap leaves `county` at its initial `'NA'`.
-**SETTLED, and this table was wrong until 2026-08-23**: it previously
-omitted line 25 and said "97+ map to no county". Line 25 maps 97, and only
-98 and above fall in the final gap. Checked against the actual RAD values
-in `TAZ21RAD07.txt`: exactly one value outside the six county ranges
-occurs, and it is 97, the external-station RAD. See D-01, RETIRED.
+**This table was wrong twice and both are corrected as of 2026-08-23.**
+
+First, it omitted line 25 and said "97+ map to no county". Line 25 maps 97, and
+only 98 and above fall in the final gap.
+
+Second, and this is the one that matters: it cited `TAZ21RAD07.txt` as the
+evidence and concluded the gap could not fire. **`sacsim23 DayNet vmt_new.s`
+does not read that file, or any lookup file.** `rad` there is a LINK
+attribute. Measured on the link attribute, the gap FIRES: 399 of 39,882 link
+directions carry no county, and 4,341,396 daily vehicle miles with them, 6.21
+per cent of the region's. **D-01 was un-retired on that evidence and is now
+REPRODUCED, priority 2.**
 
 ## Ranges in keywords, not conditionals
 

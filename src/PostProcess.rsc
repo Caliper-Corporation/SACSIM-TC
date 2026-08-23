@@ -395,7 +395,15 @@ Macro "PP Line Summary" (Args)
             pmil = 0
             revh = 0
             pkl = 0
-            pkp = 0
+            // CUBE SEEDS THE PEAK PERIOD UNCONDITIONALLY when a group begins
+            // (`_pkloadper = per`, deck line 5081), not only when a later row
+            // beats it. This seeded 0 and relied on the strict `cpk > pkl`
+            // below to set it, so a route whose peak load is zero on EVERY row
+            // kept the seed and reported period 0, which is not one of the
+            // five. Measured before the fix: 5 of 376 rows, where Cube writes
+            // 1, 1, 4, 1 and 3. Corrected 2026-08-23 by the Phase 6 semantic
+            // review.
+            pkp = p
         end
 
         brd[p] = brd[p] + v_on[i]
@@ -584,8 +592,20 @@ Macro "PP Station Summary" (Args, maxnode, n_ons, n_offs, n_lrt)
             if k < 1 or k > maxnode then continue
             n_acc[k] = n_acc[k] + v_ac[i]
             n_egr[k] = n_egr[k] + v_eg[i]
-            n_bdx[k] = n_bdx[k] + v_d1[i] + v_w1[i]
-            n_alx[k] = n_alx[k] + v_d2[i] + v_w2[i]
+            // WALK TRANSFERS ONLY. Cube's `elseif (ri.mode=12)` accumulates
+            // rows of `trans.link.all`, and a Cube DIRECT transfer -- rider
+            // stays at the stop, boards another route -- is a NOTIONAL
+            // zero-length nontransit leg carrying mode -1. It traverses no
+            // link, so `LINKO` writes no row for it and it can never appear
+            // under mode 12.
+            //
+            // This added `DirectTransferOn` and `DirectTransferOff` as well.
+            // Measured over the 63 reported light-rail nodes before the fix:
+            // n_bd_busx 15,660.7 against Cube's 13,365.8, +17.2 per cent, and
+            // n_al_busx 17,981.3 against 15,686.5, +14.6 per cent. Corrected
+            // 2026-08-23 by the Phase 6 semantic review.
+            n_bdx[k] = n_bdx[k] + v_w1[i]
+            n_alx[k] = n_alx[k] + v_w2[i]
         end
     end
 

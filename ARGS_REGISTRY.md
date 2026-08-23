@@ -774,9 +774,24 @@ add a field. It stays so the delay-function parameter set has one home.
 
 ## Utilities.rsc
 
-No Args of its own. `Model Zone IDs` reads `Args.Links`;
-`Feedback Iteration Params` reads `Args.Iteration` and
-`Args.AssignConvergence`. Everything else takes its inputs as arguments.
+No Args of its own, but it READS six. Corrected 2026-08-23: this section named
+three, and `audit_parameters.py` checks the `.parameters` file against the
+code rather than against this document, so the omission was not caught by the
+standing audit.
+
+```
+Args.Links                DATABASE  Model Zone IDs, the centroid set
+Args.Iteration            int       Feedback Iteration Params
+Args.AssignConvergence    array     Feedback Iteration Params, the per-pass gap
+Args.DaySimSampleRate     int       Feedback Iteration Params -- U-15
+Args.DaySimSampleStart    int       Feedback Iteration Params -- U-15
+Args.TODFactors           File      Model Read TOD Factors
+```
+
+Everything else takes its inputs as arguments, including the whole of
+`Model Transit Pathfinder`, which is given a plain options array rather than
+`Args` because `dataprep	nw4_pathfinder.rsc` calls it with no `Args` at all
+and compiles outside the model.
 
 U-13 records what moved here and what deliberately did not.
 

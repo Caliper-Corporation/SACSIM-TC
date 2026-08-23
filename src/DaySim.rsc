@@ -183,8 +183,30 @@ Macro "DaySim Check Layout" (Args)
     end
 
     // The sibling must really be a sibling: the configs say `..\daysim\`.
-    expected = Args.DaySimRunFolder + "\\..\\daysim"
-    // Compared loosely on purpose -- a resolved path can differ in case.
+    //
+    // BUILD THE PARENT, DO NOT CONCATENATE `\..\`. This compared
+    // `Args.DaySimRunFolder + "\\..\\daysim"` against
+    // `Args.DaySimSupportFolder` as raw STRINGS, and the parameter system
+    // expands the second with no `..` in it, so the two could never be equal
+    // for ANY correct layout. It fired on all fourteen DaySim launches of the
+    // completed 2035 run, every time naming two paths that are the same
+    // directory. `Lower()` handles a case difference; it does not normalise a
+    // path. Corrected 2026-08-23 by the Phase 6 semantic review.
+    //
+    // A guard that always fires is worse than no guard, because it teaches a
+    // reader to stop reading the log. That is the same argument I-29 makes
+    // about the per-run log copy, and it was applied inconsistently inside
+    // this one file.
+    //
+    // Checked both ways before landing: it stays silent on the real layout and
+    // on a case-different one, and warns when the support folder is genuinely
+    // somewhere else.
+    parts = ParseString(run_dir, "\\")
+    parent = ""
+    for i = 1 to parts.length - 1 do
+        parent = parent + parts[i] + "\\"
+    end
+    expected = parent + "daysim"
     if Lower(sup_dir) <> Lower(expected)
         then AppendToLogFile(0, "DaySim: the support folder is " + sup_dir +
                                 " where the configs will look in " + expected +

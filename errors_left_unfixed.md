@@ -927,16 +927,102 @@ scenario that codes the corresponding data.
   therefore costs nothing; a third name column, `LONGNAME`, is a real omission
   and is S-29.
 
+## The line-by-line review of the converted code, and what it found
+
+Every one of the fifteen converted code files was read against its source
+block, formula by formula, in a dedicated review pass. Fifteen reviews, one per
+file, each starting from the source rather than from the converted code.
+
+The pass found **eight defects in the CONVERSION** -- errors introduced by the
+translation, as distinct from source behavior preserved on purpose. Six are
+corrected. Two remain open and are the first work of the next session; they are
+described below because they affect results.
+
+This section exists because a reader is entitled to know that the check
+happened, what it cost, and what it did not reach.
+
+### Corrected
+
+**The bike and walk skims were wrong on 1.1 per cent of zone pairs, and four
+of the affected values are inputs to the travel model.** The step that blanks
+unreachable pairs applied its test to the first of six matrices and then, on
+every later matrix, tested a value it had already blanked. Five of the six were
+therefore never blanked. On 59,976 pairs the model was handed exposure
+distances describing a bike route that does not exist, alongside a zero
+distance for the same pair. Twelve zones' intrazonal walk distance was derived
+from one of those non-existent routes.
+
+**The transit composite cost was delivered in dollars where the source
+produces minutes**, a tenth of its correct magnitude, and the airport model
+applied a per-minute coefficient to it. That made transit far too attractive in
+the airport mode choice. Confirmed by regression against the delivered skim,
+which reproduced the relationship exactly.
+
+**Airport park-and-ride vehicle trips were built from the wrong two mode
+probabilities** for every travelling party above one person. The terms were
+read one position low, so walk-access transit trips -- which put no vehicle at
+a park-and-ride lot -- were being converted into vehicles. The single-traveller
+case was correct, which is why the block read as correct.
+
+**The external model's attraction size terms each collapsed to a single
+rate** of the eleven, four and twelve the source sums. This changed how
+external trips distribute, though not their totals.
+
+**Two reporting errors**: the station summary counted a class of transfer the
+source's own accumulation cannot contain, overstating transfer boardings by 17
+per cent at light-rail stations; and the line summary reported an invalid peak
+period on five of 376 routes.
+
+### Open, and both affect the highway assignment
+
+**The delay function receives the disabled-link marker where the source
+recomputes a real free-flow time.** The source recalculates free-flow time from
+distance and speed on every link during assignment; the conversion feeds it a
+stored field that carries a 9999-minute marker on links the model treats as
+disabled. Measured on the 2035 network: 6,480 link-directions, of which 3,837
+are in no source exclusion group and are open to every vehicle class. The
+source routes traffic on those links with a free-flow time of about nine
+minutes; the conversion effectively removes them.
+
+**The auto operating cost is stored in a single field for all nine time
+periods**, so the assignment reads whichever period was computed last. Six of
+the nine periods assign on a money term $0.008 per mile short.
+
+Both are understood, both have a written fix, and neither is difficult. They
+are open only because they were found at the end of the review and changing the
+assignment deserves its own pass rather than a hurried patch.
+
+### What the review says about the documentation
+
+Eleven of the twenty-nine lesser findings were the project's own defect
+register being wrong about the code rather than the code being wrong. One case
+is worth stating plainly: the register asserted that the bike skim blanked all
+six matrices correctly. It did not, and anyone auditing the conversion by
+reading the register would have confirmed the defect as correct behavior.
+
+The register is now corrected on every point the review raised. The general
+lesson has been recorded with it: a register entry marked retired records that
+a fix was made, not that it was made everywhere, and one such entry had been
+carrying a claim about a file that was never corrected.
+
+
 ## Register statistics
 
-**94 items: 28 source defects, 34 conversion substitutions, 32 inert
-mechanisms.** All fifteen model code files are now written, so no item is
-waiting on an unconverted module.
+**104 items: 38 source defects, 34 conversion substitutions, 32 inert
+mechanisms.** All fifteen model code files are written and all fifteen have
+been reviewed line by line against their source.
 
-Of the 28 source defects, three were retired after investigation (the behavior
-turned out to be correct or the original reading was wrong), one is pending
-conversion of its module, one is formally open, and twenty-three are
-reproduced in converted code.
+Ten items were added on 2026-08-23 by that review. **Eight of them are defects
+in the CONVERSION rather than in the source** -- the first such entries this
+register carries. Six are fixed; two are open and are described in the section
+above. The register keeps them alongside the source defects because the
+question a reader asks of any difference is the same one either way: where does
+it come from, what does it cost, and what would close it.
+
+Of the 38 defect entries, twenty-three are source behavior reproduced in
+converted code, three were retired after investigation, one is pending, two are
+formally open source questions, **seven are conversion defects found and fixed
+on 2026-08-23**, and **two are conversion defects found and still open**.
 
 **One item moved out of "retired" and back into "reproduced" on 2026-08-23**:
 D-01, the county VMT mapping, whose retirement had been argued against a file
@@ -964,11 +1050,17 @@ pending its module, and three are open.
 
 S-09 was priority 1 and is resolved, implemented and validated.
 
-**Four items are open and three of them are yours to decide**: S-21 (the
-missing 2020 tables, and whether to borrow the 2035 toll rates), S-26 (the
-2020 auto cost per mile), S-34 (whether the two unconverted companion scripts
-are wanted), and D-04 (the duplicated station connector length, which needs a
-Cube run to settle rather than a decision).
+**Six items are open. Three are yours to decide**: S-21 (the missing 2020
+tables, and whether to borrow the 2035 toll rates), S-26 (the 2020 auto cost
+per mile), and S-34 (whether the two unconverted companion scripts are wanted).
+
+**Two need a run of the source model to settle**, not a decision: D-04 (the
+duplicated station connector length) and D-29 (whether the source's transit
+roll-up reads a column that exists, which decides whether this conversion has
+silently corrected a source defect in the night period's transit summaries).
+
+**Two are ours and are the next work scheduled**: D-37 and D-38, the two
+assignment defects described above.
 
 **Two items rest on argument rather than measurement**, and both say so:
 S-19, whose per-record matrix read is inferred from three pieces of internal

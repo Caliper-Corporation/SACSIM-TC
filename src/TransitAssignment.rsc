@@ -278,9 +278,14 @@ Macro "TA Assign Class" (Args, p, tper, c)
         TransferWaitWeight: Args.TransitTransferWaitWeight,
         WalkTimeFactor: Args.TransitWalkTimeFactor})
 
+    // Through `TA Drop Table`, not a bare DeleteFile: a `.DCB` outliving its
+    // `.bin` is read on the next open and supplies a schema the new data does
+    // not have. A run that dies between here and `TA Link Flows` leaves four
+    // dictionaries behind, and this is the delete that would otherwise keep
+    // them.
     f = RunMacro("TA Class Files", Args, tper, cls)
     for k in {f.Flow, f.Walk, f.OnOff, f.Agg} do
-        if GetFileInfo(k) <> null then DeleteFile(k)
+        RunMacro("TA Drop Table", k)
     end
 
     dem = Args.("TransitTrips" + suffix)
@@ -305,8 +310,16 @@ Macro "TA Assign Class" (Args, p, tper, c)
                          Matrix: {MatrixFile: dem, Matrix: core}})
 
     // Cube's REPORTO, as a table. The first class of the period replaces the
-    // file and the other three append, so one report per period covers all
-    // four user classes, which is what Cube's single run produces. U-18.
+    // file and the other three append, so one report per period carries all
+    // four classes. U-18.
+    //
+    // That is NOT the same arrangement as Cube's. `USERCLASSES=4` on the
+    // `REPORT LINES` statement is the `LINEVOLS` subkeyword and takes a LIST
+    // of classes wanting an individual loadings report, defaulting to none
+    // and a single summed report -- so Cube writes one summed report plus one
+    // breakout for class 4, where this writes four per-class rows and no
+    // summed row. Neither is read by anything. Corrected 2026-08-23; the
+    // comment here and U-18 both had it as "four user classes".
     obj.OutputSummary({FileName: Args.("TransitReport" + suffix),
                        Description: "SACSIM transit assignment " + label,
                        DeleteExisting: (if c = 1 then true else false)})
@@ -781,10 +794,17 @@ endMacro
 // with `NTLEGMODE=13`, which is why its mode-13 rows carry both and why mode
 // 14 is declared and never emitted (I-03).
 //
-// Summed positionally on `ID1`, the link id, after checking that the four
-// tables agree on it. They are four runs over the same network, so a
-// disagreement means the network changed under them and a positional add
-// would be wrong rather than merely misaligned.
+// Summed POSITIONALLY, after checking that the four tables agree on their
+// ROW COUNT. They are four runs over the same network, so a disagreement means
+// the network changed under them and a positional add would be wrong rather
+// than merely misaligned.
+//
+// The count is a weaker test than comparing `ID1` itself, and the comment here
+// claimed the stronger one until 2026-08-23. Two tables with the same row
+// count in a different order would pass it and be summed onto the wrong links.
+// It is left as a count because the four runs share one `.tnw` built once per
+// period, so a reordering would mean the engine emitted the same link set in
+// two orders within one period, which nothing suggests it does.
 // ---------------------------------------------------------------------------
 Macro "TA Walk Flows" (Args, tper, n_cls)
     suffix = RunMacro("Model Period Suffix", tper)
@@ -818,7 +838,7 @@ Macro "TA Walk Flows" (Args, tper, n_cls)
             v_id = d.ID1
             sums = null
             for nm in cols do
-                sums.(nm) = d.(nm)
+                sums.(nm) = nz(d.(nm))
             end
         end
         else do
@@ -827,8 +847,11 @@ Macro "TA Walk Flows" (Args, tper, n_cls)
                            " wrote " + String(m) + " walk rows where class " +
                            "1 wrote " + String(n) + ". The four runs are on " +
                            "the same network and must agree.")
+            // `nz()` on both sides, as every other accumulator in this
+            // file does: GISDK vector arithmetic propagates a null, so one
+            // null in one class's column would null that link in the output.
             for nm in cols do
-                sums.(nm) = sums.(nm) + d.(nm)
+                sums.(nm) = nz(sums.(nm)) + nz(d.(nm))
             end
         end
     end

@@ -368,20 +368,59 @@ Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
     // Cube lines 780-793: intrazonals on the TIME and DISTANCE cores only,
     // as the nearest neighbour halved. The cost and operating-cost cores
     // (2, 5, 8, 10, 11, 12) are deliberately left at zero on the diagonal,
-    // which is what Cube does. S-14 applies here too: `lowest`'s 0.005 floor
-    // has no equivalent option.
+    // which is what Cube does.
+    //
+    // CORRECTED 2026-08-23 by the Phase 6 semantic review. This call carried
+    // the PRE-RETRACTION S-14 form: `Neighbours`, the British spelling, which
+    // is not a property of the class and so was a SILENT NO-OP leaving the
+    // neighbour count at an undocumented class default; and no `MinimumValue`
+    // or `MaximumValue`, so Cube's own `lowest(core, 1, 0.005, 10000)` floor
+    // and ceiling were dropped. S-14 was retracted on 2026-08-19 and the
+    // corrected form went into `Initialization.rsc` and
+    // `BikeAndDailyVolume.rsc`; this file runs the same call 162 times per
+    // feedback iteration and was missed.
+    //
+    // No number moves on mtp_2035: measured across four period-class skims and
+    // all six filled cores, the smallest off-diagonal candidate is 0.51 min
+    // and 0.17 mi against a floor of 0.005, and the largest value anywhere is
+    // 210 min against a ceiling of 10000, so neither bound binds. The 2020 and
+    // 2050 networks are unmeasured, which is exactly what S-14 warns about.
     for i in {1, 3, 4, 6, 7, 9} do
         iz = CreateObject("Distribution.Intrazonal")
         iz.SetMatrix({MatrixFile: out_file, Matrix: cores[i]})
         iz.OperationType = "Replace"
         iz.TreatMissingAsZero = false
-        iz.Neighbours = 1
+        iz.Neighbors = 1
         iz.Factor = 0.5
+        iz.MinimumValue = Args.IntrazonalFloor
+        iz.MaximumValue = Args.IntrazonalCeiling
         ok = iz.Run()
         if !ok
             then Throw("Hwy Skim Period Class: the intrazonal fill failed on core " +
                        cores[i] + ".")
     end
+
+    // CUBE'S ZEROS, RESTORED AT THE POINT CUBE HAS THEM. Also 2026-08-23, and
+    // this one moves a reported number.
+    //
+    // The intrazonal fill above covers six of the twelve cores, so the three
+    // cost and three toll cores carry NULL on the diagonal (S-18's third
+    // finding measured it: 6 cores, 600 cells each). Cube's matrices are
+    // zero-initialised and every `PATHLOAD` codes `noaccess=0`, so Cube has a
+    // ZERO there, not a missing value.
+    //
+    // `Hwy Skim Deltas` reads this matrix, and null propagates through its
+    // whole `:=` chain -- so every intrazonal cell dropped out of `VxT`,
+    // `AbsDiff` and `SSq` while the intrazonal TRIPS stayed in `TotTrips`.
+    // Cube divides (off-diagonal + diagonal) by (off-diagonal + diagonal);
+    // that divided (off-diagonal) by (off-diagonal + diagonal), so `ATL`,
+    // `AvgAbs` and `RMS` in `skimdeltas.txt` were all biased low.
+    //
+    // Zeroing here rather than in `Hwy Skim Export OMX` puts it where Cube's
+    // zeros already are, which also means the external, airport and auxiliary
+    // steps read a zero where Cube reads a zero. The export's own call becomes
+    // a no-op and is left in place.
+    RunMacro("Model Zero Nulls", out)
 
     out = null
     Return(1)

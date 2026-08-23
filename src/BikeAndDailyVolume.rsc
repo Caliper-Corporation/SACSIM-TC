@@ -554,10 +554,30 @@ Macro "BK Skim" (Args)
     // including the traced real distance, which would otherwise come back as
     // a perfectly plausible number on a pair that has no path. The test is
     // therefore on the MINIMIZED core and the result is applied to all six.
+    //
+    // THE MASK GOES IN A SCRATCH CORE, AND THAT IS THE WHOLE POINT. This loop
+    // used to test `m.("BIKEDIST") >= 100000` directly with `"BIKEDIST"` FIRST
+    // in the list, so its own first pass zeroed the core the other five passes
+    // tested against. The condition was then false everywhere and `DISTANCE`,
+    // `dist01`, `dist02`, `dist03` and `dist04` copied onto themselves
+    // unchanged. Measured on the delivered `skim.bike.omx` before the fix:
+    // 59,976 unreachable interzonal pairs, 1.120 per cent, and `DISTANCE`
+    // carried exactly ZERO off-diagonal zeros against `WALKDIST`'s 59,976 --
+    // `WALKDIST` being the one core that tests itself in its own statement
+    // below and was therefore correct. Four of the five wrong cores are named
+    // in DaySim's roster. D-31.
+    //
+    // Moving `"BIKEDIST"` to the end of the list would also work and is a
+    // one-line change. It is NOT what is done here, because it leaves the
+    // result depending on list order for a reason nothing in the list says,
+    // which is exactly how the defect survived review the first time.
+    m.AddCores({"_bk_noaccess"})
+    m.("_bk_noaccess") := if m.("BIKEDIST") >= 100000 then 1 else 0
     for c in {"BIKEDIST", "DISTANCE", "dist01", "dist02", "dist03",
               "dist04"} do
-        m.(c) := if m.("BIKEDIST") >= 100000 then 0 else m.(c)
+        m.(c) := if m.("_bk_noaccess") = 1 then 0 else m.(c)
     end
+    m.DropCores({"_bk_noaccess"})
     // The walk path is its own PATHLOAD with its own noaccess, so it tests
     // itself.
     m.("WALKDIST") := if m.("WALKDIST") >= 100000 then 0 else m.("WALKDIST")

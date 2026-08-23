@@ -948,15 +948,34 @@ endMacro
 
 
 // A weighted sum of the framed zonal vectors, one term per named rate.
+//
+// THE FIRST-TIME FLAG IS A SCALAR ON PURPOSE. `out` holds a zonal VECTOR, and
+// `if out = null` on a vector is NOT a null test: it is an ELEMENTWISE
+// comparison yielding a vector of flags, which `if` then reads as true. So
+// written that way this REPLACED on every pass and each size term came out as
+// its LAST rate alone -- `xipb` as 0.113*STUHGH of eleven terms, `xish` as
+// 0.088*EMPSVC of four, `xisr` as 0.173*STUHGH of twelve. Those feed the
+// external gravity distribution, so it moved real numbers.
+//
+// Found by the Phase 6 semantic review, 2026-08-23. Third instance of this
+// trap in this conversion; the trap is in the gisdk skill's syntax primer.
 Macro "EM Weighted Sum" (z, rates)
     out = null
+    first = 1
     for i = 1 to rates.length do
         pair = rates[i]
         name = pair[1]
         coef = pair[2]
         term = coef * z.(name)
-        if out = null then out = term else out = out + term
+        if first = 1 then do
+            out = term
+            first = 0
+        end
+        else out = out + term
     end
+    if first = 1
+        then Throw("EM Weighted Sum: the rate list is empty, so the size " +
+                   "term would be null.")
     Return(out)
 endMacro
 

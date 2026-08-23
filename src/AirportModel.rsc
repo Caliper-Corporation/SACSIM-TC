@@ -1592,22 +1592,32 @@ Macro "AM Mode Choice" (Args)
             t15 = p7
             t16 = p7 * 0.2
         end
+        // CORRECTED 2026-08-23 by the Phase 6 semantic review. The two
+        // branches below read the park-and-ride terms ONE SLOT LOW: every
+        // Cube `mw[6]` was written `p5` and every `mw[7]` was written `p6`,
+        // so `t14`, `t15` and `t16` were built from TrWalk and TrDriv where
+        // Cube builds them from TrDriv and TrDrop. The `party <= 1` branch
+        // above was correct, which is why the mistake is invisible unless the
+        // three branches are read against each other.
+        //
+        // `t11` to `t13`, the airport-end vehicle trips, were correct in all
+        // three branches. Only the six lot-end expressions moved.
         else if party = 2 then do
             t11 = (p1 * 0.8 + p3 * 0.5) / 2
             t12 = (p1 * 0.2 + p2) / 2
             t13 = (p1 + p3) / 2 + p4 / 10
-            t14 = (p6 * 0.8) / 2
-            t15 = (p5 + p6 * 0.2) / 2
-            t16 = (p6) / 2
+            t14 = (p7 * 0.8) / 2
+            t15 = (p6 + p7 * 0.2) / 2
+            t16 = (p7) / 2
         end
         else do
             div = Min(party, 4)
             t11 = (p1 * 0.9 + p3 * 0.5) / div
             t12 = (p1 * 0.1) / div
             t13 = (p1 + p2 + p3) / div + p4 / 10
-            t14 = (p6 * 0.9) / div
-            t15 = (p6 * 0.1) / div
-            t16 = (p5 + p6) / div
+            t14 = (p7 * 0.9) / div
+            t15 = (p7 * 0.1) / div
+            t16 = (p6 + p7) / div
         end
 
         acc[1] = acc[1] + p1
