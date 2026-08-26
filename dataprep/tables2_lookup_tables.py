@@ -42,10 +42,18 @@ scenario carry `RAD = 0`**, below the lowest key. Cube therefore hands them
 RAD 1's row -- a fee factor of 2.0, where the deck's own comment says the
 factor defaults to 1. That is reproduced, not fixed: D-09.
 
-2020 HAS NO tolls.csv. That is a delivery gap, registered, not a staging
-bug -- the file is absent from `from_client` entirely. This script skips
-what is not there and says so; the step macro treats a missing toll table
-as "no priced facilities", which is what a 2020 base year should be.
+2020 HAS NO tolls.csv OF ITS OWN. It is absent from `from_client` entirely,
+which is a delivery gap and not a staging bug, and **it does not mean 2020 is
+unpriced**: all three delivered networks code the SAME 79 toll segments on the
+SAME 598 links, so 2020 is fully tolled infrastructure shipped without rates.
+An earlier version of this note read the absence as "no priced facilities,
+which is what a 2020 base year should be". That was wrong and the network says
+so.
+
+**Since 2026-08-24 the scenario borrows 2035's `tolls.csv`** by owner decision
+-- S-21, the same class of substitution as the station links (S-01), because it
+prices infrastructure that is present rather than inventing demand. This script
+converts whatever is staged and still skips what is not there.
 """
 
 import csv

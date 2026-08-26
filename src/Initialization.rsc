@@ -117,6 +117,7 @@
 
 Macro "Initialization" (Args, Result)
     RunMacro("Init Check Folders", Args)
+    RunMacro("Init Stamp Parameters", Args)
     RunMacro("Init Copy Network", Args)
     RunMacro("Init Copy Transit", Args)
     RunMacro("Init Base Fields", Args)
@@ -180,6 +181,105 @@ Macro "Init Check Folders" (Args)
     Return(1)
 endMacro
 
+
+
+// ---------------------------------------------------------------------------
+// THE ESTIMATED-PARAMETER STAMP.
+//
+// `Args.ParametersFolder` holds the tier that must not vary by scenario:
+// friction factors fitted on a 2000 survey, the airport mode-choice
+// coefficients, the observed time-of-day shares, the transit path weights and
+// the wait curves. They live under `%Base Folder%` and not under a scenario
+// precisely so that two scenarios cannot disagree about a relationship
+// neither is entitled to change. If they could, the model would stop
+// measuring the policy and start measuring the analyst.
+//
+// Storing them once is the weak half of that guarantee. This is the other
+// half: every run records WHICH set it used, in its own `_summaries` folder,
+// beside the numbers that set produced. So a result can always answer the
+// question "what coefficients made this", without anyone having to trust
+// that nothing was touched between two runs.
+//
+// It stamps NAME, SIZE IN BYTES and MODIFIED TIME, and not a hash, and the
+// limit is stated rather than hidden: an edit that preserves both the byte
+// count and the timestamp would pass. Nothing in GISDK computes a digest, and
+// shelling out to a Windows binary to get one would break the standing rule
+// that this model runs on GISDK and DaySim alone. Size plus mtime catches
+// every edit that happens by accident, which is the failure this is for --
+// D-40 was a stale file read silently for ten days, and this line in the
+// summary is what would have shown it on day one.
+//
+// GetFileInfo returns NINE positional items on TransCAD 10.0 build 40755,
+// measured 2026-08-26: [1] name, [2] "file", [3] permissions, [4] hidden,
+// [5] system, [6] size as a double, [7] date as a string, [8] time as a
+// string, [9] the modified time as a DateTime. The published description
+// says eight.
+//
+// A MISSING file here is fatal, not a warning. Every one of these is read
+// either by a model step or by the dataprep that builds a scenario table
+// from it, and a model that runs without its coefficients is worse than one
+// that stops.
+// ---------------------------------------------------------------------------
+Macro "Init Stamp Parameters" (Args)
+    files = {{"FrictionFactors",  Args.FrictionFactors},
+             {"TODFactors",       Args.TODFactors},
+             {"AirportSurvey",    Args.AirportSurvey},
+             {"AirportMCCoef",    Args.AirportMCCoef},
+             {"PTSystem",         Args.PTSystem},
+             {"PTFactorAll",      Args.PTFactorAll},
+             {"PTFactorOnlyLoc",  Args.PTFactorOnlyLoc},
+             {"PTFactorMustRail", Args.PTFactorMustRail},
+             {"PTFactorMustComm", Args.PTFactorMustComm}}
+
+    missing = null
+    for f in files do
+        if f[2] = null or GetFileInfo(f[2]) = null then missing = missing + {f}
+    end
+    if missing <> null then do
+        msg = "Initialization: the estimated-parameter tier is incomplete. " +
+              "These are model-level files under " + Args.ParametersFolder +
+              " and are staged by dataprep/tables1_stage_inputs.py and " +
+              "dataprep/airport1_coefficients.py:"
+        for m in missing do
+            msg = msg + "  " + m[1] + " -> " +
+                  (if m[2] = null then "(the Args entry is null)" else m[2])
+        end
+        Throw(msg)
+    end
+
+    // Forward slash on purpose: Windows and GISDK both accept it, and it
+    // keeps this file free of a backslash escape that has to survive every
+    // tool that reads the source.
+    out = Args.SummaryFolder + "/parameter_stamp.txt"
+    fp = OpenFile(out, "w")
+    WriteLine(fp, "ESTIMATED PARAMETERS USED BY THIS RUN")
+    WriteLine(fp, "scenario   : " + String(Args.ScenarioYear) + "  " +
+                  Args.ScenarioFolder)
+    WriteLine(fp, "iteration  : " + String(Args.Iteration))
+    WriteLine(fp, "folder     : " + Args.ParametersFolder)
+    WriteLine(fp, "")
+    WriteLine(fp, "Size and modified time, not a digest -- see the comment " +
+                  "above Init Stamp Parameters for why, and for what that " +
+                  "does not catch.")
+    WriteLine(fp, "")
+    WriteLine(fp, "Args name | bytes | modified | file")
+    for f in files do
+        info = GetFileInfo(f[2])
+        // Tab separated rather than column aligned, so the stamp can be
+        // diffed between two runs and read by a script without parsing
+        // whitespace. GISDK has no string-length primitive that is safe to
+        // reach through dot notation -- `name.length` compiles as a VIEW
+        // FIELD reference and fails at run time with "cannot find view".
+        WriteLine(fp, f[1] + " | " + String(r2i(info[6])) + " | " +
+                      FormatDateTime(info[9], "yyyy-MM-dd HH:mm:ss") +
+                      " | " + info[1])
+    end
+    CloseFile(fp)
+
+    AppendToLogFile(0, "Init Stamp Parameters: " + String(files.length) +
+                       " estimated-parameter files stamped into " + out)
+    Return(1)
+endMacro
 
 // ---------------------------------------------------------------------------
 // The scenario input tree is never written during a run, so every step works
@@ -326,6 +426,21 @@ Macro "Init Base Fields" (Args)
         end
     end
 
+    // D-37. THE DELAY FUNCTION'S FREE-FLOW TIME IS NOT `_FFTIME`. Cube step 49
+    // recomputes it fresh on every link at line 3721,
+    //
+    //     t0 = li.distance * 60 / CmpNumRetNum(li.speed,'=',0,1,li.speed)
+    //
+    // and never sentinels it. `_FFTIME` carries step 1's `time_1`, which IS
+    // 9999 on a dead link. Cube holds both quantities at once on the same
+    // link; this is the second one.
+    for d in {"AB", "BA"} do
+        drops = drops + {d + "_T0"}
+        fields = fields + {{FieldName: d + "_T0", Type: "Real", Decimals: 4,
+                            Description: "Cube step 49 t0, the delay function's " +
+                                         "free-flow time. No dead-link sentinel"}}
+    end
+
     // The skim's own working fields. Cube computes these as `lw.` link work
     // variables INSIDE each HIGHWAY run, so they are transient there and
     // transient here: `HighwaySkimming` overwrites them once per period and
@@ -333,7 +448,9 @@ Macro "Init Base Fields" (Args)
     // thing that can put a field INTO a `.net`, and `Network.Update` can then
     // refresh it. Do not read them off the layer expecting a particular
     // period: whatever is there belongs to the last combination that ran.
-    for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "COSTCV",
+    // AOCOST is NOT in this set: it is per period, and it is declared with the
+    // rest of the per-period schema in `Init Network Fields`. D-38.
+    for nm in {"COSTDA", "COSTS2", "COSTS3", "COSTCV",
                "IMPDA", "IMPS2", "IMPS3"} do
         for d in {"AB", "BA"} do
             drops = drops + {d + "_" + nm}
@@ -402,6 +519,11 @@ Macro "Init Derive Direction" (lyr, d, excluded, present)
     // discards; Cube never evaluates it there at all.
     safe_spd = if nz(spd) = 0 then 1 else spd
     lyr.(d + "_FFTIME") = if dead then 9999 else 60 * dist / safe_spd
+
+    // D-37. Cube step 49's `t0`, with no dead-link branch. `nz(dist)` because
+    // an uncoded Cube `li.distance` reads 0, and `safe_spd` is already Cube's
+    // own `CmpNumRetNum(li.speed,'=',0,1,li.speed)` guard.
+    lyr.(d + "_T0") = 60 * nz(dist) / safe_spd
 
     // S-15. 999999 is prohibitive against a region whose longest real path is
     // a few hundred miles, and the skim step zeroes any cell that reached it.
@@ -581,6 +703,17 @@ Macro "Init Network Fields" (Args)
                                     Type: "Real", Decimals: 4,
                                     Description: "Cube step 1 " + nm + ", period " + per}}
             end
+            // D-38. Cube computes `lw.AOCost = li.distance * (CostPerMile +
+            // Link_UserFee)` INSIDE each period's own run -- line 745 in the
+            // skim and line 3761 in the assignment -- and `Link_UserFee` takes
+            // the off-peak adjustment on periods 4, 8 and 9. So the value is
+            // per period. It was ONE unsuffixed field until 2026-08-23, which
+            // left the assignment reading whichever period the skim ran last
+            // and running the six peak periods $0.008 a mile short.
+            drops = drops + {d + "_" + per + "_AOCOST"}
+            fields = fields + {{FieldName: d + "_" + per + "_AOCOST",
+                                Type: "Real", Decimals: 6,
+                                Description: "Cube lw.AOCost, period " + per}}
             // What the ASSIGNMENT writes back. Cube keeps these as columns on
             // its own loaded output network (`v_1`, `vc_1`, `v1_1` .. `v15_1`,
             // `prevvol`, `prevtime`), and step 48 exists only to carry the
@@ -835,11 +968,16 @@ Macro "Init Highway Networks" (Args)
         o.TimeUnits = "Minutes"
         // "Time" is the period's own `time_1`, which the assignment step
         // overwrites with congested time and the skim then reads (U-05).
-        // "FFTime" is the immutable free-flow copy.
         o.AddLinkField({Name: "Time",
                         Field: {"AB_" + per + "_TIME", "BA_" + per + "_TIME"},
                         IsTimeField: true})
-        o.AddLinkField({Name: "FFTime", Field: {"AB_FFTIME", "BA_FFTIME"}, IsTimeField: true})
+        // "T0" is the DELAY FUNCTION's free-flow slot, and it is NOT `_FFTIME`
+        // -- D-37. `_FFTIME` carries step 1's 9999 sentinel and seeds each
+        // period's starting `Time` below, which is Cube-faithful (S-25, D-19).
+        // The delay function reads Cube step 49's recomputed `t0` instead.
+        // `_FFTIME` is deliberately NOT registered on the network, so no later
+        // step can bind the sentinel into an impedance again.
+        o.AddLinkField({Name: "T0", Field: {"AB_T0", "BA_T0"}, IsTimeField: true})
         o.AddLinkField({Name: "Distance", Field: {"AB_DISTANCE", "BA_DISTANCE"}, IsTimeField: false})
         o.AddLinkField({Name: "SkimDist", Field: {"AB_SKIMDIST", "BA_SKIMDIST"}, IsTimeField: false})
         o.AddLinkField({Name: "CapClass", Field: {"AB_CAPCLASS", "BA_CAPCLASS"}, IsTimeField: false})
@@ -881,11 +1019,16 @@ Macro "Init Highway Networks" (Args)
         end
         // The skim's working fields, registered so `Network.Update` can
         // refresh them per period and VOT class. See "Init Base Fields".
-        for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "COSTCV",
+        for nm in {"COSTDA", "COSTS2", "COSTS3", "COSTCV",
                "IMPDA", "IMPS2", "IMPS3"} do
             o.AddLinkField({Name: nm, Field: {"AB_" + nm, "BA_" + nm},
                             IsTimeField: false, DefaultValue: 0})
         end
+        // The network field keeps the bare name because the NETWORK is already
+        // per period; the LAYER field it binds is period-suffixed. D-38.
+        o.AddLinkField({Name: "AOCOST",
+                        Field: {"AB_" + per + "_AOCOST", "BA_" + per + "_AOCOST"},
+                        IsTimeField: false, DefaultValue: 0})
         o.Run()
 
         ns = CreateObject("Network.Settings")
@@ -992,7 +1135,7 @@ Macro "Init Distance Skim" (Args)
     // assignment was SILENTLY IGNORED and the class kept its own default --
     // the mean over several neighbours rather than the single nearest one.
     // Nothing errored and the run completed. Verified against the installed
-    // help, `<install>\Help\GISDKpi\distributionintrazonal.htm`, on this
+    // help, `<install>\Help\GISDK\api\distributionintrazonal.htm`, on this
     // build.
     //
     // `MinimumValue` and `MaximumValue` are Cube's own 0.005 and 10000 and
@@ -1281,6 +1424,7 @@ Macro "Init Park And Ride Data" (Args)
     AppendToLogFile(0, "Init Park And Ride Data: " + String(n_usable) +
                        " lots, parcel ids " + String(pno - n_usable + 1) +
                        " to " + String(pno))
+    RunMacro("Model Close Text Table", "rawparcel")   // D-39
     Return(1)
 endMacro
 
@@ -1342,6 +1486,7 @@ Macro "Init Zonal Households" (Args)
     out.POP = v_out[3]
     out.Export({FileName: Args.ZonalHHSums})
 
+    RunMacro("Model Close Text Table", "rawhh")   // D-39
     Return(1)
 endMacro
 
@@ -1402,6 +1547,7 @@ Macro "Init Zonal Employment" (Args)
     out.POP = v_hh[3]
     out.Export({FileName: Args.ZonalSummary15})
 
+    RunMacro("Model Close Text Table", "rawparcel2")   // D-39
     Return(1)
 endMacro
 

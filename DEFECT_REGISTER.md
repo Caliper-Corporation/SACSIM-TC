@@ -20,6 +20,75 @@ numbers; those go in `UPGRADES.md`.
 
 ---
 
+## D-41 -- Three of the six parcel transit distances are the not-found sentinel on every parcel
+
+**Status**: OPEN | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
+
+**Where**: the DaySim parcel file, columns 74-79. Six distances from each
+parcel to the nearest service of a given kind, in miles, with `999.00` as the
+not-found sentinel.
+
+### The measurement
+
+All 830,280 parcels, all three scenarios, read column by column:
+
+| column | distinct values | rows at `999.00` | rows differing 2035 vs 2050 |
+|---|---|---|---|
+| `dist_lbus` local bus | 2,664 | 15,630 (1.9%) | 25,614 |
+| `dist_lrt` light rail | 3,073 | 72,029 (8.7%) | 7,527 |
+| `dist_park` parking | 1,892 | 10,840 (1.3%) | 11,500 |
+| **`dist_ebus`** express bus | **1** | **830,280 (100%)** | **0** |
+| **`dist_crt`** commuter rail | **1** | **830,280 (100%)** | **0** |
+| **`dist_fry`** ferry | **1** | **830,280 (100%)** | **0** |
+
+The three highlighted columns hold the single value `999.00` on every parcel of
+every scenario, including 2020. They are not stale copies of an earlier
+computation -- there is no computation behind them at all.
+
+### Two of the three are consistent with the configuration, and are inert
+
+`daysim\sacog_roster.combinations.csv` switches `commuter-rail` and `ferry`
+FALSE for all nine modes, and both configs set
+`PathImpedance_TransitCommuterRailPathConstant`,
+`...TransitFerryPathConstant` and both matching `TimeAdditiveWeight` values
+to `0.0`. A sub-mode that is off everywhere has no use for a distance, so
+`dist_crt` and `dist_fry` at the sentinel are an INERT MECHANISM rather than a
+defect, of the same class as the rest of the `I-*` entries.
+
+### The third is not, and that is the open question
+
+`premium-bus` is TRUE for transit and park-and-ride in the same combinations
+file, and the roster binds it to a live skim: 126 roster rows point
+`premium-bus` at `skim.tran.<per>.mustcomm.omx` across all five periods. It is
+an active path type reading skims this conversion builds and scores. Its
+parcel distance is `dist_ebus`, and `dist_ebus` says no parcel in the region
+is within reach of express bus service.
+
+**What is not yet established** is whether DaySim GATES premium-bus
+availability on that distance. If it does, no household can ever choose the
+path type, and the five `mustcomm` skims are computed, exported to OMX and
+read for nothing. If it does not, the column is merely unused. DaySim is open
+source, so this is answerable by reading `ParcelWrapper` and the transit path
+utility rather than by asking SACOG, and it is listed in `TODO.md`.
+
+### Why it is registered rather than fixed
+
+The conversion reproduces the delivery. Populating `dist_ebus` would invent
+data SACOG did not supply and would change DaySim's mode choice, which is
+outside the seam this conversion is allowed to move. It is also a live
+instance of the argument for computing derived parcel columns during the run
+instead of freezing them into a static file: a distance that depends on the
+transit network was shipped as a constant, and nothing in either platform
+reports it.
+
+**Interaction with S-11 and S-37.** The transit residual work has so far
+treated the three skim classes as three live path types. If premium-bus turns
+out to be unreachable, `mustcomm`'s measured ratio of 0.996 describes a skim
+nothing consumes, and the +25% walk-access over-prediction has one fewer place
+to hide.
+
+---
+
 ## D-01 -- RAD to county mapping has unassigned gaps
 
 **Status**: REPRODUCED | **Priority**: 2 | **Module**: PostProcess.rsc
@@ -1121,27 +1190,42 @@ if (TOLLID > 0)
 ```
 
 **205 of the 598 tolled links are capacity class 99**, which is Cube's
-switched-off class. Step 1 gives every one of them `time_1 = 9999`, and
-`LINKMERGE` adds all of it to the segment's travel time. The sums are exact
-multiples of 9999 and can be read straight off the optimizer's own output.
+switched-off class, and `LINKMERGE` adds every one of their travel times to
+the segment's own. A link no path can use therefore sets the price of a
+facility.
 
-Measured on `mtp_2035`, period `h07`, off the staged network and
-`nexttoll_h07.bin`:
+### THE MAGNITUDES IN THIS ENTRY WERE REWRITTEN AFTER D-37, and the conclusion did not move
 
-| | |
-|---|---|
-| toll segments | 79 |
-| links with a nonzero `AB TOLLID` | 598 (393 of capclass 8, **205 of capclass 99**) |
-| links with a nonzero `BA TOLLID` | 0 -- this network prices one direction only |
-| segments containing at least one switched-off tolled link | 33 of 79 |
-| segments whose implied toll came out NEGATIVE | 33 to 34 of 79, by pass |
-| most negative implied toll | -$77,120.90 |
+**The original evidence read "the sums are exact multiples of 9999".** That was
+the CONVERSION's number and not Cube's: the delay function was being fed the
+dead-link sentinel (D-37), so the optimizer saw 9999-minute travel times that
+Cube never sees. With the free-flow slot corrected, the assignment writes a
+real congested time back to every link and the same sums fall by three orders
+of magnitude.
+
+**What did not change is the defect.** A switched-off link still contributes
+its whole travel time to a segment it cannot carry traffic on, and the branch
+outcome is the same on every affected segment. Both sets of numbers are shown
+because the difference between them is the measurement of a different defect,
+not of this one.
+
+Measured on `mtp_2035`, period `h07`, off the built network and
+`nexttoll_h07.bin`, after iteration 3:
+
+| | before D-37 | after |
+|---|---|---|
+| toll segments | 79 | 79 |
+| links with a nonzero `AB TOLLID` | 598 (393 capclass 8, **205 capclass 99**) | same |
+| links with a nonzero `BA TOLLID` | 0 -- this network prices one direction only | same |
+| segments containing at least one switched-off tolled link | 33 of 79 | 33 of 79 |
+| segments whose implied toll comes out NEGATIVE | 33 to 34 of 79, by pass | **34 of 79** |
+| most negative implied toll | -$77,120.90 | **-$219.08** |
+| segments whose summed segment time still reaches 999+ | most of the 33 | **none** |
 
 The negative count moves between 33 and 34 across the five toll passes and the
 structural count -- segments containing a switched-off tolled link -- is 33.
 The difference is not a defect: a segment can be legitimately slower than its
-free alternative on a given pass, and one was on the pass where the count read
-34.
+free alternative on a given pass, and one is.
 
 **The escalation branch does NOT compound this, and that was worth checking
 rather than assuming.** The optimizer doubles a toll when
@@ -1166,24 +1250,29 @@ a real facility is mispriced:
 
 | segment | live tolled links | switched-off | `tolltime` | `gptime` | implied toll |
 |---|---|---|---|---|---|
-| 6 | 8 | 1 | 10,001.79 | 5.77 | -$2,965.49 |
-| 45 | 2 | 24 | 239,976.85 | 15.05 | -$71,188.67 |
-| 46 | 2 | 26 | 259,974.88 | 16.78 | -$77,120.90 |
+| 6 | 8 | 1 | 45.67 | 4.86 | -$12.10 |
+| 45 | 2 | 24 | 747.82 | 14.74 | -$217.48 |
+| 46 | 2 | 26 | 754.13 | 15.65 | -$219.08 |
+
+(Before D-37 the same three read 10,001.79 / 239,976.85 / 259,974.88 against
+implied tolls of -$2,965.49, -$71,188.67 and -$77,120.90. Same segments, same
+sign, same branch.)
 
 Segment 6 is the clearest: eight live tolled links whose real travel time sums
-to about 2.79 minutes, against a free alternative at 5.77. The honest time
-saving is roughly 2.98 minutes, which at the optimizer's own $17.80/hour is a
-toll near **$0.88**. One switched-off link sharing the id turns that into
--$2,965, and the branch below sends the toll to its FLOOR instead:
+to a few minutes, against a free alternative at 4.86. The honest time saving is
+a couple of minutes, which at the optimizer's own $17.80/hour is a toll under a
+dollar. One switched-off link sharing the id turns that into -$12.10, and the
+branch below sends the toll to its FLOOR instead:
 
 ```
 if (iniDA > vottoll and maxvoc > 0.8)  nextDA = min(iniDA*2.0, maxDA)
 else                                   nextDA = max(min(vottoll, maxDA), minDA)
 ```
 
-With `vottoll` hugely negative the first test's left half is always true, so
-the outcome turns on congestion alone. Segment 6 measured `maxvoc` 0.348, well
-under the 0.8 threshold, so it takes the `else` branch and lands on `minDA`.
+With `vottoll` negative the first test's left half is always true, so the
+outcome turns on congestion alone. Segment 6 measured `maxvoc` 0.219 after
+iteration 3 and 0.348 before, both well under the 0.8 threshold, so it takes
+the `else` branch and lands on `minDA`.
 A live, uncongested priced facility is therefore driven to its minimum toll
 every pass, and because each pass moves halfway there
 (`avgTollDA = (iniDA + nextDA)/2`) it decays toward the floor across the five
@@ -1200,7 +1289,9 @@ apportionment reports is correct rather than a fault.
 
 **What would fix it, if SACOG wants it fixed**: exclude a link from both sums
 when it is one Cube step 1 already declared dead -- `spdcurv = 0`, equivalently
-a free-flow time of 9999. That is one condition in one place and it changes no
+`AB_FFTIME >= 999`. (`spdcurv = 0` is the durable test. The free-flow time is
+the same condition on this data, but only `AB_FFTIME` carries the sentinel now:
+`AB_T0` never does, by D-37.) That is one condition in one place and it changes no
 segment that has no switched-off links, which is 46 of 79.
 
 **Not taken here.** It moves the toll on three live facilities and therefore
@@ -1959,7 +2050,7 @@ a calibration.
 `ivtt`, `railt`, `commt`, `iwait`, `xwait`, `fare`, `brds` -- and `compti` is
 not among them. The OMX seam is unaffected.
 
-**It reached the airport mode choice.** `AM Transit Cost` in `AirportModel.rsc`
+**It reached the airport mode choice.** `AM PNR Exp Utility` in `AirportModel.rsc`
 reads `compti` and applies Cube's own coefficient from deck line 2416:
 
 ```
@@ -2106,12 +2197,13 @@ reported period 0.
 
 ## D-37 -- THE DELAY FUNCTION IS FED THE DEAD-LINK SENTINEL WHERE CUBE RECOMPUTES THE FREE-FLOW TIME
 
-**Status**: OPEN -- NOT FIXED | **Priority**: 1 | **Module**: HighwayAssignment.rsc, Initialization.rsc
+**Status**: FIXED 2026-08-23 | **Priority**: 1 | **Module**: HighwayAssignment.rsc, Initialization.rsc
 
-**THIS IS THE FIRST THING TO FIX IN THE NEXT SESSION.** Found and verified by
-the Phase 6 semantic review, 2026-08-23. Left unfixed deliberately: the change
-spans three files and interacts with three existing register entries, so it
-wants its own pass rather than a tail-end patch.
+**A CONVERSION DEFECT, found and verified by the Phase 6 semantic review on
+2026-08-23 and fixed the same day.** The measurements below are what the
+defect cost; the fix is at "The fix, as made". **Every assignment result on
+disk before the fix was computed with it, and the numbers in D-22 are among
+them.**
 
 ### What Cube does
 
@@ -2162,22 +2254,84 @@ behaviour is registered under S-25 and D-19 and must not change.
 **The two quantities are different and the conversion conflated them.** Cube
 has a 9999 `time_1` AND a recomputed `t0`, at the same time, on the same link.
 
-### The exact fix
+### The fix, as made
 
-Add a field the assignment's free-flow slot reads, computed as Cube computes
-it, and leave `AB_FFTIME` alone:
+`AB_FFTIME` is untouched and still carries the sentinel, because line 660 and
+the skim depend on it. A second field carries Cube step 49's own quantity:
 
 ```gisdk
-// Initialization, beside the FFTIME write
-lyr.(d + "_T0") = 60 * dist / safe_spd        // no dead-link branch
+// Initialization.rsc, "Init Derive Direction", beside the FFTIME write
+lyr.(d + "_T0") = 60 * nz(dist) / safe_spd        // no dead-link branch
 ```
 
-then bind `AddLinkField({Name: "FFTime", Field: {"AB_T0", "BA_T0"}, ...})` in
-the ASSIGNMENT's network build only. Confirm `safe_spd` implements Cube's
-`speed = 0 -> 1` guard rather than a different floor.
+`safe_spd` was checked and it is Cube's guard exactly -- `if nz(spd) = 0 then 1
+else spd` against `CmpNumRetNum(li.speed,'=',0,1,li.speed)`. `nz(dist)` because
+an uncoded Cube `li.distance` reads 0, so Cube's `t0` is 0 there and not null.
 
-**Do not simply drop the sentinel from `AB_FFTIME`.** Line 627 and the skim
-depend on it.
+**THERE IS ONLY ONE HIGHWAY NETWORK BUILD, not a separate one for the
+assignment**: `Init Highway Networks` builds all nine period networks and both
+the skim and the assignment refresh them with `Network.Update`. So the binding
+moved there rather than being added in a second place. The network field is
+named `T0`, not `FFTime`, and `AB_FFTIME` is NO LONGER REGISTERED ON THE
+NETWORK AT ALL -- nothing read the old `FFTime` slot except the delay function,
+and leaving it registered would leave the sentinel one `Fields` typo away from
+an impedance again.
+
+Three fields moved with it, in one commit as the contract requires:
+
+| where | what |
+|---|---|
+| `Initialization.rsc` | declares `AB_T0` / `BA_T0`, writes them, registers `T0` |
+| `Args.HwyVDFFields` | slot 1 is `"T0"` (`dataprep\gen_parameters.py`, regenerated) |
+| `HighwayAssignment.rsc`, `vdf\README.md`, S-23, `ARGS_REGISTRY.md`, U-05 | the slot contract |
+
+`validation\vdf_engine_check.py` READ `AB_FFTIME` as the oracle's free-flow
+input and now reads `AB_T0`. It would have started FAILING on the fixed model
+-- on exactly the links the fix restores -- which is the check behaving
+correctly against a stale field name, not a defect.
+
+### WHAT IT ACTUALLY COST, measured on iteration 1 after the fix
+
+**The fix is right and its consequence on this network is near zero.** That is
+not the same statement twice and the entry has to carry both.
+
+| | |
+|---|---|
+| link-directions restored | 6,480 |
+| of those, carrying flow in ANY of the nine periods | **51** |
+| daily VMT on the restored set | **2,836 of 73,522,376, or 0.0039%** |
+| by capclass | 7: 1,488; 99: 1,348 |
+
+**Why so little.** Cube's own step-1 comment names these classes: `;walk, bike
+only, switched-off, transit only`. A bike-only link is slow -- the median `t0`
+on the restored set is 8.72 minutes for ONE link -- so it is rarely on a
+competitive auto path even at infinite capacity. The measurement in the section
+above establishes what Cube's `t0` WOULD be on those links. It does not
+establish that Cube's assignment puts traffic on them, and this entry read as
+though it did.
+
+**A prediction was recorded here and it was WRONG, so it is kept.** Those links
+carry S-25's infinite capacity and never congest, so the reasoning was that
+their share must RISE as the network loads and 0.0039% was a floor. Measured at
+iteration 3 it FELL:
+
+| | iteration 1 | iteration 3 |
+|---|---|---|
+| restored directions carrying any flow | 51 | **41** |
+| daily VMT on the restored set | 2,836 | **2,538** |
+| share of daily VMT | 0.0039% | **0.0036%** |
+
+Congestion on the ordinary network does not make a bike-only link averaging
+nine minutes end to end competitive. It never becomes a path.
+
+**Daily VMT moved from 73,853,818 to 73,522,376 at iteration 1, and from
+69,915,684 to 69,590,693 at iteration 3, -0.45% and -0.47%**, and that is the
+combined effect of EIGHT fixes (D-30 through D-38) plus their consequences
+inside DaySim -- not this one. Attributing it to D-37 would be wrong by two
+orders of magnitude against the direct measurement above.
+
+`vdf_engine_check.py` PASSES on the rebuilt network, worst residual 1.154e-07
+relative, which is float32 epsilon and structural.
 
 ### What must be re-checked after the fix
 
@@ -2192,16 +2346,18 @@ depend on it.
   which field feeds the slot, so it passed throughout and will keep passing.
   It is not a check on this.
 
-**Re-run required.** Every assignment on every scenario and every iteration.
+**Re-run: `mtp_2035` has run end to end with the fix in -- three feedback
+iterations and the post-loop chain, converging to 1.19e-4 to 1.98e-4 against a
+2e-4 target. `2020` and `mtp_2050` are still stale.**
 
 ---
 
 ## D-38 -- The auto operating cost is one field for nine periods, so six periods assign on the wrong money term
 
-**Status**: OPEN -- NOT FIXED | **Priority**: 1 | **Module**: HighwayAssignment.rsc, HighwaySkimming.rsc
+**Status**: FIXED 2026-08-23 | **Priority**: 1 | **Module**: HighwayAssignment.rsc, HighwaySkimming.rsc
 
-**SECOND THING TO FIX IN THE NEXT SESSION.** Found and verified by the Phase 6
-semantic review, 2026-08-23.
+**A CONVERSION DEFECT, found and verified by the Phase 6 semantic review on
+2026-08-23 and fixed the same day.**
 
 **Where**: `HighwaySkimming.rsc:256` writes
 
@@ -2224,16 +2380,200 @@ lyr.(d + "_COSTDA") = nz(lyr.(d + "_AOCOST")) + o_da
 money term -- in `COSTCV` from toll pass 1, and in all four `COST*` fields from
 pass 2 onward. $0.008 is `Args.UserFeePerMile`.
 
-**The exact fix**: give the field a period suffix, `AB_<per>_AOCOST`, written
+**The fix, as made**: the field is period-suffixed, `AB_<per>_AOCOST`, written
 by the skim and read by the assignment, exactly as `AB_<per>_TOLLDA` and its
-siblings already are. Both readers are named above; there are five write sites
-in `HighwaySkimming.rsc` and five read sites in `HighwayAssignment.rsc`.
+siblings already are.
 
-**Check while there**: whether `Args.AutoCostPerMile` or the RAD user fee is
-the period-varying half, since that decides whether the skim's own impedance
-has the same problem.
+| file | what changed |
+|---|---|
+| `Initialization.rsc` | `AOCOST` leaves the unsuffixed working-field set and joins the per-period schema. The NETWORK field keeps the bare name `AOCOST`, because the network is itself per period; it now binds `AB_<per>_AOCOST` |
+| `HighwaySkimming.rsc` | writes `AB_<per>_AOCOST`; `Hwy Skim Impedance Fields` reads it; the per-class `Network.Update` binds the suffixed field to the bare network name |
+| `HighwayAssignment.rsc` | `HA Prepare Network` and `HA Apportion Tolls` read `AB_<per>_AOCOST` |
 
-**Re-run required.**
+**The check that was asked for, answered: the RAD user fee is the
+period-varying half, not `Args.AutoCostPerMile`.** `Args.AutoCostPerMile` is
+one scalar for the whole run -- it is the single line that differs between the
+2035 and the 2050 master scripts. What varies is `Link_UserFee`, which takes
+the RAD table's off-peak adjustment on periods 4, 8 and 9 and its peak
+adjustment on the other six (Cube lines 3752-3756, and the same test at line
+740 in the skim).
+
+**The skim's own impedance did NOT have this problem** and that is now
+verified rather than assumed: `HighwaySkimming` recomputes the cost fields at
+the top of each period (`Hwy Skim Cost Fields`, called from the period loop
+before the VOT-class loop) and pushes them into that period's own network
+before skimming it. Only the ASSIGNMENT read the field one step later, after
+all nine periods had overwritten it.
+
+**CONFIRMED FIXED on iteration 1**, by reading the per-mile rate back off the
+built network as `AB_<per>_AOCOST / AB_DISTANCE`, averaged over the 22,147 link
+directions with a coded distance:
+
+| period | $/mile |
+|---|---|
+| h07, h08, h09, h15, h16, h17 | **0.200188** |
+| md5, ev2, n11 | 0.192188 |
+
+The gap is 0.008000 exactly, the six peak periods carry the higher rate, and
+the three off-peak periods carry the lower one -- which is Cube's own test at
+line 3752, `if ((p=4) | (p=8) | (p=9))`. Before the fix all nine read
+0.192188, because `n11` is period 9 and ran last.
+
+**`mtp_2035` has since run end to end with the fix in. `2020` and `mtp_2050`
+are still stale.**
+
+---
+
+## D-39 -- Seven text-table views are opened and never closed, and a leaked view holds the FILE
+
+**Status**: FIXED 2026-08-24 | **Priority**: 1 | **Module**: Utilities.rsc,
+Initialization.rsc, AirportModel.rsc, DaySimOutputs.rsc, TransitDemand.rsc
+
+**A CONVERSION DEFECT, found by running `base_2020` end to end for the first
+time.** It stopped the run at the DaySim step, 20 minutes in.
+
+### What happened
+
+```
+Unhandled Exception: System.IO.IOException: The process cannot access the file
+'...\scenarios\base_2020\input\daysim\raw_household.txt' because it is
+being used by another process.
+   at DaySim.Framework.Core.Extensions.ToMD5Checksum(FileInfo file)
+   at DaySim.RawConverter.ConvertHouseholdFile(...)
+```
+
+`Model Open Text Table` wraps a view opened with the legacy `OpenTable` in a
+`Table` object. **The object does not own that view and does not close it**, so
+the view outlives the macro, outlives the step, and holds an operating-system
+handle on the file for as long as the TransCAD process lives. Seven call sites
+do this: three in `Initialization.rsc` (`rawhh`, `rawparcel`, `rawparcel2`),
+one in `AirportModel.rsc`, two in `DaySimOutputs.rsc`, one in
+`TransitDemand.rsc`.
+
+DaySim's `RawConverter` MD5s its raw inputs and opens them with a share mode
+that denies any other handle, so `Initialization`'s leaked `rawhh` view stops
+DaySim before any choice model runs.
+
+### Why it took until 2026-08-24 to surface, on the fifteenth run of the model
+
+**`Initialization` and `DaySim` had never been in the same process.** Every
+span until now was driven by its own `RunModel` invocation -- `run_step.rsc`
+for Initialization, then `run_iteration.rsc` from `Highway Skimming` onward --
+and the process ended between them, so Windows released the handles. The leak
+was real the whole time and cost nothing.
+
+`validation
+un_full.rsc`, written the day before to run a whole scenario
+unattended, is the first driver that puts all four passes in ONE process. It
+hit the leak on its first use. **A defect that is invisible under one driver
+and fatal under another is a property of the harness, not of the model**, and
+it is the reason the full-run driver was worth writing even though a scenario
+had already run end to end.
+
+### The fix
+
+`Model Close Text Table(name)` in `Utilities.rsc`, called at all seven sites,
+plus the opener now closes a stale view of the same name BEFORE opening.
+The second half is not belt-and-braces: `OpenTable` given a name already in use
+RENAMES the view it returns, so a caller closing by name afterwards would close
+the wrong view. Clearing first is what makes closing by name sound.
+
+### PROVED, not assumed, and the check nearly did not work
+
+`validation\probe_view_close.rsc`. The installed help describes
+`GetViewNames()` as returning "an array of OPTIONS with the name of the views".
+If that were so, the membership test guarding the close would never match and
+**the entire fix would be a silent no-op that compiles and runs**. Probed on
+the live session:
+
+```
+views before open : 3          <- rawhh, rawparcel, rawparcel2, still open
+views after open  : 4             from the run that failed four hours earlier
+element 1 TypeOf  : string     <- the help's wording is misleading
+'probehh' found by string compare : 1
+views after close : 3
+'probehh' still open : 0
+PASS
+```
+
+The three views the probe found already open are the leak itself, persisting
+in the TransCAD process hours after the run that created them had died.
+
+**Re-run required.** `base_2020` relaunched 2026-08-24. `mtp_2035`'s completed
+results are NOT affected: the leak wastes handles, it does not change a number,
+and every step in that run read what it was supposed to read.
+
+---
+
+## D-40 -- The transit skim scorer read a build from August, and no report said which file it read
+
+**Status**: FIXED 2026-08-25 | **Priority**: 1 | **Module**: validation\score2_extract.rsc
+
+**A VALIDATION defect, not a model defect.** It changed no number the model
+produces. It made two days of transit diagnosis measure the wrong build, and it
+would have gone on doing so indefinitely.
+
+### How it surfaced
+
+**Three score reports in a row came back byte-identical** -- 2026-08-15, then
+twice on 2026-08-25 across a walk-weight change that had just moved the mode
+share by 35,000 trips. Every percentile in twelve strata, on 75,829 rows. On
+2026-08-24 that was recorded as an anomaly with two possible readings and no
+way to choose. The mode-choice result is what made it decidable: the skims
+demonstrably changed, so an unchanged score could only be a stale read.
+
+### The two producers
+
+| | writes | last written |
+|---|---|---|
+| dataprep, `tnw5_skim.rsc` | `<scen>\output\transit\skims\skim_<per>_<class>.mtx` | 2026-08-15 |
+| the model, `TransitSkimming.rsc` | `<scen>\output\skims\skim.tran.<per>.<class>.mtx` | every run |
+
+Both exist, both open, both hold plausible transit skims. The scorer read the
+first. Nothing rebuilds it, and no line of the report named the file.
+
+**The class names differ between the two as well** -- dataprep writes `mustlrt`
+and `mustcom`, the model writes `mustrail` and `mustcomm`, Cube's own
+inconsistency carried by both. A wrong spelling would have thrown. The right
+spelling against the wrong folder succeeds.
+
+### Reading the model's own skims is NOT the fix
+
+Tried, and it throws: `the matrix has no core named In-Vehicle Time`. **The
+model step drops the cores the diagnosis needs.** It folds access, egress and
+transfer walk into one `walk` core, folds the transfer count into `brds`, and
+renames the rest to Cube's names for the OMX seam, because DaySim reads seven
+cores and none of the discarded ones. The dataprep chain keeps all eleven,
+including the access/egress walk split and the in-vehicle distance -- which are
+exactly what separates "a short ride" from "a fast one" and are the whole basis
+of S-11's and S-37's evidence.
+
+**So the proxy is correct and its STALENESS was the defect.** Both producers
+call `Model Transit Pathfinder`, so the proxy is faithful while the two
+configurations agree and the proxy has been rebuilt.
+
+### The fix
+
+- **Re-run `tnw5_skim.rsc` before scoring**, whenever the pathfinder
+  configuration has moved. Stated at the top of `score2_extract.rsc`.
+- **Every cell line now prints the source file's name, date and time.** A
+  report that cannot say which build it read is a report that can silently be
+  a year old.
+
+**The stamp had a bug of its own on the first attempt**, kept here because it
+is the same class: `GetFileInfo(mtx)[2]` is the file TYPE and not the size, so
+`String()` on it threw "Parameter 1 has wrong type to function String". The
+version that shipped walks the directory entry and prints every STRING field
+rather than indexing by position.
+
+### What it invalidates
+
+Every transit skim score before 2026-08-25 measured the 2026-08-15 dataprep
+build. **S-11's and S-37's evidence stands**: both rest on relationships WITHIN
+one extraction -- ratio against excess walk, ratio against weight -- and a
+consistent build is all such a relationship needs. What could not be trusted
+was any BEFORE-and-AFTER comparison drawn from this chain, and there were two.
+Both have been re-taken against rebuilt skims.
 
 ---
 
@@ -2245,7 +2585,7 @@ for errors.
 
 ### S-01 -- 2020 station links borrowed from 2035, filtered
 
-**Status**: DECIDED (D6) | **Module**: transit geography
+**Status**: DECIDED (D6) | **Priority**: 2 | **Module**: transit geography
 
 `base_2020` has no `station_links.csv`; none exists anywhere in the
 delivery, and no further data is being requested. Without it the 2020
@@ -2299,7 +2639,7 @@ rather than a loss.
 
 ### S-03 -- The route system build, and a misdiagnosis worth recording
 
-**Status**: RESOLVED | **Module**: transit route system
+**Status**: RESOLVED | **Priority**: 3 | **Module**: transit route system
 
 `CreateRouteSystemFromTables` works. The 2020 route system builds and
 verifies on **both TransCAD 10.0 and Dev 20.0**: 356 routes, 22,716
@@ -2358,7 +2698,7 @@ the `.err` lock clears and the next diagnosis is not reading history.
 
 ### S-04 -- The transit link times start cold on feedback iteration 1
 
-**Status**: NARROWED 2026-08-19; ACCEPTANCE TEST FAILED 2026-08-22 |
+**Status**: NARROWED 2026-08-19; ACCEPTANCE TEST FAILED 2026-08-22 | **Priority**: 1 |
 **Module**: transit network
 
 This entry originally carried two limits, and one of them is now closed.
@@ -2433,7 +2773,7 @@ input, and do not "unify" them by making the model step read it.
 
 ### S-09 -- Cube's LINE `TIMEFAC` is not applied to in-vehicle time
 
-**Status**: FIXED 2026-08-15, ratio 0.644 -> 0.851 | **Module**: transit skim
+**Status**: FIXED 2026-08-15, ratio 0.644 -> 0.851 | **Priority**: 1 | **Module**: transit skim
 
 **The fix, as built.** `TIMEFAC` is per LINE and a link time is per LINK, so
 the MODE dimension carries it: the mode key is the triple (Cube mode, fare
@@ -2575,7 +2915,7 @@ person-minutes line to the per-iteration log, before running iteration 3.
 
 ### S-05 -- The walk-link exclusion cannot be directional
 
-**Status**: DECIDED | **Module**: transit network
+**Status**: DECIDED | **Priority**: 2 | **Module**: transit network
 
 Cube's two `GENERATE` blocks in step 12 both exclude the same links:
 
@@ -2758,7 +3098,7 @@ conversion knows, check what the source system already recorded.
 
 ### S-07 -- The transfer-fare enabler costs one cent on a zero fare
 
-**Status**: DECIDED | **Module**: transit network
+**Status**: DECIDED | **Priority**: 3 | **Module**: transit network
 
 TransCAD's transfer-fare stage runs only when all three of these hold: a
 mode-table transfer-fare column that is nonzero SOMEWHERE, a `FareMethod`
@@ -2779,7 +3119,7 @@ rounding error.
 
 ### S-08 -- Cube's enumeration wait clamps are deliberately not bound
 
-**Status**: DECIDED | **Module**: transit network
+**Status**: DECIDED | **Priority**: 3 | **Module**: transit network
 
 `PTfactor.txt` codes `REWAITMIN = 5` and `REWAITMAX = 30`, and the obvious
 mapping is `TimeGlobals({MinInitialWait, MaxInitialWait, MinTransferWait,
@@ -2830,7 +3170,7 @@ numbers to try, with the cost to the wait cores measured and recorded here.
 
 ### S-02 -- 73 transit nodes are given synthesized coordinates
 
-**Status**: DECIDED | **Module**: transit geography
+**Status**: DECIDED | **Priority**: 2 | **Module**: transit geography
 
 `2020_transit_links.csv` references 73 nodes that `base.net` does not
 contain. Cube tolerates this: step 11 merges with `merge record=true` and
@@ -3177,6 +3517,63 @@ conversion: the network, the link times, the fares, the wait curves and the
 transfer machinery are all good enough to reproduce Cube to within a few
 percent whenever the path choice is not the free variable.
 
+### WHY THIS BECOMES A MODE-SHARE ERROR, measured 2026-08-25
+
+This entry explained the SKIM difference. It did not explain how a skim
+difference becomes a **+59.88% over-prediction of walk-access transit trips**,
+and the mechanism is a property of the DaySim seam that is worth stating
+separately.
+
+**DaySim's skim roster names seven transit cores** -- `ivtt`, `railt`, `commt`,
+`iwait`, `xwait`, `fare`, `brds` -- **and there is no walk core.** DaySim
+computes access and egress walk itself from parcel-to-stop distances and adds
+it to whatever the skim reports. So the walk our path spent to reach a faster
+route is **never charged to anyone**: we hand DaySim a short ride time, and
+DaySim bills the traveller its own much shorter parcel-based walk.
+
+Measured on 75,829 reference trips from the completed 2020 run
+(`validation\diag_walk_trade.py`, report `walk_trade_2026-08-25.txt`):
+
+| | median | p75 | p90 |
+|---|---|---|---|
+| our walk, both ends | 15.86 min | 24.60 | 32.44 |
+| the walk DaySim actually charges | 9.60 min | 13.60 | 18.20 |
+| EXCESS, ours minus DaySim's | **5.87 min** | 11.71 | 19.25 |
+
+**54.4% of reference transit trips have our path walking five or more minutes
+further than DaySim charges.** And the shortfall tracks that excess almost
+perfectly, on no-transfer trips where no transfer machinery is involved:
+
+| excess walk over DaySim's | n | median ratio |
+|---|---|---|
+| we walk LESS | 9,266 | **0.925** |
+| 0 to 5 min | 12,996 | 0.883 |
+| 5 to 10 min | 11,217 | 0.816 |
+| 10 to 20 min | 10,971 | 0.642 |
+| 20 min or more | 4,181 | **0.502** |
+
+Our own reported time barely moves across those bands (13 to 16 minutes) while
+the reference climbs from 18 to 34. **We hold the ride down by walking, and the
+seam throws the walk away.**
+
+**It is most of the shortfall and not all of it.** On the 8,601 no-transfer
+trips where our walk is within two minutes of DaySim's, the median ratio is
+still **0.909**. Roughly half the gap survives matching the walk and is NOT
+explained by this mechanism.
+
+**The cap is not the fault.** `Args.TransitMaxAccessWalk` is 40 minutes because
+Cube codes `MAXCOST[1]=10*40`. Both models permit the same walk; only ours
+spends it. Lowering it would be a NEW substitution rather than a correction and
+would have to be registered as one -- but it is now the most promising lever on
+the largest validation gap the conversion has.
+
+**S-04 is not the cause and that is now settled by measurement.** The prediction
+on record was that congesting the skims would move the transit over-prediction
+toward zero. Three feedback iterations later it went from +58.18% to +59.88%.
+Highway congestion barely reaches transit in-vehicle time in this model:
+comparing our own am4 against md6 on 290 common `onlyloc` pairs, the median
+difference is 0.000 minutes and the 90th percentile is 0.97.
+
 **The FARE core is an average too, and it decays the same way.** The
 mode-transfer table was audited exhaustively against Cube's own `FAREFROMFS`
 (S-06) and prices 1,149 of 1,225 pairs exactly, the other 76 being S-07's
@@ -3284,7 +3681,7 @@ pattern before closing it.
 This entry claimed that `Distribution.Intrazonal` "has **no minimum-value
 option**" and that `Matrix.CalculateIntrazonals` "is absent from the API
 reference entirely". Neither holds. Read off the INSTALLED help on this
-build, `<install>\Help\GISDKpi\distributionintrazonal.htm`:
+build, `<install>\Help\GISDK\api\distributionintrazonal.htm`:
 
 | Cube's `lowest(1, 1, 0.005, 10000) * 0.5` | the option |
 |---|---|
@@ -3496,10 +3893,19 @@ non-zero constant lands on a field that makes sense for a parking lot --
 `lutype_p` 1, the six `dist_*` fields 0.01 miles, all 24 `Circ_*` circuity
 fields 1.
 
-**The delivered 2020 parcel file has 104 columns**: a leading row-number
-column `ID`, and a trailing `Geocoding Precision`. Field 1 is therefore a
-ROW NUMBER, not a parcel id, and the 97-value literal would start one column
-early and end two short.
+**The delivered 2020 parcel file has 104 columns**: a leading `ID` and a
+trailing `Geocoding Precision`. Field 1 is therefore not the parcel id, and
+the 97-value literal would start one column early and end two short.
+
+**`ID` IS NOT A ROW NUMBER, and this entry said it was until 2026-08-25.**
+Measured over all 910,298 rows: `ID` holds the constant **1** and takes no
+other value. `Geocoding Precision` is constant 0 on the same rows. So 2020's
+two extra columns are both CONSTANTS, which is a smaller difference than a
+row number would be -- and it changes nothing about the substitution below,
+because the damage is positional either way. The correction is recorded rather
+than quietly edited: the entry's conclusion was right and one of its stated
+facts was not, which is the class `audit_register.py` cannot catch because
+both columns exist.
 
 This is a live risk rather than a theoretical one, because **2020 is the
 reference scenario** (ROADMAP Phase 7). Running the source as coded against
@@ -3769,7 +4175,7 @@ names, dtype, row order -- and never looked at a value.
 
 ### S-19 -- Cube's per-record matrix read is reproduced as an ADD, on inference
 
-**Status**: REPRODUCED, unmeasured | **Module**: DaySimOutputs.rsc
+**Status**: REPRODUCED, unmeasured | **Priority**: 1 | **Module**: DaySimOutputs.rsc
 
 Step 28 reads `autotrips.<per>.dbf` as a matrix:
 
@@ -3892,16 +4298,54 @@ REFERENCE cannot be run, where before it meant the reference could not be run
 complete. That is worth putting back to SACOG as a specific, bounded request
 -- one file -- rather than leaving as a standing limitation.
 
-**An oracle worth knowing about while this is open.** The delivery ships
-`worker_ixxifractions.dat` for BOTH 2035 and 2050, as SACOG's own step 19
-output. So `EM IXXI Fractions` can be validated against the source model's
-answer directly, on two scenarios, without running Cube. That is an external
-check on a converted step and it should be taken before this entry closes.
+**AN ORACLE THAT WAS CLAIMED HERE AND DOES NOT EXIST. Corrected 2026-08-24.**
+
+This entry said: "The delivery ships `worker_ixxifractions.dat` for BOTH 2035
+and 2050, as SACOG's own step 19 output. So `EM IXXI Fractions` can be
+validated against the source model's answer directly, on two scenarios, without
+running Cube."
+
+**There is ONE file, not two, and it is 2020's.** The copy in the 2035 zip and
+the copy in the 2050 zip are byte-identical -- one MD5, `d1c23da5...` -- and
+identical to the copy S-27 staged for 2020. `new_worker_ixxifractions.dat`
+carries the same values on the 2,274 zones it shares with it. S-27 is what
+settles whose it is: the fractions match the `ix` value stamped on every
+household in SACOG's own 2020 production run, on 2,105 of 2,105 zones.
+
+So `EM IXXI Fractions` has **no external check on any scenario**, and the check
+this entry promised cannot be taken. A converted step believed to be validated
+and not validated is worse than one known to be unchecked, which is why the
+correction is recorded rather than the sentence quietly deleted.
+
+**What a comparison against it does show**, our `mtp_2035` computation against
+that 2020 file, 2,285 zones each:
+
+| | SACOG's file (2020) | ours (2035) |
+|---|---|---|
+| median | 0.0140 | 0.0170 |
+| mean | 0.0395 | 0.0426 |
+| maximum | **0.900**, the cap | **0.820** |
+| zones at the 0.9 cap | 13 | **0** |
+| zones at zero | 236 | 149 |
+| sum over all zones | 90.31 | 97.36 (+7.8%) |
+
+Different years, so a level difference is expected and this is **not evidence
+of a defect**. It is also not evidence of correctness. The one feature worth
+re-reading if a genuine reference ever appears is the cap: thirteen of SACOG's
+zones reach `Args.IXXIFractionCap` and none of ours does, which is a difference
+in the tail rather than in the level.
+
+**The first five zones by absolute difference are all cap zones** (707, 1808,
+1806, 1811, 1713 -- 0.900 against 0.004 to 0.015), which reads as a catastrophic
+disagreement until the distribution above is read beside it. Sorting by
+absolute difference finds the clamp, not the error.
 
 ### S-21 -- The 2020 scenario is missing three hand-maintained input tables, so the reference year cannot run complete
 
-**Status**: OPEN | **Priority**: 1 | **Module**: ExternalModel.rsc,
-AuxiliaryDemand.rsc, Initialization.rsc, HighwayAssignment.rsc
+**Status**: DECIDED and CLOSED (owner, 2026-08-24) -- 2020 borrows all three
+of 2035's missing tables: `ixxi.dbf`, `thru.dbf` and `tolls.csv`. |
+**Priority**: 1 | **Module**: ExternalModel.rsc, AuxiliaryDemand.rsc,
+Initialization.rsc, HighwayAssignment.rsc, DaySim.rsc
 
 Every one of the six blocks in `ExternalModel.rsc` reads `?_ixxi.dbf`
 directly or reads something built from it. The delivery ships
@@ -3931,18 +4375,92 @@ the standing "no further data will be requested from SACOG" decision has a
 clear cost on the reference scenario, and it is worth naming in the delivery
 for that reason.
 
-**A partial fallback exists and is NOT taken**: 2035's table could be
-borrowed the way 2020's station links are (S-01). It is declined because the
-gateway table is not infrastructure, it is DEMAND -- 2035 external volumes
-applied to a 2020 network would be wrong in a way no filter can correct, and
-the error would land squarely on the scenario the validation rests on.
+#### DECIDED 2026-08-24: BORROW. The argument against it is kept below, because it is still true
+
+**The owner's decision: 2020 uses 2035's `ixxi.dbf` and `thru.dbf`.**
+`tables1_stage_inputs.py` stages both into `base_2020` and says why at the
+call site. Staged copies are byte-identical to the 2035 source.
+
+**The argument that was made against it, unchanged:** 2035's table could be
+borrowed the way 2020's station links are (S-01), but the gateway table is not
+infrastructure, it is DEMAND. 2035 external volumes applied to a 2020 network
+are wrong in a way no filter can correct, and the error lands squarely on the
+scenario the validation rests on. That reasoning is why this needed a decision
+rather than a default.
+
+**What changed is what the alternative costs.** Chapter 11 of the model
+documentation publishes SACSIM's OWN 2020 outputs -- regional daily VMT of
+60,509 thousand (Table 11-17), the link validation statistics (Table 11-19),
+and weekday boardings by service type (Table 11-24). Those are the only
+published figures a converted model can be checked against, all three need the
+2020 assignment, and the assignment needs this table. Declining the borrow
+kept the conversion at zero external comparisons. Taking it buys three, at a
+bias that can be measured and stated.
+
+**THE BIAS, MEASURED rather than asserted.** The delivery contains two years,
+so the growth rate is observable. Totals across all thirty gateways:
+
+| | 2035 | 2050 | 15-year ratio |
+|---|---|---|---|
+| person IX/XI trips | 542,251 | 566,920 | **1.046** |
+| through auto, `AUXX` | 44,391 | 53,185 | **1.198** |
+| through 3+ axle, `C3XX` | 17,328 | 21,927 | **1.265** |
+| commercial IX/XI, `C2`+`C3` | 65,524 | 69,170 | 1.056 |
+
+2020 is the same fifteen-year span before 2035. Extrapolated back at the same
+rates, **2035's table overstates a 2020 one by about 4.6% on person IX/XI
+trips, 20% on through auto and 26% on through trucks.**
+
+**Where that bias lands: on VMT, and roughly 1 to 2 per cent of it.** These are
+long trips. An order-of-magnitude estimate, and it is an estimate and not a
+measurement: 44,391 through auto trips at roughly 75 in-region miles is about
+3.3 million VMT, of which 16% is 0.5 million; 542,000 IX/XI person trips at
+roughly 20 in-region miles is about 10.8 million VMT, of which 4.4% is 0.5
+million. Against a regional 60.5 million that is about 1.7%, in a comparison
+where SACSIM itself sits 2.7% below HPMS. **Tolerable, and it must be stated
+beside any 2020 VMT number this conversion produces.**
+
+**The bias is also directly visible.** Table 11-21 validates the gateways
+themselves at 100% within the Caltrans deviation, so comparing our gateway
+volumes against counts measures the borrow rather than the port. Read that
+table first when the 2020 assignment runs.
+
+**Scaling the tables back to 2020 was considered and NOT done.** It would
+replace a borrowed number with an invented one, and a borrowed number is at
+least traceable to a delivered file. If the owner later wants it, the growth
+rates above are the arithmetic and it is a one-line change in
+`tables1_stage_inputs.py`.
+
+#### The borrow silently threatened S-27, and that is now handled
+
+**This is the part that would have gone unnoticed.** `worker_ixxifractions.dat`
+is an input DaySim will not start without, and there were two ways for 2020 to
+get one: computed by `ExternalModel.rsc` step 19, or staged from the input tree.
+The staged copy is 2020's OWN recovered step-19 output, verified against
+SACOG's production run on 2,105 of 2,105 zones (S-27). **The computed file used
+to win.**
+
+Giving 2020 a borrowed `ixxi.dbf` lets step 19 compute a fractions file for it
+-- derived from 2035's gateway volumes -- which would have overwritten proven
+2020 data with an approximation. The log would have read "COMPUTED", which is
+the correct and unremarkable message on 2035 and 2050.
+
+**The precedence is reversed: the staged file now wins**, and the log says
+whether it replaced a computed one. The rule that holds in both directions is
+that a staged file is only ever present when it has been PROVED to be that
+scenario's own -- `daysim2_recover_ixxi.py` refuses to stage anything that
+fails the check -- so it is always the better of the two. Nothing is staged for
+2035 or 2050, so nothing changes there.
 
 #### The through-trip table is the same gap
 
 `?_thru.dbf` is absent for 2020 on exactly the same terms: 60 rows of
 gateway-to-gateway demand, hand-maintained, shipped for 2035 and 2050 only,
-and derivable from nothing. `AD Thru Trips` reads it. The ruling is the
-same, for the same reason: it is demand, not infrastructure.
+and derivable from nothing. `AD Thru Trips` reads it. **It is borrowed on the
+same decision, and it carries the LARGEST bias of the three tables**: through
+auto grows 19.8% and through trucks 26.5% over the fifteen years measured, so
+2035's through table is roughly a fifth too big for 2020. It is also the
+easiest to see, because through trips are pure long-distance VMT.
 
 #### And so is the toll table (found 2026-08-18, R5.1)
 
@@ -3972,9 +4490,23 @@ external volumes. It is still a change that moves numbers, so it is not
 taken silently: the toll optimizer starts from the delivered rates and moves
 them, so a wrong starting toll propagates into assigned volumes on 598 links.
 
-**Left OPEN for the owner**, alongside the other two, with a recommendation
-attached rather than a decision taken: borrowing 2035's `tolls.csv` for 2020
-is defensible where borrowing its `ixxi.dbf` is not.
+**DECIDED 2026-08-24: BORROW, on the same call as the other two.**
+`tables1_stage_inputs.py` stages 2035's `tolls.csv` into `base_2020` and
+`tables2_lookup_tables.py` converts it: **711 rows and 23 columns, matching
+2035 exactly.** The 2020 assignment is priced.
+
+**This is the weakest of the three borrows and the only one with no growth
+bias.** It prices infrastructure that is PRESENT and IDENTICAL across all three
+delivered networks -- the same 79 segments on the same 598 links -- which makes
+it the S-01 class of substitution rather than the demand class. What it cannot
+be is free: the toll optimizer starts from the delivered rates and moves them
+over five passes, so a wrong starting toll propagates into assigned volumes on
+598 links, and 2035 rates on a 2020 network are wrong to the extent that rates
+were raised over fifteen years. **Unlike the gateway tables, there is no second
+year to measure that against** -- `tolls.csv` differs between 2035 and 2050, so
+a growth rate could be computed, but a 2020-to-2035 rate change is a policy
+decision rather than a trend and extrapolating one backwards would be
+invention. Stated, not quantified.
 
 ### S-22 -- The airport Fratar's stopping rule does not convert
 
@@ -4075,7 +4607,7 @@ include file. This is the documented, verified answer for exactly this case.
 The slot contract `HighwayAssignment.rsc` is already written against, so the
 plugin and the `Fields` list cannot drift:
 
-    1  Time       free-flow time, minutes            AB_FFTIME / BA_FFTIME
+    1  Time       free-flow time, minutes            AB_T0 / BA_T0
     2  Capacity   period capacity, vehicles          AB_<per>_ASGNCAP
     3  CurveID    1, 2 or 3, from SPDCURV            AB_SPDCURV
     4  RampMeter  1 if the link is metered, else 0   AB_<per>_RAMPMTR
@@ -4085,6 +4617,12 @@ Slots 1 and 2 must be free-flow time and capacity in that order:
 `VDF_GetFunctionBounds` force-sets both as required and the ordering is not
 rearrangeable. `Fields` is positional against the plugin's own parameter
 order.
+
+**Slot 1 said `AB_FFTIME` until 2026-08-23 and the code matched it. That was
+D-37**, and the register entry is the reason it survived a review: anyone
+checking the binding against this contract would have confirmed it as correct.
+The delay function reads Cube step 49's recomputed `t0`, which is never a
+sentinel, and NOT step 1's `time_1`.
 
 **HOW IT WAS VERIFIED, AND WHAT IS STILL NOT PROVEN**
 
@@ -4137,7 +4675,7 @@ default, so a run converges and reports a healthy gap while modelling
 something else. The check that settles it needs a completed assignment, which
 the model has not run:
 
-    t/t0 from the run  =  AB_Time / AB_FFTIME
+    t/t0 from the run  =  AB_Time / AB_T0
     t/t0 expected      =  the deck's TC expression at (flow+preload)/capacity
 
 computed independently from the flow table and the link fields. Agreement
@@ -4566,7 +5104,7 @@ for NHB.
 
 ### S-29 -- The transit loading table is per SEGMENT, and four Cube columns do not carry
 
-**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+**Status**: ACCEPTED | **Priority**: 3 | **Module**: TransitAssignment.rsc
 
 Cube's `FILEO LINKO = trans.link.<trper>.dbf, onoffs=Y, BYCLASS=Y` (deck line
 4734) writes ONE ROW PER LINE PER LINK. TransCAD's pathfinder assignment
@@ -4638,7 +5176,7 @@ only alongside another rebuild.
 
 ### S-30 -- Three Cube PT outputs have no TransCAD counterpart in their own form
 
-**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+**Status**: ACCEPTED | **Priority**: 3 | **Module**: TransitAssignment.rsc
 
 Cube's step 63 writes four files this conversion cannot reproduce as such:
 
@@ -4658,7 +5196,7 @@ information in summed form is the `VOL` column of
 
 ### S-31 -- A transit segment's distance is a geometric milepost difference, not Cube's coded link distance
 
-**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+**Status**: ACCEPTED | **Priority**: 3 | **Module**: TransitAssignment.rsc
 
 Cube's `DIST` column on `trans.link.<trper>.dbf` is the link's coded
 `DISTANCE`. The converted segment table computes `To_MP - From_MP` off the
@@ -4685,7 +5223,7 @@ work; it is worth doing if `personmil` ever acquires a consumer.
 
 ### S-32 -- One four-class Cube PT run becomes four TransCAD pathfinder runs, summed
 
-**Status**: ACCEPTED | **Module**: TransitAssignment.rsc
+**Status**: ACCEPTED | **Priority**: 3 | **Module**: TransitAssignment.rsc
 
 Cube runs ONE `PGM=PUBLIC TRANSPORT` per period carrying four user classes at
 once (`FACTORI[1..4]` against `tripsij[1..4]`). **TransCAD's `PF` method
@@ -4717,7 +5255,7 @@ being pairs the pathfinder could not serve.
 
 ### S-33 -- Cube's daily greenhouse-gas network is not produced
 
-**Status**: ACCEPTED | **Module**: PostProcess.rsc
+**Status**: ACCEPTED | **Priority**: 3 | **Module**: PostProcess.rsc
 
 `sacsim23 DayNet vmt_new.s` writes its computed link fields TWICE, as
 `?day_ghg.net` and as `?daynet_vmt.dbf`, under the same exclusion list bar the
@@ -4777,6 +5315,229 @@ reporting capability the client may use outside the model.
 attach as a vectorised join over the trip table; then `ixxi_cveh_taz` as three
 matrix blocks. The first is the bulk of the work and is the same shape as
 `HighwaySkimming`, whose congested-distance core would have to be added.
+
+---
+
+### S-35 -- Frank-Wolfe becomes conjugate Frank-Wolfe in the highway assignment
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: HighwayAssignment.rsc
+
+**Where**: master script line 3693, Cube step 49.
+
+```
+COMBINE=EQUI,MAXITERS=300,RELATIVEGAP=@iter.relgap@,gap=0,raad=0,aad=0;rmse=0.01
+```
+
+`COMBINE=EQUI` with no `ENHANCE` sub-keyword is plain Frank-Wolfe.
+
+**Substitution**: `o.Method = "CUE"` with `o.Conjugates = 3`, TransCAD's
+conjugate variant. It solves the SAME user-equilibrium problem and stops on the
+same relative gap, which tightens across the feedback iterations exactly as
+Cube's does: 0.0006, 0.0003, 0.0002.
+
+**Why**: `Network.Assignment.Method` takes `CUE` (the default, conjugate user
+equilibrium), `UE`, `PUE`, `SUE`, `SO`, `AON`, `STOCH` and `INCR`, read from
+the installed class reference. **`UE` is the literal match** -- TransCAD's
+plain user equilibrium is Frank-Wolfe -- and it is available, so this is a
+deliberate choice and not a platform limit. The two solve the same problem and
+stop on the same gap, and CUE reaches that gap in far fewer iterations on a
+network this size. The gap, not the path to it, defines the answer.
+
+**If a Cube comparison ever needs the literal method**, `o.Method = "UE"` is a
+one-line change and `o.Conjugates` becomes inert. Nothing else in the file
+depends on the choice.
+
+**What it costs, and why it cannot be quantified to zero**: link COSTS at
+equilibrium agree to within the relative gap. Link FLOWS do not have to:
+equilibrium flows are NOT unique where equal-cost parallel paths exist, so a
+link-for-link comparison against a Cube run carries a residual by construction
+and it is not evidence of a conversion error. **Compare the conserved
+quantities** -- VMT, VHT, total flow, and the screenline and corridor totals --
+not individual link volumes. That is the standing instruction for anyone
+validating this model against a Cube run.
+
+This entry exists because the choice cannot be shown not to move a number, so
+it does not belong in `UPGRADES.md`. Opened 2026-08-23 from the Phase 6
+semantic review's F3, which found the reasoning written into
+`HighwayAssignment.rsc`'s header and nowhere in the register.
+
+---
+
+### S-36 -- The assignment's class exclusions select RECORDS, so a link excluded in one direction is excluded in both
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: HighwayAssignment.rsc
+
+**Where**: master script lines 3736-3752, Cube step 49's `PHASE=LINKREAD`.
+
+A Cube network stores one record per direction of travel, so
+`if (li.USECLASS == 2) ADDTOGROUP=2` and the two guard blocks that add a link
+to every group act on ONE DIRECTION.
+
+**Substitution**: `ExclusionFilter` selects RECORDS, and the network import
+merged the two directional records into one AB/BA link, so the filter has to
+name both directions:
+
+```gisdk
+bad = "([AB_SPEED] = 0 or [BA_SPEED] = 0 or " +
+      "[AB_CAPCLASS] = 99 or [BA_CAPCLASS] = 99)"
+g2  = "([AB_<per>_USECLASS] = 2 or [BA_<per>_USECLASS] = 2)"
+```
+
+A link whose two directions disagree is therefore excluded in both. Over-
+restriction is the defensible direction of the error: the alternative is to
+admit a class to a direction Cube forbids it.
+
+**This is the same mechanism S-15 registers for the step 4 distance skim**, and
+it needs its own entry because S-15 is scoped to `Initialization.rsc`. The skim
+carries it as a prohibitive impedance instead; the assignment cannot, because
+`ExclusionFilter` is the platform's own per-class mechanism and it is
+record-scoped.
+
+**What it costs**, measured on `mtp_2035`, as two-way links whose two
+directions disagree on the condition:
+
+| condition | h07 | md5 |
+|---|---|---|
+| `USECLASS = 2` in one direction only | 1 | 0 |
+| `USECLASS = 3` in one direction only | 0 | 0 |
+| `USECLASS = 4` in one direction only | 0 | 1 |
+| `speed = 0 or capclass = 99` in one direction only | 58 | 58 |
+
+Fifty-nine link-records against 17,735 two-way links.
+
+**The 58 in the guard set stopped being inert on 2026-08-23.** While D-37
+stood, their surviving direction already entered the delay function at 9999
+minutes, so excluding it changed nothing. With the free-flow slot corrected
+those directions carry a real time, and the over-restriction is now live.
+
+Opened 2026-08-23 from the Phase 6 semantic review's F5.
+
+---
+
+---
+
+### S-37 -- The walk weight and the access-walk cap are CALIBRATED, not transcribed
+
+**Status**: DECIDED (owner, 2026-08-25) | **Priority**: 1 | **Module**:
+dataprep\tnw1d_mode_table.py, dataprep\tnw4_pathfinder.rsc, Args
+
+**This is the one deliberately calibrated parameter in the transit
+conversion.** Everywhere else the rule is transcribe and register. Here the
+rule is stated and broken on purpose, with the owner's decision and the
+reasoning below.
+
+| | Cube codes | we use |
+|---|---|---|
+| walk weight, `RUNFACTOR` on Cube modes 12-15 | 2.0 | **4.0** |
+| access / egress walk cap | 40 min (`MAXCOST[1]=10*40`) | **30 min** |
+
+### Why the same setting cannot give the same answer
+
+**Cube's PT and TransCAD's pathfinder are different algorithms under the
+hood.** Cube AVERAGES an enumerated route set inside a cost band; we report a
+single best hyperpath (S-11). Feeding both the same walk weight therefore does
+NOT produce the same skim, and the difference has a direction: an average is
+dominated by ordinary paths, while a best path is extreme, and the dimension it
+goes to the extreme in is walking.
+
+**So the parameters are dialled to reproduce Cube's skim VALUES rather than to
+copy Cube's skim SETTINGS.** That is the correct target: the value is what
+DaySim consumes and what the validation compares.
+
+### The mechanism it corrects, and why it reached the mode share
+
+Our paths bought a short ride with a long walk, and **the walk was free**.
+DaySim's skim roster names seven transit cores and none of them is walk; DaySim
+computes access and egress walk itself from parcel data and adds it to whatever
+the skim reports. So the walk our path spent was charged to nobody, transit
+looked faster than it was, and walk-access transit came out **+59.88%** against
+SACOG's own 2020 run. Full diagnosis in S-11 and
+`validation\walk_trade_2026-08-25.txt`.
+
+### How 4.0 was chosen -- two cells, 26,000 reference pairs
+
+Median ours / Cube on `ivtt + iwait + xwait`, from
+`validation\sweep_pf.rsc` round 3:
+
+| weight | md6 / onlyloc | am4 / mustlrt |
+|---|---|---|
+| 2 (Cube's) | 0.828 | 0.941 |
+| 3 | 0.920 | -- |
+| **4** | **0.949** | **0.985** |
+| 6 | 0.967 | **1.034** overshoots |
+
+**Six is better on local bus and wrong on rail.** A weight fitted on one cell
+and applied to all sixty is a guess; the second cell is what stopped this one
+being the wrong guess.
+
+### The cap, and why 30 is a statement rather than a preference
+
+DaySim's `WALK_ACCESS_DISTANCE_LIMIT` is **2.0 miles**: beyond it DaySim marks
+the transit path UNAVAILABLE. Our walk costs 15 minutes a mile (4 mph, Cube's
+`COST = li.distance*15`), so 2.0 miles is 30 of our minutes. Cube's own 40
+reaches 2.67 miles, so **Cube builds paths on access walks its own demand model
+would refuse** -- an inconsistency inside SACSIM that we decline to reproduce.
+
+Measured, the cap is nearly inert once the weight is right: `cap 30 + weight 4`
+equals `weight 4` alone to three decimals. Its case is the TAIL, p90 walk 28.13
+to 26.41, not the median.
+
+### What it costs, stated rather than buried
+
+- **Coverage.** The weight loses no pairs on `onlyloc` and 1.3% on `mustlrt`;
+  the cap costs a further 1.2% on rail. **A pair we cannot serve makes no
+  transit trip at all, which flatters the mode share for the wrong reason**, so
+  coverage is reported beside every ratio in the sweep and must stay that way.
+- **The walk distribution still does not match.** DaySim walks 0.48 miles at
+  the median and 0.93 at p90, both ends; at weight 4 we walk 0.75 and 1.52.
+  Pushing the weight until the distribution matches drives the time ratio past
+  1.0. **The two targets conflict and only one of them is consumed** -- DaySim
+  reads the times and computes its own walk.
+- **A units trap that will bite the next reader.** DaySim walks at 20 minutes a
+  mile and we walk at 15. The same walk is a third shorter in our minutes.
+  Compare walks in MILES.
+
+### What is stale because of it
+
+Every transit skim on every scenario, and everything downstream of one. The
+`mtp_2035` results of 2026-08-24 and the `base_2020` results of the same day
+were produced at weight 2 and cap 40. **The 2020 mode-choice re-run of
+2026-08-25 is the first output at the calibrated values, and it re-ran
+`Transit Skimming` through `DaySim` ONLY** -- the auto skims are held at their
+converged iteration-3 values on purpose, so the mode-share change is
+attributable to the transit level of service and nothing else.
+
+### MEASURED, and it does what it was fitted to do
+
+| against SACOG's own 2020 run | weight 2, cap 40 | weight 4, cap 30 |
+|---|---|---|
+| transit walk-access trips | +59.88% | **+25.00%** |
+| transit share error | +0.68 pt | **+0.30 pt** |
+| median skim ratio, all rows | 0.851 | **0.951** |
+| p25 / p75 of that ratio | 0.618 / 0.963 | **0.851 / 1.002** |
+| `onlyloc` / `mustlrt` / `mustcom` median | 0.799 / 0.937 / 0.923 | **0.930 / 0.987 / 0.996** |
+| our walk, both ends, median | 15.86 min | **12.22** |
+| excess over the walk DaySim charges | 5.87 min | **2.98** |
+| unserved reference trips | 669 | **1,267** |
+
+**Every path type improved and none overshot.** Person minutes, person miles
+and every non-transit mode are unchanged to two decimals, which is what
+holding the auto skims constant was for.
+
+**The transfer mix moved and that is the mechanism showing itself.**
+No-transfer rows fell from 56,642 to 45,637 while one-transfer rows rose from
+16,112 to 23,994: pricing walk properly stops a path walking half a mile to a
+one-seat ride and lets it take the transfer instead. That is what Cube was
+doing all along, and it is why Cube's boardings per trip (1.43) exceeded ours
+(1.29).
+
+**The cost is coverage and it nearly doubled**, 669 unserved reference trips to
+1,267, 0.9% to 1.7%. Predicted, and the reason coverage is printed beside every
+ratio.
+
+**These numbers could not have been taken before 2026-08-25**, because the
+scorer was reading a build from August 15 and returning identical results
+whatever the model did. See D-40.
 
 ---
 
@@ -5373,7 +6134,7 @@ be one lookup away.
 
 ### I-29 -- The per-run DaySim log copy never fires, because the engine already timestamps
 
-**Status**: INERT | **Module**: DaySim.rsc
+**Status**: INERT | **Priority**: 3 | **Module**: DaySim.rsc
 
 Cube line 1807 copies DaySim's `last-run.log` to a per-run name, because the
 engine overwrites that file on every invocation and Cube wants one log per
@@ -5402,7 +6163,7 @@ timestamped name, or delete the branch. Neither changes a number.
 
 ### I-28 -- A constant is written into the bike link table and read by nothing
 
-**Status**: INERT | **Module**: BikeAndDailyVolume.rsc
+**Status**: INERT | **Priority**: 3 | **Module**: BikeAndDailyVolume.rsc
 
 Deck line 1268, inside step 14:
 
@@ -5523,7 +6284,7 @@ read as a conversion omission.
 
 ### I-30 -- Pathtype 2 is never read out of the transit trip table
 
-**Status**: INERT | **Module**: TransitDemand.rsc
+**Status**: INERT | **Priority**: 3 | **Module**: TransitDemand.rsc
 
 Cube step 60 (deck lines 4526-4536) reads the period trip table as a matrix
 with `pattern=ijm:v`, in which `pathtype` supplies M, and addresses four
@@ -5559,7 +6320,7 @@ lands in no core.
 
 ### I-31 -- The transit trip tables declare an `id` column the trip file cannot fill
 
-**Status**: INERT | **Module**: TransitDemand.rsc
+**Status**: INERT | **Priority**: 3 | **Module**: TransitDemand.rsc
 
 Cube step 58, deck lines 4335-4339:
 
@@ -5588,7 +6349,7 @@ Nothing reads either column.
 
 ### I-32 -- The transit roll-up declares two name columns that neither it nor its input can fill
 
-**Status**: INERT | **Module**: PostProcess.rsc
+**Status**: INERT | **Priority**: 3 | **Module**: PostProcess.rsc
 
 Cube step 65, deck lines 5028-5030:
 

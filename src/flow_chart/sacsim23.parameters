@@ -24,6 +24,7 @@ Section = "Scenario"
 
 Section = "Folders"
 
+    Args.ParametersFolder = { "Type": "Folder", "Value": "%Base Folder%\\parameters", "Description": "ESTIMATED PARAMETERS. Model-level, one copy, shared by every scenario. No scenario token appears in this path, so a scenario overlay cannot repoint it without editing .parameters -- which shows up in a diff" }
     Args.InputFolder = { "Type": "Folder", "Value": "%ScenarioFolder%\\input", "Description": "Scenario inputs. NEVER written during a run" }
     Args.OutputFolder = { "Type": "Folder", "Value": "%ScenarioFolder%\\output", "Description": "Scenario outputs. The run copies inputs here and mutates only these" }
     Args.NetworkFolder = { "Type": "Folder", "Value": "%OutputFolder%\\networks", "Description": "The working link database and the nine built highway networks" }
@@ -87,12 +88,24 @@ Section = "Transit Skim"
     Args.TransitMaxTransfers = { "Type": "int", "Value": 3, "Description": "Cube MAXFERS. NOT equivalent: Cube's real cap is adaptive per O-D pair, min(MINXOD + EXTRAXFERS2, EXTRAXFERS1, MAXFERS). 3 is the loosest of the three, so expect more transferring paths than Cube" }
     Args.TransitInterArrival = { "Type": "double", "Value": 0.5, "Description": "Parameters({InterArrival:}). Load-bearing: SACSIM's XWAITCURVE 2 is exactly half the headway at every headway, so this one number reproduces it and no transfer-wait override is needed" }
     Args.TransitMaxWalkAccessPaths = { "Type": "int", "Value": 5, "Description": "AccessControl({MaxWalkAccessPaths:}). Cube's access GENERATE codes MAXNTLEGS=10*5. The transfer block's MAXNTLEGS=10*3 has no TransCAD analogue at all" }
-    Args.TransitMaxAccessWalk = { "Type": "double", "Value": 40.0, "Description": "Minutes. The access/egress GENERATE's MAXCOST[1]=10*40. One cap per network is all there is, and SACSIM codes a single uniform value, so that costs nothing here" }
+    Args.TransitMaxAccessWalk = { "Type": "double", "Value": 30.0, "Description": "Minutes, DELIBERATELY BELOW Cube's 40 -- S-37. DaySim refuses a transit path beyond 2.0 miles of access walk, which is 30 min at our 15 min/mile; Cube's MAXCOST[1]=10*40 reaches 2.67 miles" }
     Args.TransitMaxTransferWalk = { "Type": "double", "Value": 10.0, "Description": "Minutes. The transfer GENERATE's MAXCOST[1]=10*10, and the only lever acting on the transfer-leg COUNT cap TransCAD cannot express. Set to Cube's coded value and deliberately not tuned below it" }
     Args.TransitCombinationFactor = { "Type": "double", "Value": 1.0, "Description": "Combination({CombinationFactor:}), NOT the platform default of 0.10. Cube builds trunk links from overlapping route segments with a liberal tolerance; a low factor combines almost nothing and shows as quantised wait values" }
     Args.TransitInitialWaitWeight = { "Type": "double", "Value": 2.0, "Description": "GlobalWeights({InitialWait:}). Cube WAITFACTOR. It belongs here and NOT in the wait fields: SACSIM skims IWAITA, the ACTUAL wait, so the factor is a path-cost weight. Folding it into the field would double every wait in the skim" }
     Args.TransitTransferWaitWeight = { "Type": "double", "Value": 2.0, "Description": "GlobalWeights({TransferWait:}), the same WAITFACTOR" }
     Args.TransitWalkTimeFactor = { "Type": "double", "Value": 1.0, "Description": "GlobalWeights({WalkTimeFactor:}). Stated as an intention and measured to do NOTHING on this build -- skims at 1.0, 2.0 and 3.0 agree to three decimals. Cube's walk weighting reaches the model through ModeWeights RUNFACTOR instead. I-10" }
+
+Section = "Estimated Parameters"
+
+    Args.FrictionFactors = { "Type": "File", "Value": "%ParametersFolder%\\sacfftpp.txt", "Description": "200 rows of gravity friction factors. Its own header: '2000 Sacramento Friction Factors (2000 survey fitted hbw)'. Columns 8 and 9 feed the commercial vehicle distribution" }
+    Args.TODFactors = { "Type": "File", "Value": "%ParametersFolder%\\todfactors.txt", "Description": "Nine rows, one per highway period, by fifteen purposes. Observed time-of-day shares. A peak-spreading or telework scenario is the one arguable reason to vary this, and it is shared by decision so that varying it is a deliberate, visible act" }
+    Args.AirportSurvey = { "Type": "File", "Value": "%ParametersFolder%\\airportsurvey.dbf", "Description": "777 observed survey records, RNO 1-786. Estimation input" }
+    Args.AirportMCCoef = { "Type": "File", "Value": "%ParametersFolder%\\airport_mc_coef.bin", "Description": "Airport mode-choice coefficients, 30 rows by 4 segments. The textbook case for this tier" }
+    Args.PTSystem = { "Type": "File", "Value": "%ParametersFolder%\\PTsystem.txt", "Description": "Wait curves (estimated, at -0.06 for the ovtt coefficient) plus the mode and operator registry. Read by dataprep, not by a model step" }
+    Args.PTFactorOnlyLoc = { "Type": "File", "Value": "%ParametersFolder%\\PTfactor.onlyloc.txt", "Description": "Local-only path factors: the estimated path weights" }
+    Args.PTFactorMustRail = { "Type": "File", "Value": "%ParametersFolder%\\PTfactor.mustlrt.txt", "Description": "Must-rail path factors. Cube's file says mustlrt where the skim says mustrail" }
+    Args.PTFactorMustComm = { "Type": "File", "Value": "%ParametersFolder%\\PTfactor.mustcom.txt", "Description": "Must-commuter path factors. Cube's file says mustcom where the skim says mustcomm" }
+    Args.PTFactorAll = { "Type": "File", "Value": "%ParametersFolder%\\PTfactor.txt", "Description": "All-modes path factors" }
 
 Section = "Scenario Inputs|Network"
 
@@ -107,20 +120,11 @@ Section = "Scenario Inputs|Tables"
     Args.TollTable = { "Type": "File", "Value": "%InputFolder%\\tables\\tolls.bin", "Description": "Converted from tolls.csv (U-03). ABSENT for 2020 -- S-21" }
     Args.TransitLanes = { "Type": "File", "Value": "%InputFolder%\\tables\\transit_lanes.bin", "Description": "Converted from transit_lanes.csv (U-03)" }
     Args.RADUserFee = { "Type": "File", "Value": "%InputFolder%\\tables\\RAD_UserFee.bin", "Description": "Converted from RAD_UserFee.csv (U-03) -- D-09" }
-    Args.ExternalIXXI = { "Type": "File", "Value": "%InputFolder%\\tables\\ixxi.dbf", "Description": "Thirty rows, one per gateway. ABSENT for 2020 -- S-21" }
-    Args.ThruTrips = { "Type": "File", "Value": "%InputFolder%\\tables\\thru.dbf", "Description": "Sixty rows, gateway to gateway. ABSENT for 2020 -- S-21" }
-    Args.FrictionFactors = { "Type": "File", "Value": "%InputFolder%\\tables\\sacfftpp.txt", "Description": "200 rows. Columns 8 and 9 feed the commercial vehicle distribution" }
-    Args.TODFactors = { "Type": "File", "Value": "%InputFolder%\\tables\\todfactors.txt", "Description": "Nine rows, one per highway period" }
-    Args.AirportSurvey = { "Type": "File", "Value": "%InputFolder%\\tables\\airportsurvey.dbf", "Description": "777 records, RNO 1-786" }
-    Args.AirportMCCoef = { "Type": "File", "Value": "%InputFolder%\\tables\\airport_mc_coef.bin", "Description": "30 rows by 4 segments" }
+    Args.ExternalIXXI = { "Type": "File", "Value": "%InputFolder%\\tables\\ixxi.dbf", "Description": "Thirty rows, one per gateway. 2020 BORROWS 2035's, which overstates a 2020 gateway by roughly 4% on person trips and 20% on through trips -- S-21" }
+    Args.ThruTrips = { "Type": "File", "Value": "%InputFolder%\\tables\\thru.dbf", "Description": "Sixty rows, gateway to gateway. 2020 BORROWS 2035's -- S-21" }
     Args.PNRLots = { "Type": "File", "Value": "%InputFolder%\\transit\\source\\PNR.dbf", "Description": "ZONE / PNRCAP / PRKCOST" }
     Args.TransitLinks = { "Type": "File", "Value": "%InputFolder%\\tables\\transit_links.bin", "Description": "Converted from ?_transit_links.csv" }
     Args.StationLinks = { "Type": "File", "Value": "%InputFolder%\\tables\\station_links.bin", "Description": "Converted from ?_station_links.csv. Borrowed from 2035 for 2020 -- S-01" }
-    Args.PTSystem = { "Type": "File", "Value": "%InputFolder%\\tables\\PTsystem.txt", "Description": "Modes, operators and wait curves" }
-    Args.PTFactorOnlyLoc = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfactor.onlyloc.txt", "Description": "Local-only path factors" }
-    Args.PTFactorMustRail = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfactor.mustlrt.txt", "Description": "Must-rail path factors. Cube's file says mustlrt where the skim says mustrail" }
-    Args.PTFactorMustComm = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfactor.mustcom.txt", "Description": "Must-commuter path factors. Cube's file says mustcom where the skim says mustcomm" }
-    Args.PTFactorAll = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfactor.txt", "Description": "All-modes path factors" }
     Args.PTFare = { "Type": "File", "Value": "%InputFolder%\\tables\\PTfare.txt", "Description": "Fare system" }
 
 Section = "Scenario Inputs|Transit Supply"
@@ -138,7 +142,7 @@ Section = "Scenario Inputs|DaySim Raw"
 
     Args.RawParcels = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_parcel.txt", "Description": "102 columns for 2035/2050; 2020 ships a .csv with 104 -- S-16" }
     Args.RawHouseholds = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_household.txt", "Description": "Read by Initialization step 6, by airport step 33, and by DaySim's raw conversion as RawHouseholdPath" }
-    Args.InputWorkerIXXIFractions = { "Type": "File", "Value": "%InputFolder%\\daysim\\worker_ixxifractions.dat", "Description": "STAGED, 2020 only. External Model normally computes this into the run folder; 2020 has no ?_ixxi.dbf so it cannot (S-21). Recovered and PROVED to be 2020's own -- S-27. Absent for 2035 and 2050" }
+    Args.InputWorkerIXXIFractions = { "Type": "File", "Value": "%InputFolder%\\daysim\\worker_ixxifractions.dat", "Description": "STAGED, 2020 only, and it WINS over the computed file. S-21 borrowed 2035's ixxi.dbf, so step 19 can now compute a 2035-derived one for 2020; this is 2020's own, proved on 2105 of 2105 zones -- S-27" }
     Args.RawPersons = { "Type": "File", "Value": "%InputFolder%\\daysim\\raw_person.txt", "Description": "Read ONLY by DaySim's raw conversion, as RawPersonPath. No converted step opens it, which is why it had no registry entry until the first DaySim run asked for it" }
 
 Section = "Highway Network|Working Copies"
@@ -172,7 +176,7 @@ Section = "Highway Network|Working Copies"
 Section = "Highway Network|Delay Function"
 
     Args.HwyVDF = { "Type": "File", "Value": "%Base Folder%\\vdf\\sacsim.vdf", "Description": "The SACSIM volume-delay function: a customized conical, three variants by link class, each with a ceiling, plus an additive ramp delay. Built and verified against the deck's own TC[n]= expressions -- S-23" }
-    Args.HwyVDFFields = { "Type": "array", "Value": {"FFTime", "ASGNCAP", "SpdCurv", "RAMPMTR", "None"}, "Description": "The DelayFunction Fields list. POSITIONAL against the plugin's own slot order, which is fixed in three places at once: sacsim.c's fieldname[], this array, and S-23" }
+    Args.HwyVDFFields = { "Type": "array", "Value": {"T0", "ASGNCAP", "SpdCurv", "RAMPMTR", "None"}, "Description": "The DelayFunction Fields list. POSITIONAL against the plugin's slot order, fixed in three places at once: sacsim.c's fieldname[], this array, and S-23. Slot 1 is T0, step 49's recomputed free-flow time, NOT FFTime and its 9999 dead-link sentinel -- D-37" }
     Args.HwyVDFDefaults = { "Type": "array", "Value": {, , 1, 0, 0}, "Description": "The DelayFunction Defaults list, positional against the same slots" }
     Args.HwyInfiniteCapacity = { "Type": "double", "Value": 1e9, "Description": "Cube treats a link capacity of 0 as INFINITE; the plugin's lower bound is 1, so zero is carried as this instead. Measured on curve 3: at 1e9 a link carrying 50,000 vehicles comes out 1.0000066 x free flow. S-25" }
 

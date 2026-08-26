@@ -16,6 +16,86 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-21 -- The estimated parameters leave the scenario folders
+
+**Module**: sacsim23.parameters, Initialization.rsc, dataprep | **Cube**: n/a
+
+Nine files moved from `scenarios\<name>\input\tables\` -- three copies each --
+to `converted_model\parameters\`, one copy, reached through the new
+`Args.ParametersFolder`:
+
+    sacfftpp.txt   todfactors.txt   airportsurvey.dbf   airport_mc_coef.bin
+    PTsystem.txt   PTfactor.txt     PTfactor.onlyloc.txt
+    PTfactor.mustlrt.txt            PTfactor.mustcom.txt
+
+All nine were byte-identical in all three scenarios before the move, verified
+file by file, so no value changes and no step reads anything different. That
+is what makes this an upgrade rather than a register entry.
+
+**Why it is not a storage decision.** Every one of these is estimated: friction
+factors fitted on a 2000 household survey, airport mode-choice coefficients,
+observed time-of-day shares, the transit path weights, and the wait curves
+whose header derives them from an out-of-vehicle-time coefficient of -0.06.
+A scenario is not entitled to a different set. Two scenarios that disagree
+about an estimated relationship are not comparable, and the model then
+measures the analyst rather than the policy. Storing them once is the weak
+half of preventing that; the path shape is the other half. `%ParametersFolder%`
+resolves off `%Base Folder%` and contains no scenario token, so a scenario
+overlay cannot repoint one without editing `.parameters` -- an edit that shows
+up in a diff, where a folder full of quietly diverged copies does not.
+
+**What did NOT move, and why the obvious test is the wrong one.** `PTfare.txt`,
+`tolls.csv`, `RAD_UserFee.csv`, `transit_lanes.csv` and `TAZ21.dbf` are
+byte-identical across the three delivered scenarios too, and all five stayed
+per-scenario. Byte-identity is a fact about a sample of size three: it records
+what SACOG happened not to vary, not what an agency may vary. A fare policy, a
+toll schedule, a district user fee, a transit lane and a district boundary are
+all policy levers, and testing one is as legitimate a scenario as testing a
+rail line.
+
+`todfactors.txt` is the one judgement call. Observed shares are not estimated
+in the logit sense and a peak-spreading scenario is a real reason to vary
+them. It is shared by decision, so that varying it is deliberate and visible.
+
+**The two files that straddle the boundary are already split.** `PTfactor*.txt`
+carries the estimated weights and then the `XWAITCURVE` pulse-node list, which
+names timed-transfer stations by network node and is scenario infrastructure;
+Cube forced the two together and the file's own comment says so. The pulse
+nodes were extracted on import to `xferwait_@trper@.bin`, which stayed a
+scenario input. `PTsystem.txt` is the same: estimated wait curves plus a
+structural mode and operator registry, with the scenario-varying half reaching
+the run through `mode_table.bin` and `mode_transfer.bin`. Neither PT source
+file is opened by a model step; both are read by dataprep to BUILD the
+scenario-tier tables. The tier is a property of a row, not of a file.
+
+**`Init Stamp Parameters`** is new and runs second in `Initialization`, after
+the folder check. It writes `_summaries\parameter_stamp.txt` naming each of
+the nine files with its size in bytes and its modified time, so every run
+records which set produced its numbers. A missing file throws rather than
+warning. It is size and mtime and NOT a digest, and the limit is stated in the
+code: an edit preserving both would pass. Nothing in GISDK computes a digest
+and shelling out for one would break the rule that this model runs on GISDK
+and DaySim alone. It catches the accidental case, which is the one that
+happened -- D-40 was a stale file read silently for ten days.
+
+`GetFileInfo` returns NINE positional items on TransCAD 10.0 build 40755,
+measured 2026-08-26 against a published description that says eight: [6] is
+the size as a double and [9] the modified time as a DateTime.
+
+**Dataprep follows.** `tables1_stage_inputs.py` gained an `ESTIMATED` list
+staged once into `parameters\`, and `airport1_coefficients.py` writes one file
+there instead of one per scenario and no longer takes a scenario argument.
+`scenarios.py` gained `PARAMS_DIR` so the folder has one definition on the
+Python side, matching `Args.ParametersFolder` on the GISDK side.
+
+**Not done here, deliberately.** The parcel file's geography is byte-identical
+across all 830,280 rows of all three scenarios and belongs to a shared tier;
+columns 25-102 are cached derivations, 77% of 465 MB, and belong in the run.
+Both are held until `base_2020` is signed off against chapter 11, because
+recomputing what DaySim consumes would add a residual to the middle of the two
+the conversion is already chasing. That is an ordering decision, not a
+disagreement.
+
 ## U-20 -- The light-rail station summary becomes a named table
 
 **Module**: PostProcess.rsc | **Cube**: step 66, lines 5118-5122
@@ -400,10 +480,16 @@ The whole block exists to set Cube's catalog variable `@network._zones@`,
 which only a NETWORK block can set and which steps 26, 28 and 29 reference.
 It computes nothing and writes no file.
 
-The converted model has no equivalent need. `Initialization.rsc` already
-establishes the count from the same network (Cube step 5, `Args.ZoneCount`),
-and the zone IDS themselves -- which is what step 28 actually needs, not the
-count -- come off the working network's centroid nodes directly.
+The converted model has no equivalent need. `Model Zone IDs` in
+`Utilities.rsc` reads the centroid nodes off the working network and returns
+the zone IDS themselves -- which is what step 28 actually needs, not the count,
+and the count is `ids.length` where anything wants it.
+
+**This entry named an `Args.ZoneCount` until 2026-08-23, and there is no such
+parameter.** It was never declared and nothing ever read it; the same wrong
+name had been copied into `DaySimOutputs.rsc`'s header comment. Found by
+`validation\audit_register.py`, which resolves every citation a register makes
+and is the reason this entry now says something checkable.
 
 Recorded rather than deleted silently, because a block that reads a network
 and vanishes is exactly the kind of omission a validation pass should be able
@@ -419,13 +505,22 @@ and step 11's transit background read whatever it currently holds.
 
 The converted model keeps that field, per period, as `AB_<per>_TIME`, and adds
 an immutable free-flow copy `AB_FFTIME` beside it. The network registers the
-per-period field as `Time` and the copy as `FFTime`.
+per-period field as `Time`. `AB_FFTIME` is a LAYER field only: it seeds each
+period's starting `Time` and is deliberately not registered on the network.
 
 Why: Cube can recompute free flow from `distance` and `speed` whenever it
 wants one (step 11 does exactly that), so it never needs to store it. Storing
 it costs one field pair and removes a whole class of question about whether a
 given read wanted the congested or the uncongested value. Nothing reads
-`FFTime` where Cube reads `time_1`, so no number moves.
+`AB_FFTIME` where Cube reads `time_1`, so no number moves.
+
+**`AB_FFTIME` IS NOT THE DELAY FUNCTION'S FREE-FLOW TIME, and treating it as
+one was D-37.** It carries step 1's sentinel: `time_1 = 9999` on a link whose
+capacity class is 0, 7, 61 or 99, or whose speed is zero. Cube step 49
+recomputes its own `t0` from distance and speed on every link and never
+sentinels it, so Cube holds BOTH quantities at once on the same link. The
+converted model stores the second one as `AB_T0`, registered on the network as
+`T0`, and that is what `Args.HwyVDFFields` binds to slot 1.
 
 ## U-13 -- Four helpers were copied into six step files and are now written once
 

@@ -1,0 +1,8 @@
+Airport mode-choice coefficients, Cube step 37
+84,codepage=65001
+"IDX",I,1,4,0,11,0,,"","row number; the deck addresses it as coef(seg, IDX)",,"Sum",
+"RESBUS",R,5,8,0,16,6,,"","segment 1, resident / business",,"Sum",
+"RESLEIS",R,13,8,0,16,6,,"","segment 2, resident / leisure",,"Sum",
+"VISBUS",R,21,8,0,16,6,,"","segment 3, visitor / business",,"Sum",
+"VISLEIS",R,29,8,0,16,6,,"","segment 4, visitor / leisure",,"Sum",
+"LABEL",C,37,48,0,48,0,,"","the deck's own comment beside the row",,"Sum",

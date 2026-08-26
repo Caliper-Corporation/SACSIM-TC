@@ -159,11 +159,61 @@ judgment calls, not survey-derived.
   specified minimum occupancy. No allowance for exempt clean-air or
   electric vehicles.
 
+## Chapter 11, calibration and validation -- READ 2026-08-24
+
+Read to answer one question: **does the documentation carry an external
+reference for a FORECAST year, so that a 2035 run could be validated without
+the 2020 comparison?**
+
+**It does not.** Chapter 11 contains exactly one 2035 figure, Table 11-5's
+work-from-home rates (3.5% home-based, 23.6% teleworkers, 27.1% total), and
+that is an INPUT ASSUMPTION rather than a validated output -- SACOG set the
+future-year rate to 27% from Survey of Working Arrangements and Attitudes
+data, conservatively adjusted for California's July 2025 telework policy.
+Comparing a converted model to it tests whether we read the assumption, not
+whether the port is faithful.
+
+Every validation target in the chapter is the base year. The chapter says so:
+"Year 2020 is the base year for SACSIM23 and for analysis of the 2025
+Metropolitan Transportation Plan", and the count window is the closest
+pre-pandemic span, September-October 2019 plus January-February 2020.
+
+### What it DOES give, and it is more than observed data
+
+The chapter prints **SACSIM's own model outputs for 2020 beside the observed
+data**. Those are an answer key for the conversion, not just for the model:
+
+| table | SACSIM 2020, as published |
+|---|---|
+| 11-17 | regional daily VMT **60,509** (thousands), VMT per capita 23.8, plus six county rows |
+| 11-19 | link validation: 83% within the Caltrans deviation, correlation 0.97, RMSE 0.36 |
+| 11-20 | modeled volume by functional class over 2,356 counts; freeway ratio 0.99, total 0.99 |
+| 11-21 | gateways: 100% within deviation, correlation 1.00, RMSE 0.15 |
+| 11-24 | weekday boardings: light rail **43,571**, express bus **4,237**, local bus **95,090**, all **142,897**; 1.43 boardings per trip |
+| 11-23 | vehicle service hours: light rail 241, fixed route bus 2,361, express bus 280 |
+| 11-6 | 2020 trip mode split: walk 9.1, bike 2.5, drive alone 42.6, SR2 22.7, SR3+ 21.7, transit 1.1, other 0.6 |
+| 11-10 | average trip distance by mode: drive alone 6.9, SR2 5.9, SR3+ 5.9, transit 5.3, walk 1.5, bike 3.8 |
+
+**Table 11-24 is the one to notice.** The transit chain has never been scored
+against anything and there is no boardings scorer; this is a published
+boardings figure by service type for the base year.
+
+### Two things the chapter settles that were open here
+
+- **The regional VMT scale check.** SACSIM's own 2020 is 60.5 million daily
+  VMT against HPMS 62.2 million. Our converted `mtp_2035` produces 69.6
+  million, fifteen years later. Nothing follows from that arithmetically --
+  different year, different network, different land use -- but a converted
+  model reporting 30 million or 200 million would have been caught by it, and
+  it was not previously anchored to anything.
+- **Boardings per trip.** SACSIM reports 1.43 regionally and defends it
+  against the 2013 Connect Card Survey's 1.78 on the grounds that the survey
+  omitted Unitrans. Our own transfer arithmetic can be read against 1.43.
+
 ## Not yet read
 
 Chapters 4 and 5 (land use and demographics), 6 through 8 (networks),
-9 (auto and transit cost and pricing), 10 (system equilibration), and 11
-(calibration and validation). Read chapter 9 before converting the toll
-optimization loop, and chapter 10 before wiring the feedback loop in the
-flowchart. The extracted text is on disk, so these are cheap to revisit
-when the matching conversion step comes up.
+9 (auto and transit cost and pricing), and 10 (system equilibration). Read
+chapter 9 before converting the toll optimization loop, and chapter 10 before
+wiring the feedback loop in the flowchart. The extracted text is on disk, so
+these are cheap to revisit when the matching conversion step comes up.

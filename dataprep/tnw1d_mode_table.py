@@ -265,11 +265,44 @@ def run(scen):
     # RUNFACTOR[n]: the bracket is the FIRST Cube mode the list applies to, and
     # the slots run forward from there. `runfactor[12]=4*2.0` is modes 12-15.
     runfac = {m["Number"]: 1.0 for m in cube_modes}      # Cube's default
+    walk_modes = set()
     for c in controls:
         ctl = c["Control"]
         if c["Class"] == "walk" and ctl.startswith("RUNFACTOR"):
             first = int(ctl[ctl.index("[") + 1:ctl.index("]")]) if "[" in ctl else 1
             runfac[first + c["Slot"] - 1] = c["Value"]
+            walk_modes.add(first + c["Slot"] - 1)
+
+    # ------------------------------------------------------------------
+    # S-37. THE WALK WEIGHT IS DELIBERATELY 4.0 AND CUBE CODES 2.0.
+    #
+    # This is the one calibrated deviation in the transit conversion and it is
+    # not a transcription. Cube's PT and TransCAD's pathfinder are different
+    # algorithms: Cube AVERAGES an enumerated route set, we report one best
+    # hyperpath. The same weight therefore produces different skims, and the
+    # difference has a direction -- a best path buys a short ride with a long
+    # walk, and DaySim charges its own parcel walk instead of ours, so the
+    # walk is free and transit is over-chosen.
+    #
+    # 4.0 is FITTED to reproduce Cube's skim VALUES, on two cells and 26,000
+    # reference O-D pairs. Median ours/Cube on `ivtt + iwait + xwait`:
+    #
+    #     weight   md6/onlyloc   am4/mustlrt
+    #        2        0.828         0.941
+    #        3        0.920           --
+    #        4        0.949         0.985
+    #        6        0.967         1.034   <- overshoots on rail
+    #
+    # Six is better on local bus alone and wrong on rail, which is why the
+    # sweep was run on a second cell before a value was chosen.
+    #
+    # CHANGING IT: `validation\sweep_pf.rsc` carries every case and its
+    # answer. Set it back to 2.0 to get Cube's coded value and a 17% skim
+    # shortfall with it.
+    # ------------------------------------------------------------------
+    WALK_RUNFACTOR = 4.0
+    for m in walk_modes:
+        runfac[m] = WALK_RUNFACTOR
 
     # ---- the mode split: one TransCAD mode per (Cube mode, fare system,
     #      TIMEFAC) TRIPLE. See S-09 and the UNFACTORED_FIELD note above.

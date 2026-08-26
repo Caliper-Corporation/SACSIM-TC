@@ -20,7 +20,7 @@ different curve. There is no symptom anywhere in our own output.
 
 So this is the total test, on real assigned data: for every link direction,
 
-    TC[spdcurv](t0 = fftime, vc = vol / asgncap, ramp = rampmtr)
+    TC[spdcurv](t0 = AB_T0, vc = vol / asgncap, ramp = rampmtr)
 
 must equal the congested `time` the assignment wrote back. The left side is
 evaluated by `vdf/oracle.py`, which PARSES the three `TC[n]=` lines out of the
@@ -34,7 +34,7 @@ read that. It reported FAIL on a correct network: 29,828 of 31,101 loaded link
 directions "disagreed", worst residual 1.97e-04 relative.
 
 All of it was the export. GISDK's `String()` writes a double to six decimal
-places, and `fftime` on a short link is 0.00954, so the rounding lands in the
+places, and `t0` on a short link is 0.00954, so the rounding lands in the
 fourth significant figure and the curve multiplies it by up to ten near
 capacity. Worst absolute residual: 4.69e-06 minutes, exactly that arithmetic.
 
@@ -128,7 +128,11 @@ def load(scenario, period):
 
     rows = []
     for d in ("AB", "BA"):
-        need = ["%s_FFTIME" % d, "%s_SPDCURV" % d,
+        # `_T0` AND NOT `_FFTIME` -- D-37. The delay function's free-flow slot
+        # is Cube step 49's recomputed `t0`, which is never a sentinel;
+        # `_FFTIME` carries step 1's `time_1` and is 9999 on a dead link. This
+        # check read `_FFTIME` until 2026-08-23, when the binding was corrected.
+        need = ["%s_T0" % d, "%s_SPDCURV" % d,
                 "%s_%s_ASGNCAP" % (d, period), "%s_%s_RAMPMTR" % (d, period),
                 "%s_%s_VOL" % (d, period), "%s_%s_TIME" % (d, period)]
         for n in need:
@@ -139,7 +143,7 @@ def load(scenario, period):
         for r in recs:
             rows.append({
                 "id": r["ID"], "dir": d,
-                "fftime": nz(r[need[0]]), "spdcurv": int(nz(r[need[1]])),
+                "t0": nz(r[need[0]]), "spdcurv": int(nz(r[need[1]])),
                 "asgncap": nz(r[need[2]]), "rampmtr": int(nz(r[need[3]])),
                 "vol": nz(r[need[4]]), "time": nz(r[need[5]]),
             })
@@ -176,16 +180,16 @@ def selftest():
             (1, 1, 2000.0,    0.0, 4.0)]
     for i, (curv, ramp, cap, vol, ff) in enumerate(good):
         rows.append({"id": i + 1, "spdcurv": curv, "rampmtr": ramp,
-                     "asgncap": cap, "vol": vol, "fftime": ff,
+                     "asgncap": cap, "vol": vol, "t0": ff,
                      "time": tc(curv, ff, vol / cap, ramp)})
     rows.append({"id": 99, "spdcurv": 3, "rampmtr": 0, "asgncap": 850.0,
-                 "vol": 1200.0, "fftime": 2.0,
+                 "vol": 1200.0, "t0": 2.0,
                  "time": tc(1, 2.0, 1200.0 / 850.0, 0)})
     planted = 1
 
     loaded, caught = [], []
     for r in rows:
-        want = tc(r["spdcurv"], r["fftime"], r["vol"] / r["asgncap"],
+        want = tc(r["spdcurv"], r["t0"], r["vol"] / r["asgncap"],
                   r["rampmtr"])
         rel = abs(r["time"] - want) / max(abs(want), 1e-9)
         if r["vol"] > 0:
@@ -235,7 +239,7 @@ def main(argv=None):
             zerocap.append(r)
             continue
         vc = r["vol"] / r["asgncap"]
-        want = tc(r["spdcurv"], r["fftime"], vc, r["rampmtr"])
+        want = tc(r["spdcurv"], r["t0"], vc, r["rampmtr"])
         got = r["time"]
         rel = abs(got - want) / max(abs(want), 1e-9)
         item = (rel, r["id"], r["dir"], got, want)

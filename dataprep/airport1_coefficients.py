@@ -1,6 +1,10 @@
 """Lift the airport mode-choice coefficient table out of the Cube deck.
 
-    python airport1_coefficients.py [scenario ...] [--dry-run]
+    python airport1_coefficients.py [--dry-run]
+
+Writes ONE file, into the estimated-parameter tier. It takes no
+scenario argument any more: estimated mode-choice coefficients are
+a property of the model, not of a scenario.
 
     RUN_sacsim23_*.s step 37, LOOKUP name=coef  ->  airport_mc_coef.bin
 
@@ -49,7 +53,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenarios import selected  # noqa: E402
+from scenarios import PARAMS_DIR  # noqa: E402
 
 GISDK_SCRIPTS = r"C:\Users\kyle\.claude\skills\gisdk\scripts"
 sys.path.insert(0, GISDK_SCRIPTS)
@@ -211,21 +215,22 @@ def main(argv):
         })
 
     fields = build_fields()
-    written = 0
-    for scen in selected(argv):
-        out_dir = os.path.join(scen["scen_dir"], "input", "tables")
-        out = os.path.join(out_dir, "airport_mc_coef.bin")
-        if dry:
-            print("    DRY   %s" % out)
-            continue
-        if not os.path.isdir(out_dir):
-            os.makedirs(out_dir)
-        write_ffb(out, fields, rows,
-                  description="Airport mode-choice coefficients, Cube step 37")
-        print("    wrote %s" % out)
-        written += 1
 
-    return 0 if (dry or written) else 1
+    # ONE copy, in the estimated-parameter tier. These are estimated
+    # mode-choice coefficients: a scenario is not entitled to a different
+    # set, and two scenarios holding different ones would not be comparable.
+    # Before 2026-08-26 this wrote a copy into each scenario's input	ables\.
+    out_dir = PARAMS_DIR
+    out = os.path.join(out_dir, "airport_mc_coef.bin")
+    if dry:
+        print("    DRY   %s" % out)
+        return 0
+    if not os.path.isdir(out_dir):
+        os.makedirs(out_dir)
+    write_ffb(out, fields, rows,
+              description="Airport mode-choice coefficients, Cube step 37")
+    print("    wrote %s" % out)
+    return 0
 
 
 if __name__ == "__main__":

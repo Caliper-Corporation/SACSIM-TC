@@ -45,6 +45,13 @@ REPO = r"C:\projects\SACOG\converted_model"
 CLIENT = r"C:\projects\SACOG\from_client"
 WORK = r"C:\projects\SACOG\working"
 
+# The estimated-parameter tier. Model-level, one copy, no scenario token in
+# the path -- which is the whole point: a scenario overlay cannot repoint
+# something that has no scenario in its path without editing `.parameters`,
+# and that edit shows up in a diff. Args.ParametersFolder is the GISDK side
+# of this same constant.
+PARAMS_DIR = REPO + r"\parameters"
+
 _S2035 = WORK + r"\SACSIM23.00.01.beta.02_2035\run_folder"
 _S2050 = WORK + r"\SACSIM23.00.01.beta.02_2050\run_folder"
 

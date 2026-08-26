@@ -65,11 +65,18 @@
 // THE SLOT CONTRACT this file is written against, so the plugin and the
 // `Fields` list cannot drift apart:
 //
-//     1  Time       free-flow time, minutes            AB_FFTIME / BA_FFTIME
+//     1  Time       free-flow time, minutes            AB_T0 / BA_T0
 //     2  Capacity   period capacity, vehicles          AB_<per>_ASGNCAP
 //     3  CurveID    1, 2 or 3, from SPDCURV            AB_SPDCURV
 //     4  RampMeter  1 if the link is metered, else 0   AB_<per>_RAMPMTR
 //     5  Preload    unused here, always 0              "None"
+//
+// Slot 1 is `AB_T0`, NOT `AB_FFTIME`, and the difference is D-37. Cube step 49
+// recomputes the free-flow time on every link and never sentinels it, while
+// step 1's `time_1` -- which `_FFTIME` carries -- is 9999 on a dead link. Both
+// exist in Cube at once. Binding `_FFTIME` here removed 6,480 link-directions
+// from the network, 3,837 of them capacity class 7, which is in no Cube
+// exclusion group and open to all fifteen classes.
 //
 // Slots 1 and 2 must be free-flow time and capacity in that order: the SDK's
 // `VDF_GetFunctionBounds` force-sets both as required, and the ordering is not
@@ -408,9 +415,11 @@ endMacro
 //   ASGNCAP   the period capacity: per-lane capacity from the SPDCAP table,
 //             keyed on CAPCLASS, times lanes, times the period's CAPFAC.
 //   RAMPMTR   1 where the link's DELCURV is in the period's metered list.
-//   COSTCV    the commercial-vehicle cost, `AOCOST + TOLLCV`. The skim builds
-//             the other three (`COSTDA`, `COSTS2`, `COSTS3`) and has no use
-//             for this one.
+//   COSTCV    the commercial-vehicle cost, `AB_<per>_AOCOST + TOLLCV`. The
+//             skim builds the other three (`COSTDA`, `COSTS2`, `COSTS3`) and
+//             has no use for this one. The operating cost itself is READ, not
+//             rebuilt, and it is period-suffixed because Cube recomputes
+//             `lw.AOCost` inside every period's own run (D-38).
 // ---------------------------------------------------------------------------
 Macro "HA Prepare Network" (Args, per)
     sfx = RunMacro("Model Period Suffix", per)
@@ -503,7 +512,7 @@ Macro "HA Prepare Network" (Args, per)
                            " fractional capacities floored to 1")
         lyr.(d + "_" + per + "_ASGNCAP") = v_asgncap
         lyr.(d + "_" + per + "_RAMPMTR") = v_ramp
-        lyr.(d + "_COSTCV") = nz(lyr.(d + "_AOCOST")) +
+        lyr.(d + "_COSTCV") = nz(lyr.(d + "_" + per + "_AOCOST")) +
                               nz(lyr.(d + "_" + per + "_TOLLCV"))
     end
     lyr = null
@@ -1156,10 +1165,11 @@ Macro "HA Apportion Tolls" (Args, per, loop_n)
         // The cost fields the classes read carry `AOCOST + toll`, so they have
         // to move with the tolls. Missing this is the silent half of a toll
         // update: the link's toll changes and the impedance does not.
-        lyr.(d + "_COSTDA") = nz(lyr.(d + "_AOCOST")) + o_da
-        lyr.(d + "_COSTS2") = nz(lyr.(d + "_AOCOST")) + o_s2
-        lyr.(d + "_COSTS3") = nz(lyr.(d + "_AOCOST")) + o_s3
-        lyr.(d + "_COSTCV") = nz(lyr.(d + "_AOCOST")) + o_cv
+        aoc = nz(lyr.(d + "_" + per + "_AOCOST"))
+        lyr.(d + "_COSTDA") = aoc + o_da
+        lyr.(d + "_COSTS2") = aoc + o_s2
+        lyr.(d + "_COSTS3") = aoc + o_s3
+        lyr.(d + "_COSTCV") = aoc + o_cv
 
         // PER DIRECTION. `applied` is reset each pass, so a single line after
         // the loop reports the BA count and silently discards the AB one --

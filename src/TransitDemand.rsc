@@ -243,6 +243,7 @@ Macro "TD Trip Table" (Args)
 
     AppendToLogFile(0, "TransitDemand trip table: " + String(n) + " rows, " +
                    String(got) + " columns")
+    RunMacro("Model Close Text Table", "tdtrip")   // D-39
     Return(1)
 endMacro
 

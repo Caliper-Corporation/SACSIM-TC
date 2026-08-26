@@ -65,10 +65,10 @@ Macro "RunOneIteration"
     report = "C:\\projects\\SACOG\\converted_model\\validation" +
              "\\run_iteration_result.txt"
 
-    SCENARIO = "mtp_2035"
+    SCENARIO = "base_2020"
     ITERATION = 3
-    START = "Transit Demand"
-    END = "Post Process"
+    START = "Transit Skimming"
+    END = "DaySim"
 
     if GetFileInfo(report) <> null then DeleteFile(report)
 

@@ -155,7 +155,11 @@ Macro "SACSIM TNW 4 Core" (label, scen, period, pname, class, over)
     // produces a pathfinder that silently did nothing.
     v_comb = 1.0
     v_wtf  = 1.0
-    v_walk = 40
+    // 30, not Cube's 40 -- S-37. DaySim refuses a transit path beyond 2.0
+    // miles of access walk, which is 30 minutes at our 15 minutes a mile.
+    // Kept in step with `Args.TransitMaxAccessWalk`, which the MODEL step
+    // reads; this default serves the dataprep chain and the sweep.
+    v_walk = 30
 
     spec = {Label:               label + " " + pname,
             RS:                  scen + "\\input\\transit\\rts\\TransitRoutes.rts",
@@ -191,6 +195,12 @@ Macro "SACSIM TNW 4 Core" (label, scen, period, pname, class, over)
             v_walk = over.MaxAccessWalk
             spec.MaxAccessWalk = v_walk
         end
+        // The walk WEIGHT has no override of its own and cannot get one:
+        // `WalkTimeFactor` is inert on this build (I-10) and
+        // `SkipModeWeights` is all-or-nothing. The weight lives in the mode
+        // table's RUNFACTOR column, so swapping the TABLE is how a sweep
+        // varies it. Production never passes this.
+        if over.ModeTable <> null then spec.ModeTable = over.ModeTable
         if over.SkipModeWeights = 1 then spec.SkipModeWeights = 1
         if over.SkipInitialWaitOverride = 1 then spec.SkipInitialWaitOverride = 1
     end

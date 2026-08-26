@@ -100,6 +100,10 @@ section("Scenario", [
 ])
 
 section("Folders", [
+    ("ParametersFolder", "Folder", "%Base Folder%" + BS + "parameters",
+     "ESTIMATED PARAMETERS. Model-level, one copy, shared by every scenario. "
+     "No scenario token appears in this path, so a scenario overlay cannot "
+     "repoint it without editing .parameters -- which shows up in a diff"),
     ("InputFolder", "Folder", "%ScenarioFolder%" + BS + "input",
      "Scenario inputs. NEVER written during a run"),
     ("OutputFolder", "Folder", "%ScenarioFolder%" + BS + "output",
@@ -251,10 +255,10 @@ section("Transit Skim", [
      "AccessControl({MaxWalkAccessPaths:}). Cube's access GENERATE codes "
      "MAXNTLEGS=10*5. The transfer block's MAXNTLEGS=10*3 has no TransCAD "
      "analogue at all"),
-    ("TransitMaxAccessWalk", "double", "40.0",
-     "Minutes. The access/egress GENERATE's MAXCOST[1]=10*40. One cap per "
-     "network is all there is, and SACSIM codes a single uniform value, so "
-     "that costs nothing here"),
+    ("TransitMaxAccessWalk", "double", "30.0",
+     "Minutes, DELIBERATELY BELOW Cube's 40 -- S-37. DaySim refuses a transit "
+     "path beyond 2.0 miles of access walk, which is 30 min at our 15 "
+     "min/mile; Cube's MAXCOST[1]=10*40 reaches 2.67 miles"),
     ("TransitMaxTransferWalk", "double", "10.0",
      "Minutes. The transfer GENERATE's MAXCOST[1]=10*10, and the only lever "
      "acting on the transfer-leg COUNT cap TransCAD cannot express. Set to "
@@ -276,6 +280,76 @@ section("Transit Skim", [
      "to do NOTHING on this build -- skims at 1.0, 2.0 and 3.0 agree to three "
      "decimals. Cube's walk weighting reaches the model through ModeWeights "
      "RUNFACTOR instead. I-10"),
+])
+
+# --------------------------------------------------------------------------
+# ESTIMATED PARAMETERS -- the tier that must NOT vary by scenario.
+#
+# The test is not "identical in the three delivered scenarios". That is a
+# fact about a sample of size three: it says what SACOG happened not to
+# vary, not what an agency may vary. The test is whether the value was
+# DERIVED FROM OBSERVED DATA -- a household survey, a boarding count, an
+# estimated logit -- or, more generally, whether a competent modeller would
+# change it between scenarios.
+#
+# A fare, a toll, a user fee and a transit lane all fail that test: they are
+# policy levers, and testing a fare policy is a legitimate scenario. They
+# stay in Scenario Inputs|Tables. What lands here is the estimated tier, and
+# it lands under %Base Folder% rather than %ScenarioFolder% so that two
+# scenarios cannot silently disagree about a relationship neither of them is
+# entitled to change. If they could, the model would no longer measure the
+# policy; it would measure the analyst.
+#
+# THE TIER IS A PROPERTY OF A ROW, NOT OF A FILE, and two Cube files here
+# straddle the boundary:
+#
+#   PTfactor*.txt   estimated weights (VALUEOFTIME, RUNFACTOR, WAITFACTOR,
+#                   XFERFACTOR, BRDPEN) plus the XWAITCURVE pulse-node list,
+#                   which names timed-transfer stations by network node and
+#                   is therefore scenario infrastructure. Cube forced the two
+#                   together -- the file's own comment says "You have to put
+#                   this into the Factors file". The conversion already split
+#                   them: the pulse nodes are xferwait_@trper@.bin, which is
+#                   a SCENARIO input. What is left here is the estimated half.
+#
+#   PTsystem.txt    wait curves, which its header derives from "avg exp-util
+#                   from uniform arrivals and service at -0.06 for coeff of
+#                   ovtt" -- an estimated relationship -- plus the mode and
+#                   operator registry, which is structural. The scenario-
+#                   varying half again reaches the run through the derived
+#                   mode_table.bin / mode_transfer.bin, not through this file.
+#
+# Neither PT source file is opened by a model step. Both are read by dataprep
+# to BUILD the scenario-tier .bin tables. They sit here because that is what
+# they are, and so that a fare change edits the scenario and an estimated
+# weight cannot be edited by accident.
+# --------------------------------------------------------------------------
+section("Estimated Parameters", [
+    ("FrictionFactors", "File", "%ParametersFolder%" + BS + "sacfftpp.txt",
+     "200 rows of gravity friction factors. Its own header: \"2000 Sacramento "
+     "Friction Factors (2000 survey fitted hbw)\". Columns 8 and 9 feed the "
+     "commercial vehicle distribution"),
+    ("TODFactors", "File", "%ParametersFolder%" + BS + "todfactors.txt",
+     "Nine rows, one per highway period, by fifteen purposes. Observed "
+     "time-of-day shares. A peak-spreading or telework scenario is the one "
+     "arguable reason to vary this, and it is shared by decision so that "
+     "varying it is a deliberate, visible act"),
+    ("AirportSurvey", "File", "%ParametersFolder%" + BS + "airportsurvey.dbf",
+     "777 observed survey records, RNO 1-786. Estimation input"),
+    ("AirportMCCoef", "File", "%ParametersFolder%" + BS + "airport_mc_coef.bin",
+     "Airport mode-choice coefficients, 30 rows by 4 segments. The textbook "
+     "case for this tier"),
+    ("PTSystem", "File", "%ParametersFolder%" + BS + "PTsystem.txt",
+     "Wait curves (estimated, at -0.06 for the ovtt coefficient) plus the "
+     "mode and operator registry. Read by dataprep, not by a model step"),
+    ("PTFactorOnlyLoc", "File", "%ParametersFolder%" + BS + "PTfactor.onlyloc.txt",
+     "Local-only path factors: the estimated path weights"),
+    ("PTFactorMustRail", "File", "%ParametersFolder%" + BS + "PTfactor.mustlrt.txt",
+     "Must-rail path factors. Cube's file says mustlrt where the skim says mustrail"),
+    ("PTFactorMustComm", "File", "%ParametersFolder%" + BS + "PTfactor.mustcom.txt",
+     "Must-commuter path factors. Cube's file says mustcom where the skim says mustcomm"),
+    ("PTFactorAll", "File", "%ParametersFolder%" + BS + "PTfactor.txt",
+     "All-modes path factors"),
 ])
 
 section("Scenario Inputs|Network", [
@@ -305,33 +379,17 @@ section("Scenario Inputs|Tables", [
     ("RADUserFee", "File", "%InputFolder%" + BS + "tables" + BS + "RAD_UserFee.bin",
      "Converted from RAD_UserFee.csv (U-03) -- D-09"),
     ("ExternalIXXI", "File", "%InputFolder%" + BS + "tables" + BS + "ixxi.dbf",
-     "Thirty rows, one per gateway. ABSENT for 2020 -- S-21"),
+     "Thirty rows, one per gateway. 2020 BORROWS 2035's, which overstates a "
+     "2020 gateway by roughly 4% on person trips and 20% on through trips -- "
+     "S-21"),
     ("ThruTrips", "File", "%InputFolder%" + BS + "tables" + BS + "thru.dbf",
-     "Sixty rows, gateway to gateway. ABSENT for 2020 -- S-21"),
-    ("FrictionFactors", "File", "%InputFolder%" + BS + "tables" + BS + "sacfftpp.txt",
-     "200 rows. Columns 8 and 9 feed the commercial vehicle distribution"),
-    ("TODFactors", "File", "%InputFolder%" + BS + "tables" + BS + "todfactors.txt",
-     "Nine rows, one per highway period"),
-    ("AirportSurvey", "File", "%InputFolder%" + BS + "tables" + BS + "airportsurvey.dbf",
-     "777 records, RNO 1-786"),
-    ("AirportMCCoef", "File", "%InputFolder%" + BS + "tables" + BS + "airport_mc_coef.bin",
-     "30 rows by 4 segments"),
+     "Sixty rows, gateway to gateway. 2020 BORROWS 2035's -- S-21"),
     ("PNRLots", "File", "%InputFolder%" + BS + "transit" + BS + "source" + BS + "PNR.dbf",
      "ZONE / PNRCAP / PRKCOST"),
     ("TransitLinks", "File", "%InputFolder%" + BS + "tables" + BS + "transit_links.bin",
      "Converted from ?_transit_links.csv"),
     ("StationLinks", "File", "%InputFolder%" + BS + "tables" + BS + "station_links.bin",
      "Converted from ?_station_links.csv. Borrowed from 2035 for 2020 -- S-01"),
-    ("PTSystem", "File", "%InputFolder%" + BS + "tables" + BS + "PTsystem.txt",
-     "Modes, operators and wait curves"),
-    ("PTFactorOnlyLoc", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.onlyloc.txt",
-     "Local-only path factors"),
-    ("PTFactorMustRail", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.mustlrt.txt",
-     "Must-rail path factors. Cube's file says mustlrt where the skim says mustrail"),
-    ("PTFactorMustComm", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.mustcom.txt",
-     "Must-commuter path factors. Cube's file says mustcom where the skim says mustcomm"),
-    ("PTFactorAll", "File", "%InputFolder%" + BS + "tables" + BS + "PTfactor.txt",
-     "All-modes path factors"),
     ("PTFare", "File", "%InputFolder%" + BS + "tables" + BS + "PTfare.txt", "Fare system"),
 ])
 
@@ -363,9 +421,9 @@ section("Scenario Inputs|DaySim Raw", [
      "conversion as RawHouseholdPath"),
     ("InputWorkerIXXIFractions", "File",
      "%InputFolder%" + BS + "daysim" + BS + "worker_ixxifractions.dat",
-     "STAGED, 2020 only. External Model normally computes this into the run "
-     "folder; 2020 has no ?_ixxi.dbf so it cannot (S-21). Recovered and "
-     "PROVED to be 2020's own -- S-27. Absent for 2035 and 2050"),
+     "STAGED, 2020 only, and it WINS over the computed file. S-21 borrowed "
+     "2035's ixxi.dbf, so step 19 can now compute a 2035-derived one for "
+     "2020; this is 2020's own, proved on 2105 of 2105 zones -- S-27"),
     ("RawPersons", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_person.txt",
      "Read ONLY by DaySim's raw conversion, as RawPersonPath. No converted "
      "step opens it, which is why it had no registry entry until the first "
@@ -413,10 +471,11 @@ section("Highway Network|Delay Function", [
      "link class, each with a ceiling, plus an additive ramp delay. Built and "
      "verified against the deck's own TC[n]= expressions -- S-23"),
     ("HwyVDFFields", "array",
-     '{"FFTime", "ASGNCAP", "SpdCurv", "RAMPMTR", "None"}',
-     "The DelayFunction Fields list. POSITIONAL against the plugin's own slot "
-     "order, which is fixed in three places at once: sacsim.c's fieldname[], "
-     "this array, and S-23"),
+     '{"T0", "ASGNCAP", "SpdCurv", "RAMPMTR", "None"}',
+     "The DelayFunction Fields list. POSITIONAL against the plugin's slot "
+     "order, fixed in three places at once: sacsim.c's fieldname[], this "
+     "array, and S-23. Slot 1 is T0, step 49's recomputed free-flow time, NOT "
+     "FFTime and its 9999 dead-link sentinel -- D-37"),
     ("HwyVDFDefaults", "array", "{, , 1, 0, 0}",
      "The DelayFunction Defaults list, positional against the same slots"),
     ("HwyInfiniteCapacity", "double", "1e9",

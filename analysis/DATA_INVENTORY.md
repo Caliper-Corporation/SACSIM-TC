@@ -129,12 +129,12 @@ Four scenario inputs have no 2020 version anywhere in the delivery. A
 `find` across all of `from_client` for `*station*`, `*ixxi*` and `*thru*`
 returns nothing at all.
 
-| Missing | Consumed by | Effect of absence |
-|---|---|---|
-| `2020_station_links.csv` | TransitSkimming, TransitAssignment | **Walk access to light rail and other exclusive-ROW stops.** Without it, transit skims lose station access and transit levels of service are wrong |
-| `2020_ixxi.dbf` | ExternalModel, AirportModel, AuxiliaryDemand | The external trip model cannot run |
-| `2020_thru.dbf` | AuxiliaryDemand | Through (X-X) trips absent from assignment |
-| `tolls.csv` for 2020 | Initialization, HighwayAssignment | Toll network undefined; the 2035 file may or may not apply |
+| Missing | Consumed by | Effect of absence | Resolution |
+|---|---|---|---|
+| `2020_station_links.csv` | TransitSkimming, TransitAssignment | **Walk access to light rail and other exclusive-ROW stops.** Without it, transit skims lose station access and transit levels of service are wrong | **BORROWED from 2035**, filtered to endpoints that exist -- 480 of 532 records. S-01 |
+| `2020_ixxi.dbf` | ExternalModel, AirportModel, AuxiliaryDemand | The external trip model cannot run, and DaySim will not START -- `ImportIxxi` is unconditional | **BORROWED from 2035** by owner decision 2026-08-24. Overstates a 2020 gateway by about 4.6% on person trips. S-21 |
+| `2020_thru.dbf` | AuxiliaryDemand | Through (X-X) trips absent from assignment | **BORROWED from 2035**, same decision. Overstates by about 20% on autos and 26% on trucks -- the largest bias of the three. S-21 |
+| `tolls.csv` for 2020 | Initialization, HighwayAssignment | Toll network undefined on 598 links that ARE coded in the 2020 network | **BORROWED from 2035**, same decision. 711 rows, identical to 2035. No growth bias -- it prices infrastructure that is present -- but the optimizer starts from these rates. S-21 |
 
 **Consequence for Phase 3 (the DaySim seam proof).** The seam still
 works: network, parcels, households and persons are all present, so we
@@ -164,9 +164,18 @@ Options, in order of preference:
    other years is a poor trade, and it makes the comparison test our
    reconstruction rather than the conversion.
 
-**This is now decision D6.** Recommendation is option 1 for station
-links, with the node-coverage check as the deciding evidence, and option
-2 for external and thru.
+**This was decision D6.** Option 1 was taken for station links on
+2026-08-12, with the node-coverage check as the deciding evidence (S-01).
+
+**Option 1 was ALSO taken for external and thru, by the owner on 2026-08-24**,
+reversing the recommendation above. What changed is not the error -- it is
+measured, and this document's "borrowing them introduces more error" is
+correct -- but what the alternative costs. Chapter 11 of the model
+documentation publishes SACSIM's own 2020 regional VMT, link validation
+statistics and transit boardings; all three need the 2020 assignment, the
+assignment needs these tables, and without them the conversion has no external
+comparison at all. The bias is quantified in S-21 from the 2035-to-2050 growth
+the delivery does contain, and it is stated wherever a 2020 number is reported.
 
 ## Loose ends
 

@@ -39,7 +39,7 @@ prototype used for field names (`jv.("AB_" + per + "_Capacity")`).
 |---|---|---|
 | `Args.periods` | `h07 h08 h09 md5 h15 h16 h17 ev2 n11` | 9 |
 | `Args.transitPeriods` | `am4 md6 pm3 ev2 ni9` | 5 |
-| `Args.votClasses` | `1 2 3` | 3 |
+| the VOT classes | `1 2 3` | 3, and the count is `Args.TollClasses` |
 | `Args.transitClasses` | `OnlyLoc MustRail MustComm All` | 4 |
 
 Suffix convention for declared names: period code in Pascal case
@@ -65,6 +65,13 @@ prefix disappears rather than being reproduced as string surgery.
 Args.[Base Folder]      Folder   %Model Folder%                    (reserved spelling)
 Args.ScenariosFolder    Folder   %Base Folder%\scenarios
 Args.ScenarioFolder     Folder   %ScenariosFolder%\<name>
+Args.ParametersFolder   Folder   %Base Folder%\parameters -- THE ESTIMATED TIER.
+                                 Nine files that must not vary by scenario. No
+                                 scenario token appears in this path, which is
+                                 the point: a scenario overlay cannot repoint
+                                 something whose path has no scenario in it
+                                 without editing .parameters, and that edit
+                                 shows up in a diff. See "The four tiers" below
 Args.InputFolder        Folder   %ScenarioFolder%\input
 Args.OutputFolder       Folder   %ScenarioFolder%\output
 Args.NetworkFolder      Folder   %OutputFolder%\networks
@@ -78,9 +85,87 @@ Args.DaySimFolder       Folder   %Base Folder%\daysim -- the model's DaySim HOME
                                  and gitignored (ROADMAP D3, redistribution)
 
 Args.ScenarioYear       int      2020 | 2035 | 2050
+```
+
+### The four tiers
+
+Every input belongs to exactly one of four tiers, and the tier decides where
+the file lives. The test is NOT "is this file identical in the three delivered
+scenarios". That is a fact about a sample of size three: it says what SACOG
+happened not to vary, not what an agency may vary.
+
+| tier | the test | where |
+|---|---|---|
+| **estimated** | derived from observed data -- a household survey, a boarding count, an estimated logit -- or, more usefully, a value a competent modeller would not change between scenarios | `%ParametersFolder%` |
+| **shared geography** | fixed by the region, not by the forecast | `%Base Folder%` (see the parcel note below) |
+| **scenario** | a policy lever, a forecast, a network, a population | `%InputFolder%` |
+| **computed** | derivable during the run from the tiers above | `%OutputFolder%` |
+
+Two scenarios that disagree about an estimated relationship are not
+comparable, and a model that lets them disagree stops measuring the policy and
+starts measuring the analyst. That is why the estimated tier is a correctness
+constraint and not a storage optimisation.
+
+**A fare is not estimated.** Nor is a toll, a district user fee, or a transit
+lane. Testing a fare policy is exactly as legitimate a scenario as testing a
+new light rail line, so `PTfare.txt`, `tolls.csv`, `RAD_UserFee.csv` and
+`transit_lanes.csv` stay in `%InputFolder%` even though all three delivered
+copies of each are byte-identical today. The RAD district assignment in
+`TAZ21.dbf` is the same case: districts are a policy construct and a scenario
+may redraw them.
+
+**`todfactors.txt` is shared by decision, not by derivation.** Observed
+time-of-day shares are not estimated in the logit sense, and a peak-spreading
+or telework scenario is a real reason to vary them. Shared is the default so
+that varying them is a deliberate, visible act.
+
+**The tier is a property of a ROW, not of a file**, and two Cube files here
+straddle the boundary. `PTfactor*.txt` holds the estimated path weights
+(`VALUEOFTIME`, `RUNFACTOR`, `WAITFACTOR`, `XFERFACTOR`, `BRDPEN`) and then the
+`XWAITCURVE` pulse-node list, which names timed-transfer stations by network
+node and is therefore scenario infrastructure. Cube forced them together and
+the file says so: "You have to put this into the Factors file". The conversion
+splits them on import -- the pulse nodes become `xferwait_@trper@.bin`, a
+SCENARIO input. `PTsystem.txt` is the same shape: wait curves are estimated
+("avg exp-util from uniform arrivals and service at -0.06 for coeff of ovtt")
+and the mode and operator registry is structural, and the scenario-varying half
+reaches the run through the derived `mode_table.bin` / `mode_transfer.bin`.
+
+**The parcel file has not been split yet and that is deliberate.** Its
+geography (`parcelid`, `xcoord_p`, `ycoord_p`, `sqft_p`, `taz_p`) is
+byte-identical across all 830,280 rows of all three scenarios, so it is shared
+geography by measurement. Columns 25-102 -- buffered land use, distance to
+transit by mode, and circuity -- are the COMPUTED tier: 77% of a 465 MB file,
+none of it input. Moving them is held until `base_2020` is signed off against
+chapter 11 of the documentation, because recomputing what DaySim consumes
+introduces a residual into the middle of the two the conversion is already
+chasing. Registered rather than done.
+
+**Every run stamps the estimated tier.** `Init Stamp Parameters` writes
+`_summaries\parameter_stamp.txt` naming each of the nine files with its size
+and modified time, so any result can answer which coefficients produced it.
+It is size and mtime and not a digest: nothing in GISDK computes one, and
+shelling out for it would break the rule that this model runs on GISDK and
+DaySim alone.
+
+```
+Args.FrictionFactors    File     %ParametersFolder%\sacfftpp.txt
+Args.TODFactors         File     %ParametersFolder%\todfactors.txt
+Args.AirportSurvey      File     %ParametersFolder%\airportsurvey.dbf
+Args.AirportMCCoef      File     %ParametersFolder%\airport_mc_coef.bin
+Args.PTSystem           File     %ParametersFolder%\PTsystem.txt
+Args.PTFactorAll        File     %ParametersFolder%\PTfactor.txt
+Args.PTFactorOnlyLoc    File     %ParametersFolder%\PTfactor.onlyloc.txt
+Args.PTFactorMustRail   File     %ParametersFolder%\PTfactor.mustlrt.txt
+Args.PTFactorMustComm   File     %ParametersFolder%\PTfactor.mustcom.txt
 Args.periods            hidden   {"h07","h08","h09","md5","h15","h16","h17","ev2","n11"}
 Args.transitPeriods     hidden   {"am4","md6","pm3","ev2","ni9"}
-Args.votClasses         hidden   {1,2,3}
+Args.TollClasses        int      3 -- the VOT class COUNT, and there is no
+                                 votClasses array. Every loop over the classes
+                                 is `for v = 1 to Args.TollClasses`. This file
+                                 named an `Args.votClasses` until 2026-08-23,
+                                 which had nothing behind it -- it was never
+                                 declared and no file ever read it
 Args.transitClasses     hidden   {"OnlyLoc","MustRail","MustComm","All"}
 Args.periodCapFactor    hidden   {1,1,1,5,1,1,1,2,5.3}     see DOC_FINDINGS, n11 is 5.3 NOT 11
 Args.transitPeriodNet   hidden   {am4:"h07", md6:"md5", pm3:"h15", ev2:"ev2", ni9:"n11"}
@@ -371,7 +456,7 @@ Args.HwySkimMd5V1         Matrix    the midday low-VOT auto skim, step 20's dete
 Args.ExternalIXXI         Table     ?_ixxi.dbf. THIRTY rows, one per gateway.
                                     NOT DELIVERED FOR 2020 -- S-21
 Args.ZonalSummary15       Table     from Initialization step 7
-Args.FrictionFactors      File      ..\input\sacfftpp.txt. 200 rows keyed on
+Args.FrictionFactors      File      %ParametersFolder%\sacfftpp.txt. 200 rows keyed on
                                     whole minutes; column 2 is home-based work.
                                     Shared with the airport and CV models
 Args.DemandFolder         Folder    two scratch matrices are written and deleted here
@@ -583,11 +668,14 @@ Args.ExternalZoneMax        int     30      shared with ExternalModel
 **Checked when the file was written (2026-08-17).** Every input above resolves
 to a file that exists, with ONE registered exception:
 
-- `Args.AirportSurvey`, `Args.TAZData` and `Args.PNRLots` are staged in all
-  three scenarios (`input\tables\airportsurvey.dbf`, `input\tables\TAZ21.dbf`,
-  `input\transit\source\PNR.dbf`).
-- `Args.AirportMCCoef` did not exist until this session; it is now written by
-  `dataprep\airport1_coefficients.py` into all three scenarios.
+- `Args.TAZData` and `Args.PNRLots` are staged in all three scenarios
+  (`input\tables\TAZ21.dbf`, `input\transit\source\PNR.dbf`).
+- **`Args.AirportSurvey` and `Args.AirportMCCoef` moved to the estimated tier
+  on 2026-08-26** and are now ONE copy in `parameters\`, not three. So did
+  `FrictionFactors`, `TODFactors`, `PTSystem` and the four `PTFactor*`.
+  `airport_mc_coef.bin` is written there directly by
+  `dataprep\airport1_coefficients.py`, which no longer takes a scenario
+  argument.
 - **`Args.ExternalIXXI` is present for 2035 and 2050 and ABSENT for 2020**
   (`input\tables\ixxi.dbf` exists in the two future scenarios only). That is
   S-21, and it blocks this file on the validation reference the same way it
@@ -626,7 +714,7 @@ Args.ExternalIXXI         Table     ?_ixxi.dbf, for the C2/C3 gateway columns. S
 Args.ZonalSummary15       Table     from Initialization step 7
 Args.FrictionFactors      File      sacfftpp.txt. Columns 8 and 9 here, where
                                     ExternalModel reads column 2
-Args.TODFactors           File      ..\input\todfactors.txt. Nine rows, one per
+Args.TODFactors           File      %ParametersFolder%\todfactors.txt. Nine rows, one per
                                     highway period, 14 factor columns
 Args.TripsExternal        Matrix    from ExternalModel (xwk, xpb, xsh, xsr)
 Args.TripsAirport         Matrix    from AirportModel (apvtda, apvts2, apvts3)
@@ -688,7 +776,10 @@ Args.HwyVDF               File      converted_model\vdf\sacsim.vdf -- the SACSIM
                                     delay function, BUILT AND VERIFIED (S-23)
 Args.HwyVDFFields         array     the DelayFunction Fields list, POSITIONAL
                                     against the plugin's own slot order:
-                                    {"FFTime","ASGNCAP","SpdCurv","RAMPMTR","None"}
+                                    {"T0","ASGNCAP","SpdCurv","RAMPMTR","None"}
+                                    Slot 1 is T0, Cube step 49's recomputed
+                                    free-flow time, NOT FFTime, which carries
+                                    step 1's 9999 dead-link sentinel (D-37)
 Args.HwyVDFDefaults       array     the DelayFunction Defaults list, {, , 1, 0, 0}
 
 # Intermediates: written by one block of this file and read by another
@@ -743,8 +834,10 @@ draft of this section, all found by writing the code against it:
   by a `*copy` and read by nothing, and `gapstats.txt` is written by nothing in
   the converted scope.
 - **`Args.RADUserFee` is not read here.** The user fee reaches the assignment
-  through `AB_AOCOST`, which `HighwaySkimming.rsc` builds; this file consumes
-  the cost field, not the fee table.
+  through `AB_<per>_AOCOST`, which `HighwaySkimming.rsc` builds per period;
+  this file consumes the cost field, not the fee table. The period suffix is
+  D-38: the field was unsuffixed until 2026-08-23 and the assignment read
+  whichever period the skim had run last.
 - **`Args.CapClassTable` was considered and NOT created.** The SPDCAP capacities
   are six statements in the deck, not a file, and inventing a registry entry
   with nothing behind it is the exact failure this check exists to catch. They
@@ -763,7 +856,10 @@ delay. It is NOT BPR and NOT `emme2.vdf`, so it is a plugin we wrote and
 built: `converted_model\vdf\`. `Args.HwyVDF` now resolves.
 
 `Args.HwyVDFFields` is POSITIONAL against the plugin's own slot order and
-names NETWORK field aliases, not line-layer columns. `Initialization.rsc`
+names NETWORK field aliases, not line-layer columns. Slot 1 is `T0`, bound to
+`AB_T0` / `BA_T0` -- Cube step 49 recomputes the free-flow time on every link
+and never sentinels it, so the delay function must not see step 1's 9999
+(D-37). `Initialization.rsc`
 registers `ASGNCAP` and `RAMPMTR` into the `.net` with `AddLinkField`, and
 `HighwayAssignment.rsc` refreshes both per period with `Network.Update`.
 The registration is deliberate but NOT required -- measured 2026-08-17 by

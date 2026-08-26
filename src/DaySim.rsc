@@ -562,11 +562,10 @@ endMacro
 //
 // TWO WAYS IT CAN GET THERE, AND THE LOG SAYS WHICH
 //
-//   COMPUTED   `ExternalModel.rsc` step 19 writes it into the run folder.
-//              This is the normal path and the only path on 2035 and 2050.
-//   STAGED     copied from the scenario input tree. 2020 ONLY, because 2020
-//              has no `?_ixxi.dbf`, so the External Model step cannot run at
-//              all and step 19 has nothing to compute from. S-21, S-27.
+//   COMPUTED   `ExternalModel.rsc` step 19 writes it into the run folder,
+//              from that scenario's `ixxi.dbf`.
+//   STAGED     copied from the scenario input tree. 2020 only, and it is
+//              2020's OWN recovered step-19 output. S-27.
 //
 // **WHICH ONE RAN IS LOGGED, EVERY TIME.** A staged file and a computed file
 // are the same eleven characters on disk and mean entirely different things:
@@ -574,9 +573,22 @@ endMacro
 // whose provenance is not in the log is a run whose results cannot be
 // attributed later.
 //
-// THE COMPUTED FILE WINS. If step 19 has already written one, the staged copy
-// is not used and not consulted -- so putting a staged file in a scenario that
-// can compute its own does nothing, rather than silently overriding it.
+// **THE STAGED FILE WINS, AND THAT PRECEDENCE WAS REVERSED ON 2026-08-24.**
+// It used to be the other way round, on the reasoning that a scenario able to
+// compute its own fractions should use them. S-21 made that reasoning wrong.
+// 2020 now has an `ixxi.dbf` -- BORROWED FROM 2035 -- so step 19 can compute
+// a fractions file for it, and that file would be derived from 2035's gateway
+// volumes. The staged file is 2020's own, verified against SACOG's production
+// run on 2,105 of 2,105 zones. Letting the computed file win would have
+// replaced proven data with an approximation, and the log would have said
+// "COMPUTED", which is the correct message on 2035 and 2050 and so reads as
+// normal.
+//
+// The rule that survives both cases: **a staged file is only ever present
+// when it has been PROVED to be that scenario's own** -- `daysim2_recover_ixxi.py`
+// refuses to stage anything that fails the check -- so it is always the
+// better of the two. Nothing is staged for 2035 or 2050, so nothing changes
+// there.
 //
 // WHY THE STAGED FILE IS NOT A BORROW. It is not 2035's data standing in for
 // 2020's. It is 2020's OWN step-19 output, recovered from the delivery and
@@ -588,6 +600,27 @@ endMacro
 // ---------------------------------------------------------------------------
 Macro "DaySim Stage IXXI" (Args)
     target = Args.WorkerIXXIFractions
+    staged = Args.InputWorkerIXXIFractions
+
+    if staged <> null and GetFileInfo(staged) <> null then do
+        // Whether it is REPLACING a computed file is the part worth logging.
+        // On 2020 it now always is, because the borrowed `ixxi.dbf` lets step
+        // 19 write one.
+        overrode = (GetFileInfo(target) <> null)
+        CopyFile(staged, target)
+        if GetFileInfo(target) = null
+            then Throw("DaySim Stage IXXI: the staged ixxi fractions did not " +
+                       "copy to " + target)
+        AppendToLogFile(0, "DaySim: ixxi fractions STAGED from the scenario " +
+                        "input tree" +
+                        (if overrode then ", REPLACING the file the External " +
+                                          "Model step computed from a BORROWED " +
+                                          "gateway table (S-21)"
+                                     else "") +
+                        ". Source " + staged + " -- see S-27 for the evidence " +
+                        "that it is this scenario's own file")
+        Return("staged")
+    end
 
     if GetFileInfo(target) <> null then do
         AppendToLogFile(0, "DaySim: ixxi fractions COMPUTED by the External " +
@@ -595,25 +628,14 @@ Macro "DaySim Stage IXXI" (Args)
         Return("computed")
     end
 
-    staged = Args.InputWorkerIXXIFractions
-    if staged <> null and GetFileInfo(staged) <> null then do
-        CopyFile(staged, target)
-        if GetFileInfo(target) = null
-            then Throw("DaySim Stage IXXI: the staged ixxi fractions did not " +
-                       "copy to " + target)
-        AppendToLogFile(0, "DaySim: ixxi fractions STAGED from the scenario " +
-                        "input tree, because this scenario cannot compute " +
-                        "them (S-21). Source " + staged + " -- see S-27 for " +
-                        "the evidence that it is this scenario's own file")
-        Return("staged")
-    end
-
     Throw("DaySim Stage IXXI: no ixxi worker fractions at " + target +
           ", and none staged at " +
           (if staged = null then "(no Args entry)" else staged) +
           ".\n\nDaySim's RawConverter.ImportIxxi is called unconditionally " +
           "and will throw FileNotFoundException without this file. It is " +
-          "normally written by the External Model step, which needs " +
-          "?_ixxi.dbf -- absent for 2020 (S-21). For 2020, run " +
+          "normally written by the External Model step, which needs this " +
+          "scenario's ixxi.dbf. If the External Model step ran and this is " +
+          "still missing, look there first. For 2020 the staged copy is the " +
+          "one that should be used (S-27); re-create it with " +
           "dataprep\\daysim2_recover_ixxi.py --write.")
 endMacro

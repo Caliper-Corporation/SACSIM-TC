@@ -1,0 +1,151 @@
+; Submode selection
+; mustusemode=1  ;LRT required
+mustusemode=2  ;commuter rail and bus
+
+;Enumeration Controls from doc example (test)
+MAXFERS=3
+EXTRAXFERS1 = 2
+EXTRAXFERS2 = 1
+SPREADFUNC = 1
+SPREADFACT = 1.10
+SPREADCONST = 10.0
+REWAITMIN = 5 
+REWAITMAX = 30 
+;Evaluation Controls from doc example (test)
+ALPHA = 1.0
+LAMBDAW = 0.3
+LAMBDAA = 0.3
+
+choicecut=0.02
+
+; User class parameters
+; Basic user
+valueoftime=3*6.13
+runfactor[12]=4*2.0                 ;walk time weight
+waitfactor=2.0, nodes=3000-20000    ;wait time weight 
+xferfactor=2.0, from=1-18, to=1-18  ;transfer time weight
+;brdpen=3*4.0
+brdpen=4.0,4.0,7.0                         ;boarding penalty (introduced 7/6/11)
+iwaitcurve=1,nodes=3000-20000
+xwaitcurve=2,nodes=3000-20000   ;default unless a timed transfer
+
+;--------------------------------------------------------------------
+; Remaining data are user-invariant, but documented to required to be in the user-specific factor file.
+
+; Boarding fare selection corresponding to operator -- REMOVED; will be set in transit LIN file
+
+; Pulse nodes (timed-transfer)
+; You have to put this into the Factors file, which is user-class specific
+
+;  2006 MTP TRANSIT CENTERS
+;
+;first, rt pulse nodes at lrt stations..
+;
+XWAITCURVE=110,NODES=8000,7253,5495  ;watt i80
+XWAITCURVE=110,NODES=8003            ;marconi
+XWAITCURVE=110,NODES=3046           ;swanston??
+XWAITCURVE=110,NODES=8011            ;arden del paso
+XWAITCURVE=110,NODES=3231           ;arden del paso
+XWAITCURVE=107,NODES=4911            ;29th street
+XWAITCURVE=107,NODES=4781,4782      ;29th street
+XWAITCURVE=107,NODES=8023,3673       ;39th street
+XWAITCURVE=107,NODES=8019            ;65th street
+XWAITCURVE=105,NODES=3526           ;65th street
+XWAITCURVE=105,NODES=8006,3533       ;watt/manlove
+XWAITCURVE=105,NODES=8007,4699       ;butterfield
+XWAITCURVE=105,NODES=6054,3541       ;mather mills
+XWAITCURVE=105,NODES=6056,3545,4508       ;zinfandel
+XWAITCURVE=105,NODES=8072,3546,3545       ;cordova
+XWAITCURVE=105,NODES=6058,3548,3586       ;sunrise
+XWAITCURVE=105,NODES=6102,5904,4794       ;iron point
+XWAITCURVE=105,NODES=6104,3551,6325       ;glenn
+XWAITCURVE=105,NODES=6105,8430,4329       ;downtown folsom
+XWAITCURVE=105,NODES=3245                 ;arden fair mall
+XWAITCURVE=105,NODES=4704                 ;CSUS J ST
+XWAITCURVE=105,NODES=3878                 ;S.WATT/JACKSON HWY
+XWAITCURVE=105,NODES=8550                 ;green LRT Natomas TC
+XWAITCURVE=105,NODES=8536                 ;green LRT Township 9
+;
+;
+;  placer county
+XWAITCURVE=107 NODES=4666,14225   ;lincoln
+XWAITCURVE=107 NODES=16773,16466,17222   ;rosville
+;XWAITCURVE=107 NODES=17315   ;auburn
+XWAITCURVE=107 NODES=17240   ;rocklin
+;XWAITCURVE=107 NODES=4651   ;sierra college
+;
+; el dorado
+XWAITCURVE=107 NODES=11179   ;el dorado hills north of 50 pnr
+XWAITCURVE=107 NODES=10424   ;latrobe/wr
+XWAITCURVE=107 NODES=14402   ;silva valley rd north of 50
+XWAITCURVE=107 NODES=10475   ;cambridge north of 50 pnr
+XWAITCURVE=107 NODES=11243   ;county center n of 50 pnr
+XWAITCURVE=107 NODES=10581   ;missouri flat transfer center
+;
+; yolo
+XWAITCURVE=107 NODES=17053   ;southport pkwy/jeff
+XWAITCURVE=107 NODES=17055   ;southport n towne center
+XWAITCURVE=105 NODES=17098   ;merkeley
+XWAITCURVE=105 NODES=4220   ;ucd memorial
+XWAITCURVE=105 NODES=17025   ;ucd shields
+XWAITCURVE=107 NODES=16661,16662   ;county fair mall, woodland
+;
+; yuba/sutter
+XWAITCURVE=107 NODES=12532   ;n beale wal mart
+XWAITCURVE=107 NODES=12577   ;yuba college
+;XWAITCURVE=107 NODES=12657   ;yuba city sam's club
+
+;RTN Key Connection Points
+XWAITCURVE=105 NODES=17315   ;Auburn Nevada Street Station
+XWAITCURVE=105 NODES=8373   ;UC Davis
+XWAITCURVE=105 NODES=4904   ;Capitol Mall
+XWAITCURVE=105 NODES=17436   ;North Natomas
+XWAITCURVE=105 NODES=6184   ;North Natomas (Truxel/I80)
+XWAITCURVE=105 NODES=3052   ;Watt/I-80
+XWAITCURVE=105 NODES=4407   ;Elkhorn/Greenback
+XWAITCURVE=105 NODES=17262   ;Roseville
+XWAITCURVE=105 NODES=10685   ;Placerville
+XWAITCURVE=105 NODES=11285   ;Arcade
+XWAITCURVE=105 NODES=12526   ;Olivehurst
+XWAITCURVE=105 NODES=3768   ;Florin
+XWAITCURVE=105 NODES=4283   ;South Sacramento Medical Centers
+XWAITCURVE=105 NODES=4057   ;Laguna
+XWAITCURVE=105 NODES=16783   ;Galt
+XWAITCURVE=105 NODES=5612   ;Twin Cities
+XWAITCURVE=105 NODES=14301   ;Grant Line
+;XWAITCURVE=105 NODES=3548   ;Sunrise/Citrus
+XWAITCURVE=105 NODES=9559   ;Watt/Rosemont
+;XWAITCURVE=105 NODES=3526   ;Sacramento State
+XWAITCURVE=105 NODES=5158   ;West Sacramento
+XWAITCURVE=105 NODES=16666   ;Woodland
+XWAITCURVE=105 NODES=12657   ;Yuba City Sam's Club
+XWAITCURVE=105 NODES=12388   ;Marysville
+XWAITCURVE=105 NODES=4651   ;Rocklin
+XWAITCURVE=105 NODES=10478   ;Cambridge Plaza Shops Shopping Center
+XWAITCURVE=105 NODES=3555   ;Folsom (1)
+;XWAITCURVE=105 NODES=4794   ;Folsom (2)
+XWAITCURVE=105 NODES=3079   ;Sunrise Mall
+XWAITCURVE=105 NODES=3357   ;Mercy San Juan Medical Center
+XWAITCURVE=105 NODES=3352   ;American River College
+XWAITCURVE=105 NODES=13620   ;Galleria at Roseville
+XWAITCURVE=105 NODES=4260   ;Hewlett-Packard Industrial Complex
+XWAITCURVE=105 NODES=17233   ;Western Sierra Collegiate Academy
+XWAITCURVE=105 NODES=17362   ;Antelope
+XWAITCURVE=105 NODES=3241   ;Sacramento Medical Center
+;XWAITCURVE=105 NODES=3245   ;Arden Fair Mall
+XWAITCURVE=105 NODES=3265   ;Fulton & Northrop
+XWAITCURVE=105 NODES=3520   ;CSU
+XWAITCURVE=105 NODES=3682   ;Oak Park
+XWAITCURVE=105 NODES=3462   ;Broadway & 20th
+XWAITCURVE=105 NODES=16538   ;Sutter Medical Sacramento
+XWAITCURVE=105 NODES=5927   ;Future Rail Stop
+XWAITCURVE=105 NODES=4056   ;Laguna Crossroads
+XWAITCURVE=105 NODES=3780   ;Florin and Power Inn Rd
+XWAITCURVE=105 NODES=3760   ;Sacramento City USD
+XWAITCURVE=105 NODES=3726   ;Sacramento Executive Airport
+XWAITCURVE=105 NODES=5449   ;Enterprise North Park and Ride
+XWAITCURVE=105 NODES=14518   ;5th & C Street Senator Garage
+XWAITCURVE=105 NODES=5700   ;Sacramento Valley
+XWAITCURVE=105 NODES=17169   ;Lincoln
+
+

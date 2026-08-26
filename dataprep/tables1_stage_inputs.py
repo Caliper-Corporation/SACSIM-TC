@@ -38,7 +38,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenarios import selected  # noqa: E402
+from scenarios import PARAMS_DIR, selected  # noqa: E402
 
 CLIENT = r"C:\projects\SACOG\from_client"
 WORK35 = r"C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035"
@@ -47,13 +47,47 @@ WORK50 = r"C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050"
 # ---- shared across every scenario, per DATA_INVENTORY "Shared across scenarios"
 # Sourced from the 2035 tree, which is where the delivery puts them. They are
 # byte-compared against 2050 below, so a silent difference cannot pass.
+# These five are byte-identical across the three delivered scenarios, but
+# that is a fact about the delivery and not a rule: every one of them is a
+# POLICY LEVER or a district geography an agency may legitimately vary by
+# scenario. A fare-policy scenario is exactly as valid as a network scenario.
+# So they are staged PER SCENARIO even though today all three copies agree.
+# What must not vary by scenario is ESTIMATED, and that list is below.
 SHARED_TABLES = [
     (WORK35 + r"\run_folder\RAD_UserFee.csv", "RAD_UserFee.csv"),
     (WORK35 + r"\run_folder\TAZ21.dbf", "TAZ21.dbf"),
     (WORK35 + r"\run_folder\TAZ21RAD07.txt", "TAZ21RAD07.txt"),
     (WORK35 + r"\run_folder\transit_lanes.csv", "transit_lanes.csv"),
+    (WORK35 + r"\input\PTfare.txt", "PTfare.txt"),
+]
+
+# ---- THE ESTIMATED TIER. Staged ONCE, into `converted_model\parameters\`,
+# and never into a scenario folder.
+#
+# The test that puts a file here is not "identical in all three delivered
+# scenarios" -- that is a sample of size three, and it says what SACOG
+# happened not to vary rather than what an agency may vary. The test is
+# whether the value was derived from observed data (a household survey, a
+# boarding count, an estimated logit) or, put more usefully, whether a
+# competent modeller would change it between scenarios. Two scenarios that
+# disagree about an estimated relationship are not comparable, and the model
+# then measures the analyst rather than the policy.
+#
+# `airport_mc_coef.bin` belongs to this tier too but is not listed here: it
+# is BUILT by `airport1_coefficients.py`, which writes it into this folder.
+#
+# `PTfare_old.txt` is deliberately not staged anywhere: it is the superseded
+# fare year that `live_lines` exists to skip, and staging it invites reading
+# it.
+ESTIMATED = [
     (WORK35 + r"\input\sacfftpp.txt", "sacfftpp.txt"),
     (WORK35 + r"\input\airportsurvey.dbf", "airportsurvey.dbf"),
+    (WORK35 + r"\input\todfactors.txt", "todfactors.txt"),
+    (WORK35 + r"\input\PTsystem.txt", "PTsystem.txt"),
+    (WORK35 + r"\input\PTfactor.txt", "PTfactor.txt"),
+    (WORK35 + r"\input\PTfactor.onlyloc.txt", "PTfactor.onlyloc.txt"),
+    (WORK35 + r"\input\PTfactor.mustlrt.txt", "PTfactor.mustlrt.txt"),
+    (WORK35 + r"\input\PTfactor.mustcom.txt", "PTfactor.mustcom.txt"),
 ]
 SHARED_DAYSIM = [
     (WORK35 + r"\run_folder\sacsim_roster_mat.csv", "sacsim_roster_mat.csv"),
@@ -69,27 +103,6 @@ SHARED_DAYSIM = [
     (WORK35 + r"\daysim\p_r_Nodes.dat", "p_r_Nodes.dat"),
 ]
 
-# ---- the PT support set, added 2026-08-16 by the R2.5 registry audit.
-#
-# DATA_INVENTORY classifies "the whole `input\` set" as shared genuine input,
-# and these are the members the converted model READS BY Args -- PTsystem,
-# the four per-path-type factor files, PTfare, and todfactors. They were
-# missed by the first staging pass because DATAPREP reads them straight from
-# the delivery through `scenarios.py`, so nothing was broken and nothing
-# complained. A Phase 2 step reading `Args.PTSystem` would have found nothing
-# and said nothing, which is the silent-null this staging exists to prevent.
-#
-# `PTfare_old.txt` is deliberately NOT staged: it is the superseded fare year
-# that `live_lines` exists to skip, and staging it invites reading it.
-SHARED_PT = [
-    (WORK35 + r"\input\PTsystem.txt", "PTsystem.txt"),
-    (WORK35 + r"\input\PTfactor.txt", "PTfactor.txt"),
-    (WORK35 + r"\input\PTfactor.onlyloc.txt", "PTfactor.onlyloc.txt"),
-    (WORK35 + r"\input\PTfactor.mustlrt.txt", "PTfactor.mustlrt.txt"),
-    (WORK35 + r"\input\PTfactor.mustcom.txt", "PTfactor.mustcom.txt"),
-    (WORK35 + r"\input\PTfare.txt", "PTfare.txt"),
-    (WORK35 + r"\input\todfactors.txt", "todfactors.txt"),
-]
 
 # The two DaySim `.properties` files are PER SCENARIO, not shared, and this
 # script's own 2035-against-2050 guard is what caught it -- DATA_INVENTORY
@@ -118,7 +131,43 @@ DAYSIM_PROPERTIES = {
 # 2050, which DATA_INVENTORY calls out explicitly.
 PER_SCEN = {
     "2020": {
-        "tables": [],
+        # S-21, DECIDED 2026-08-24: 2020 BORROWS 2035's gateway tables.
+        #
+        # No 2020 `ixxi.dbf` or `thru.dbf` exists anywhere in the delivery and
+        # none is being requested. Without them the base year cannot reach
+        # External Model, Airport Model or Auxiliary Demand, and therefore
+        # cannot reach the highway assignment -- which is the only route to
+        # the three comparisons chapter 11 of the documentation publishes for
+        # 2020 (regional VMT, the link validation statistics, and transit
+        # boardings by service type).
+        #
+        # THIS IS NOT THE SAME CLASS OF BORROW AS THE PROPERTIES FILES ABOVE.
+        # Those are behavioural constants and are byte-identical between
+        # years. These are ABSOLUTE DAILY TRIP VOLUMES at the thirty gateways
+        # and they grow with time, so 2035's numbers are too big for 2020.
+        # Measured on the two years the delivery does contain, 2035 against
+        # 2050 over fifteen years:
+        #
+        #     person IX/XI trips   +4.55%   (0.297% a year)
+        #     through auto AUXX   +19.8%
+        #     through 3+ axle     +26.5%
+        #
+        # Extrapolated back the same span, 2035 overstates a 2020 gateway
+        # table by roughly those amounts. The trips are long, so the bias
+        # lands on VMT; it is estimated at about 1 to 2 percent of regional
+        # VMT and it is stated in S-21 rather than corrected here. Scaling
+        # the tables back would substitute an invented number for a borrowed
+        # one, and a borrowed one is at least traceable to a file.
+        # The toll half of S-21, DECIDED 2026-08-24 on the same call. It is
+        # a WEAKER act than the two above: all three networks code the
+        # SAME 79 toll segments on the SAME 598 links, so 2020 is fully
+        # tolled infrastructure that was delivered with no rates. This is
+        # a price on infrastructure that is present, which is the S-01
+        # class of borrow, not the demand class. Without it the 2020
+        # assignment runs UNPRICED on 598 links.
+        "tables": [(WORK35 + r"\run_folder\2035_ixxi.dbf", "ixxi.dbf"),
+                   (WORK35 + r"\run_folder\2035_thru.dbf", "thru.dbf"),
+                   (WORK35 + r"\run_folder\tolls.csv", "tolls.csv")],
         "daysim": [(CLIENT + r"\SACSIM inputs\2020_raw_parcel.csv",
                     "raw_parcel.csv"),
                    (CLIENT + r"\SACSIM inputs\2020_raw_household.txt",
@@ -177,7 +226,7 @@ def main(argv):
     # rather than assuming, since a silent difference would put one
     # scenario's file into all three.
     print("shared-input check, 2035 against 2050:")
-    for src, name in SHARED_TABLES + SHARED_DAYSIM + SHARED_PT:
+    for src, name in SHARED_TABLES + SHARED_DAYSIM + ESTIMATED:
         alt = src.replace(WORK35, WORK50)
         if os.path.exists(src) and os.path.exists(alt):
             same = open(src, "rb").read() == open(alt, "rb").read()
@@ -187,7 +236,21 @@ def main(argv):
             print("  %-34s only in 2035 (no 2050 copy to compare)" % name)
     print()
 
+    # ---- the estimated tier, staged ONCE. This runs whichever scenarios
+    # were named, because it is not a scenario's file: it is the model's.
     total_missing = []
+    copied, missing = stage(ESTIMATED, PARAMS_DIR, dry)
+    print("== estimated parameters (model-level, one copy) ==")
+    print("  %-7s %2d file(s), %.1f MB -> %s"
+          % ("params", len(copied),
+             sum(sz for _, sz in copied) / 1e6, PARAMS_DIR))
+    for n, sz in copied:
+        print("      %-34s %10.1f KB" % (n, sz / 1e3))
+    for src, n in missing:
+        print("      MISSING %-26s <- %s" % (n, src))
+    total_missing += missing
+    print()
+
     for s in scens:
         name, root = s["name"], s["scen_dir"]
         spec = PER_SCEN.get(name, {"tables": [], "daysim": []})
@@ -200,7 +263,7 @@ def main(argv):
         spec = dict(spec, daysim=extra_daysim)
         print("== %s ==" % name)
         for kind, shared, extra in (
-                ("tables", SHARED_TABLES + SHARED_PT, spec["tables"]),
+                ("tables", SHARED_TABLES, spec["tables"]),
                 ("daysim", SHARED_DAYSIM, spec["daysim"])):
             dest = os.path.join(root, "input", kind)
             copied, missing = stage(shared + extra, dest, dry)

@@ -1,0 +1,24 @@
+DaySim trip totals by mode -- mtp_2035
+========================================================================
+
+trip file : C:\projects\SACOG\converted_model\scenarios\mtp_2035\output\daysim_run\_trip.tsv
+rows read : 10489253   (weighted by trexpfac)
+
+mode                    trips       person-min        person-mi  min/trip   mi/trip
+walk                   975480         29511122          1475556     30.25      1.51
+bike                   256257          5773420           964101     22.53      3.76
+SOV                   4373947         52007805         28947958     11.89      6.62
+HOV2                  2370468         25054489         13732094     10.57      5.79
+HOV3+                 2206794         23183087         12817919     10.51      5.81
+transit                242438          7628423          1215598     31.47      5.01
+school bus              28225           284221           149830     10.07      5.31
+TNC / other             35644           307457           159055      8.63      4.46
+
+AUTO 3/4/5            8951209        100245380         55497971     11.20      6.20
+non-auto              1538044         43504643          3964140     28.29      2.58
+TOTAL                10489253        143750023         59462111     13.70      5.67
+
+auto share of trips : 85.337%
+
+Compare two of these across feedback iterations. The trip file is overwritten by
+each iteration, so a report that was not taken cannot be taken later.

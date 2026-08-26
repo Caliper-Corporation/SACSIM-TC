@@ -1,0 +1,57 @@
+Why the conversion over-predicts walk-access transit
+======================================================================
+
+2020 scenario, tier 1 reference rows. `ours` is ivtt + iwait + xwait;
+the reference is DaySim's travtime minus its OWN walk term. Ratio is
+OURS / REFERENCE, so below 1.0 means our transit looks faster.
+
+rows scored : 75829
+
+----------------------------------------------------------------------
+OUR SKIM'S WALK AGAINST THE WALK DAYSIM ACTUALLY CHARGES
+----------------------------------------------------------------------
+DaySim's roster names no walk core. It computes access and egress walk
+from parcel data and adds it to whatever the skim reports, so the walk
+our path spent to reach a fast route is never charged to anyone.
+
+   our walk, both ends    median  15.86 min   p75  23.62   p90  31.03
+   DaySim's own walk      median   9.60 min   p75  13.40   p90  18.60
+   EXCESS, ours - DaySim  median   5.87 min   p75  11.71   p90  19.25
+
+   trips where our path walks 5+ minutes MORE than DaySim charges:
+   54.4% of reference transit trips
+
+----------------------------------------------------------------------
+THE RELATIONSHIP, and it is monotone
+----------------------------------------------------------------------
+No-transfer trips only, so no transfer machinery is in the way.
+
+excess walk (min)             n   med ratio    med ours    med ref
+we walk LESS               9266       0.925       15.28      18.45
+0 to 5                    12996       0.883       13.22      17.85
+5 to 10                   11217       0.816       12.34      18.19
+10 to 20                  10971       0.642       11.37      21.62
+20 or more                 4181       0.502       15.57      34.29
+
+`med ours` barely moves across the bands while `med ref` climbs. We are
+holding the ride time down by walking further, and Cube is not.
+
+----------------------------------------------------------------------
+WHAT IS LEFT WHEN THE WALK IS EQUAL
+----------------------------------------------------------------------
+On the 8601 no-transfer trips where our walk is within two minutes of
+DaySim's, the median ratio is 0.909.
+
+So walk-for-ride substitution is most of the shortfall and not all
+of it. Whatever remains is NOT explained by this mechanism and
+should not be attributed to it.
+
+======================================================================
+READ THIS BEFORE ACTING ON IT
+======================================================================
+`Args.TransitMaxAccessWalk` is 40 minutes because Cube codes
+`MAXCOST[1]=10*40`. Both models permit the same walk; only ours spends
+it, because Cube's skim AVERAGES an enumerated route set and ours
+reports one best path. Lowering the cap below Cube's coded value would
+be a new substitution, not a correction, and it would have to be
+registered as one.

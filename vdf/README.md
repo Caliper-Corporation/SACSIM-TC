@@ -146,7 +146,7 @@ Alpha / Preload`.
 so the two must not drift. This order is fixed in three places and changing it
 means changing all three in one commit:
 
-    1  Time       free-flow time, minutes            AB_FFTIME / BA_FFTIME
+    1  Time       free-flow time, minutes            AB_T0 / BA_T0
     2  Capacity   period capacity, vehicles          AB_<per>_ASGNCAP
     3  CurveID    1, 2 or 3, from SPDCURV            AB_SPDCURV
     4  RampMeter  1 if the link is metered, else 0   AB_<per>_RAMPMTR
@@ -159,6 +159,15 @@ means changing all three in one commit:
 Slots 1 and 2 must be free-flow time and capacity in that order:
 `VDF_GetFunctionBounds` force-sets both as required and the ordering is not
 rearrangeable.
+
+**Slot 1 is `AB_T0`, not `AB_FFTIME`, and the difference is D-37.** Cube step
+49 recomputes the free-flow time on every link (`t0 = li.distance * 60 /
+CmpNumRetNum(li.speed,'=',0,1,li.speed)`, line 3721) and never sentinels it,
+while step 1's `time_1` -- which `AB_FFTIME` carries -- is 9999 on a dead link.
+Cube holds both at once on the same link. This contract named `AB_FFTIME`
+until 2026-08-23, and the binding matched it: 6,480 link-directions entered the
+delay function at 9999 minutes, 3,837 of them capacity class 7, which is in no
+Cube exclusion group and open to all fifteen classes.
 
 `Initialization.rsc` registers `ASGNCAP` and `RAMPMTR` into the `.net` with
 `AddLinkField`, and `HighwayAssignment.rsc` recomputes both per period and
@@ -189,7 +198,7 @@ The check that settles it needs a completed assignment, which the model has
 not run yet:
 
 ```
-t/t0 from the run  =  AB_Time / AB_FFTIME
+t/t0 from the run  =  AB_Time / AB_T0
 t/t0 expected      =  the deck's TC expression at (flow + preload) / capacity
 ```
 

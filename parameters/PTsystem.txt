@@ -1,0 +1,62 @@
+; PT system parameters
+; Modes, Operators, Wait Curves
+
+;-----------------------------------------------------------------------
+; Transit Modes
+mode number=1 name='Guideway' longname='Local Guideway (LRT etc)'
+mode number=2 name='Commuter' longname='Regional Commuter'
+mode number=3 name='Local'    longname='Local Mixed-Traffic (bus etc)'
+
+; Non-Transit Modes
+mode number=12 name='XFER' longname='lrt & bus transfers'
+mode number=13 name='WACC' longname='zonal walk access'
+mode number=14 name='WEGR' longname='zonal walk egress'
+mode number=15 name='PNRS' longname='PNR zone to stop access'
+
+;-----------------------------------------------------------------------
+; Operators
+; RT, Yolobus, Roseville, El Dorado, Folsom, PCT, CSUS, UCD, etc.
+; *** Initially using operator num = former mode num ***
+operator number=1 name='SRTD' longname='Sacramento_RT'
+operator number=2 name='YOLO' longname='Yolo_County_Transp_District'
+operator number=3 name='RSVL' longname='Roseville_Transit'
+operator number=4 name='YUSU' longname='Yuba_Sutter_Transit'
+operator number=5 name='ELDO' longname='El_Dorado_Transit'
+operator number=6 name='PLAC' longname='Placer_County_Transit'
+operator number=7 name='AUBT' longname='Auburn_Transit'
+operator number=8 name='CSUS' longname='Sac_State_Shuttle'
+operator number=9 name='UTRN' longname='UCD_Unitrans'
+operator number=10 name='AMTR' longname='Amtrak_Capitol_Corridor'
+operator number=11 name='SCTL' longname='South_County_Transit'
+operator number=12 name='FUTR' longname='Future_Operator'
+;-----------------------------------------------------------------------
+; Wait curves
+;    (wait curves.xlsx 4/27/11,
+;     avg exp-util from uniform arrivals and service at -0.06 for coeff of ovtt)
+waitcrvdef number=1 name='IWAIT' longname='initial wait curve (unif-0.06)' curve=
+   1-0.5,
+  15-07,
+  40-16,
+  60-22,
+  90-28,
+ 120-33,
+ 180-40,
+ 240-45
+waitcrvdef number=2 name='XWAIT' longname='transfer wait curve' curve=
+   1-0.5,
+  10-5,
+ 300-150
+waitcrvdef number=110 name='PULS10' longname='pulse 10 min' curve=
+   1-0.5,
+  20-10,
+ 300-10
+waitcrvdef number=107 name='PULS07' longname='pulse 7 min' curve=
+   1-0.5,
+  14-7,
+ 300-7
+waitcrvdef number=105 name='PULS05' longname='pulse 5 min' curve=
+   1-0.5,
+  10-5,
+ 300-5
+
+;-----------------------------------------------------------------------

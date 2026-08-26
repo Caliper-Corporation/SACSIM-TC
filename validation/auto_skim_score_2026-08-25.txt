@@ -1,0 +1,34 @@
+SACSIM23 AUTO skim vs the DaySim trip reference
+======================================================================
+
+2020 scenario, md5 period, VOT class 1, drive-alone trips only.
+Ratio is OURS / REFERENCE, so below 1.0 means our auto is faster.
+
+drive-alone reference trips in the file : 4025726
+skim read                               : skim.auto.md5.1.omx
+
+----------------------------------------------------------------------
+deptm as minutes after midnight
+----------------------------------------------------------------------
+   rows            1224275
+   travTIME  ref median   7.78 min   ours   7.71
+             ratio  p10 0.868  p25 0.982  MEDIAN 0.996  p75 1.008  p90 1.097
+   travDIST  ref median   3.65 mi    ours   3.62
+             ratio  p10 0.853  p25 0.972  MEDIAN 1.000  p75 1.002  p90 1.088
+
+----------------------------------------------------------------------
+deptm shifted 3h, the D-11 reading
+----------------------------------------------------------------------
+   rows            1552856
+   travTIME  ref median   8.89 min   ours   8.46
+             ratio  p10 0.810  p25 0.894  MEDIAN 0.966  p75 0.999  p90 1.062
+   travDIST  ref median   4.07 mi    ours   4.04
+             ratio  p10 0.863  p25 0.971  MEDIAN 1.000  p75 1.002  p90 1.065
+
+======================================================================
+HOW TO READ IT
+======================================================================
+A time ratio near 1.0 says the auto level of service DaySim sees is the
+one Cube gave it, pair by pair, on the trips that actually happened. It
+is the check that decides whether a MODE-SHARE error is about the mode
+in question or about what it is being compared against.

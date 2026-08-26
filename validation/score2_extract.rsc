@@ -75,8 +75,34 @@ Macro "SACSIM Score 2 Cores"
 endMacro
 
 
-// THE PRODUCTION ENTRY POINT: the scenario's own skims, extracted under the
-// standard names.
+// THE ENTRY POINT, AND IT READS A PROXY. D-40.
+//
+// This reads the DATAPREP chain's transit skims,
+// `<scen>\output\transit\skims\skim_<per>_<class>.mtx`, and NOT the ones
+// `TransitSkimming.rsc` delivers to DaySim. That is deliberate and it is also
+// a trap, so both halves are written down.
+//
+// WHY THE PROXY. The model step DROPS the cores this diagnosis needs. It
+// folds access, egress and transfer walk into one `walk` core, folds the
+// transfer count into `brds`, and renames the rest to Cube's names for the
+// OMX seam -- DaySim reads seven cores and none of the discarded ones. The
+// dataprep chain keeps all eleven, including the access/egress walk split and
+// the in-vehicle distance, which are what separate "a short ride" from "a
+// fast one". Scored against the model's own output, this chain cannot ask the
+// question it exists to ask.
+//
+// WHY IT IS A TRAP. Both producers call `Model Transit Pathfinder`, so the
+// proxy is faithful ONLY while the two configurations agree AND the proxy has
+// been rebuilt since the last change. **Nothing rebuilds it automatically and
+// nothing in the report said which build it read.** Between 2026-08-15 and
+// 2026-08-25 the walk weight changed, the model was re-run, the mode share
+// moved by 35,000 trips -- and this chain returned byte-identical numbers
+// three times, because it was still reading August. That is D-40.
+//
+// SO: RE-RUN `tnw5_skim.rsc` BEFORE SCORING, whenever the pathfinder
+// configuration has moved. The source file's size is now printed on every
+// cell line; if it has not changed since the last report, neither has the
+// answer.
 Macro "SACSIM Score 2 One" (scen, dir, pname, class)
 
     pairs = dir + "refpairs_" + pname + "_" + class + ".bin"
@@ -87,6 +113,16 @@ Macro "SACSIM Score 2 One" (scen, dir, pname, class)
     Return(RunMacro("SACSIM Score 2 Cell", pairs, out, mtx,
                     pname + " " + class))
 
+endMacro
+
+
+// The reference and the MODEL STEP name two classes differently -- dataprep
+// writes `mustlrt` / `mustcom`, the model writes `mustrail` / `mustcomm`.
+// Kept for whoever points this chain at the model's own skims.
+Macro "SACSIM Score 2 Skim Class" (class)
+    if class = "mustlrt" then Return("mustrail")
+    if class = "mustcom" then Return("mustcomm")
+    Return(class)
 endMacro
 
 
@@ -207,9 +243,27 @@ Macro "SACSIM Score 2 Cell" (pairs, out, mtx, tag)
     ot.Export({FileName: out})
     ot = null
 
+    // THE SOURCE FILE IS NAMED IN THE LINE ON PURPOSE. D-40 was a score
+    // report that never changed because nothing had rewritten the matrix it
+    // read since August, and no report said which file that was. A size that
+    // moves when the model runs is what tells a stale extract from a stable
+    // result.
+    // Every STRING field of the directory entry, which is name / date / time
+    // on this build. Typed defensively rather than by index: `GetFileInfo`'s
+    // element 2 is the file TYPE, not the size, and `String()` on it throws
+    // "Parameter 1 has wrong type" -- which is how this line first failed.
+    stamp = ""
+    di = GetDirectoryInfo(mtx, "File")
+    if di <> null then do
+        e = di[1]
+        for k = 1 to e.length do
+            if TypeOf(e[k]) = "string" then stamp = stamp + " " + e[k]
+        end
+    end
     line = tag + ": pairs " + String(n) +
            "   cores " + String(nc) +
-           "   unconnected in our skim " + String(n_unconn)
+           "   unconnected in our skim " + String(n_unconn) +
+           "   src" + stamp
     if n_miss > 0 then line = line + "   *** " + String(n_miss) +
                               " DESTINATIONS NOT IN THE MATRIX ***"
 

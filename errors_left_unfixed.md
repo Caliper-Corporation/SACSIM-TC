@@ -973,24 +973,46 @@ source's own accumulation cannot contain, overstating transfer boardings by 17
 per cent at light-rail stations; and the line summary reported an invalid peak
 period on five of 376 routes.
 
-### Open, and both affect the highway assignment
+### The last two, both in the highway assignment, fixed 2026-08-23
 
-**The delay function receives the disabled-link marker where the source
+**The delay function received the disabled-link marker where the source
 recomputes a real free-flow time.** The source recalculates free-flow time from
-distance and speed on every link during assignment; the conversion feeds it a
-stored field that carries a 9999-minute marker on links the model treats as
+distance and speed on every link during assignment; the conversion fed it a
+stored field carrying a 9999-minute marker on links the model treats as
 disabled. Measured on the 2035 network: 6,480 link-directions, of which 3,837
 are in no source exclusion group and are open to every vehicle class. The
 source routes traffic on those links with a free-flow time of about nine
-minutes; the conversion effectively removes them.
+minutes; the conversion was effectively removing them.
 
-**The auto operating cost is stored in a single field for all nine time
-periods**, so the assignment reads whichever period was computed last. Six of
-the nine periods assign on a money term $0.008 per mile short.
+The source holds both quantities at the same time on the same link -- a
+9999-minute stored time AND a recomputed free-flow time -- and the conversion
+had one field where the source has two. The fix adds the second field rather
+than correcting the first, because the 9999 is faithful where it is used: it is
+what the skim is meant to see. Verified on a rebuilt 2035 network, the new
+field carries a real time on all 6,480 and a median of 8.72 minutes on the
+directions that had been sentinelled.
 
-Both are understood, both have a written fix, and neither is difficult. They
-are open only because they were found at the end of the review and changing the
-assignment deserves its own pass rather than a hurried patch.
+**What it cost, now that the model has been re-run with the fix in: almost
+nothing.** Of the 6,480 restored link-directions, 51 carry any traffic in any
+of the nine periods, and they account for 2,836 daily vehicle miles out of
+73.5 million -- four thousandths of one per cent. The reason is in the source's
+own description of those capacity classes: walk, bike only, switched-off,
+transit only. A bike-only link averaging nearly nine minutes end to end is
+rarely on a competitive driving route. The correction stands on being faithful
+to the source rather than on the size of what it changed, and the earlier
+description of it in this document overstated the consequence. One caveat: the
+restored links are uncapacitated, so their share should be expected to rise as
+the network becomes more congested across the feedback iterations.
+
+**The auto operating cost was stored in a single field for all nine time
+periods**, so the assignment read whichever period was computed last, and six
+of the nine assigned on a money term $0.008 per mile short. The field is now
+stored per period, as the toll fields already were. The period-varying term is
+the regional user fee, not the auto cost per mile, which is one value for the
+whole run.
+
+**Both fixes require a full re-run of the model, which is under way.** No
+assignment result produced before 2026-08-23 reflects them.
 
 ### What the review says about the documentation
 
@@ -1008,21 +1030,22 @@ carrying a claim about a file that was never corrected.
 
 ## Register statistics
 
-**104 items: 38 source defects, 34 conversion substitutions, 32 inert
+**106 items: 38 source defects, 36 conversion substitutions, 32 inert
 mechanisms.** All fifteen model code files are written and all fifteen have
 been reviewed line by line against their source.
 
-Ten items were added on 2026-08-23 by that review. **Eight of them are defects
-in the CONVERSION rather than in the source** -- the first such entries this
-register carries. Six are fixed; two are open and are described in the section
-above. The register keeps them alongside the source defects because the
+Twelve items were added on 2026-08-23, ten by that review and two while the
+last of its findings were being fixed.
+**Eight of them are defects in the CONVERSION rather than in the source** --
+the first such entries this register carries. **All eight are now fixed**, six
+on the day they were found and the two assignment defects on 2026-08-23. The register keeps them alongside the source defects because the
 question a reader asks of any difference is the same one either way: where does
 it come from, what does it cost, and what would close it.
 
 Of the 38 defect entries, twenty-three are source behavior reproduced in
 converted code, three were retired after investigation, one is pending, two are
-formally open source questions, **seven are conversion defects found and fixed
-on 2026-08-23**, and **two are conversion defects found and still open**.
+formally open source questions, and **nine are conversion defects found by the
+line-by-line review and fixed**, all on 2026-08-23.
 
 **One item moved out of "retired" and back into "reproduced" on 2026-08-23**:
 D-01, the county VMT mapping, whose retirement had been argued against a file
@@ -1031,10 +1054,23 @@ actually reads, the gap fires on 6.21 per cent of daily vehicle miles. A
 retirement is a claim like any other and is re-checked when its evidence
 moves.
 
-Of the 34 substitutions, fifteen are reproduced in converted code, five were
+Of the 36 substitutions, seventeen are reproduced in converted code, five were
 accepted as the shape the target platform imposes, six were decided and
 closed, one was fixed and validated, one was narrowed, one was retired, one is
 pending its module, and three are open.
+
+**Two substitutions were added on 2026-08-23**, both recording choices the
+review found argued in the code and nowhere in the register. Neither is a new
+behavior; both are existing behavior that had not been written down where a
+reader would look for it. The first is the equilibrium algorithm: the source
+uses Frank-Wolfe and the conversion uses its conjugate variant, which solves
+the same problem to the same convergence tolerance but does not have to
+reproduce individual link volumes, because equilibrium volumes are not unique
+where equal-cost parallel paths exist. **Compare regional and corridor totals,
+not single links.** The second is that the class exclusions operate on links
+rather than on directions of travel, so a link excluded in one direction is
+excluded in both: fifty-nine link records of 17,735, and the conservative
+direction of the error.
 
 **Priority 1 items, meaning they can move regional totals**, are seven:
 
@@ -1050,17 +1086,42 @@ pending its module, and three are open.
 
 S-09 was priority 1 and is resolved, implemented and validated.
 
-**Six items are open. Three are yours to decide**: S-21 (the missing 2020
-tables, and whether to borrow the 2035 toll rates), S-26 (the 2020 auto cost
-per mile), and S-34 (whether the two unconverted companion scripts are wanted).
+**Three items are open. Two are yours to decide**: S-26 (the 2020 auto cost per
+mile) and S-34 (whether the two unconverted companion scripts are wanted).
+
+**S-21 was decided on 2026-08-24: the 2020 scenario borrows the 2035 gateway
+and through-trip tables.** Those two tables have no 2020 version anywhere in
+the delivery and cannot be derived from anything in it, and without them the
+base year cannot run its external trip model, its airport model, its auxiliary
+demand, or its highway assignment -- which are the only route to the three
+figures the model documentation publishes for 2020 (regional vehicle miles
+travelled, the link validation statistics, and transit boardings by service
+type). Borrowing them is not free: gateway tables are demand, and demand grows.
+Measured on the two years the delivery does contain, the 2035 table is about
+4.6 per cent high for person trips crossing the boundary and about 20 to 26 per
+cent high for trips passing through the region. Because those are long trips,
+the effect concentrates in vehicle miles travelled, estimated at one to two per
+cent of the regional total. **Every 2020 figure this conversion reports will
+carry that statement.** The alternative was to report nothing external at all.
+
+The same decision covered the 2020 toll rates, which were also absent. That one
+carries no growth bias: all three delivered networks price the same 79 toll
+segments on the same 598 links, so the 2020 network is fully tolled
+infrastructure that arrived without its rate table, and borrowing the rates
+prices something that is already there. It is not free either -- the toll
+optimisation loop starts from the delivered rates and adjusts them over five
+passes, so a rate that was right for 2035 and wrong for 2020 carries into the
+volumes on those 598 links. Unlike the gateway tables there is no second year
+to measure that against, because a change in toll rates between two years is a
+policy decision rather than a trend.
 
 **Two need a run of the source model to settle**, not a decision: D-04 (the
 duplicated station connector length) and D-29 (whether the source's transit
 roll-up reads a column that exists, which decides whether this conversion has
 silently corrected a source defect in the night period's transit summaries).
 
-**Two are ours and are the next work scheduled**: D-37 and D-38, the two
-assignment defects described above.
+D-37 and D-38, the two assignment defects described above, were fixed on
+2026-08-23 and are no longer open.
 
 **Two items rest on argument rather than measurement**, and both say so:
 S-19, whose per-record matrix read is inferred from three pieces of internal

@@ -253,10 +253,14 @@ Macro "Hwy Skim Cost Fields" (Args, per, p)
         dist = nz(lyr.(d + "_DISTANCE"))
         fee = if off_peak then nz(lyr.(d + "_FEEOP")) else nz(lyr.(d + "_FEEPK"))
 
-        lyr.(d + "_AOCOST") = dist * (cost_per_mile + fee)
-        lyr.(d + "_COSTDA") = lyr.(d + "_AOCOST") + nz(lyr.(d + "_" + per + "_TOLLDA"))
-        lyr.(d + "_COSTS2") = lyr.(d + "_AOCOST") + nz(lyr.(d + "_" + per + "_TOLLS2"))
-        lyr.(d + "_COSTS3") = lyr.(d + "_AOCOST") + nz(lyr.(d + "_" + per + "_TOLLS3"))
+        // PERIOD-SUFFIXED, and it has to be: the assignment reads this field
+        // back one step later, per period, and an unsuffixed one would hold
+        // whichever period this loop ran last. D-38.
+        lyr.(d + "_" + per + "_AOCOST") = dist * (cost_per_mile + fee)
+        aoc = lyr.(d + "_" + per + "_AOCOST")
+        lyr.(d + "_COSTDA") = aoc + nz(lyr.(d + "_" + per + "_TOLLDA"))
+        lyr.(d + "_COSTS2") = aoc + nz(lyr.(d + "_" + per + "_TOLLS2"))
+        lyr.(d + "_COSTS3") = aoc + nz(lyr.(d + "_" + per + "_TOLLS3"))
 
         lyr.ChangeSet()
     end
@@ -284,9 +288,12 @@ Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
     u.UpdateLinkField({Name: "Time",
                        Field: {"AB_" + per + "_TIME", "BA_" + per + "_TIME"},
                        IsTimeField: true})
-    for nm in {"AOCOST", "COSTDA", "COSTS2", "COSTS3", "IMPDA", "IMPS2", "IMPS3"} do
+    for nm in {"COSTDA", "COSTS2", "COSTS3", "IMPDA", "IMPS2", "IMPS3"} do
         u.UpdateLinkField({Name: nm, Field: {"AB_" + nm, "BA_" + nm}})
     end
+    // D-38. The network field is unsuffixed, the layer field is not.
+    u.UpdateLinkField({Name: "AOCOST",
+                       Field: {"AB_" + per + "_AOCOST", "BA_" + per + "_AOCOST"}})
     u.Run()
     u = null
 
@@ -461,7 +468,7 @@ Macro "Hwy Skim Impedance Fields" (Args, per, v, ivot)
         end
 
         time = nz(lyr.(d + "_" + per + "_TIME"))
-        aocost = nz(lyr.(d + "_AOCOST"))
+        aocost = nz(lyr.(d + "_" + per + "_AOCOST"))
         uc = nz(lyr.(d + "_" + per + "_USECLASS"))
 
         // Note the parenthesisation: Cube divides the MONEY term only, never

@@ -633,9 +633,53 @@ Macro "Model Open Text Table" (name, file, delim)
           ".DCC"
     if GetFileInfo(dcc) <> null then DeleteFile(dcc)
 
+    // Close a view of this name left over from an earlier step or an earlier
+    // run BEFORE opening. Two reasons, and the second is the one that cost a
+    // ten-hour run: a stale view holds the FILE open, and `OpenTable` given a
+    // name already in use RENAMES the view it returns -- so a caller closing
+    // by name afterwards would close the wrong one. See D-39.
+    RunMacro("Model Close Text Table", name)
+
     vw = OpenTable(name, "CSV", {file, null},
                    {{"Delimiter", delim}, {"Read Only", "True"}})
     Return(CreateObject("Table", {View: vw}))
+endMacro
+
+
+// ---------------------------------------------------------------------------
+// The other half of `Model Open Text Table`, and it is NOT optional. D-39.
+//
+// A `Table` object wrapping a view opened by `OpenTable` does not close that
+// view when the object goes out of scope or is set to null: the object did
+// not open it and does not own it. The view therefore outlives the macro,
+// outlives the STEP, and holds an operating-system handle on the file for as
+// long as the TransCAD process lives.
+//
+// THAT IS INVISIBLE UNTIL TWO STEPS SHARE ONE PROCESS. `Initialization` reads
+// `raw_household.txt` and `raw_parcel.csv`; DaySim's `RawConverter` MD5s the
+// same files and opens them with a share mode that denies any other handle.
+// While every span was driven by its own `RunModel` invocation the leak was
+// harmless, because the process ended and Windows released the handles. The
+// first driver to put `Initialization` and `DaySim` in ONE process
+// (`validation\run_full.rsc`, 2026-08-24) hit it on the first try:
+//
+//     System.IO.IOException: The process cannot access the file
+//     '...\input\daysim\raw_household.txt' because it is being
+//     used by another process.
+//
+// Call this when the caller is done with the table. Closing by NAME is safe
+// because the opener guarantees the name was free.
+// ---------------------------------------------------------------------------
+Macro "Model Close Text Table" (name)
+    vws = GetViewNames()
+    if vws = null then Return(1)
+    for v in vws do
+        if v = name then do
+            CloseView(name)
+            Return(1)
+        end
+    end
+    Return(1)
 endMacro
 
 

@@ -23,10 +23,15 @@
 // Cube lines 1896-1900 are a `run pgm=network` whose whole body is
 // `log var=_zones`, with the comment "token run to get number of zones". It
 // exists because Cube's catalog variable `@network._zones@` is only set by
-// a NETWORK block, and steps 26, 28 and 29 all reference it. Initialization
-// already establishes the same count (`Args.ZoneCount`, Cube step 5), and
-// the zone ids themselves come off the working network's centroid nodes, so
-// nothing here needs the block. Recorded in UPGRADES.md as U-06.
+// a NETWORK block, and steps 26, 28 and 29 all reference it. There is no
+// converted equivalent and none is needed: `Model Zone IDs` in
+// `Utilities.rsc` reads the centroid nodes off the working network and
+// returns the ids themselves, which is what steps 26, 28 and 29 actually
+// want -- the count is `ids.length`. Recorded in UPGRADES.md as U-06.
+//
+// **There is no `Args.ZoneCount`.** This comment and U-06 both named one
+// until 2026-08-23, when `audit_register.py` resolved the citation and found
+// nothing behind it. It was never declared and nothing ever read it.
 //
 // THE TWO LEGACY CALLS, AND WHY THEY ARE HERE
 // --------------------------------------------
@@ -237,6 +242,7 @@ Macro "DSO Workers And Students" (Args)
     out.Export({FileName: RunMacro("DSO Stamp Iteration",
                                    Args.WorkersStudentsByTAZ, Args.Iteration)})
 
+    RunMacro("Model Close Text Table", "dsperson")   // D-39
     Return(1)
 endMacro
 
@@ -343,6 +349,7 @@ Macro "DSO All Trips" (Args)
     w = null
     out = null
     if GetFileInfo(work) <> null then DeleteFile(work)
+    RunMacro("Model Close Text Table", "dstrip1")   // D-39
     Return(1)
 endMacro
 
@@ -800,6 +807,7 @@ Macro "DSO Park And Ride Trips" (Args)
 
     sub = null
     if GetFileInfo(work) <> null then DeleteFile(work)
+    RunMacro("Model Close Text Table", "dstrip2")   // D-39
     Return(1)
 endMacro
 

@@ -101,13 +101,74 @@ Macro "SACSIM Sweep PF"
     // is a measurement. The combination-factor cases are here so the question
     // this session inherited gets a measured answer rather than being dropped
     // on an argument.
+    // ROUND 2 IS ANSWERED and its cases are kept above as the record.
+    //   base   cap 40   median 0.828   walk 14.20   p90 28.13   n 20547
+    //   mw20   cap 20   median 0.893   walk 13.46   p90 23.38   n 20247
+    //   mw10   cap 10   median 0.936   walk  9.25   p90 13.70   n 14967
+    //   mw05   cap  5   median 0.983   walk  6.35   p90  8.35   n  9521
+    // The cap does what the diagnosis says it should -- less walk, higher
+    // ratio -- and it BUYS THAT BY LOSING PAIRS: 27% of the cell is
+    // unreachable at cap 10 and 54% at cap 5. A pair we cannot serve makes no
+    // transit trip at all, which flatters the mode share for the wrong reason.
+    //
+    // ROUND 3, 2026-08-25. Two changes of framing.
+    //
+    // FIRST, THE UNITS. Our walk is 15 minutes a mile (4 mph, Cube's
+    // GENERATE cost) and DaySim's is 20 (3 mph, WALK_MINUTES_PER_MILE). The
+    // same walk is a THIRD shorter in our minutes than in DaySim's, so
+    // comparing the two in minutes understates how much further we walk.
+    // In MILES, both ends: ours 0.95 median against DaySim's 0.48. **We walk
+    // about twice as far.** Score in miles.
+    //
+    // SECOND, THE CAP HAS A PRINCIPLED VALUE and it is not 40. DaySim's
+    // `WALK_ACCESS_DISTANCE_LIMIT` is 2.0 miles: beyond it DaySim marks the
+    // path UNAVAILABLE. Two miles is 30 of our minutes. A path built on a
+    // longer access walk is one the consuming model would refuse, so 30 is
+    // the largest cap that keeps the skim and the demand model consistent,
+    // and it is a tighter statement than "Cube codes 40".
+    //
+    // The weight is the shape lever and the cap is the ceiling. Round 1 proved
+    // the mode weight binds (dropping it moved walk 14.20 -> 20.30), so the
+    // walk rows' RUNFACTOR is the knob. It is 2.0, Cube's own value, and the
+    // variants below raise it. They are separate mode TABLES because the
+    // pathfinder spec exposes no weight override -- `WalkTimeFactor` is inert
+    // on this build (I-10) and `SkipModeWeights` is all or nothing.
+    swp_mt = swp + "mode_table_w"
+    // ROUND 3 IS ANSWERED. md6 / onlyloc unless the tag starts c2, which is
+    // am4 / mustlrt -- a SECOND CELL, run because a weight fitted on one cell
+    // and applied to all sixty is a guess. `walk` is access plus egress out of
+    // our own skim, in our minutes, 15 to the mile.
+    //
+    //   case      n      median  med walk  p90 walk
+    //   base    20547     0.828    14.20     28.13   cap 40, weight 2
+    //   mw30    20547     0.847    14.15     26.41   cap 30 alone: nearly free
+    //   w3      20547     0.920    12.20     23.69
+    //   w4      20547     0.949    11.17     22.77
+    //   w6      20547     0.967    10.10     21.82
+    //   mw30w4  20547     0.949    11.17     22.77   cap adds nothing at w4
+    //   c2base   5507     0.941    19.33     37.47
+    //   c2mw30   5441     0.949    18.48     33.47
+    //   c2w4c40  5433     0.985    14.69     29.20
+    //   c2w4     5327     0.990    14.24     26.71
+    //   c2w6     5230     1.034    12.17     24.61   OVERSHOOTS on rail
+    //
+    // WEIGHT 4 IS THE FITTED VALUE. It moves both cells toward 1.0 and
+    // overshoots neither; 6 overshoots `mustlrt` at 1.034 and 3 undershoots.
+    // It costs no coverage on `onlyloc` and 1.3% of pairs on `mustlrt`. The
+    // CAP at 30 is nearly free on local bus, costs 1.2% on rail, and adds
+    // nothing once the weight is right -- mw30w4 equals w4 to three decimals.
+    // Its case is the TAIL rather than the median: p90 walk 28.13 to 26.41.
+    //
+    // WHAT THE WEIGHT CANNOT DO. DaySim walks 0.48 miles at the median and
+    // 0.93 at p90, both ends. We walk 0.95 and 1.88 at weight 2, and 0.75 and
+    // 1.52 at weight 4 -- better, and still half again as far. Pushing the
+    // weight until the walk DISTRIBUTION matches drives the time ratio past
+    // 1.0, so this knob cannot meet both targets. The ratio is the one DaySim
+    // consumes; the walk it computes for itself.
     cases = {
-        {"mw20",   {MaxAccessWalk: 20}},
-        {"mw10",   {MaxAccessWalk: 10}},
-        {"mw05",   {MaxAccessWalk: 5}},
-        {"comb01", {CombinationFactor: 0.1}},
-        {"comb05", {CombinationFactor: 0.5}},
-        {"noiw",   {SkipInitialWaitOverride: 1}}
+        {"mw30",   {MaxAccessWalk: 30}},
+        {"w4",     {ModeTable: swp_mt + "4.bin"}},
+        {"mw30w4", {MaxAccessWalk: 30, ModeTable: swp_mt + "4.bin"}}
     }
 
     report = "PROBE SACSIM sweep pf"

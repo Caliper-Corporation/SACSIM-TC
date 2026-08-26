@@ -864,7 +864,7 @@ Macro "TS Cube Cores" (Args, tper, cls, mtx, groups)
     //
     // WHAT IT REACHED. DaySim's roster names seven of these eleven cores and
     // `compti` is not among them, so the seam was unaffected. The consumer is
-    // `AM Transit Cost` in `AirportModel.rsc`, which feeds it Cube's own
+    // `AM PNR Exp Utility` in `AirportModel.rsc`, which feeds it Cube's own
     // `-0.07` per-MINUTE coefficient (deck line 2416). A tenth of the right
     // magnitude there makes the exponent a tenth as negative and the transit
     // alternative far too attractive in the airport mode choice.

@@ -722,6 +722,7 @@ Macro "AM Trip Generation" (Args)
     AppendToLogFile(0, "AM Trip Generation: " + String(total_trips) +
                        " household airport trips, plus " +
                        String(v_ext_trips.Sum()) + " from the gateways")
+    RunMacro("Model Close Text Table", "airport_hh")   // D-39
     Return(1)
 endMacro
 

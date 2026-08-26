@@ -1,0 +1,81 @@
+SACSIM23 transit skim vs the DaySim trip reference
+2020 scenario, ivtt + iwait + xwait against travtime minus the
+two DaySim walk terms. Ratio is OURS / REFERENCE.
+
+rows joined and scored (tier 1, exact walk term) : 75231
+rows we could not serve at all (IVT = 0)         : 1267
+rows whose reference residual was <= 0           : 0
+rows with no matching pair extracted             : 0
+
+TIER 2, interval rows: inside the interval 3974 of 14555 (27.3%)
+
+== BY TRANSFER COUNT (ours). Read this block FIRST. ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+0 transfers                    45637    0.550   0.811   0.936   0.987   1.066
+1 transfers                    23994    0.790   0.873   0.963   1.095   1.411
+2 transfers                     4820    0.854   0.957   1.057   1.197   1.399
+3+ transfers                     780    0.843   0.957   1.056   1.175   1.353
+ALL                            75231    0.661   0.851   0.951   1.002   1.233
+
+== BY PATH TYPE ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+mustcom                         3352    0.709   0.863   0.996   1.129   1.262
+mustlrt                        18958    0.852   0.933   0.987   1.106   1.366
+onlyloc                        52921    0.605   0.815   0.930   0.990   1.153
+
+== BY PERIOD ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+am4                            19314    0.680   0.833   0.951   1.057   1.245
+ev2                             5545    0.577   0.809   0.952   1.001   1.187
+md6                            27930    0.672   0.880   0.962   1.000   1.197
+ni9                             3328    0.523   0.769   0.933   1.000   1.177
+pm3                            19114    0.678   0.847   0.936   0.999   1.196
+
+== BY PATH TYPE x TRANSFER COUNT ==
+stratum                            n      p10     p25  MEDIAN     p75     p90
+mustcom / 0 xfer                2066    0.650   0.824   0.960   1.082   1.189
+mustcom / 1 xfer                 789    0.793   0.930   1.047   1.170   1.365
+mustcom / 2 xfer                 417    0.890   0.995   1.109   1.259   1.442
+mustcom / 3 xfer                  80    0.862   0.924   1.041   1.257   1.622
+mustlrt / 0 xfer                6276    0.704   0.906   0.949   0.988   1.001
+mustlrt / 1 xfer                8976    0.889   0.952   1.014   1.195   1.560
+mustlrt / 2 xfer                3212    0.894   0.973   1.068   1.204   1.410
+mustlrt / 3 xfer                 494    0.919   0.993   1.071   1.179   1.318
+onlyloc / 0 xfer               37295    0.532   0.787   0.931   0.986   1.070
+onlyloc / 1 xfer               14229    0.773   0.838   0.924   1.008   1.315
+onlyloc / 2 xfer                1191    0.780   0.878   1.000   1.145   1.340
+onlyloc / 3 xfer                 206    0.785   0.845   1.015   1.139   1.314
+
+== FARE, ours vs travcost, BY DAYSIM PERSON TYPE ==
+`travcost` records what THAT PERSON paid, so the raw ratio is
+a statement about DaySim's discount policy and not about the
+conversion. Splitting on person type separates the two.
+
+stratum                            n      p10     p25  MEDIAN     p75     p90
+1 full-time worker              9033    1.000   1.000   1.000   1.081   1.183
+2 part-time worker              2870    1.000   1.000   1.062   2.000   2.070
+3 retired                      11535    2.000   2.000   2.005   2.171   2.399
+4 non-working adult             3996    1.000   1.000   1.007   1.108   1.217
+5 university student           20276    2.000   2.000   2.014   2.125   2.357
+6 high school student           1429    2.000   2.000   2.000   2.167   2.434
+7 child 5-15                    7946    2.000   2.000   2.007   2.193   2.418
+8 child under 5                 1017    5.000   5.000   5.000   5.428   5.805
+
+Three fare tiers: full (types 1, 2, 4), half (3, 5, 6, 7) and
+ONE FIFTH for children under five (type 8).
+
+== FARE on FULL-FARE riders only, by our transfer count ==
+This is the fare result. A discounted rider cannot test our
+fare, because the reference already differs from ours by a
+factor the conversion is not supposed to reproduce.
+
+stratum                            n      p10     p25  MEDIAN     p75     p90  med over
+0 transfers                    10266    1.000   1.000   1.000   1.010   1.111      0.00
+1 transfers                     4450    1.000   1.000   1.135   1.165   1.908      0.25
+2 transfers                     1050    1.003   1.065   1.151   1.286   1.762      0.38
+3+ transfers                     133    1.007   1.084   1.171   1.263   1.429      0.51
+
+A DIRECT full-fare trip matches EXACTLY. The residual is
+entirely in transfers and it is upward, but small: about nine
+cents at the median of one transfer. S-06.
+(fare rows with a zero reference cost, excluded: 17129)
