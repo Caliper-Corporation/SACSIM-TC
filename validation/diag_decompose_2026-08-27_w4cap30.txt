@@ -1,0 +1,157 @@
+SACSIM23 transit skim -- is the residual ADDITIVE or PROPORTIONAL?
+2020 scenario, tier 1 rows only, NO-TRANSFER stratum unless stated.
+`ours` is ivtt + iwait + xwait; `ref` is travtime minus the two
+DaySim walk terms. deficit = ref - ours, in minutes.
+
+tier 1 rows        : 75231
+of them 0-transfer : 45637
+
+== WHAT OUR SUM IS MADE OF (0-transfer) ==
+quantity                    p10      p25   MEDIAN      p75      p90
+in-vehicle time            1.63     3.34     6.41    13.30    21.49
+initial wait               4.13     6.20     7.17    12.40    13.94
+our sum                    7.98    11.20    16.39    24.13    33.35
+REFERENCE sum              9.79    13.44    19.42    28.79    40.57
+DEFICIT (ref-ours)        -1.31     0.21     1.04     4.03    11.00
+
+Initial wait is 43.8% of our no-transfer sum at the median.
+
+== THE DISCRIMINATING TEST: deficit by trip length (0-transfer) ==
+A WAIT shortfall holds `median deficit` FLAT and lets `median ratio`
+climb toward 1.0. An IN-VEHICLE shortfall holds `median ratio` flat
+and lets `median deficit` grow with the trip.
+
+ref band (min)          n    med ref  med defic  med ratio  med iwait
+0 - 10               4926       8.52       0.62      0.918       5.30
+10 - 15             10615      12.83       0.69      0.946       7.00
+15 - 20              8174      17.25       0.80      0.950       7.93
+20 - 25              6550      22.54       1.18      0.947       8.56
+25 - 30              5021      27.31       1.60      0.942      11.00
+30 - 40              5570      33.94       2.94      0.914      11.00
+40 - 50              2737      43.68       6.00      0.865      11.00
+50 - 70              1675      56.61       8.98      0.838      11.00
+70 - 100              321      77.40      17.86      0.764      12.40
+100 +                  48     113.44      68.32      0.410      16.47
+
+== THE CEILING: how far can a wait parameter reach? ==
+Every knob under review (the hyperpath combination factor, the
+initial-wait override) moves INITIAL WAIT and nothing else.
+
+0 transfers    n  45637
+    already at or above the reference        :   7556  (16.6%)
+    still short if initial wait were DOUBLED :   8200  (18.0%)
+    still short if initial wait were TRIPLED :   3341  (7.3%)
+    median ratio now                         :  0.936
+    median ratio with initial wait DOUBLED   :  1.375
+
+ALL tier 1     n  75231
+    already at or above the reference        :  20208  (26.9%)
+    still short if initial wait were DOUBLED :  12689  (16.9%)
+    still short if initial wait were TRIPLED :   4762  (6.3%)
+    median ratio now                         :  0.951
+    median ratio with initial wait DOUBLED   :  1.269
+
+== WHAT THE COMPARED SUM CANNOT SEE: WALK (0-transfer) ==
+`our walk` is access + egress walk out of our own skim. `DaySim walk`
+is the term the reference subtracted, from DaySim's own parcel data.
+The two are not the same quantity, so read the MAGNITUDES, not a ratio.
+
+quantity                    p10      p25   MEDIAN      p75      p90
+our access walk            1.72     2.69     4.61     8.61    15.02
+our egress walk            1.72     2.95     4.82     8.60    14.76
+our walk, both ends        5.30     7.54    11.27    17.99    23.58
+DaySim walk term           3.20     4.80     8.40    13.00    17.60
+
+== DEFICIT AGAINST OUR OWN WALK (0-transfer) ==
+If we are buying a short ride with a long walk, the deficit rises
+with our walk. If walk is irrelevant to it, these rows are flat.
+
+our walk (min)          n    med ref   med ours  med defic  med ratio
+0 - 5                3889      16.75      15.23       1.07      0.932
+5 - 10              15644      19.28      16.89       1.13      0.933
+10 - 15             10905      21.44      17.88       1.24      0.928
+15 - 20              8031      15.97      16.19       0.79      0.963
+20 - 30              5869      20.25      16.18       0.80      0.937
+30 - 40              1115      24.51      18.97       1.90      0.912
+40 +                  184      29.78      19.94       6.58      0.773
+
+== IN-VEHICLE SPEED, distance over time (0-transfer) ==
+The check on whether a short in-vehicle time is a short ride or a
+fast one. A local bus averages roughly 10-15 mph door to door.
+
+quantity                    p10      p25   MEDIAN      p75      p90
+in-vehicle miles           0.43     0.92     1.74     3.67     6.26
+mph                       12.82    14.39    15.70    17.48    22.60
+
+by reference band:
+ref band (min)          n  med miles    med mph   med ivtt   med walk
+0 - 10               4926       0.51      13.93       2.13       8.55
+10 - 15             10615       1.25      14.75       4.96      13.92
+15 - 20              8174       1.48      15.67       5.65      10.66
+20 - 25              6550       2.44      15.90       9.40      11.15
+25 - 30              5021       3.36      16.29      12.90      10.96
+30 - 40              5570       4.61      16.39      16.99      11.51
+40 - 50              2737       6.25      16.42      22.11      11.64
+50 - 70              1675       8.85      16.52      31.43      12.25
+70 - 100              321      13.75      19.87      43.88      15.59
+100 +                  48       7.70      17.91      26.66      21.82
+
+== THE ALTERNATIVES TEST: path type within a length band ==
+Cube's skims are probability-weighted averages over every route in
+its spread band; ours is a hyperpath. The more alternatives a pair
+has, the higher Cube's average sits above the best route.
+`onlyloc` admits every local route. `mustlrt` and `mustcom` admit a
+handful. If that is the mechanism, onlyloc is WORSE at equal length.
+
+ref band (min)      onlyloc    mustlrt    mustcom
+0 - 10           0.928 (3544) 0.915 (1160) 0.851 (222)
+10 - 15          0.966 (8727) 0.934 (1522) 0.920 (366)
+15 - 20          0.946 (6856) 0.954 (1130) 0.849 (188)
+20 - 25          0.938 (5391) 0.965 (992) 0.968 (167)
+25 - 30          0.937 (4274) 0.968 (594) 0.965 (153)
+30 - 40          0.895 (4714) 0.973 (604) 1.033 (252)
+40 - 50          0.827 (2285) 0.961 (190) 1.047 (262)
+50 - 70          0.754 (1303) 0.926 (71) 0.980 (301)
+70 - 100         0.602 (172)         -- 0.923 (136)
+
+== DOES OUR PATH COVER THE TRIP? The independent check on S-11 ==
+`auto miles` is DaySim's travdist, the HOV2 AUTO skim -- an
+independent road distance for the same O-D pair, used here ONLY as a
+denominator. Walk miles are our walk minutes at Cube's 4 mph.
+Coverage at or above 1.0 means our path spans the O-D; transit is
+less direct than driving, so slightly above is the expected reading.
+
+ref band (min)          n    auto mi our ivt mi our walk mi   COVERAGE
+0 - 10               4926       0.94       0.51       0.57      1.238
+10 - 15             10615       1.77       1.25       0.93      1.100
+15 - 20              8174       1.80       1.48       0.71      1.201
+20 - 25              6550       2.46       2.44       0.74      1.216
+25 - 30              5021       2.84       3.36       0.73      1.240
+30 - 40              5570       3.88       4.61       0.77      1.236
+40 - 50              2737       4.92       6.25       0.78      1.240
+50 - 70              1675       6.92       8.85       0.82      1.255
+70 - 100              321      11.86      13.75       1.04      1.176
+100 +                  48       6.02       7.70       1.45      1.262
+
+ALL 0-transfer, n 45637: p10 0.998  p25 1.018  MEDIAN 1.203  p75 1.525  p90 2.109
+trips covering LESS than 80% of the auto distance: 700 (1.5%)
+
+== IS OUR INITIAL WAIT QUANTISED? ==
+A LOW combination factor combines almost nothing, so wait lands on
+single-route curve points. A high one spreads it between them.
+
+iwait                 n    share
+12.40              7856    17.2%
+6.20               6099    13.4%
+7.00               4469     9.8%
+11.00              1909     4.2%
+22.00              1725     3.8%
+4.13                809     1.8%
+7.93                754     1.7%
+16.00               664     1.5%
+7.23                616     1.3%
+5.99                594     1.3%
+13.94               585     1.3%
+11.57               398     0.9%
+the 12 commonest values cover 58.0% of no-transfer rows
+distinct values: 567
