@@ -1209,10 +1209,20 @@ row, or nothing at all.
 dominates is the OPPOSITE of what the first iteration suggested.** The step
 logs the count every run:
 
-| | daily volume on | zones taking the zero |
-|---|---|---|
-| iteration 1 | 0 of 22,147 links | **2,315 of 2,315** |
-| iteration 2 | 17,713 of 22,147 links, highest 156,192 | **0 of 2,315** |
+| scenario | pass | daily volume on | zones taking the zero |
+|---|---|---|---|
+| `mtp_2035` | iteration 1 | 0 of 22,147 links | **2,315 of 2,315** |
+| `mtp_2035` | iteration 2 | 17,713 of 22,147 links, highest 156,192 | **0 of 2,315** |
+| `base_2020` | iterations 1-3 unloaded | 0 of 22,137 links | 2,315 of 2,315 |
+| `base_2020` | loaded, three passes | 17,168 / 17,133 / 17,131 of 22,137, highest 161,201 / 154,222 / 150,646 | **9 of 2,315** |
+
+**`base_2020` CONFIRMS the conclusion and refines the number**, read from the
+run log 2026-08-27. The zero branch does not vanish on a loaded network, it
+collapses to a handful: nine zones, 0.4%, stable across all three loaded
+passes. Those are zones whose entire row reaches no very-high-volume link at
+all. So the defect's real shape is what the 2035 measurement said -- a
+plausible non-zero walk distance from the wrong quantity -- on 99.6% of zones,
+with the zero branch surviving on the rest rather than disappearing.
 
 On iteration 1 no link carries a volume, so no link qualifies as
 very-high-volume, so `dist04` is zero on every pair and every zone takes the
