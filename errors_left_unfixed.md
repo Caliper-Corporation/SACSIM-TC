@@ -82,6 +82,53 @@ infrastructure that is present and identical in all three years, whereas the
 gateway and through tables are demand. That recommendation is on the record
 and the decision is not ours to take.
 
+**S-38. Most of the parcel file is produced by a tool that is not in the
+package, so the model cannot build a new scenario's land use inputs.** The
+parcel file carries 102 columns. Nineteen of them are the land use and parking
+data that describes a scenario; five are the parcel's identity and location.
+The remaining seventy-eight are buffered land use, distance to the nearest
+transit service by type, and twenty-four circuity factors, and together they
+are 77 percent of the file's 465 megabytes.
+
+Nothing in the model computes them. The Cube scripts read the parcel file and
+add the park-and-ride records, and that is all they do with it. The activity
+model reads those columns and stores them; it has no code that derives one.
+They are produced beforehand by `DaySimParcelBufferingV3.exe`, driven by
+`sacogbuffering_.ctl`, as described in sections 4.6 and 4.7 of the model
+documentation.
+
+Neither the executable nor its control file is in the package. Appendix F,
+"Circuity Surface Data Preparation Memo", which the documentation cites twice
+as the place the method is specified, is not in the package either; Appendix A
+is the only appendix supplied.
+
+The documentation gives a four-page summary of the method: a circuity surface
+built from twenty-four points per parcel, at eight directions and three
+distance bands, each snapped to its nearest node on a walkable street network,
+with buffer bands of 0.125 and 0.25 miles and a logistic decay limited at three
+miles. That is enough to describe what the tool does and not enough to
+reproduce what it produced. It does not state the buffer weighting function,
+the tie-breaking on nearest-node snapping, the treatment of parcels whose
+points fall outside the network, or the units and rounding of any output
+column. Writing our own version would produce a method that resembles yours
+and agrees with it nowhere in particular, and once the activity model's
+outputs moved there would be no way to separate a buffering difference from a
+conversion error.
+
+So those seventy-eight columns are carried exactly as delivered. Every
+scenario in the converted model runs correctly on the parcel files you
+supplied. What it cannot do is build a new one: a new land use scenario means
+editing the nineteen land use columns and then re-buffering, and the
+re-buffering step is yours. Supplying the tool, its control file and Appendix F
+would close this.
+
+One related note, because it changes how a file in the package should be read.
+`SacramentoHere\` is HERE street data with no reference anywhere in the model
+scripts, and it was originally set aside as map background. It is the only
+all-streets network in the package, and it is the right kind of input for the
+buffering tool. It is not an input to the model; it appears to be an input to
+the process that builds the model's inputs.
+
 **S-27. One derived 2020 file was recovered from the delivery rather than
 requested.** The activity model needs the share of each zone's workers who
 work outside the region, which the external model would normally compute from

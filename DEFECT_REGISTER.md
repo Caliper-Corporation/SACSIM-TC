@@ -20,13 +20,12 @@ numbers; those go in `UPGRADES.md`.
 
 ---
 
-## D-41 -- Three of the six parcel transit distances are the not-found sentinel on every parcel
+## D-41 -- Express bus, commuter rail and ferry are unreachable from every parcel, and premium-bus is an active DaySim path type
 
-**Status**: OPEN | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
 
 **Where**: the DaySim parcel file, columns 74-79. Six distances from each
-parcel to the nearest service of a given kind, in miles, with `999.00` as the
-not-found sentinel.
+parcel to the nearest service of a given kind, in miles.
 
 ### The measurement
 
@@ -41,51 +40,72 @@ All 830,280 parcels, all three scenarios, read column by column:
 | **`dist_crt`** commuter rail | **1** | **830,280 (100%)** | **0** |
 | **`dist_fry`** ferry | **1** | **830,280 (100%)** | **0** |
 
-The three highlighted columns hold the single value `999.00` on every parcel of
-every scenario, including 2020. They are not stale copies of an earlier
-computation -- there is no computation behind them at all.
+### The cause, which the documentation states outright
 
-### Two of the three are consistent with the configuration, and are inert
+This is not a stale column and not an oversight in the file. Section 4.6.2 of
+the model documentation, listing what the parcel buffering tool consumes:
+
+> Transit stops: A list of transit stops, with stop ID, XY coordinates, and
+> the type of transit serving the stop. **SACSIM23 currently uses local bus
+> and LRT stops are used for parcel to parcel buffering.**
+
+Express bus, commuter rail and ferry stops were never supplied to the tool, so
+it reported nothing within range for any parcel. Section 4.7.6 confirms that
+`999` is that tool's own far-away placeholder: "The Circuity file produces 999
+distance placeholders for far away distance". Three columns exist in the
+schema and were never populated, by the documented design of the input
+preparation. See S-38 for the tool itself.
+
+### Two of the three are consistent with the DaySim configuration, and are inert
 
 `daysim\sacog_roster.combinations.csv` switches `commuter-rail` and `ferry`
 FALSE for all nine modes, and both configs set
 `PathImpedance_TransitCommuterRailPathConstant`,
-`...TransitFerryPathConstant` and both matching `TimeAdditiveWeight` values
-to `0.0`. A sub-mode that is off everywhere has no use for a distance, so
-`dist_crt` and `dist_fry` at the sentinel are an INERT MECHANISM rather than a
-defect, of the same class as the rest of the `I-*` entries.
+`...TransitFerryPathConstant` and both matching `TimeAdditiveWeight` values to
+`0.0`. A sub-mode that is off everywhere has no use for a distance, so
+`dist_crt` and `dist_fry` at the placeholder are coherent.
 
-### The third is not, and that is the open question
+### The third is not, and it is the reason this entry exists
 
-`premium-bus` is TRUE for transit and park-and-ride in the same combinations
-file, and the roster binds it to a live skim: 126 roster rows point
-`premium-bus` at `skim.tran.<per>.mustcomm.omx` across all five periods. It is
-an active path type reading skims this conversion builds and scores. Its
-parcel distance is `dist_ebus`, and `dist_ebus` says no parcel in the region
-is within reach of express bus service.
+`premium-bus` is TRUE for transit and park-and-ride in that same combinations
+file, and the roster binds it to a live skim: **126 roster rows point
+`premium-bus` at `skim.tran.<per>.mustcomm.omx` across all five periods.** It
+is an active path type reading skims this conversion builds, exports to OMX
+and scores. Its parcel distance is `dist_ebus`, and `dist_ebus` says no parcel
+in the region is within reach of express bus service.
 
-**What is not yet established** is whether DaySim GATES premium-bus
-availability on that distance. If it does, no household can ever choose the
-path type, and the five `mustcomm` skims are computed, exported to OMX and
-read for nothing. If it does not, the column is merely unused. DaySim is open
-source, so this is answerable by reading `ParcelWrapper` and the transit path
-utility rather than by asking SACOG, and it is listed in `TODO.md`.
+**What is not yet established** is whether DaySim gates premium-bus
+availability on that distance. If it does, no household can choose the path
+type and the five `mustcomm` skims are computed and read for nothing. If it
+does not, the column is merely unused. DaySim is open source, so this is
+answerable by reading `ParcelWrapper` and the transit path utility rather than
+by asking SACOG, and it is listed in `TODO.md`.
 
-### Why it is registered rather than fixed
+### Why it is REPRODUCED rather than fixed
 
-The conversion reproduces the delivery. Populating `dist_ebus` would invent
-data SACOG did not supply and would change DaySim's mode choice, which is
-outside the seam this conversion is allowed to move. It is also a live
-instance of the argument for computing derived parcel columns during the run
-instead of freezing them into a static file: a distance that depends on the
-transit network was shipped as a constant, and nothing in either platform
-reports it.
+Populating `dist_ebus` would require running the parcel buffering tool with an
+express-bus stop list, and that tool is not in the delivery (S-38). Inventing
+the column would substitute a number of ours for a number of SACOG's, on an
+input that feeds every DaySim mode choice. The conversion reproduces the
+delivery.
 
-**Interaction with S-11 and S-37.** The transit residual work has so far
-treated the three skim classes as three live path types. If premium-bus turns
-out to be unreachable, `mustcomm`'s measured ratio of 0.996 describes a skim
-nothing consumes, and the +25% walk-access over-prediction has one fewer place
-to hide.
+### Interaction with S-11 and S-37
+
+The transit residual work has so far treated the three skim classes as three
+live path types. If premium-bus turns out to be unreachable, `mustcomm`'s
+measured ratio of 0.996 describes a skim nothing consumes, and the +25%
+walk-access over-prediction has one fewer place to hide.
+
+### What the register said before
+
+Filed 2026-08-26 as "three of the six parcel transit distances are the
+not-found sentinel", with the cause open and two readings offered: genuinely
+unchanged service, or columns computed once and never refreshed. **Both were
+wrong.** Reading chapter 4 of the model documentation settled it the same day:
+the stop types were never supplied to the buffering tool. Recorded because the
+wrong reading was reached by measuring the data without reading the document
+that describes how the data is made, and the measurement alone could not
+distinguish the three cases.
 
 ---
 
@@ -5538,6 +5558,111 @@ ratio.
 **These numbers could not have been taken before 2026-08-25**, because the
 scorer was reading a build from August 15 and returning identical results
 whatever the model did. See D-40.
+
+---
+
+### S-38 -- The tool that produces 77% of the parcel file is not in the delivery, and neither is the memo describing its method
+
+**Status**: OPEN | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
+
+**What is missing**: `DaySimParcelBufferingV3.exe`, its control file
+`sacogbuffering_.ctl`, the four input files it consumes, and **Appendix F,
+"Circuity Surface Data Preparation Memo"**, which the model documentation
+cites twice as where the method actually lives. The delivery contains
+Appendix A only.
+
+### How it was found
+
+By being challenged on an assumption rather than by a search. Columns 25-102
+of the parcel file are buffered land use, distance to transit by mode, and
+circuity factors -- values that plainly depend on geography. The question was
+where that geography is, and the answer turned out to be that the computation
+happens outside both converted programs:
+
+- **No Cube block computes a buffer.** The deck touches the parcel file three
+  times, all in step 3: it reads `?_raw_parcel.txt` as a `dbi`, appends the
+  park-and-ride pseudo-parcels, and writes `?_raw_parcel_pnr.txt`.
+- **DaySim does not compute them either, and its binaries prove it.** Every
+  buffered variable appears in `DaySim.Framework.dll` and `DaySim.exe` as
+  `<HouseholdsBuffer1>k__BackingField`, `<EmploymentRetailBuffer2>k__BackingField`,
+  `<NodesFourLinksBuffer1>k__BackingField` and so on -- C# auto-property
+  storage with matching `get_` / `set_` pairs. There is no `CalculateBuffer`,
+  no `ComputeBuffer`, and no spatial index type (`KDTree`, `QuadTree`,
+  `RTree`, nearest-neighbour) anywhere in either binary. DaySim reads these
+  columns and stores them.
+
+### What the third program is
+
+Model documentation section 4.7.4, with screenshots:
+
+```
+cd Q:\SACSIM19\Buffering\Circuity\circuity_buffer_2016
+DaySimParcelBufferingV3.exe sacogbuffering_.ctl
+```
+
+It runs during SCENARIO DATA DEVELOPMENT, before the model, alongside a
+second RSG executable that allocates the synthetic population back onto
+parcels. Buffer bands are 0.125 and 0.25 miles, logistic decay limited at
+3 miles, offsets 0.5 miles.
+
+### The method, as far as the documentation states it
+
+Section 4.6.1. A "circuity surface": 24 fictitious points per parcel, at 8
+directions (E, NE, N, NW, W, SW, S, SE) and 3 distance bands (0.5, 1.0 and
+1.5 miles), each snapped to its nearest node on a walkable street network.
+A circuity factor is the ratio of shortest-path to straight-line distance
+across those 24 points, and parcel-to-parcel distance is interpolated from the
+factors surrounding the destination parcel. Columns 79-102 are those 24
+factors.
+
+Section 4.6.2 lists the four inputs: a walkable street network; an
+intersections file with node ID, XY and valence, split 1-link / 3-link /
+4+-link and excluding freeways and anything closed to pedestrians; a transit
+stops file with stop ID, XY and service type; and an open space file with ID
+and square footage. Greenfield areas have no street centrelines, so section
+4.6.3.1.2 substitutes synthetic node densities per acre by place type
+(Table 4-3, 21 rows).
+
+**That is a summary, not a specification.** It does not state the buffer
+weighting function, the tie-breaking on nearest-node snapping, the treatment
+of parcels whose 24 points fall outside the network, or the units and rounding
+of any output column. Appendix F would, and Appendix F is not here.
+
+### Why the buffered columns are carried rather than computed
+
+Reimplementing an undelivered executable from a four-page chapter summary
+produces a NEW method that resembles the old one. It would not reproduce
+SACOG's values, and once DaySim's outputs moved there would be no way to tell
+a buffering difference from a conversion error -- which is the reference point
+the whole validation rests on. So columns 25-102 are carried as delivered
+data with no reproducible provenance, the same class as the borrowed 2020
+gateway tables in S-21.
+
+**The cost, stated rather than hidden**: this conversion cannot build a new
+scenario's parcel file. A new land use scenario needs columns 6-24 edited and
+then re-buffered, and the re-buffering step is SACOG's, not ours. Every
+scenario this model can run is one whose parcel file SACOG has already
+produced.
+
+### The geography does exist, and one delivered folder was misjudged
+
+`from_client\SacramentoHere\` is HERE street data, 319 MB, and it is the only
+all-streets network in the delivery. `analysis\DATA_INVENTORY.md` had it as
+"no reference anywhere in the Cube model. Not a model input. Probably supplied
+for map background or a geocoding exercise. Ignore unless a display need
+appears." That reading was reached honestly -- it IS unreferenced by the model
+-- and it was wrong for a reason worth naming: **it is not an input to the
+model, it is an input to the tool that builds the model's inputs.** Corrected
+in DATA_INVENTORY on 2026-08-26.
+
+Whether it is the same network SACOG buffered against is not established, and
+it is not worth establishing while the tool is missing.
+
+### What would settle it
+
+The tool, the control file and Appendix F. Per the standing decision, no
+further data is being requested from SACOG, so this is registered and stated
+in the delivery rather than closed.
 
 ---
 

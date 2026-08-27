@@ -189,9 +189,29 @@ the delivery does contain, and it is stated wherever a 2020 number is reported.
   full one is the input. Confirm the "small" deck is not the one the
   reference run used, since a 121-line difference is a real service
   difference.
-- `SacramentoHere\` is HERE street data with no reference anywhere in the
-  Cube model. Not a model input. Probably supplied for map background or
-  a geocoding exercise. Ignore unless a display need appears.
+- `SacramentoHere\` is HERE street data, 319 MB, with no reference anywhere
+  in the Cube model. **CORRECTED 2026-08-26. It was listed here as "probably
+  supplied for map background or a geocoding exercise. Ignore unless a display
+  need appears." That was wrong, and the reason it was wrong is worth keeping:
+  it is not an input to the MODEL, it is an input to the TOOL THAT BUILDS THE
+  MODEL'S INPUTS.**
+
+  Columns 25-102 of the parcel file -- buffered land use, distance to transit
+  by mode, and 24 circuity factors, 77% of a 465 MB file -- are produced by
+  `DaySimParcelBufferingV3.exe`, which runs before the model and is not in the
+  delivery (S-38). Documentation section 4.6.2 says that tool consumes a
+  walkable street network with intersection valence, and this is the only
+  all-streets network delivered. The SACSIM highway network is a model network
+  of about 2,300 zones and cannot supply quarter-mile intersection density.
+
+  Whether it is the same network SACOG buffered against is NOT established,
+  and is not worth establishing while the tool is missing. Still not a model
+  input. No longer "ignore".
+
+  The general lesson, since a second file could sit here for the same reason:
+  **"unreferenced by the Cube deck" is not the same as "not needed to build
+  this model's inputs."** A delivered file with no reference deserves the
+  question "what upstream step would consume this" before it is dismissed.
 - The 2020 parcel file is `.csv` while 2035 and 2050 use `.txt`. Same
   content type; the DaySim config sets `RawParcelDelimiter=44` (comma)
   regardless, so the extension is cosmetic.

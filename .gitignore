@@ -58,24 +58,33 @@ desktop.ini
 # Extracted source and scratch live outside the repo, but guard anyway
 working/
 
-# The scenario input tree. REASON: SIZE.
+# The scenario input tree. REASON: SIZE, and the decision is DEFERRED.
 #
 # `tables/` and `daysim/` were added by R2.3 and went straight into a commit,
 # taking the repo to 508 MB on one pass. The parcel file alone is 465 MB per
-# scenario, which is past GitHub's 100 MB per-file limit and would force
-# git-lfs -- the exact extra step the goal above rules out.
+# scenario.
 #
 # EVERY subdirectory, not a list of the ones that existed when this was
 # written: ignore the tree and allow back what genuinely belongs, rather than
 # the other way round.
 #
-# THIS IS NOT SETTLED, and the fix is not git-lfs. 77% of that 465 MB is
-# cached derivation (buffered land use, transit distances, circuity) that the
-# model should compute during the run; the genuine scenario input is about
-# 78 MB of it, and less again as a .bin. Moving the computed columns into the
-# run is what would let this tree be tracked, which makes it a version-control
-# decision as much as a modelling one. See TODO.md and ARGS_REGISTRY.md
-# "The four tiers".
+# TWO THINGS CHANGED ON 2026-08-26 and both are recorded here so the next
+# person does not re-derive them.
+#
+# 1. GITHUB IS NOT THE TARGET. The owner decided to avoid it, so the 100 MB
+#    per-file limit that made this urgent no longer binds. A local remote has
+#    no such limit, which means this is now a judgement about repo weight
+#    rather than a hard wall.
+#
+# 2. THE COMPUTED TIER IS NOT AVAILABLE AS A FIX. 77% of that 465 MB is
+#    buffered land use, transit distances and circuity, and this conversion
+#    cannot regenerate any of it: the tool that produces those columns,
+#    `DaySimParcelBufferingV3.exe`, is not in the delivery, and neither is
+#    the memo describing its method. See S-38. The earlier plan -- compute
+#    them during the run and store only the genuine input -- is dead.
+#
+# So the buffer columns stay in each scenario, as delivered data, and the
+# storage question is deliberately parked rather than answered. See TODO.md.
 scenarios/*/input/
 scenarios/*/output/
 
