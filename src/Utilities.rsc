@@ -392,9 +392,32 @@ Macro "Model Transit Pathfinder" (spec)
     // purpose is to make transfers cheap.
     o.TransferWaitTable = spec.XferWaitTable
 
+    // LogitScale is a PLATFORM DEFAULT of 0.1 that nothing here set until
+    // 2026-08-27, when pf_readback surfaced it as THETA=0.1 on all four
+    // classes. It is stated explicitly now rather than inherited, so that a
+    // read-back and this file agree, and so a sweep can vary it.
+    //
+    // IT IS INERT ON THIS BUILD, and that is measured rather than assumed:
+    // I-33. Four cases on md6/onlyloc at 0.02, 0.1, 0.5 and 1.0, everything
+    // else held at the calibrated production configuration, produced
+    // BYTE-IDENTICAL extracted skims -- the same MD5, not merely the same
+    // percentiles. A fifty-fold change moved no cell.
+    //
+    // It was worth testing because the long-trip onlyloc residual is
+    // dispersion-shaped and a logit scale is a dispersion parameter, while
+    // the class data calls this one "used to determine which offsets between
+    // stops and end-nodes". Neither reading survived: the walk terms did not
+    // move and neither did the ride terms.
+    //
+    // Stated anyway, at its own default, for the same reason WalkTimeFactor
+    // is (I-10): an option that is accepted and silently ignored looks exactly
+    // like one that works, so naming it here keeps a read-back and this file
+    // in agreement and stops a future build inheriting a different platform
+    // default unnoticed.
     o.Parameters({MaxTransfers: spec.MaxTransfers,
                   VOTPerHour:   spec.VOT,
-                  InterArrival: spec.InterArrival})
+                  InterArrival: spec.InterArrival,
+                  LogitScale:   0.1})
 
     // PermitWalkOnly must ALWAYS be false and its default is true. A walk-only
     // path satisfies an O-D pair without boarding anything and is written into

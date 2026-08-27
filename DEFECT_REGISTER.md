@@ -5772,6 +5772,91 @@ in the delivery rather than closed.
 
 ---
 
+### S-39 -- The long-trip local-bus gap is structural: Cube averages over a spread band, TransCAD returns a hyperpath
+
+**Status**: OPEN | **Priority**: 2 | **Module**: TransitSkimming.rsc
+
+Our transit skim is short against the Cube reference, and after S-37 the
+shortfall is neither uniform nor closable by any pathfinder parameter that
+exists on this build. What remains is a difference in what the two platforms
+compute.
+
+### What Cube computes
+
+`PTfactor.txt` codes `SPREADFUNC = 1`, `SPREADFACT = 1.10`, `SPREADCONST = 10.0`
+with `MAXFERS = 3`. Cube ENUMERATES every route within a spread band around the
+best path and reports a PROBABILITY-WEIGHTED AVERAGE over them. The wider the
+band and the more routes inside it, the further the reported value sits above
+the best single route.
+
+### What TransCAD computes
+
+One hyperpath per O-D pair. `Combination({CombinationFactor:})` combines
+overlapping boarding opportunities into a common wait, which is a different
+mechanism: it merges routes at a stop, it does not average over route
+alternatives across the whole path.
+
+### The measured signature, and why it cannot be a parameter
+
+Median ratio by reference trip length, 0-transfer stratum, from
+`diag_decompose_2026-08-27_w4cap30.txt`:
+
+| band (min) | onlyloc | mustlrt | mustcom |
+|---|---|---|---|
+| 20-25 | 0.938 | 0.965 | 0.968 |
+| 25-30 | 0.937 | 0.968 | 0.965 |
+| 30-40 | 0.895 | 0.973 | 1.033 |
+| 40-50 | **0.827** | 0.961 | 1.047 |
+| 50-70 | **0.754** | 0.926 | 0.980 |
+| 70-100 | **0.602** | -- | 0.923 |
+
+**The class that admits every local route degrades with length. The classes
+that admit a handful do not** -- `mustcomm` rises above 1.0. That is the
+alternatives mechanism and nothing else produces that pattern: a global weight
+or wait parameter would move all three classes together, and an in-vehicle
+speed error would show up in the speed check, which is sane at 15.70 mph
+median across every band.
+
+### Both candidate knobs are exhausted, and that is measured rather than assumed
+
+- **`CombinationFactor`** is documented as "between 0 and 1" and is already at
+  **1.0**. Confirmed on the built network, not from the Args: `pf_readback`
+  reports `THRSH = 1` on all four classes. No headroom.
+- **`LogitScale`** produces byte-identical skims across a fifty-fold range.
+  I-33.
+- **Initial wait** is refuted three ways: the skim carries 409 distinct values
+  from 1.73 to 45.00, `IWAIT = TN_IWAIT1` binds on all four classes, and
+  doubling initial wait overshoots the median to 1.269.
+
+### The size of what is left
+
+About 4,800 rows, 10.5% of the 0-transfer stratum, in bands above 40 minutes.
+Two thirds of trips sit at 0.94-0.95 and are effectively right. Regionally the
+conversion carries **+25.00%** transit walk-access trips against SACOG's own
+2020 run, down from +59.88% before S-37.
+
+### What would settle it, and what is not worth trying
+
+Settling it needs **Cube's full skim**, not the trip-file reference: the
+reference contains only trips that happened, so it can show where our value is
+low and cannot show the distribution Cube averaged over. That is the same
+limit the coverage-asymmetry item runs into.
+
+**Reproducing Cube's spread average in TransCAD is not available.** It would
+mean enumerating the band per O-D and weighting it, which is not what the
+pathfinder does and not something a converted model should be reimplementing
+around its own platform. This is registered as a substitution with its measured
+size rather than pursued.
+
+### The honest reading for the delivery
+
+The transit skim is right at the median and short on long local-bus trips, by
+a mechanism that is a genuine platform difference rather than a conversion
+error. The remaining regional over-prediction of transit is consistent with
+that, and no parameter on this build closes it.
+
+---
+
 ## Inert mechanisms
 
 Working features whose delivered inputs make them do nothing. **Not
@@ -6608,3 +6693,59 @@ would raise, and the answer is that Cube's two are blank.
 Cube copies it, and the converted route system does not carry it. S-29.
 
 ---
+
+### I-33 -- `LogitScale` is inert on this build, measured across a fifty-fold range
+
+**Status**: MEASURED 2026-08-27 | **Priority**: 3 | **Module**: transit pathfinder
+
+`Network.SetPublicPathFinder`'s `Parameters()` accepts `LogitScale`, default
+0.1. Nothing in this conversion set it until it was surfaced by
+`pf_readback.rsc` as `THETA = 0.1` on all four classes.
+
+It was worth testing because the long-trip `onlyloc` residual is
+dispersion-shaped, and a logit scale is a dispersion parameter. The class
+documentation disagreed with that reading -- it calls the option "used to
+determine which offsets between stops and end-nodes", which is access-link
+selection -- so the two readings predicted different things and a sweep could
+tell them apart:
+
+| reading | prediction |
+|---|---|
+| access | the walk terms move, the ride terms do not |
+| dispersion | `iwait` and `ivtt` move, and more on long pairs |
+
+### Neither happened
+
+Four cases on `md6` / `onlyloc`, 13,254 reference pairs, every case carrying
+the calibrated production configuration (S-37 walk weight 4, access cap 30) so
+that `LogitScale` was the only thing varying:
+
+| case | LogitScale | median ratio | p25 | p75 | med ivtt | med iwait | med walk | p90 walk |
+|---|---|---|---|---|---|---|---|---|
+| ls_base | 0.1 (default) | 0.949 | 0.852 | 0.989 | 9.91 | 7.00 | 11.17 | 22.77 |
+| ls002 | 0.02 | 0.949 | 0.852 | 0.989 | 9.91 | 7.00 | 11.17 | 22.77 |
+| ls05 | 0.5 | 0.949 | 0.852 | 0.989 | 9.91 | 7.00 | 11.17 | 22.77 |
+| ls10 | 1.0 | 0.949 | 0.852 | 0.989 | 9.91 | 7.00 | 11.17 | 22.77 |
+
+**The four extracted skims are BYTE-IDENTICAL**, MD5 `bf1ba617dc50...` on all
+four. Not "agree to three decimals" -- the same file. A fifty-fold change in
+the parameter produced no change in any cell.
+
+The built `.mtx` sizes differed by 86 bytes between cases, which is what made
+the byte-comparison of the EXTRACT worth doing rather than trusting the file
+size. Container metadata moved; no value did.
+
+### Why this is recorded rather than dropped
+
+Same class as I-10, and the same trap. A parameter that is accepted, validated
+and silently ignored looks exactly like a parameter that is working, and the
+next person to meet the long-trip residual will find `LogitScale` in the
+readback and reach for it for the same good reason. This entry is what stops
+that costing a second afternoon.
+
+The option is now passed EXPLICITLY at its own default in
+`src\Utilities.rsc`, so a read-back and the source agree, and so the next
+build cannot inherit a different platform default without it showing up.
+
+---
+

@@ -165,10 +165,31 @@ Macro "SACSIM Sweep PF"
     // weight until the walk DISTRIBUTION matches drives the time ratio past
     // 1.0, so this knob cannot meet both targets. The ratio is the one DaySim
     // consumes; the walk it computes for itself.
+    // 2026-08-27: LOGITSCALE. Every case carries the CALIBRATED production
+    // config (S-37: walk weight 4 via the mode table, access cap 30) so the
+    // only thing varying is LogitScale, and `ls_base` reproduces production
+    // exactly as the control. A sweep whose baseline is not production
+    // measures two changes at once.
+    //
+    // The question is what this parameter moves, not what value is best.
+    // pf_readback surfaced it as THETA=0.1, a platform default nothing set.
+    // The class data calls it "used to determine which offsets between stops
+    // and end-nodes" -- access-link selection -- but it sits in Parameters()
+    // beside InterArrival and a logit scale is a dispersion parameter, and
+    // dispersion is the shape of the long-trip onlyloc residual. The two
+    // readings predict different things:
+    //
+    //   ACCESS reading      the walk terms move, the ride terms do not
+    //   DISPERSION reading  iwait and ivtt move, and more on long pairs
+    //
+    // 0.02 is included deliberately: a parameter that moves nothing in EITHER
+    // direction is inert on this build, which is a third possible answer and
+    // the one I-10 already found once for WalkTimeFactor.
     cases = {
-        {"mw30",   {MaxAccessWalk: 30}},
-        {"w4",     {ModeTable: swp_mt + "4.bin"}},
-        {"mw30w4", {MaxAccessWalk: 30, ModeTable: swp_mt + "4.bin"}}
+        {"ls_base", {MaxAccessWalk: 30, ModeTable: swp_mt + "4.bin"}},
+        {"ls002",   {MaxAccessWalk: 30, ModeTable: swp_mt + "4.bin", LogitScale: 0.02}},
+        {"ls05",    {MaxAccessWalk: 30, ModeTable: swp_mt + "4.bin", LogitScale: 0.5}},
+        {"ls10",    {MaxAccessWalk: 30, ModeTable: swp_mt + "4.bin", LogitScale: 1.0}}
     }
 
     report = "PROBE SACSIM sweep pf"
