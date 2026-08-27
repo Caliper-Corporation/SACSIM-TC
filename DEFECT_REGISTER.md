@@ -20,7 +20,7 @@ numbers; those go in `UPGRADES.md`.
 
 ---
 
-## D-41 -- Express bus, commuter rail and ferry are unreachable from every parcel, and premium-bus is an active DaySim path type
+## D-41 -- Express bus, commuter rail and ferry are unreachable from every parcel. The premium-bus question is SETTLED: the skims are consumed
 
 **Status**: REPRODUCED | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
 
@@ -42,70 +42,176 @@ All 830,280 parcels, all three scenarios, read column by column:
 
 ### The cause, which the documentation states outright
 
-This is not a stale column and not an oversight in the file. Section 4.6.2 of
-the model documentation, listing what the parcel buffering tool consumes:
+Not a stale column and not an oversight in the file. Section 4.6.2 of the model
+documentation, listing what the parcel buffering tool consumes:
 
 > Transit stops: A list of transit stops, with stop ID, XY coordinates, and
 > the type of transit serving the stop. **SACSIM23 currently uses local bus
 > and LRT stops are used for parcel to parcel buffering.**
 
 Express bus, commuter rail and ferry stops were never supplied to the tool, so
-it reported nothing within range for any parcel. Section 4.7.6 confirms that
-`999` is that tool's own far-away placeholder: "The Circuity file produces 999
-distance placeholders for far away distance". Three columns exist in the
-schema and were never populated, by the documented design of the input
-preparation. See S-38 for the tool itself.
+it reported nothing within range for any parcel. Section 4.7.6 confirms `999`
+is that tool's own far-away placeholder: "The Circuity file produces 999
+distance placeholders for far away distance". Three columns exist in the schema
+and were never populated, by the documented design of the input preparation.
+See S-38 for the tool itself.
 
-### Two of the three are consistent with the DaySim configuration, and are inert
+### THE OPEN QUESTION IS CLOSED, and the answer is no
 
-`daysim\sacog_roster.combinations.csv` switches `commuter-rail` and `ferry`
-FALSE for all nine modes, and both configs set
-`PathImpedance_TransitCommuterRailPathConstant`,
-`...TransitFerryPathConstant` and both matching `TimeAdditiveWeight` values to
-`0.0`. A sub-mode that is off everywhere has no use for a distance, so
-`dist_crt` and `dist_fry` at the placeholder are coherent.
+The entry previously asked whether DaySim gates `premium-bus` availability on
+`dist_ebus`. If it did, no household could ever choose the path type and the
+five `mustcomm` skims this conversion builds, exports to OMX and scores would
+be dead weight. **It does not.** Read from the DaySim source on 2026-08-27,
+`DaySim/PathTypeModels/PathTypeModel.cs`, lines 1589-1613:
 
-### The third is not, and it is the reason this entry exists
+```csharp
+protected static double GetTransitWalkTime(IParcelWrapper parcel, int pathType, double boardings) {
+  double walkDist = parcel.DistanceToLocalBus; // default is local bus (feeder), for any submode
+  double altDist;
+  if (pathType == Global.Settings.PathTypes.LightRail)        altDist = parcel.DistanceToLightRail;
+  else if (pathType == Global.Settings.PathTypes.PremiumBus)  altDist = parcel.DistanceToExpressBus;
+  else if (pathType == Global.Settings.PathTypes.CommuterRail) altDist = parcel.DistanceToCommuterRail;
+  else if (pathType == Global.Settings.PathTypes.Ferry)       altDist = parcel.DistanceToFerry;
+  else                                                        altDist = Constants.DEFAULT_VALUE;
 
-`premium-bus` is TRUE for transit and park-and-ride in that same combinations
-file, and the roster binds it to a live skim: **126 roster rows point
-`premium-bus` at `skim.tran.<per>.mustcomm.omx` across all five periods.** It
-is an active path type reading skims this conversion builds, exports to OMX
-and scores. Its parcel distance is `dist_ebus`, and `dist_ebus` says no parcel
-in the region is within reach of express bus service.
+  if ((altDist >= 0 && altDist < walkDist)
+      || (boardings < Global.Configuration.PathImpedance_TransitSingleBoardingLimit
+          && altDist >= 0
+          && altDist < Global.Configuration.PathImpedance_TransitWalkAccessDirectLimit)) {
+    walkDist = altDist;
+  }
 
-**What is not yet established** is whether DaySim gates premium-bus
-availability on that distance. If it does, no household can choose the path
-type and the five `mustcomm` skims are computed and read for nothing. If it
-does not, the column is merely unused. DaySim is open source, so this is
-answerable by reading `ParcelWrapper` and the transit path utility rather than
-by asking SACOG, and it is listed in `TODO.md`.
+  return (walkDist >= 0 && walkDist < Global.Configuration.PathImpedance_TransitWalkAccessDistanceLimit)
+    ? walkDist * Global.PathImpedance_WalkMinutesPerDistanceUnit
+    : Constants.DEFAULT_VALUE; // -1 is "missing" value
+}
+```
+
+**`walkDist` starts at the LOCAL BUS distance for every submode.** `altDist` is
+a SHORTCUT, not a gate: it only replaces `walkDist` when the submode's own stop
+is nearer than the local bus stop, or when a near-direct path is available.
+
+Trace it with SACOG's own configured limits
+(`PathImpedance_TransitWalkAccessDistanceLimit=2.0`,
+`...DirectLimit=1.0`, `...SingleBoardingLimit=1.1`) and `altDist = 999.00`:
+
+| clause | evaluates |
+|---|---|
+| `altDist >= 0 && altDist < walkDist` | `999 < dist_lbus` is never true; `dist_lbus` is at most 999 |
+| `boardings < 1.1 && altDist >= 0 && altDist < 1.0` | `999 < 1.0` is never true |
+
+So `walkDist` stays `dist_lbus` on every parcel, and the return gate tests
+`dist_lbus < 2.0`. **`dist_ebus` never reaches a decision.** The availability
+test that follows, at line 847, drops the path type on a `-1`:
+
+```csharp
+double originWalkTime      = useZones ? 5.0 : GetTransitWalkTime(_originParcel, pathType, transitPath.Boardings1);
+double destinationWalkTime = useZones ? 5.0 : GetTransitWalkTime(_destinationParcel, pathType, transitPath.Boardings2);
+if (originWalkTime < -1 * Constants.EPSILON || destinationWalkTime < -1 * Constants.EPSILON) {
+  return;
+}
+```
+
+and it is testing the local bus distance.
+
+**The roster string binds to that branch**, confirmed rather than assumed:
+`DaySim.Framework/Roster/ImpedanceRosterLoader.cs` lines 74-80 map
+`"premium-bus"` to `Global.Settings.PathTypes.PremiumBus`, which is the case
+label in `GetTransitWalkTime`.
+
+### What the unpopulated column actually costs
+
+**Premium-bus is available exactly where local bus is available**, and every
+premium-bus path is charged the walk to the nearest LOCAL BUS stop. The
+shortcut that `dist_ebus` exists to provide -- walk to a nearer express stop
+instead -- never fires anywhere in the region.
+
+So the effect is **one-directional and it makes premium-bus LESS attractive
+than a populated file would**, by the walk-time difference on those parcels
+where an express stop would have been the nearer one. The magnitude is not
+quantifiable from the delivery, because computing it needs the express stop
+locations that were never supplied.
+
+Light rail is unaffected: `dist_lrt` is populated on 91.3% of parcels, so the
+shortcut fires there normally. Commuter rail and ferry are switched off for all
+nine modes in `daysim\sacog_roster.combinations.csv`, with their path constants
+and time-additive weights at `0.0`, so their placeholders are inert.
+
+### NOT a lead for the transit over-prediction
+
+Ruled out by direction. The +25% walk-access over-prediction needs something
+that makes transit MORE attractive than SACOG's run; this makes one path type
+LESS attractive, in our run and in SACOG's equally, since both read the same
+file. It affects neither differentially.
+
+### This also confirms S-11 from source rather than by inference
+
+`walkDist * Global.PathImpedance_WalkMinutesPerDistanceUnit` is DaySim
+computing its own parcel-based walk time and adding it to whatever the skim
+reports, exactly as S-11 describes. That was inferred from the roster naming
+seven transit cores and none of them walk. It is now read.
+
+### VERIFIED TWICE AGAINST OUR OWN RUN, not only against the source
+
+`scenarios\base_2020\output\daysim_run\_trip.tsv`, 9,230,232 trips.
+
+**1. Premium-bus is chosen, so the skims are consumed.** DaySim's path type
+integers are `LocalBus = 3`, `LightRail = 4`, `PremiumBus = 5`
+(`DaySim/Settings/DefaultSettings.cs` lines 262-266). Transit trips (`mode 6`,
+125,401 of them) split by `pathtype`:
+
+| pathtype | trips | share of transit |
+|---|---|---|
+| 3 LocalBus | 73,867 | 58.9% |
+| 4 LightRail | 42,905 | 34.2% |
+| **5 PremiumBus** | **8,613** | **6.9%** |
+| 0 | 16 | 0.0% |
+
+The five `mustcomm` skims are read and used on 8,613 trips. **The question this
+entry was opened on is answered in the negative by direct measurement as well
+as by the source.**
+
+**2. The local-bus gate is real, and it is the gate.** 15,636 parcels carry
+`dist_lbus = 999.00`. By the code above, `walkDist` at those parcels is 999 for
+every submode unless a shortcut fires, and 999 exceeds the 2.0-mile limit, so
+transit should be unavailable there entirely. Trips ORIGINATING at one of those
+parcels, by mode:
+
+| mode | trips |
+|---|---|
+| 3 | 9,882 |
+| 4 | 4,681 |
+| 5 | 4,075 |
+| 1 | 2,309 |
+| 2 | 363 |
+| 8 | 55 |
+| 9 | 32 |
+| **6 (transit)** | **0** |
+
+**Zero.** Every other mode appears; transit does not. That is the predicted
+consequence of `walkDist` defaulting to `dist_lbus`, and it confirms that the
+availability test is on the local bus distance rather than on the submode's
+own.
 
 ### Why it is REPRODUCED rather than fixed
 
 Populating `dist_ebus` would require running the parcel buffering tool with an
 express-bus stop list, and that tool is not in the delivery (S-38). Inventing
-the column would substitute a number of ours for a number of SACOG's, on an
-input that feeds every DaySim mode choice. The conversion reproduces the
-delivery.
-
-### Interaction with S-11 and S-37
-
-The transit residual work has so far treated the three skim classes as three
-live path types. If premium-bus turns out to be unreachable, `mustcomm`'s
-measured ratio of 0.996 describes a skim nothing consumes, and the +25%
-walk-access over-prediction has one fewer place to hide.
+the column would substitute a number of ours for a number of SACOG's on an
+input that feeds every DaySim mode choice.
 
 ### What the register said before
 
 Filed 2026-08-26 as "three of the six parcel transit distances are the
 not-found sentinel", with the cause open and two readings offered: genuinely
 unchanged service, or columns computed once and never refreshed. **Both were
-wrong.** Reading chapter 4 of the model documentation settled it the same day:
-the stop types were never supplied to the buffering tool. Recorded because the
-wrong reading was reached by measuring the data without reading the document
-that describes how the data is made, and the measurement alone could not
-distinguish the three cases.
+wrong**, and reading chapter 4 of the model documentation settled the cause the
+same day. The consequence stayed open one day longer, on the possibility that
+five skims were being built for nothing; reading the DaySim source closed it.
+
+Recorded because the wrong reading was reached by measuring the data without
+reading the document that describes how the data is made, and then by reasoning
+about an engine whose source was available the whole time.
 
 ---
 
