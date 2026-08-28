@@ -314,8 +314,8 @@ Macro "Hwy Skim Period Class" (Args, per, p, v, ivot)
         RowIDs: V2A(zone_ids),
         ColIDs: V2A(zone_ids),
         MatrixNames: cores,
-        RowIndexName: "RowZoneIndex",
-        ColIndexName: "ColumnZoneIndex",
+        RowIndexName: "Origin",
+        ColIndexName: "Destination",
         // Double, because DaySim's OMX reader reads every dataset into a
         // double buffer. See the header block.
         NewMatrixInfo: {FileName: out_file, MatrixLabel: "auto skim " + tag,
@@ -576,7 +576,7 @@ Macro "Hwy Skim Deltas" (Args, per, p, v, ivot)
         MatrixNames: {"TripDA", "TripS2", "TripS3", "DelDA", "DelS2", "DelS3",
                       "AbsDA", "AbsS2", "AbsS3", "WAbs", "WSq", "VxT",
                       "ImpDA", "ImpS2", "ImpS3"},
-        RowIndexName: "RowZoneIndex", ColIndexName: "ColumnZoneIndex",
+        RowIndexName: "Origin", ColIndexName: "Destination",
         NewMatrixInfo: {FileName: work_file, MatrixLabel: "skim deltas " + tag,
                         DataType: "Double", Compressed: 1, ColumnMajor: 0}})
     st = CreateObject("Matrix", work_file)

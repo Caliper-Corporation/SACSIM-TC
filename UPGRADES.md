@@ -16,6 +16,41 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-22 -- One matrix index convention, not two
+
+**Module**: Initialization.rsc, HighwaySkimming.rsc, HighwayAssignment.rsc,
+validation\omx_seam_probe.rsc | **Cube**: n/a
+
+The model wrote matrices under two conventions. `Model New Matrix` in
+`Utilities.rsc` names its indices `Origin` / `Destination`, and sixteen call
+sites across five step files use it. Three explicit `CreateFromArrays` calls
+named theirs `RowZoneIndex` / `ColumnZoneIndex`: `Init MSA Matrices` and two in
+`HighwaySkimming.rsc`. The three are renamed to match the sixteen.
+
+**No value changes.** An index name is a label on a dimension; the row and
+column ID arrays, the cores and every number in them are untouched.
+
+**Why it was worth doing rather than leaving.** Naming an index that does not
+exist is not reported as a missing name. The currency fails to resolve and
+TransCAD answers `MMA: Incorrect Definition for option Value 'OD Matrix
+Currency'`, which names the currency and not which of its four parts is wrong.
+`Init MSA Matrices` seeds the demand matrix that `HA Run Assignment` reads, so
+the two conventions met at exactly the seam where the error is least legible.
+
+**The assertion in `HA Run Assignment` stays**, and changes job: it was
+reconciling two conventions and is now a regression guard on the one. It is
+cheap and the failure it catches is silent.
+
+**Timing was the constraint, and it is why this waited.** A rename cannot land
+mid-loop: iteration 2 reads the matrices iteration 1 wrote, so renaming
+between them breaks the feedback. It went in immediately after `mtp_2050`
+finished, with no scenario mid-run.
+
+**A matrix written before this carries the old names.** A bounded re-entry such
+as `run_iteration.rsc` against a pre-2026-08-28 output tree will fire the
+assertion. That is intended -- the alternative is an unresolvable currency --
+and the fix is a full re-run of that scenario. The throw message says so.
+
 ## U-21 -- The estimated parameters leave the scenario folders
 
 **Module**: sacsim23.parameters, Initialization.rsc, dataprep | **Cube**: n/a

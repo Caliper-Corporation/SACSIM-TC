@@ -595,13 +595,25 @@ Macro "HA Run Assignment" (Args, per)
     o.DelayFunction = {Function: Args.HwyVDF,
                        Fields: Args.HwyVDFFields,
                        Defaults: Args.HwyVDFDefaults}
-    // THE INDEX NAMES ARE ASSERTED, because this model writes matrices under
-    // TWO conventions and they disagree. `Model New Matrix` in Utilities.rsc
-    // names its indices `Origin` / `Destination`, and sixteen call sites
-    // across five step files use it. Three explicit `CreateFromArrays` calls
-    // -- `Init MSA Matrices` and two in `HighwaySkimming.rsc` -- name theirs
-    // `RowZoneIndex` / `ColumnZoneIndex` instead, and `Init MSA Matrices` is
-    // the one that seeds THIS file.
+    // THE INDEX NAMES ARE ASSERTED. Until 2026-08-28 this model wrote
+    // matrices under TWO conventions that disagreed: `Model New Matrix` in
+    // Utilities.rsc named its indices `Origin` / `Destination` and sixteen
+    // call sites across five step files used it, while three explicit
+    // `CreateFromArrays` calls -- `Init MSA Matrices` and two in
+    // `HighwaySkimming.rsc` -- named theirs `RowZoneIndex` /
+    // `ColumnZoneIndex`. The three were renamed to match the sixteen, so
+    // there is now ONE convention.
+    //
+    // The assertion stays anyway, and is now a REGRESSION GUARD rather than a
+    // reconciliation between two conventions. It is cheap, and the failure it
+    // catches is the one below: silent and badly reported.
+    //
+    // NOTE FOR A BOUNDED RE-ENTRY. Matrices written before that rename carry
+    // the old index names, so running a bounded span such as
+    // `run_iteration.rsc` against a PRE-2026-08-28 output tree will fire this
+    // assertion. That is the intended behaviour -- the alternative is a
+    // currency that fails to resolve -- and the fix is a full re-run of the
+    // scenario, not a name change here.
     //
     // Naming an index that does not exist is not a missing-name error. The
     // currency simply fails to resolve and TransCAD answers
@@ -616,7 +628,7 @@ Macro "HA Run Assignment" (Args, per)
     // dimension is also the stronger check: it says the name is on the side it
     // is about to be used as.
     dm = CreateObject("Matrix", Args.("VehAvg" + sfx))
-    checks = {{"Row", "RowZoneIndex"}, {"Column", "ColumnZoneIndex"}}
+    checks = {{"Row", "Origin"}, {"Column", "Destination"}}
     for chk in checks do
         got = RunMacro("HA Flatten Names", dm.GetIndexNames(chk[1]))
         if ArrayPosition(got, {chk[2]}, ) = 0
@@ -626,8 +638,10 @@ Macro "HA Run Assignment" (Args, per)
                        String(got.length) + ": " +
                        RunMacro("HA Join Names", got) + ". `Init MSA " +
                        "Matrices` names the indices it creates and this must " +
-                       "match it; the model uses two conventions and they are " +
-                       "not interchangeable.")
+                       "match it. The model used two conventions until " +
+                       "2026-08-28; a matrix written before that rename " +
+                       "carries the old names and the scenario needs a full " +
+                       "re-run.")
     end
     dm = null
     dm_row = checks[1][2]

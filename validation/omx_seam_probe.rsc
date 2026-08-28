@@ -64,8 +64,8 @@ Macro "OMX Seam Probe"
             // OMX dataset is named after its core and therefore that DaySim's
             // roster addresses resolve.
             MatrixNames: {"datih07_2", "dadih07_2"},
-            RowIndexName: "RowZoneIndex",
-            ColIndexName: "ColumnZoneIndex",
+            RowIndexName: "Origin",
+            ColIndexName: "Destination",
             NewMatrixInfo: {FileName: mtx, MatrixLabel: "omx seam probe " + label,
                             DataType: "Double", Compressed: 1, ColumnMajor: 0}})
 

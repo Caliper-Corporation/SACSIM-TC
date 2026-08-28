@@ -93,8 +93,16 @@ Macro "RunFullScenario"
                                       [End Step]: stop}})
 
         lines = lines + {"  RunModel returned        : " + String(ok)}
-        err = GetLastError()
-        if err <> null then lines = lines + {"  GetLastError: " + err}
+
+        // ONLY on failure. GISDK leaves STALE error state in GetLastError(),
+        // so it returns non-null after a perfectly clean pass -- every one of
+        // mtp_2050's four passes reported "Array not initialized." beside a
+        // RunModel that returned 1. Logging it unconditionally makes a clean
+        // run read as a failed one, which cost a false alarm on 2026-08-27.
+        if !ok then do
+            err = GetLastError()
+            if err <> null then lines = lines + {"  GetLastError: " + err}
+        end
         lines = lines + {""}
         RunMacro("RunFullWrite", report, lines)
 

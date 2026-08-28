@@ -1071,8 +1071,8 @@ Macro "Init MSA Matrices" (Args)
             RowIDs: V2A(zone_ids),
             ColIDs: V2A(zone_ids),
             MatrixNames: cores,
-            RowIndexName: "RowZoneIndex",
-            ColIndexName: "ColumnZoneIndex",
+            RowIndexName: "Origin",
+            ColIndexName: "Destination",
             NewMatrixInfo: {
                 FileName: out_file,
                 MatrixLabel: "MSA vehicle trips " + per,
