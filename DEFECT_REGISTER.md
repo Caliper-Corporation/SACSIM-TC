@@ -215,6 +215,113 @@ about an engine whose source was available the whole time.
 
 ---
 
+## D-42 -- The evening shared-ride external trips keep only the last of four purposes
+
+**Status**: REPRODUCED | **Priority**: 2 | **Module**: CompanionReports.rsc
+
+**Where**: `sacsim23_ixxi_cveh_taz.s`, lines 126-129, in both the 2035 and the
+2050 delivery. The block builds shared-ride external vehicle trips for four
+periods, and three of them accumulate:
+
+```
+x_sr_p3 = 0.110*(mi.1.xwk*0.035 + mw[28]*0.300)/2.34
+x_sr_p3 = 0.460*(mi.1.xpb*0.112 + mw[23]*0.165)/2.55 + x_sr_p3
+x_sr_p3 = 0.550*(mi.1.xsh*0.181 + mw[24]*0.178)/2.41 + x_sr_p3
+x_sr_p3 = 0.710*(mi.1.xsr*0.147 + mw[25]*0.117)/2.85 + x_sr_p3
+```
+
+The evening block does not:
+
+```
+x_sr_ev = 0.110*(mi.1.xwk*0.069 + mw[28]*0.084)/2.34
+x_sr_ev = 0.460*(mi.1.xpb*0.036 + mw[23]*0.072)/2.55     <- no "+ x_sr_ev"
+x_sr_ev = 0.550*(mi.1.xsh*0.060 + mw[24]*0.078)/2.41     <- no "+ x_sr_ev"
+x_sr_ev = 0.710*(mi.1.xsr*0.120 + mw[25]*0.205)/2.85     <- no "+ x_sr_ev"
+```
+
+Each line overwrites the last, so `x_sr_ev` carries **only the
+social-recreation term**. The work, personal-business and shopping shares of
+evening shared-ride external travel are computed and discarded.
+
+### Why it is a defect and not a convention
+
+The three sibling blocks in the same program, written in the same style with
+the same comment headers, all accumulate. The evening block is the fourth
+repetition of a four-line pattern with the `+ x_sr_ev` dropped from three of
+its four lines. There is no reading under which evening shared-ride external
+trips should consist of social-recreation travel alone, and the drive-alone
+sibling `x_da_ev` immediately above it accumulates correctly across the same
+four purposes.
+
+**It is identical in the 2035 and 2050 deliveries**, so it is the source
+rather than a transcription slip in one copy.
+
+### What it costs
+
+`x_sr_ev` feeds all four outputs of the block -- `mw[5]` trips, `mw[6]` VHT,
+`mw[7]` VMT and `mw[8]` congested VMT -- which become the `ix_*` columns of
+`ixxi_taz.dbf`. Every one of them understates evening shared-ride external
+travel.
+
+The size is bounded by the shares the discarded terms carry: work at 0.110
+share on a 0.069/0.084 time split, personal business at 0.460 on 0.036/0.072,
+shopping at 0.550 on 0.060/0.078, against the surviving social-recreation term
+at 0.710 on 0.120/0.205. So the evening figure keeps roughly the largest single
+contributor and drops three smaller ones.
+
+**Nothing else in the model reads `ixxi_taz.dbf`.** It is a reporting output,
+so this changes no assignment, no skim and no choice model. It changes a table
+a client may publish.
+
+### Same shape as D-34
+
+D-34 was the external gravity size terms collapsing to their last rate because
+a vector was tested against null. This is the same failure -- a repeated
+accumulate where one repetition forgets to accumulate -- reached a different
+way, and it is worth noting that both live in the external model's arithmetic.
+
+---
+
+## D-43 -- Off-peak shared-ride externals are priced on the drive-alone skim, mid-expression
+
+**Status**: REPRODUCED | **Priority**: 3 | **Module**: CompanionReports.rsc
+
+**Where**: `sacsim23_ixxi_cveh_taz.s`, lines 134-136. Three parallel
+expressions build VHT, VMT and congested VMT, and each prices the four periods'
+shared-ride trips inconsistently:
+
+```
+... x_sr_a3*(mi.2.s2_time+mi.2.s3_time)*0.5      <- a3: mean of s2 and s3
+  + x_sr_md*mi.3.da_time                          <- md: DRIVE ALONE
+  + x_sr_p3*(mi.4.s2_time+mi.4.s3_time)*0.5      <- p3: mean of s2 and s3
+  + x_sr_ev*mi.5.da_time                          <- ev: DRIVE ALONE
+```
+
+The two peak periods use the shared-ride skims; the two off-peak periods use
+the drive-alone skim for trips that are, by construction, shared ride. The same
+split appears in all three expressions, so it is consistent within itself.
+
+### Why this is registered as a defect but at priority 3
+
+**There is a defensible reading**: off-peak shared-ride vehicles get no HOV-lane
+benefit, so their travel time equals drive-alone, and using `da_time` off peak
+is a shortcut to the same answer rather than an error.
+
+**And there is a reason to doubt it.** The shortcut is not stated anywhere, the
+pattern breaks in the middle of an expression rather than at a block boundary,
+and it is not free even under its own logic: `EXCLUDEGRP` differs between the
+three classes, so the drive-alone skim is built on a network that excludes the
+HOV links a shared-ride vehicle may legally use. Off peak those links are
+usually open to all traffic, which is what makes the shortcut approximately
+right, but "approximately right by an unstated argument" is exactly what this
+register exists to record rather than to silently adopt or silently correct.
+
+**Reproduced as written.** Deciding it is a shortcut and rewriting it to use
+the shared-ride skims would change a published number on an argument the source
+never makes.
+
+---
+
 ## D-01 -- RAD to county mapping has unassigned gaps
 
 **Status**: REPRODUCED | **Priority**: 2 | **Module**: PostProcess.rsc
@@ -5674,6 +5781,61 @@ ratio.
 **These numbers could not have been taken before 2026-08-25**, because the
 scorer was reading a build from August 15 and returning identical results
 whatever the model did. See D-40.
+
+---
+
+### S-40 -- The companion skim paths 53% longer than the model's own, and the cause is not yet found
+
+**Status**: OPEN | **Priority**: 2 | **Module**: CompanionReports.rsc
+
+**Measured 2026-08-28 on `mtp_2050`**, same links, same period, same full
+coverage:
+
+| skim | mean distance | mean time | implied |
+|---|---|---|---|
+| the model's `skim.auto.h08.2` | 29.54 mi | 46.06 min | 38.5 mph |
+| the companion `tempsk.h08` | **45.16 mi** | **63.13 min** | 42.9 mph |
+
+Both cover exactly 5,359,225 non-zero cells, the full 2,315 squared, so the
+means are directly comparable and this is a genuine path difference rather
+than a coverage artifact.
+
+At trip level the same difference appears against DaySim's own `travdist`:
+drive alone 11.13 mi against 6.00, shared-2 8.96 against 4.51, shared-3 8.90
+against 4.43.
+
+### What has been ruled out, by measurement
+
+- **The value of time.** The companion script uses 17.80 where the model uses
+  6.13, which was the obvious candidate. Skimming the same period at both
+  values moved mean distance from 45.16 to 45.81, **1.4% across a threefold
+  change in the money term**. Refuted.
+- **Centroid designation.** `Init Highway Networks` follows every build with
+  `Network.Settings` and `CentroidFilter`, and the companion build omitted it.
+  That was a real bug and is fixed, but adding it moved mean distance from
+  45.16 to 45.31. Not the cause.
+- **Core ordering in the assembled matrix.** `da_time` 63.1, `da_dist` 45.2,
+  `da_cdist` 29.5 gives 43 mph, so the three cores hold what their names say.
+- **Skim coverage.** Identical non-zero counts, above.
+- **The trip join arithmetic.** The nine period fractions sum to exactly
+  1.0000 on 200,000 real trips, checked independently in Python.
+
+### The next thing to check
+
+The `999999` prohibitive impedance that carries the class exclusion (S-15).
+It is applied on `AB_@per@_USECLASS`, and that field has NOT been verified to
+read as expected. If it resolves null, `nz()` makes it zero and drive alone is
+free to use HOV links; if it over-matches, drive alone detours around links it
+may legally use. Either produces a systematic path-length difference and
+neither would raise.
+
+### Why this blocks S-34 from closing
+
+The step runs end to end and writes all three outputs, but a reporting table
+built on a skim that disagrees with the model's own by half is not a faithful
+conversion of anything. The code is committed so the work is not lost, and
+`errors_left_unfixed.md` is NOT updated: as far as the client-facing document
+is concerned these two scripts remain unconverted until this is settled.
 
 ---
 

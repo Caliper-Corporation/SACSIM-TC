@@ -63,7 +63,7 @@
 
 Macro "sacsim23" (Args)
 Body:
-    model = FlowChart({"Initialization"}, {"Post Process"}, )
+    model = FlowChart({"Initialization"}, {"Companion Reports"}, )
 
     FlowChartNode(model, "Initialization", , , )
     FlowChartNode(model, "Highway Skimming", , , )
@@ -79,6 +79,7 @@ Body:
     FlowChartNode(model, "Transit Demand", , , )
     FlowChartNode(model, "Transit Assignment", , , )
     FlowChartNode(model, "Post Process", , , )
+    FlowChartNode(model, "Companion Reports", , , )
 
     // Pre-loop.
     FlowChartLink(model, "Initialization", "Highway Skimming", True, , )
@@ -101,6 +102,13 @@ Body:
     // Post-loop.
     FlowChartLink(model, "Transit Demand", "Transit Assignment", True, , )
     FlowChartLink(model, "Transit Assignment", "Post Process", True, , )
+
+    // S-34, and DISABLED BY DEFAULT via Args.[Disable Steps]. The two
+    // hand-run companion scripts: never invoked by the master deck, and
+    // carrying their own nine-period auto skim on constants that are not
+    // this model's. Wired as a terminal node so a modeller can enable it
+    // and re-run only the tail.
+    FlowChartLink(model, "Post Process", "Companion Reports", True, , )
 
     Return(model)
 EndMacro
@@ -228,6 +236,15 @@ Macro "Post Process" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
         {"MacroNames", {"PostProcess"}}
+    }
+Data:
+EndMacro
+
+
+Macro "Companion Reports" (Args, Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"MacroNames", {"CompanionReports"}}
     }
 Data:
 EndMacro

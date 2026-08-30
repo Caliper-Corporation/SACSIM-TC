@@ -44,7 +44,7 @@ Section = "Feedback and Convergence"
     Args.ShadowPriceIters = { "Type": "int", "Value": 4, "Description": "Cube `loop spiter=1,4`. Five work/school-location runs on iteration 1 with the raw-conversion run, six DaySim invocations with the trips run. Lower ONLY for a pipeline test: shadow prices need the passes. U-15" }
     Args.DaySimSampleRate = { "Type": "int", "Value": 1, "Description": "Cube `iter.s`, the household sampling rate as 1-in-X. 1 is every household, which is what the deck runs. 20 gives a 5 percent pipeline test, and a sampled run is NOT a validation run. U-15" }
     Args.DaySimSampleStart = { "Type": "int", "Value": 1, "Description": "Cube `iter.m`, which household the sample starts from. Only meaningful when DaySimSampleRate is above 1" }
-    Args.[Disable Steps] = { "Type": "array", "Value": null, "Description": "Node names to skip. Framework-reserved spelling. EMPTY: all fourteen steps are converted. Do NOT author a Disabled attribute on a step instead -- the framework normalizes that from this list and overwrites it" }
+    Args.[Disable Steps] = { "Type": "array", "Value": {"Companion Reports"}, "Description": "Node names to skip. All FIFTEEN steps are converted; Companion Reports is disabled BY DESIGN (S-34), not unfinished. Do NOT author a Disabled attribute on a step: the framework overwrites it from here" }
 
 Section = "Model Constants"
 
@@ -541,6 +541,24 @@ Section = "Bike and Post Process"
 
     Args.DailyVMTTable = { "Type": "File", "Value": "%SummaryFolder%\\daynet_vmt.bin", "Description": "Daily VMT by county, from the RAD link attribute -- D-01" }
     Args.TripsWithSkims = { "Type": "File", "Value": "%OutputFolder%\\trips_with_skims.bin", "Description": "DaySim trips with skim values attached" }
+
+Section = "Companion Reports"
+
+    Args.CompanionSkimH07 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.h07.mtx", "Description": "Companion auto skim, @per@ period. NINE cores: da/s2/s3 x time/dist/congested-dist. Cube `tempsk@per@.mat`. A SECOND skim, on that script's own constants -- see the section note" }
+    Args.CompanionSkimH08 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.h08.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimH09 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.h09.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimMd5 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.md5.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimH15 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.h15.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimH16 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.h16.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimH17 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.h17.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimEv2 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.ev2.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.CompanionSkimN11 = { "Type": "File", "Value": "%SkimFolder%\\tempsk.n11.mtx", "Description": "Companion auto skim, @per@ period. Nine cores" }
+    Args.IXXITazTable = { "Type": "File", "Value": "%SummaryFolder%\\ixxi_taz.bin", "Description": "Cube `ixxi_taz.dbf`. Fourteen columns of external-trip zonal indicators. Carries D-42: its ix_* columns understate evening shared-ride travel" }
+    Args.CVehTazTable = { "Type": "File", "Value": "%SummaryFolder%\\cveh_taz.bin", "Description": "Cube `cveh_taz.dbf`. Nine columns of commercial-vehicle zonal indicators, two- and three-axle" }
+    Args.CompanionCostPerMilePeak = { "Type": "double", "Value": 0.181, "Description": "Inline in `attach skims to trips` for the six peak periods. NOT Args.AutoCostPerMile: 2050 runs the model at 0.1856 and this at 0.181" }
+    Args.CompanionCostPerMileOffPeak = { "Type": "double", "Value": 0.16, "Description": "The same constant for md5/ev2/n11. It has no counterpart anywhere else in the model" }
+    Args.CompanionVOT = { "Type": "double", "Value": 17.80, "Description": "`ivot = 60/17.80`, commented in the source as '17.80 average VOT from tolling update'. Args.VOT is 6.13 and is a different quantity used a different way; these are not reconcilable and are not reconciled" }
+    Args.CompanionTollPerception = { "Type": "double", "Value": 150.0, "Description": "The no-toll class's toll perception factor. Inert here because this script only ever runs its tolled class (`tnt=1`), so the branch that reads it cannot be taken. Carried so the dead branch is visible" }
 
 Section = "Reports and Logs"
 

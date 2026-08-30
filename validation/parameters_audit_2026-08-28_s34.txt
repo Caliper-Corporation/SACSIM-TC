@@ -1,0 +1,70 @@
+Parameters audit -- sacsim23.parameters vs src/*.rsc
+========================================================================
+
+parameters file : C:\projects\SACOG\converted_model\src\flow_chart\sacsim23.parameters
+step files      : 16
+declared        : 473
+literal Args    : 198
+computed forms  : 41
+
+------------------------------------------------------------------------
+UNMAPPED COMPUTED FORMS (3)
+------------------------------------------------------------------------
+A computed Args.(expr) with no entry in this script's COMPUTED
+map. The audit cannot tell what key it builds, so it cannot
+check it. Read the call site and add the mapping.
+
+   "CompanionSkim" + sfx
+   "CompanionSkim" + sk[s][1]
+   "CompanionSkim" + sk[s][2]
+
+------------------------------------------------------------------------
+A. USED IN CODE, NOT DECLARED (0)
+------------------------------------------------------------------------
+none
+
+------------------------------------------------------------------------
+B. DECLARED, NOT USED (23)
+------------------------------------------------------------------------
+     0  belong to a step file not yet written
+    10  framework or path-cascade, each with a reason below
+     3  consumed by the offline data build, not by a step
+     0  written for a human and read by no step, with a reason
+    10  UNEXPLAINED -- a name with nothing on either side of it
+
+UNEXPLAINED:
+   CompanionSkimEv2
+   CompanionSkimH07
+   CompanionSkimH08
+   CompanionSkimH09
+   CompanionSkimH15
+   CompanionSkimH16
+   CompanionSkimH17
+   CompanionSkimMd5
+   CompanionSkimN11
+   CompanionTollPerception
+
+Written and read by no step:
+
+Consumed by the offline data build:
+   PTFare                 dataprep tnw1e_mode_transfer.py -> mode_transfer.bin
+   StationLinks           dataprep build_transit_nodes.py -> links_add / links_merge
+   TransitLinks           dataprep build_transit_nodes.py -> links_add / links_merge
+
+Framework and path-cascade entries:
+   DaySimHouseholdDays    DaySim writes it; nothing in the converted scope reads it
+   DaySimHouseholds       DaySim writes it; nothing in the converted scope reads it
+   DaySimPersonDays       DaySim writes it; nothing in the converted scope reads it
+   DaySimTours            DaySim writes it; nothing in the converted scope reads it
+   InputFolder            path cascade only; every input path is built from it
+   InputTAZs              declared but unbound -- the delivery has no zone .dbd
+   ScenariosFolder        path cascade only; resolved into ScenarioFolder
+   TAZs                   declared but unbound -- see InputTAZs
+   [Base Folder]          framework-reserved root alias; the engine reads it
+   [Disable Steps]        framework-reserved; the engine reads it to skip steps. EMPTY: all fourteen model steps are converted
+
+No step file is unwritten: all fifteen are in src/.
+
+========================================================================
+VERDICT: FAIL
+========================================================================

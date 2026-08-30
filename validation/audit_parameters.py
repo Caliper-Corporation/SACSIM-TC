@@ -79,6 +79,9 @@ COMPUTED = {
     '"AutoTrips" + sfx':                              ["AutoTrips@Per@"],
     '"AutoTrips" + suffix':                           ["AutoTrips@Per@"],
     '"AutoTrips" + suffix + "Table"':                 ["AutoTrips@Per@Table"],
+    '"CompanionSkim" + sfx':                          ["CompanionSkim@Per@"],
+    '"CompanionSkim" + sk[s][1]':                     ["CompanionSkim@Per@"],
+    '"CompanionSkim" + sk[s][2]':                     ["CompanionSkim@Per@"],
     '"HwyFlow" + sfx':                                ["HwyFlow@Per@"],
     '"HwyIterLog" + sfx':                             ["HwyIterLog@Per@"],
     '"HwyNet" + RunMacro("Model Period Suffix", per': ["HwyNet@Per@"],
@@ -145,9 +148,6 @@ UNWRITTEN = {}
 # explained, because "nothing reads it" is also what a broken data flow looks
 # like.
 WRITE_ONLY = {
-    "TripsWithSkims": "declared for `sacsim23 attach skims to trips`, which "
-                      "is one of the two companion scripts NOT converted -- "
-                      "see PostProcess.rsc and errors_left_unfixed.md",
     "TransitWalkFlow@TrPer@": "TransitAssignment writes the walk-leg link "
                               "flows because Cube writes them (NTLEGS "
                               "defaults to Y). The station summary they would "
@@ -169,6 +169,12 @@ DATAPREP_ONLY = {
 # Declared for the framework or the path cascade, and read by no step macro.
 # Each needs a REASON, not just an exemption.
 NOT_CODE_FACING = {
+    "CompanionSkim@Per@": "reached as Args.(\"CompanionSkim\" + sfx) by "
+                          "CompanionReports, which is a computed name this "
+                          "audit cannot see as a literal",
+    "CompanionTollPerception": "the no-toll class's toll perception factor. "
+                               "The source fixes tnt=1 so its branch cannot "
+                               "be taken; recorded, deliberately not coded",
     "[Base Folder]": "framework-reserved root alias; the engine reads it",
     "ScenariosFolder": "path cascade only; resolved into ScenarioFolder",
     "ScenarioFolder": "path cascade only; resolved into Input/OutputFolder",
@@ -176,7 +182,7 @@ NOT_CODE_FACING = {
     "ScenarioYear": "identifies the scenario in reports; no step branches on it",
     "FeedbackIterations": "read by the Feedback Control decision macro",
     "Disable Steps": "framework-reserved; the engine reads it to skip steps. "
-                     "EMPTY: all fourteen model steps are converted",
+                     "Carries 'Companion Reports', disabled BY DESIGN (S-34)",
     "InputTAZs": "declared but unbound -- the delivery has no zone .dbd",
     "TAZs": "declared but unbound -- see InputTAZs",
     "votClasses": "the highway files loop on TollClasses; kept for the "
@@ -290,11 +296,20 @@ def main():
         for m in expand(fam):
             write_only_names[m] = why
 
+    # NOT_CODE_FACING takes family tokens too, expanded the same way. Before
+    # 2026-08-28 it matched exact names only, so a family key sat there
+    # looking correct and silently matched nothing -- which is the failure
+    # mode this whole audit exists to catch, in the audit itself.
+    not_code_facing = {}
+    for fam, why in NOT_CODE_FACING.items():
+        for m in expand(fam):
+            not_code_facing[m] = why
+
     unused = sorted(d for d in declared if d not in used)
     real, expected, framework, prep, wonly = [], [], [], [], []
     for d in unused:
         bare = d.strip("[]")
-        if d in NOT_CODE_FACING or bare in NOT_CODE_FACING:
+        if d in not_code_facing or bare in not_code_facing:
             framework.append(d)
         elif d in DATAPREP_ONLY or bare in DATAPREP_ONLY:
             prep.append(d)
@@ -335,8 +350,8 @@ def main():
     out.append("")
     out.append("Framework and path-cascade entries:")
     for d in framework:
-        out.append("   %-22s %s" % (d, NOT_CODE_FACING.get(d.strip("[]"),
-                                                           NOT_CODE_FACING.get(d, ""))))
+        out.append("   %-22s %s" % (d, not_code_facing.get(d.strip("[]"),
+                                                           not_code_facing.get(d, ""))))
     out.append("")
     if UNWRITTEN:
         out.append("Waiting on an unwritten step file:")
@@ -345,7 +360,7 @@ def main():
                 m for fam in UNWRITTEN[fname] for m in expand(fam))]
             out.append("   %-26s %3d" % (fname, len(got)))
     else:
-        out.append("No step file is unwritten: all fifteen are in src/.")
+        out.append("No step file is unwritten: all sixteen are in src/.")
     out.append("")
 
     out.append("=" * 72)

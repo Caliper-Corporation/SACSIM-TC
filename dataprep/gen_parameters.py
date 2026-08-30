@@ -146,11 +146,10 @@ section("Feedback and Convergence", [
     ("DaySimSampleStart", "int", "1",
      "Cube `iter.m`, which household the sample starts from. Only meaningful "
      "when DaySimSampleRate is above 1"),
-    ("[Disable Steps]", "array", "null",
-     "Node names to skip. Framework-reserved spelling. EMPTY: all fourteen "
-     "steps are converted. Do NOT author a Disabled attribute on a step "
-     "instead -- the framework normalizes that from this list and overwrites "
-     "it"),
+    ("[Disable Steps]", "array", '{"Companion Reports"}',
+     "Node names to skip. All FIFTEEN steps are converted; Companion "
+     "Reports is disabled BY DESIGN (S-34), not unfinished. Do NOT author a "
+     "Disabled attribute on a step: the framework overwrites it from here"),
 ])
 
 section("Model Constants", [
@@ -765,6 +764,73 @@ section("Bike and Post Process", [
      "Daily VMT by county, from the RAD link attribute -- D-01"),
     ("TripsWithSkims", "File", "%OutputFolder%" + BS + "trips_with_skims.bin",
      "DaySim trips with skim values attached"),
+])
+
+# --------------------------------------------------------------------------
+# COMPANION REPORTS -- the two hand-run .S scripts, S-34.
+#
+# NOT part of a model run. `Companion Reports` ships in
+# `Args.[Disable Steps]` and only executes when a modeller enables it, which
+# reproduces what these scripts ARE: neither is invoked by the master deck,
+# there is no shell escape naming either one, and neither is among the deck's
+# 64 RUN PGM blocks. They are post-processing somebody runs by hand.
+#
+# THE SECOND SKIM IS THE REASON IT IS OPT-IN. `attach skims to trips` builds
+# its own nine-period, nine-core auto skim on constants that are NOT the
+# model's: cost per mile 0.181 in the peaks and 0.16 off peak against
+# `Args.AutoCostPerMile`, and a value of time of 60/17.80 against
+# `Args.VOT`. Reproducing that faithfully means the model carries a second,
+# parallel auto skim that contradicts its own. Running it on every pass would
+# add nine skims and a 9.5-million-row join to a ten-hour run, for outputs
+# nothing else reads. Opt-in keeps the arithmetic faithful and the cost off
+# the default path.
+#
+# The constants live in this section rather than in Model Constants for the
+# same reason: they belong to that script, not to this model, and putting
+# them beside `AutoCostPerMile` would invite someone to reconcile the two.
+# --------------------------------------------------------------------------
+section("Companion Reports", [
+    ("CompanionSkimH07", "File", "%SkimFolder%" + BS + "tempsk.h07.mtx",
+     "Companion auto skim, @per@ period. NINE cores: da/s2/s3 x time/dist/"
+     "congested-dist. Cube `tempsk@per@.mat`. A SECOND skim, on that "
+     "script's own constants -- see the section note"),
+    ("CompanionSkimH08", "File", "%SkimFolder%" + BS + "tempsk.h08.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimH09", "File", "%SkimFolder%" + BS + "tempsk.h09.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimMd5", "File", "%SkimFolder%" + BS + "tempsk.md5.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimH15", "File", "%SkimFolder%" + BS + "tempsk.h15.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimH16", "File", "%SkimFolder%" + BS + "tempsk.h16.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimH17", "File", "%SkimFolder%" + BS + "tempsk.h17.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimEv2", "File", "%SkimFolder%" + BS + "tempsk.ev2.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("CompanionSkimN11", "File", "%SkimFolder%" + BS + "tempsk.n11.mtx",
+     "Companion auto skim, @per@ period. Nine cores"),
+    ("IXXITazTable", "File", "%SummaryFolder%" + BS + "ixxi_taz.bin",
+     "Cube `ixxi_taz.dbf`. Fourteen columns of external-trip zonal "
+     "indicators. Carries D-42: its ix_* columns understate evening "
+     "shared-ride travel"),
+    ("CVehTazTable", "File", "%SummaryFolder%" + BS + "cveh_taz.bin",
+     "Cube `cveh_taz.dbf`. Nine columns of commercial-vehicle zonal "
+     "indicators, two- and three-axle"),
+    ("CompanionCostPerMilePeak", "double", "0.181",
+     "Inline in `attach skims to trips` for the six peak periods. NOT "
+     "Args.AutoCostPerMile: 2050 runs the model at 0.1856 and this at 0.181"),
+    ("CompanionCostPerMileOffPeak", "double", "0.16",
+     "The same constant for md5/ev2/n11. It has no counterpart anywhere "
+     "else in the model"),
+    ("CompanionVOT", "double", "17.80",
+     "`ivot = 60/17.80`, commented in the source as \"17.80 average VOT from "
+     "tolling update\". Args.VOT is 6.13 and is a different quantity used a "
+     "different way; these are not reconcilable and are not reconciled"),
+    ("CompanionTollPerception", "double", "150.0",
+     "The no-toll class's toll perception factor. Inert here because this "
+     "script only ever runs its tolled class (`tnt=1`), so the branch that "
+     "reads it cannot be taken. Carried so the dead branch is visible"),
 ])
 
 section("Reports and Logs", [
