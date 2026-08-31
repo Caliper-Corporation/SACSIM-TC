@@ -44,7 +44,7 @@ Section = "Feedback and Convergence"
     Args.ShadowPriceIters = { "Type": "int", "Value": 4, "Description": "Cube `loop spiter=1,4`. Five work/school-location runs on iteration 1 with the raw-conversion run, six DaySim invocations with the trips run. Lower ONLY for a pipeline test: shadow prices need the passes. U-15" }
     Args.DaySimSampleRate = { "Type": "int", "Value": 1, "Description": "Cube `iter.s`, the household sampling rate as 1-in-X. 1 is every household, which is what the deck runs. 20 gives a 5 percent pipeline test, and a sampled run is NOT a validation run. U-15" }
     Args.DaySimSampleStart = { "Type": "int", "Value": 1, "Description": "Cube `iter.m`, which household the sample starts from. Only meaningful when DaySimSampleRate is above 1" }
-    Args.[Disable Steps] = { "Type": "array", "Value": {"Companion Reports"}, "Description": "Node names to skip. All FIFTEEN steps are converted; Companion Reports is disabled BY DESIGN (S-34), not unfinished. Do NOT author a Disabled attribute on a step: the framework overwrites it from here" }
+    Args.[Disable Steps] = { "Type": "array", "Value": null, "Description": "Node names to skip. EMPTY: all fourteen model steps are converted and none is skipped. Companion Reports is NOT a node -- it is a hand-run macro, see D-44. Do NOT author a Disabled attribute on a step: the framework overwrites it from here" }
 
 Section = "Model Constants"
 

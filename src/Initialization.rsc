@@ -167,8 +167,21 @@ Macro "Init Check Folders" (Args)
     // neither the folder nor the file. U-14 is the upgrade that says the
     // run-start step MAKES the output tree; this is that list being one entry
     // short of the tree the run actually uses.
+    // `output\transit\rts` holds the working route system (Args.Routes), and
+    // BOTH levels are listed because `CreateDirectory` does not create
+    // intermediate directories -- asking for the child alone fails with
+    // "Cannot create directory" and names the child, not the missing parent.
+    //
+    // Neither level appeared here until 2026-08-31, and the reason it never
+    // failed is the reason a deployment test exists: on a tree where dataprep
+    // has run, `output\transit\skims` already exists, so `output\transit`
+    // does too and the child could always be created. A FRESH UNZIP has
+    // neither, and `Init Copy Transit` was the first step to fall over. The
+    // model was depending on a directory nothing in the model had made.
     folders = {Args.OutputFolder, Args.NetworkFolder, Args.SkimFolder,
-               Args.DemandFolder, Args.SummaryFolder, Args.DaySimRunFolder}
+               Args.DemandFolder, Args.SummaryFolder, Args.DaySimRunFolder,
+               Args.OutputFolder + "\\transit",
+               Args.OutputFolder + "\\transit\\rts"}
     for f in folders do
         if GetDirectoryInfo(f, "All") = null then do
             CreateDirectory(f)

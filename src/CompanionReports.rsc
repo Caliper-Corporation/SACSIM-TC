@@ -6,12 +6,21 @@
 // as `PP Daily VMT` in PostProcess.rsc, because daily VMT is a headline
 // output rather than a side report.
 //
-// THIS STEP IS DISABLED BY DEFAULT, and that is faithful rather than
-// unfinished. `Args.[Disable Steps]` ships carrying "Companion Reports".
-// Neither source script is invoked by the master deck -- there is no shell
-// escape naming either one, and neither is among the deck's 64 RUN PGM
-// blocks. They are post-processing a modeller runs by hand, so the converted
-// form runs by hand too. Enable the node to produce the reports.
+// THIS IS A HAND-RUN MACRO, NOT A FLOWCHART NODE, and that is both faithful
+// and load-bearing. Neither source script is invoked by the master deck --
+// there is no shell escape naming either one, and neither is among the deck's
+// 64 RUN PGM blocks. They are post-processing a modeller runs by hand, so the
+// converted form runs by hand too.
+//
+// IT WAS A NODE FOR THREE DAYS AND THAT BROKE THE MODEL. Adding a fifteenth
+// FlowChartNode stopped `Initialization` executing at all: the framework
+// reported being at step Initialization while running the HighwaySkimming
+// macro, so the output tree was never created and the first step to touch a
+// missing file was the one that failed. D-44. The macro below is unchanged;
+// only its wiring was at fault.
+//
+// TO RUN IT: call `RunMacro("CompanionReports", Args, )` with an Args from a
+// completed run, the way validation drivers do. Do NOT re-add a node.
 //
 // WHY IT STAYS OPT-IN
 // -------------------

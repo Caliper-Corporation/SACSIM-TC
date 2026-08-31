@@ -215,6 +215,91 @@ about an engine whose source was available the whole time.
 
 ---
 
+## D-44 -- A fifteenth flowchart node stopped Initialization executing, and nothing caught it for three days
+
+**Status**: FIXED 2026-08-31 | **Priority**: 1 | **Module**: sacsim23.model
+
+**A CONVERSION DEFECT INTRODUCED BY THIS PROJECT**, not a source defect. It is
+priority 1 because while it was live the model could not build its own output
+tree, on any scenario.
+
+### What was done
+
+S-34's conversion (2026-08-28, `cdeb496` and `3687561`) wired
+`CompanionReports.rsc` in as a fifteenth `FlowChartNode`, disabled by default
+through `Args.[Disable Steps]`, with a link from `Post Process` and the
+flowchart's terminal node moved from `Post Process` to `Companion Reports`.
+
+### What it broke
+
+**`Initialization` stopped executing.** The framework reported
+
+    Step: "Initialization" - Error executing macro: "HighwaySkimming"
+
+so the node was entered and the wrong macro ran. `Init Check Folders` never
+made the output tree, and the first step to touch a file that was therefore
+missing -- `Highway Skimming`, on `Highway.dbd` -- was the one that appeared to
+fail. The error named the victim, not the cause.
+
+### Why three days passed
+
+Every scenario already had a populated `output/` from an earlier run, so a
+model that silently skips Initialization still finds `Highway.dbd` and every
+other file Initialization would have made. **Nothing failed until a run
+started from an empty output tree**, and the first of those was the deployment
+test on 2026-08-31.
+
+`mtp_2050`'s full run on 2026-08-27 is the last confirmed-good Initialization,
+and it predates the change.
+
+### The isolation, which took five wrong answers first
+
+Eliminated in order, each by measurement: a stale compiled database; an
+unreliable auto-rebuild on model load; an artifact of the probe's temporary UI
+database; and the flowchart's terminal-node change alone, reverted without
+effect. The compiled databases in the original and deployed trees were then
+found to be byte-identical in size, which proved the fault was in the model
+rather than in the deployment.
+
+The decisive test removed the node, its link, its stub and its compile-list
+entry together, and Initialization ran. Restoring ONLY the compile-list entry
+-- so `CompanionReports.rsc` is compiled but is not a node -- left
+Initialization working. **The node was the fault; the code never was.**
+
+### The fix, and why it is better than what it replaces
+
+The node, its link and its stub are removed, the terminal node returns to
+`Post Process`, and `Args.[Disable Steps]` returns to empty. `CompanionReports.rsc`
+stays in the compile list unchanged and is reached as
+
+    RunMacro("CompanionReports", Args, )
+
+That is what these two scripts are. Neither is invoked by the master deck,
+neither is among its 64 RUN PGM blocks, and both are post-processing a
+modeller runs by hand. Wiring them as a permanently-disabled pipeline node was
+mechanism that bought nothing and cost the model its first step. The macro's
+own header now records this and says not to re-add a node.
+
+### What it cost beyond the fix
+
+Verifying the fix re-ran `Initialization` on `mtp_2035`, which copies the
+input network over the working one, so that scenario's loaded volumes from its
+completed run are gone and its output tree is now inconsistent. `base_2020`
+and `mtp_2050` are untouched. `mtp_2035`'s headline figures are recorded in
+the handoff and LOG, so nothing is lost that was not written down, but a
+consistent `mtp_2035` tree needs a re-run.
+
+### The lesson worth keeping
+
+**Adding a node was tested by exercising the node that was added.** The
+Companion Reports step was run directly and repeatedly, and it worked. What
+was never re-run was the step at the other end of the model, which is what the
+change actually broke. A structural edit to the flowchart needs a run that
+starts at the flowchart's beginning, from an empty output tree, and no check in
+this project did that until deployment testing forced it.
+
+---
+
 ## D-42 -- The evening shared-ride external trips keep only the last of four purposes
 
 **Status**: REPRODUCED | **Priority**: 2 | **Module**: CompanionReports.rsc

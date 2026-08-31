@@ -182,7 +182,7 @@ NOT_CODE_FACING = {
     "ScenarioYear": "identifies the scenario in reports; no step branches on it",
     "FeedbackIterations": "read by the Feedback Control decision macro",
     "Disable Steps": "framework-reserved; the engine reads it to skip steps. "
-                     "Carries 'Companion Reports', disabled BY DESIGN (S-34)",
+                     "EMPTY: all fourteen model steps are converted",
     "InputTAZs": "declared but unbound -- the delivery has no zone .dbd",
     "TAZs": "declared but unbound -- see InputTAZs",
     "votClasses": "the highway files loop on TollClasses; kept for the "
@@ -360,7 +360,7 @@ def main():
                 m for fam in UNWRITTEN[fname] for m in expand(fam))]
             out.append("   %-26s %3d" % (fname, len(got)))
     else:
-        out.append("No step file is unwritten: all sixteen are in src/.")
+        out.append("No step file is unwritten: all sixteen are in src/, of which fifteen are nodes.")
     out.append("")
 
     out.append("=" * 72)

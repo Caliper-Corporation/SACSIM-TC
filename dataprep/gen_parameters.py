@@ -146,10 +146,11 @@ section("Feedback and Convergence", [
     ("DaySimSampleStart", "int", "1",
      "Cube `iter.m`, which household the sample starts from. Only meaningful "
      "when DaySimSampleRate is above 1"),
-    ("[Disable Steps]", "array", '{"Companion Reports"}',
-     "Node names to skip. All FIFTEEN steps are converted; Companion "
-     "Reports is disabled BY DESIGN (S-34), not unfinished. Do NOT author a "
-     "Disabled attribute on a step: the framework overwrites it from here"),
+    ("[Disable Steps]", "array", "null",
+     "Node names to skip. EMPTY: all fourteen model steps are converted and "
+     "none is skipped. Companion Reports is NOT a node -- it is a hand-run "
+     "macro, see D-44. Do NOT author a Disabled attribute on a step: the "
+     "framework overwrites it from here"),
 ])
 
 section("Model Constants", [
