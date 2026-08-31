@@ -1,0 +1,121 @@
+register audit -- do the registers point at things that exist?
+========================================================================
+
+156 entries read from 3 files
+   DEFECT_REGISTER.md       116
+   UPGRADES.md              22
+   ARGS_REGISTRY.md         18
+
+checked against 90 code files, 296 macros, 473 declared Args, 74 field segments
+deck: 5138 lines
+
+------------------------------------------------------------------------
+SELF TEST -- can this tool fail?
+------------------------------------------------------------------------
+   self-test: 6 planted faults caught on D-97, 0 false alarms on D-96
+      caught  Module names NoSuchFile.rsc, which is not in src\ or dataprep\
+      caught  cites HighwayAssignment.rsc:999999 and that file has 1513 lines
+      caught  names macro "HA Nonexistent Thing", which no file defines
+      caught  cites Args.NotAParameterAtAll, which .parameters does not declare
+      caught  names field AB_NOTAFIELDATALL and no file builds a '_NOTAFIELDATALL' segment
+      caught  a ```gisdk block is not in any converted file: lyr.(d + "_NOTAFIELDATALL") = 42 * this_is_not_in_any_converted_file
+      D-95: 2 citation(s) suppressed into HISTORICAL by the word 'retired'.
+      THAT IS THE DOCUMENTED COST of scoping the suppressor to
+      the whole entry: a genuinely broken citation inside an
+      entry that records a removal is listed, not failed. Read
+      the HISTORICAL section; it is not decoration.
+   self-test: PASS
+
+------------------------------------------------------------------------
+BROKEN CITATIONS
+------------------------------------------------------------------------
+   none.
+
+------------------------------------------------------------------------
+HISTORICAL CITATIONS -- named, absent, and the entry says so
+------------------------------------------------------------------------
+An entry that records a removal has to name what it removed. These are
+citations to things the code no longer has, in paragraphs that say as
+much. They are listed rather than hidden: 'the entry says it is gone' is
+itself a claim, and a WRONG one reads exactly like a right one here.
+
+   S-33   DEFECT_REGISTER.md:5525      cites Args.DailyNet, which .parameters does not declare
+   U-19   UPGRADES.md:162              cites Args.DailyNet, which .parameters does not declare
+   U-17   UPGRADES.md:235              cites Args.BikeNodeTable, which .parameters does not declare
+   U-17   UPGRADES.md:235              cites Args.DailyVolumeNet, which .parameters does not declare
+   U-17   UPGRADES.md:235              cites Args.BikeLinkTable, which .parameters does not declare
+   U-16   UPGRADES.md:275              cites Args.TempLinkTable, which .parameters does not declare
+   U-16   UPGRADES.md:275              cites Args.TransitBackgroundNet, which .parameters does not declare
+   U-06   UPGRADES.md:504              cites Args.ZoneCount, which .parameters does not declare
+   U-13   UPGRADES.md:560              names macro "EM Zone IDs", which no file defines
+   U-13   UPGRADES.md:560              names macro "AM Zone IDs", which no file defines
+   U-13   UPGRADES.md:560              names macro "AD Zone IDs", which no file defines
+   U-13   UPGRADES.md:560              names macro "Init Zone IDs", which no file defines
+   U-13   UPGRADES.md:560              names macro "Hwy Zone IDs", which no file defines
+   U-13   UPGRADES.md:560              names macro "Init Frame By Zone", which no file defines
+   Global param ARGS_REGISTRY.md:62          cites Args.votClasses, which .parameters does not declare
+   Initializati ARGS_REGISTRY.md:200         cites Args.CapClassLookup, which .parameters does not declare
+   Initializati ARGS_REGISTRY.md:200         cites Args.ZonalEmployment, which .parameters does not declare
+   Initializati ARGS_REGISTRY.md:200         cites Args.TAZRAD, which .parameters does not declare
+   Initializati ARGS_REGISTRY.md:200         cites Args.ZoneCount, which .parameters does not declare
+   TransitSkimm ARGS_REGISTRY.md:316         cites Args.TempLinkTable, which .parameters does not declare
+   TransitSkimm ARGS_REGISTRY.md:316         cites Args.HwyLoaded, which .parameters does not declare
+   TransitSkimm ARGS_REGISTRY.md:316         cites Args.TransitBackgroundNet, which .parameters does not declare
+   TransitSkimm ARGS_REGISTRY.md:316         cites Args.MinTransitZone, which .parameters does not declare
+   BikeAndDaily ARGS_REGISTRY.md:400         cites Args.DailyVolumeNet, which .parameters does not declare
+   BikeAndDaily ARGS_REGISTRY.md:400         cites Args.BikeLinkTable, which .parameters does not declare
+   BikeAndDaily ARGS_REGISTRY.md:400         cites Args.BikeNodeTable, which .parameters does not declare
+   HighwayAssig ARGS_REGISTRY.md:761         cites Args.CapClassTable, which .parameters does not declare
+   HighwayAssig ARGS_REGISTRY.md:761         cites Args.HwyLoadedIn, which .parameters does not declare
+   HighwayAssig ARGS_REGISTRY.md:761         cites Args.HwyLoaded, which .parameters does not declare
+   HighwayAssig ARGS_REGISTRY.md:761         cites Args.HwyLoadedOut, which .parameters does not declare
+   HighwayAssig ARGS_REGISTRY.md:761         cites Args.PrevToll, which .parameters does not declare
+   HighwayAssig ARGS_REGISTRY.md:761         cites Args.GapStats, which .parameters does not declare
+   TransitAssig ARGS_REGISTRY.md:933         cites Args.TransitBackgroundNet, which .parameters does not declare
+   PostProcess. ARGS_REGISTRY.md:971         cites Args.DailyNet, which .parameters does not declare
+
+------------------------------------------------------------------------
+QUOTED BLOCKS FOUND IN NEITHER THE DECK NOR THE CODE
+------------------------------------------------------------------------
+Expected, and not a failure: entries quote proposed fixes, log excerpts,
+numeric tables and illustrative shapes as well as real source. Read this
+list when an entry's evidence matters -- a block that claims to be quoted
+code and is not findable is the drift this tool is looking for.
+
+   D-42   DEFECT_REGISTER.md:218       x_sr_p3 = 0.110*(mi.1.xwk*0.035 + mw[28]*0.300)/2.34 x_sr_p3 = 0.460*(mi.1.xpb*0.112 + mw[
+   D-01   DEFECT_REGISTER.md:325       county='NA' if (rad=1-29) county='Sacramento' if (rad=30-36) county='Sutter' if (rad=40-47
+   D-04   DEFECT_REGISTER.md:462       if (li.7.distance>0) distance=li.7.distance ; transit if (li.8.distance>0) distance=li.8.d
+   D-05   DEFECT_REGISTER.md:513       if (distance=0) _dx=b.x-a.x _dy=b.y-a.y distance=sqrt(_dx*_dx + _dy*_dy)/5280 endif
+   D-22   DEFECT_REGISTER.md:1415      tseg_time_saved = tseg_gp_time - tseg_toll_time tseg_vottoll = tseg_time_saved / 60 * avg_
+   D-22   DEFECT_REGISTER.md:1415      if (iniDA > vottoll and maxvoc > 0.8) nextDA = min(iniDA*2.0, maxDA) else nextDA = max(min
+   D-27   DEFECT_REGISTER.md:1741      _boardings[per] = _boardings[per] + ri.ona _personmin = _personmin + ri.vol*ri.time _perso
+   D-29   DEFECT_REGISTER.md:1842      4859: ro.HEADWAY = di.1.HEADWAY_1 ; dbi[1] = trans.link.am4.dbf 4888: ro.HEADWAY = di.2.HE
+   D-31   DEFECT_REGISTER.md:2021      for c in {"BIKEDIST", "DISTANCE", "dist01", "dist02", "dist03", "dist04"} do m.(c) := if m
+   D-33   DEFECT_REGISTER.md:2229      ValOfChoice(0) = ((IWAITP(0) + XWAITP(0) + TIMEP(0, ALLMODES) + BRDPEN(0, ALLMODES) + XFER
+   D-33   DEFECT_REGISTER.md:2229      GC * 60/VOT = weighted_minutes + fare / (VOT/60) = Cube's COMPCOST
+   D-34   DEFECT_REGISTER.md:2328      out = null for i = 1 to rates.length do term = coef * z.(name) if out = null then out = te
+   D-35   DEFECT_REGISTER.md:2378      n_bdx[k] = n_bdx[k] + v_d1[i] + v_w1[i] // DirectTransferOn + WalkTransferOn n_alx[k] = n_
+   D-37   DEFECT_REGISTER.md:2441      // Initialization.rsc, "Init Derive Direction", beside the FFTIME write lyr.(d + "_T0") = 
+   D-38   DEFECT_REGISTER.md:2598      lyr.(d + "_AOCOST") = dist * (cost_per_mile + fee)
+   D-38   DEFECT_REGISTER.md:2598      lyr.(d + "_COSTDA") = nz(lyr.(d + "_AOCOST")) + o_da
+   S-08   DEFECT_REGISTER.md:3363      MINIW = 2 MAXIW = 60 initial wait clamped to [2, 60] MINXW = 2 MAXXW = 60 transfer wait cl
+   S-02   DEFECT_REGISTER.md:3414      o.AddLinkField({Name: "Length2", TransitFields: "Length2", NonTransitFields: "Length2"})
+   I-07   DEFECT_REGISTER.md:3503      XWAITCURVE=105,NODES=6104,3551,6325 ;glenn
+   S-15   DEFECT_REGISTER.md:4012      comp _func = capclass - (10.0 * int(capclass * 0.1)) if (_func = 1,6,8,9) delete
+   S-25   DEFECT_REGISTER.md:4962      if ((capclass=0,7,99,61) || speed=0) ;walk, bike only, switched-off, transit only spdcurv=
+   S-25   DEFECT_REGISTER.md:4962      HA Prepare Network h07 AB: 9471 links at zero capacity carried as INFINITE (S-25), 0 fract
+   S-28   DEFECT_REGISTER.md:5260      AM Allocate Weights HB: 17 zones and 0 survey records carry a target the compatibility mat
+   S-38   DEFECT_REGISTER.md:5890      cd Q:\SACSIM19\Buffering\Circuity\circuity_buffer_2016 DaySimParcelBufferingV3.exe sacogbu
+   I-31   DEFECT_REGISTER.md:6857      fileo reco[1] = transittrips.am4.dbf, fields=id(8.0),otaz(5.0),dtaz(5.0), pathtype(3.0),am
+   I-32   DEFECT_REGISTER.md:6886      fileo reco[1] = trans.link.all.dbf, fields= period,A(6),B(6),MODE(2),OPERATOR,NAME,LONGNAM
+   AirportModel ARGS_REGISTRY.md:609         # Inputs Args.Links DATABASE the working network, for the centroid list Args.HwySkimMd5V1 
+   Utilities.rs ARGS_REGISTRY.md:871         Args.Links DATABASE Model Zone IDs, the centroid set Args.Iteration int Feedback Iteration
+
+========================================================================
+VERDICT: PASS
+========================================================================
+
+A PASS means the registers point at things that exist. It does not mean
+they describe them correctly: a wrong sentence with no citation in it is
+invisible here, and that is exactly what S-15 was. R6.2 is what catches
+that, and this tool does not replace it.

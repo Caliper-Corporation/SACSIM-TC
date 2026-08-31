@@ -5105,7 +5105,7 @@ conclusion that followed was load-bearing for the whole entry.
 
 ### S-26 -- The 2020 scenario runs on 2035's auto cost per mile, because no 2020 value was delivered
 
-**Status**: OPEN | **Priority**: 2 | **Module**: sacsim23.scenarios
+**Status**: DECIDED 2026-08-28 | **Priority**: 3 | **Module**: sacsim23.scenarios
 
 R0.1 established that the delivered 2035 and 2050 master scripts differ by
 exactly one line:
@@ -5140,9 +5140,35 @@ separate an inflation trend from a real-terms constant, and 0.1810 to 0.1856
 over fifteen years is far too flat to be nominal inflation, which weakly
 favours the real-terms reading and therefore favours the substitution.
 
-**What would close it**: the 2020 run script, or a single confirmed value.
-This is the cheapest of the three open 2020 data questions to close -- one
-number, against S-21's three hand-maintained tables.
+### DECIDED 2026-08-28: the substitution stands, and this is closed
+
+**The owner's call: keep 0.1810 and stop carrying this as an open question.**
+The expected difference is small, and the reasoning above supports that
+rather than merely hoping it.
+
+The two readings the delivery cannot separate are a nominal series, under
+which the true 2020 value sits below 0.1810, and a real-terms series, under
+which all three years legitimately share a value. **The delivered numbers
+favour the second**: 0.1810 to 0.1856 is a 2.5 percent rise across fifteen
+years, far too flat to be nominal inflation. If the series is real, the
+substitution is not an approximation at all, it is correct.
+
+Priority drops from 2 to 3. It is not dormant -- the constant genuinely
+reaches every VOT class of all 27 skims and from there DaySim's mode and
+destination choice -- but the expected error is small and one-directional, and
+no further work is planned against it.
+
+**What would still close it outright**: the 2020 run script, or a single
+confirmed value. It remains the cheapest of the 2020 data questions, one
+number against S-21's three hand-maintained tables, so if a data request to
+SACOG is ever reopened for another reason this belongs in the same message.
+
+**If the +4.4% VMT gap is ever narrowed further, sweep this first.** The
+effect is a uniform proportional shift in the money term, so two or three runs
+at candidate values would bound how much of that gap this could account for
+without needing the true number. That is a cheaper experiment than anything
+left on the transit side, and it is recorded here so the option is not lost
+with the decision.
 
 ---
 

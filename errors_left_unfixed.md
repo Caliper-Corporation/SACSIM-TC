@@ -142,14 +142,31 @@ to stage anything if one fails.
 This unblocked the activity model on 2020. It does not close S-21: the
 external, airport and commercial vehicle models still cannot run there.
 
-**S-26. The 2020 scenario runs on 2035's auto cost per mile.** The delivered
-2035 and 2050 master scripts differ by exactly one line, the auto cost per
-mile (0.1810 and 0.1856). There is no delivered 2020 master script at all --
-the 2020 package is inputs, network and a DaySim output set -- so the one
-constant that distinguishes a scenario has no 2020 value anywhere. The
-conversion uses 0.1810 and says so at the point of use. One number from SACOG
-closes this, and it sits in the impedance of every auto skim the base-year
-comparison rests on.
+**S-26. The 2020 scenario runs on 2035's auto cost per mile, and this is
+accepted.** The delivered 2035 and 2050 master scripts differ by exactly one
+line, the auto cost per mile (0.1810 and 0.1856). There is no delivered 2020
+master script at all -- the 2020 package is inputs, network and a DaySim
+output set -- so the one constant that distinguishes a scenario has no 2020
+value anywhere. The conversion uses 0.1810 and says so at the point of use.
+
+**Decided 2026-08-28: the substitution stands.** The constant is not a
+reporting value; it enters the money term of every auto skim the base-year
+comparison rests on. But the delivered numbers themselves suggest the
+difference is small. A rise from 0.1810 to 0.1856 across fifteen years is 2.5
+percent, far too flat to be a nominal series tracking inflation. If the figure
+is instead held in constant dollars, as that flatness implies, then all three
+years legitimately share a value and the substitution is not an approximation
+at all.
+
+If it is a nominal series, the true 2020 figure is below 0.1810, the
+conversion overstates the cost of driving in the base year, and the effect is
+to understate auto use. That is the direction of any residual error, and it is
+one-directional rather than uncertain in sign.
+
+One number from SACOG would settle it outright, and it remains the least
+expensive of the outstanding 2020 data questions -- a single value, against the
+three hand-maintained tables described under S-21. It is worth including if a
+data request is reopened for any other reason.
 
 **D-20. The intrazonal walk distance is taken from the wrong quantity.**
 The source fills seven intrazonal values at the end of the bike skim, one per
@@ -1158,8 +1175,11 @@ direction of the error.
 
 S-09 was priority 1 and is resolved, implemented and validated.
 
-**Two items are open, and one is yours to decide**: S-26, the 2020 auto cost
-per mile. S-34 is closed -- all three companion scripts are converted.
+**No items are left for you to decide.** S-26 (the 2020 auto cost per mile)
+was accepted on 2026-08-28 and S-34 is closed, all three companion scripts
+converted. What remains open is not a decision but a data gap: the parcel
+buffering tool described under S-38, and the two questions that need a Cube
+run to settle.
 
 **S-21 was decided on 2026-08-24: the 2020 scenario borrows the 2035 gateway
 and through-trip tables.** Those two tables have no 2020 version anywhere in
