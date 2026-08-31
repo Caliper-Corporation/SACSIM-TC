@@ -321,11 +321,31 @@ Macro "CR Assemble Skim" (Args, per, out, tmp)
                   "s3_time", "s3_dist", "s3_cdist"},
                  "companion " + per)
 
+    // ADDRESS THE SOURCE CORES BY NAME, NOT BY INDEX.
+    //
+    // `Network.Skims` emits the MINIMISED FIELD as core 1 and the
+    // `AddSkimField` cores after it, each suffixed " (Skim)". So a skim that
+    // minimises CR_ImpedDA and skims CR_Time, CR_Dist and CR_VC10 produces
+    //
+    //     1 CR_ImpedDA   2 CR_Time (Skim)   3 CR_Dist (Skim)   4 CR_VC10 (Skim)
+    //
+    // Taking cores[1..3] shifted every quantity one place: da_time received
+    // the generalized cost, da_dist received MINUTES, da_cdist received
+    // distance, and the congested distance was dropped. It read as plausible
+    // because 29.5 miles over 45 minutes is 39 mph, so an implied-speed check
+    // could not tell the shift from the truth. S-40.
+    src_names = {"CR_Time (Skim)", "CR_Dist (Skim)", "CR_VC10 (Skim)"}
     for grp in names do
         src = CreateObject("Matrix", RunMacro("CR Find Tmp", tmp, grp[1]))
-        cores = src.GetCoreNames()
+        have = src.GetCoreNames()
         for i = 1 to 3 do
-            m.(grp[2][i]) := src.(cores[i])
+            if ArrayPosition(have, {src_names[i]}, ) = 0
+                then Throw("CR Assemble Skim: the " + grp[1] + " skim for " +
+                           per + " has no core '" + src_names[i] +
+                           "'. It carries " + String(have.length) + ". A " +
+                           "renamed skim core silently shifts every quantity " +
+                           "one place -- see S-40.")
+            m.(grp[2][i]) := src.(src_names[i])
         end
         src = null
     end

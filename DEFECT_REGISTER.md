@@ -5784,58 +5784,80 @@ whatever the model did. See D-40.
 
 ---
 
-### S-40 -- The companion skim paths 53% longer than the model's own, and the cause is not yet found
+### S-40 -- RESOLVED. The companion skim read its cores one place out of step
 
-**Status**: OPEN | **Priority**: 2 | **Module**: CompanionReports.rsc
+**Status**: FIXED 2026-08-28 | **Priority**: 2 | **Module**: CompanionReports.rsc
 
-**Measured 2026-08-28 on `mtp_2050`**, same links, same period, same full
-coverage:
+**A conversion defect, found and closed the same day it was opened.** It is
+kept rather than deleted because of HOW it hid, which is the reusable part.
 
-| skim | mean distance | mean time | implied |
-|---|---|---|---|
-| the model's `skim.auto.h08.2` | 29.54 mi | 46.06 min | 38.5 mph |
-| the companion `tempsk.h08` | **45.16 mi** | **63.13 min** | 42.9 mph |
+### The symptom
 
-Both cover exactly 5,359,225 non-zero cells, the full 2,315 squared, so the
-means are directly comparable and this is a genuine path difference rather
-than a coverage artifact.
+The companion skim paths appeared 53% longer than the model's own, on the
+same links, same period, and identical 5,359,225-cell coverage:
 
-At trip level the same difference appears against DaySim's own `travdist`:
-drive alone 11.13 mi against 6.00, shared-2 8.96 against 4.51, shared-3 8.90
-against 4.43.
+| skim | mean distance | mean time |
+|---|---|---|
+| the model's `skim.auto.h08.2` | 29.54 mi | 46.06 min |
+| the companion, as first written | 45.16 mi | 63.13 min |
 
-### What has been ruled out, by measurement
+### The cause
 
-- **The value of time.** The companion script uses 17.80 where the model uses
-  6.13, which was the obvious candidate. Skimming the same period at both
-  values moved mean distance from 45.16 to 45.81, **1.4% across a threefold
-  change in the money term**. Refuted.
-- **Centroid designation.** `Init Highway Networks` follows every build with
-  `Network.Settings` and `CentroidFilter`, and the companion build omitted it.
-  That was a real bug and is fixed, but adding it moved mean distance from
-  45.16 to 45.31. Not the cause.
-- **Core ordering in the assembled matrix.** `da_time` 63.1, `da_dist` 45.2,
-  `da_cdist` 29.5 gives 43 mph, so the three cores hold what their names say.
-- **Skim coverage.** Identical non-zero counts, above.
-- **The trip join arithmetic.** The nine period fractions sum to exactly
-  1.0000 on 200,000 real trips, checked independently in Python.
+**`Network.Skims` emits the MINIMISED FIELD as core 1**, then the
+`AddSkimField` cores after it, each suffixed `" (Skim)"`. A skim that
+minimises `CR_ImpedDA` and skims `CR_Time`, `CR_Dist` and `CR_VC10` produces
 
-### The next thing to check
+    1 CR_ImpedDA   2 CR_Time (Skim)   3 CR_Dist (Skim)   4 CR_VC10 (Skim)
 
-The `999999` prohibitive impedance that carries the class exclusion (S-15).
-It is applied on `AB_@per@_USECLASS`, and that field has NOT been verified to
-read as expected. If it resolves null, `nz()` makes it zero and drive alone is
-free to use HOV links; if it over-matches, drive alone detours around links it
-may legally use. Either produces a systematic path-length difference and
-neither would raise.
+`CR Assemble Skim` took `cores[1..3]`, so every quantity landed one place out
+of step: `da_time` received the generalized cost, `da_dist` received MINUTES,
+`da_cdist` received distance, and the congested distance was dropped
+entirely.
 
-### Why this blocks S-34 from closing
+### Why it survived three rounds of checking
 
-The step runs end to end and writes all three outputs, but a reporting table
-built on a skim that disagrees with the model's own by half is not a faithful
-conversion of anything. The code is committed so the work is not lost, and
-`errors_left_unfixed.md` is NOT updated: as far as the client-facing document
-is concerned these two scripts remain unconverted until this is settled.
+**The implied-speed test could not discriminate.** The shifted cores read
+63 / 45 / 29.5, which gives 45 mi over 63 min, or 43 mph -- plausible. The
+correct cores read 45 / 29.6 / congested, which gives 29.6 mi over 45 min, or
+39 mph -- also plausible. A check that passes under both the right and the
+wrong hypothesis proves nothing, and it was used to DISMISS the core-shift
+hypothesis on the first pass.
+
+**The strongest evidence was mistaken for a coincidence.** At trip level our
+`distau` came out at 11.13 where DaySim's own `travtime` was 11.23. That is
+the shift announcing itself -- our "distance" was a time -- and it was noticed,
+called suspicious, and then set aside in favour of a value-of-time theory the
+data later refuted.
+
+**Four other hypotheses were eliminated by measurement first**: the value of
+time (distance moved 1.4% across a threefold change), the missing centroid
+designation (a real bug, fixed, no effect), skim coverage (identical cell
+counts), and the trip join arithmetic (period fractions sum to exactly 1.0000
+on 200,000 real trips). Each was a sound test; none of them was aimed at the
+actual fault.
+
+### The fix
+
+Address the source cores BY NAME, and throw if a name is absent:
+
+```
+src_names = {"CR_Time (Skim)", "CR_Dist (Skim)", "CR_VC10 (Skim)"}
+```
+
+Index-based addressing was the defect, not merely the symptom: a renamed or
+added skim core would shift everything again, silently.
+
+### Verified
+
+| | mean distance | mean time |
+|---|---|---|
+| the model's `skim.auto.h08.2` | 29.54 mi | 46.06 min |
+| the companion, corrected | **29.63 mi** | **45.31 min** |
+
+0.3% on distance and 1.6% on time. What remains is the genuine impedance
+difference S-34 documents, and it behaves correctly: distance now barely moves
+between VOT 17.80 and 6.13 (29.63 against 29.08), where before the shift it
+was reporting a time that moved 54%.
 
 ---
 

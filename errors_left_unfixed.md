@@ -774,23 +774,48 @@ does not exist where the table output excludes the shared-ride-2 toll, so that
 column survives into one file and not the other. It has no effect here,
 because only the table is produced.
 
-**S-34. Two of the three companion scripts are not converted.** Three
-standalone scripts ship alongside the main model deck. None of the three is
-invoked by the deck itself; they are post-processing run by hand. The daily
-volume and VMT script is converted in full. The other two are not:
+**S-34. All three companion scripts are now converted.** Three standalone
+scripts ship alongside the main model deck. None of the three is invoked by
+the deck itself; they are post-processing run by hand. The daily volume and
+VMT script was converted first. The remaining two were converted on
+2026-08-28:
 
 - The skim-attachment script re-skims all nine time periods into a nine-core
-  skim the model does not otherwise produce, using its own cost-per-mile
-  values that appear nowhere else, and attaches a time-weighted average of
-  those skims to each of the 9.5 million trip records.
+  skim the model does not otherwise produce, and attaches a time-weighted
+  average of those skims to each of the 11.4 million trip records. Verified
+  against your own activity model's distances: drive alone 6.02 miles against
+  6.00, shared-ride-2 4.55 against 4.55, shared-ride-3 4.47 against 4.47, and
+  ride-hailing 2.94 against 2.97. Travel times agree to within one percent.
 - The regional indicator script reads that skim, together with the external
-  and commercial vehicle matrices, and writes two zonal indicator tables. It
-  cannot run before the first.
+  and commercial vehicle matrices, and writes the two zonal indicator tables,
+  2,315 zones each.
 
-Nothing in the model reads any of their outputs, so no modelled number depends
-on them. What is unavailable is a reporting capability that may be used
-outside the model. The register states what each script does and the shape of
-the work to convert them.
+**These run as an OPT-IN step and are switched off by default.** That
+reproduces what they are. Neither is called by the model, and the
+skim-attachment script builds a second nine-period network and skim of its
+own, on a cost per mile and a value of time that appear nowhere else in the
+model. Running that on every pass would add several hours to a ten-hour model
+run to produce outputs nothing else reads. Enable the step when the reports
+are wanted.
+
+**Two arithmetic faults in the second script are reproduced rather than
+corrected**, and both affect its published table only:
+
+- The evening shared-ride external trips keep only the social-recreational
+  purpose. The work, personal-business and shopping shares for that period are
+  computed and then overwritten, because three of the four lines that should
+  accumulate do not. Every external-trip column in the zonal table understates
+  evening shared-ride travel as a result. The same fault is present in both
+  the 2035 and the 2050 deliveries, so it is in the source rather than in one
+  copy of it.
+- Off-peak shared-ride external trips are priced on the drive-alone skim,
+  where the two peak periods use the average of the shared-ride skims. There
+  is a defensible reading of this -- off-peak shared-ride vehicles gain no
+  advantage from carpool lanes -- but it is not stated anywhere and the pattern
+  breaks in the middle of an expression rather than at a natural boundary.
+
+Correcting either would change a published number on an argument the source
+never makes. Both are recorded, and either can be corrected on request.
 
 **Two smaller items, both preserved and both without consequence here.** The
 transit trip tables declare an identifier column the trip file cannot fill, so
@@ -1133,8 +1158,8 @@ direction of the error.
 
 S-09 was priority 1 and is resolved, implemented and validated.
 
-**Three items are open. Two are yours to decide**: S-26 (the 2020 auto cost per
-mile) and S-34 (whether the two unconverted companion scripts are wanted).
+**Two items are open, and one is yours to decide**: S-26, the 2020 auto cost
+per mile. S-34 is closed -- all three companion scripts are converted.
 
 **S-21 was decided on 2026-08-24: the 2020 scenario borrows the 2035 gateway
 and through-trip tables.** Those two tables have no 2020 version anywhere in
