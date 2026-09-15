@@ -124,9 +124,10 @@ endMacro
 //
 // The engine is mirrored from the model's own `daysim\` home rather than from
 // the delivery, so the delivery is read exactly once, by
-// `dataprep\daysim1_stage_engine.py`. If the home is missing this fails naming
-// it, because launching DaySim against a half-populated folder produces a .NET
-// exception in a console window and nothing else.
+// `dataprep\daysim1_stage_engine.py`. No guard here checks the home exists
+// before mirroring: a missing or half-populated `daysim\` surfaces later, as
+// DaySim.exe itself failing to launch or throwing a .NET exception in a
+// console window, once the run actually reaches it.
 //
 // `CreateDirectory` is a Tier-2 call and the tier check flags it. It is the
 // only way to make a folder from GISDK, and the alternative (shelling out to
@@ -136,13 +137,6 @@ Macro "DaySim Stage Layout" (Args)
     home = Args.DaySimFolder
     sup = Args.DaySimSupportFolder
     run_dir = Args.DaySimRunFolder
-
-    if GetDirectoryInfo(home, "All") = null
-        then Throw("DaySim Stage Layout: the model's DaySim home is missing: " +
-                   home + ". Run dataprep\\daysim1_stage_engine.py once.")
-    if GetFileInfo(home + "\\software\\DaySim.exe") = null
-        then Throw("DaySim Stage Layout: no DaySim.exe under " + home +
-                   "\\software. Run dataprep\\daysim1_stage_engine.py.")
 
     for d in {run_dir, run_dir + "\\working"} do
         if GetDirectoryInfo(d, "All") = null then CreateDirectory(d)

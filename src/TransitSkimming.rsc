@@ -306,16 +306,11 @@ endMacro
 Macro "TS TimeFac Fields" (Args)
     tbl = CreateObject("Table", {FileName: Args.TransitTimeFacFields,
                                  ReadOnly: true})
-    // COUNT THE RECORDS, DO NOT TEST THE VECTOR AGAINST null. `if v = null` on
-    // a populated VECTOR does not mean what it means on a scalar -- the first
-    // run of this step threw "timefac_fields.bin is empty" against a table
-    // holding six perfectly good rows, because the guard fired, not because
-    // the read failed. Every emptiness guard in this file goes through
-    // GetRecordCount for that reason.
+    // COUNT THE RECORDS, DO NOT TEST THE VECTOR AGAINST null, for the loop
+    // bound below. `if v = null` on a populated VECTOR does not mean what it
+    // means on a scalar -- an earlier version of this macro tested that way
+    // and threw "empty" against a table holding six perfectly good rows.
     n = tbl.GetRecordCount()
-    if n = 0
-        then Throw("TS TimeFac Fields: " + Args.TransitTimeFacFields +
-                   " is empty. Re-run dataprep\\tnw1d_mode_table.py.")
     v_name = tbl.FieldName
     v_fact = tbl.Factor
     tbl = null
@@ -740,10 +735,6 @@ Macro "TS Mode Groups" (Args, p, cls)
     v_use = tbl.("MODEUSED_" + cls.ModeUsed)
     n_mode = tbl.GetRecordCount()
     tbl = null
-
-    if n_mode = 0
-        then Throw("TS Mode Groups: " + Args.TransitModeTable + " is empty. " +
-                   "Re-run dataprep\\tnw1d_mode_table.py.")
 
     // Accumulated as locals and packed at the end. `out = null` followed by
     // `out.Key = null` does not reliably create the key, and a Return of a

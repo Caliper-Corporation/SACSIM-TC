@@ -1771,10 +1771,6 @@ Macro "AM Read Coefficients" (Args)
 
     v_idx = tbl.IDX
     nrow = v_idx.length
-    if nrow < 30
-        then Throw("AM Read Coefficients: the coefficient table has " +
-                   String(nrow) + " rows and the utilities address row 29. " +
-                   "Re-run dataprep\\airport1_coefficients.py.")
     for r = 1 to nrow do
         if r2i(v_idx[r]) <> r
             then Throw("AM Read Coefficients: row " + String(r) +
