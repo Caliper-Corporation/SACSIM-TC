@@ -62,7 +62,11 @@ def skip(rel):
     base = parts[-1]
     if base == "sacsim23.dbd":
         return True
-    if len(base) == 11 and base.startswith("sacsim23.") and base[-1].isdigit():
+    # sacsim23.1 through .6 -- ten characters, not eleven. The first version
+    # of this test said 11 and therefore excluded NOTHING, so the release
+    # shipped six stale compiled companions without the .dbd index that names
+    # them. Half a build product is worse than all or none of one.
+    if base.startswith("sacsim23.") and base[len("sacsim23."):].isdigit():
         return True
     # Driver working output: overwritten every run, never a release input.
     if base in ("run_step_result.txt", "run_iteration_result.txt",
