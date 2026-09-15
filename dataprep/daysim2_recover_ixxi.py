@@ -1,5 +1,12 @@
 """Recover 2020's `worker_ixxifractions.dat` from the delivery, and PROVE it.
 
+SUPERSEDED 2026-09-15. SACOG delivered 2020's real `ixxi.dbf` 2026-09-08
+(S-21, CLOSED), so `ExternalModel.rsc` step 19 now computes this file for
+2020 the same way it does for 2035 and 2050, and the staged bootstrap this
+script wrote has been deleted from `scenarios\\base_2020\\input\\daysim\\`.
+Kept for the record: it is what unblocked DaySim on 2020 before that table
+arrived, and its proof is what S-27 rests on.
+
     python dataprep/daysim2_recover_ixxi.py [--write]
 
 Without `--write` it only verifies and reports. Nothing is staged until the

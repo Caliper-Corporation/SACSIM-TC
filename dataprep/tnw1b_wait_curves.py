@@ -14,9 +14,11 @@ SACSIM specifics the wrapper carries:
   - All four PT factor files are passed, so the tool VERIFIES the wait
     configuration is identical across the path types instead of assuming it
     (one set of route fields serves every class).
-  - The PT support files are shared across scenarios (byte-identical between
-    2035 and 2050; 2020 ships none and borrows 2035's, the S-01 class), so
-    every scenario reads the same set from the 2035 delivery.
+  - The PT support files are shared across scenarios (byte-identical
+    between 2035 and 2050; 2020 has no PT support files of its own either,
+    estimated-tier, so every scenario reads the same set from the 2035
+    delivery). This is unrelated to S-01 (station links), which 2020 now
+    ships its own copy of, CLOSED 2026-09-15.
   - Curve 1 (initial) is a real curve; curve 2 (transfer) is exactly half
     the headway, so `InterArrival: 0.5` carries it and TN_XWAIT needs no
     override. The tool re-proves both on every run.

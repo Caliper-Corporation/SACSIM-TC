@@ -4,7 +4,10 @@
 // R0.1 established the fact this file rests on: the delivered 2035 and 2050
 // master scripts differ by EXACTLY ONE LINE, `auto_cost_per_mile`. Everything
 // else that differs between the two runs is data. So there is one code base
-// and the scenarios carry three values each.
+// and the scenarios carry three values each. The 2020 master script delivered
+// 2026-09-08 (`RUN_sacsim23_2020_AO16_pricing.s`) confirms the same shape
+// holds for 2020 too: the value below, 0.160, is read off that script rather
+// than substituted (S-26, CLOSED).
 //
 // Overriding `ScenarioFolder` relocates the entire input and output tree,
 // because every other folder in `.parameters` cascades off it. That is why
@@ -26,10 +29,13 @@
 // row-number column `ID` -- and that half is handled in code: the parcel
 // columns are read by NAME and the extra column is dropped on the way out,
 // because both Cube and DaySim read the file POSITIONALLY. S-16.
+// AutoCostPerMile = 0.160 is the delivered 2020 master script's own value
+// (`RUN_sacsim23_2020_AO16_pricing.s`, line 20), received 2026-09-08. It
+// replaces the substituted 0.1810 borrowed from 2035 (S-26, CLOSED).
 Scenario "base_2020"
     ScenarioFolder  = "%ScenariosFolder%\\base_2020"
     ScenarioYear    = 2020
-    AutoCostPerMile = 0.1810
+    AutoCostPerMile = 0.160
     RawParcels      = "%InputFolder%\\daysim\\raw_parcel.csv"
 EndScenario
 

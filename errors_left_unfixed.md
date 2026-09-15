@@ -17,12 +17,15 @@ and its date.
 
 ## Decisions forced by gaps in the delivered data
 
-**S-01. The 2020 scenario has no station link file and no PT support files.**
-None exists in the delivery. Both were borrowed from 2035, which is
-byte-identical to 2050 for these files, filtered to records whose endpoints
-already exist in the 2020 network. The filter admits no 2035-only stations.
-The light rail alignment file is identical between years, so the borrowed
-records describe infrastructure that existed in 2020.
+**S-01. RESOLVED 2026-09-15. The 2020 scenario had no station link file**,
+and until SACOG sent one on 2026-09-08 it borrowed 2035's, which is
+byte-identical to 2050 for this file, filtered to records whose endpoints
+already exist in the 2020 network. The real 2020 file now stages in its
+place. The filter itself is unchanged and still runs -- it drops records
+that reference coordinate-free topological nodes, which can recur on any
+year's file -- but it now filters 2020's own data. The PT support files
+(fare, factor and system tables) were never part of this gap; those are
+estimated-tier and shared across scenarios by design.
 
 **S-04. Transit link times start uncongested on the first feedback
 iteration.** The source reads its transit link speeds from five congested
@@ -61,26 +64,24 @@ cannot be re-run to settle the question until the missing 2020 tables arrive,
 so this is stated as the strongest available evidence rather than as a
 conclusion.
 
-**S-21. The 2020 base year is missing three hand-maintained input tables.**
-The 2020 package contains no gateway table (`ixxi`), no through-trip table
-and no toll table, all three of which exist for 2035 and 2050. They are
-hand-maintained and derivable from nothing, so the external trip model, the
-airport model and the commercial vehicle model cannot run for 2020, and
-neither can the 2020 highway assignment that depends on their output.
+**S-21. RESOLVED 2026-09-15. The 2020 base year was missing three
+hand-maintained input tables.** The 2020 package originally shipped no
+gateway table (`ixxi`), no through-trip table and no toll table, all three
+of which existed for 2035 and 2050 only. Hand-maintained and derivable from
+nothing, their absence had blocked the external trip model, the airport
+model and the commercial vehicle model on 2020, and with them the 2020
+highway assignment.
 
-This is the largest open item in the delivery and it is the one place where
-the standing decision not to request further data has a clear cost. The 2020
-scenario is the validation year.
-
-The toll table differs from the other two in a way worth separating. The
-obvious reading -- that 2020 predates the priced facilities -- is wrong, and
-the delivered networks say so: all three code the same 79 toll segments on
-the same 598 links. The 2020 network is fully tolled infrastructure with no
-rates to go with it. Borrowing the 2035 rates is the same class of act as
-borrowing the 2020 station links above, because a toll is a price on
-infrastructure that is present and identical in all three years, whereas the
-gateway and through tables are demand. That recommendation is on the record
-and the decision is not ours to take.
+SACOG delivered all three real 2020 tables on 2026-09-08. They replace the
+2035 tables the base year had been running on since 2026-08-24, which were
+a stated, measured substitution rather than a silent one: 2035's gateway
+demand ran roughly 4.6% high on person trips crossing the boundary and 20 to
+26% high on trips passing through the region, landing at an estimated one to
+two percent of regional VMT, and the toll table -- a price on infrastructure
+present and identical across all three years, unlike the demand tables --
+carried no growth bias. **Every 2020 VMT figure produced before this date
+carries that bias; the base year needs a fresh run on the real tables before
+the comparison against SACSIM's own published totals means anything.**
 
 **S-38. Most of the parcel file is produced by a tool that is not in the
 package, so the model cannot build a new scenario's land use inputs.** The
@@ -132,41 +133,32 @@ the process that builds the model's inputs.
 **S-27. One derived 2020 file was recovered from the delivery rather than
 requested.** The activity model needs the share of each zone's workers who
 work outside the region, which the external model would normally compute from
-the missing gateway table. That file turned out to be in the delivery
-already. Your own 2020 run records the value it was given for every
-household, and it matches the delivered copy on all 2,105 zones exactly, so
-the base year runs on its own numbers rather than on borrowed ones. The
-recovery re-verifies all three of its checks every time it runs and refuses
-to stage anything if one fails.
+the gateway table. Before that table arrived, this file turned out to be in
+the delivery already: your own 2020 run records the value it was given for
+every household, and it matched the delivered copy on all 2,105 zones
+exactly, so the base year ran on its own numbers rather than on borrowed ones.
 
-This unblocked the activity model on 2020. It does not close S-21: the
-external, airport and commercial vehicle models still cannot run there.
+**Superseded 2026-09-15.** With the real gateway table now staged (S-21),
+the external model computes this file for 2020 the ordinary way, the same as
+2035 and 2050, and the recovered copy is no longer staged. It remains a
+genuine external check worth running once: comparing the model's freshly
+computed fractions against this recovered file checks that one computation
+step independently of anything else in the conversion.
 
-**S-26. The 2020 scenario runs on 2035's auto cost per mile, and this is
-accepted.** The delivered 2035 and 2050 master scripts differ by exactly one
-line, the auto cost per mile (0.1810 and 0.1856). There is no delivered 2020
-master script at all -- the 2020 package is inputs, network and a DaySim
-output set -- so the one constant that distinguishes a scenario has no 2020
-value anywhere. The conversion uses 0.1810 and says so at the point of use.
+**S-26. RESOLVED 2026-09-15. The 2020 scenario had run on 2035's auto cost
+per mile.** The delivered 2035 and 2050 master scripts differ by exactly one
+line, the auto cost per mile (0.1810 and 0.1856); no 2020 master script had
+been delivered, so the reference year used the 2035 value and said so at the
+point of use.
 
-**Decided 2026-08-28: the substitution stands.** The constant is not a
-reporting value; it enters the money term of every auto skim the base-year
-comparison rests on. But the delivered numbers themselves suggest the
-difference is small. A rise from 0.1810 to 0.1856 across fifteen years is 2.5
-percent, far too flat to be a nominal series tracking inflation. If the figure
-is instead held in constant dollars, as that flatness implies, then all three
-years legitimately share a value and the substitution is not an approximation
-at all.
-
-If it is a nominal series, the true 2020 figure is below 0.1810, the
-conversion overstates the cost of driving in the base year, and the effect is
-to understate auto use. That is the direction of any residual error, and it is
-one-directional rather than uncertain in sign.
-
-One number from SACOG would settle it outright, and it remains the least
-expensive of the outstanding 2020 data questions -- a single value, against the
-three hand-maintained tables described under S-21. It is worth including if a
-data request is reopened for any other reason.
+SACOG's 2026-09-08 delivery includes the 2020 master script, whose own value
+is **0.160**, used consistently throughout exactly as the 2035 and 2050
+scripts use theirs. The earlier reasoning -- that a rise from 0.1810 to
+0.1856 across fifteen years was too flat to be nominal inflation, suggesting
+a real-terms series all three years might share -- is superseded by the
+actual number: 0.160 to 0.1810 is an 11.6% rise from 2020 to 2035, the
+direction a nominal, inflating series would produce. Every 2020 figure that
+depended on the substituted value needs re-running on the real one.
 
 **D-20. The intrazonal walk distance is taken from the wrong quantity.**
 The source fills seven intrazonal values at the end of the bike skim, one per
@@ -1173,39 +1165,38 @@ direction of the error.
 | S-23 | the volume-delay function, built as a plugin and verified |
 | S-25 | zero capacity carried as infinite |
 
-S-09 was priority 1 and is resolved, implemented and validated.
+S-09 was priority 1 and is resolved, implemented and validated. **S-21 was
+also priority 1 and is resolved as of 2026-09-15**, on real data rather
+than a decision; see below.
 
 **No items are left for you to decide.** S-26 (the 2020 auto cost per mile)
-was accepted on 2026-08-28 and S-34 is closed, all three companion scripts
-converted. What remains open is not a decision but a data gap: the parcel
-buffering tool described under S-38, and the two questions that need a Cube
-run to settle.
+is resolved on SACOG's own delivered value as of 2026-09-15, and S-34 is
+closed, all three companion scripts converted. What remains open is not a
+decision but a data gap: the parcel buffering tool described under S-38, and
+the two questions that need a Cube run to settle.
 
-**S-21 was decided on 2026-08-24: the 2020 scenario borrows the 2035 gateway
-and through-trip tables.** Those two tables have no 2020 version anywhere in
-the delivery and cannot be derived from anything in it, and without them the
-base year cannot run its external trip model, its airport model, its auxiliary
-demand, or its highway assignment -- which are the only route to the three
-figures the model documentation publishes for 2020 (regional vehicle miles
-travelled, the link validation statistics, and transit boardings by service
-type). Borrowing them is not free: gateway tables are demand, and demand grows.
-Measured on the two years the delivery does contain, the 2035 table is about
-4.6 per cent high for person trips crossing the boundary and about 20 to 26 per
-cent high for trips passing through the region. Because those are long trips,
-the effect concentrates in vehicle miles travelled, estimated at one to two per
-cent of the regional total. **Every 2020 figure this conversion reports will
-carry that statement.** The alternative was to report nothing external at all.
+**S-21 was decided on 2026-08-24 to borrow the 2035 gateway and through-trip
+tables, and RESOLVED on real data 2026-09-15.** Those two tables had no 2020
+version anywhere in the delivery and could not be derived from anything in
+it, and without them the base year could not run its external trip model,
+its airport model, its auxiliary demand, or its highway assignment -- which
+are the only route to the three figures the model documentation publishes
+for 2020 (regional vehicle miles travelled, the link validation statistics,
+and transit boardings by service type). The 2035 borrow was not free:
+gateway tables are demand, and demand grows. Measured on the two years the
+delivery did contain, the 2035 table ran about 4.6 per cent high for person
+trips crossing the boundary and about 20 to 26 per cent high for trips
+passing through the region, concentrated in vehicle miles travelled at an
+estimated one to two per cent of the regional total. **Every 2020 figure
+this conversion has reported to date carries that bias and needs
+re-measuring against the real tables SACOG delivered 2026-09-08.**
 
-The same decision covered the 2020 toll rates, which were also absent. That one
-carries no growth bias: all three delivered networks price the same 79 toll
-segments on the same 598 links, so the 2020 network is fully tolled
-infrastructure that arrived without its rate table, and borrowing the rates
-prices something that is already there. It is not free either -- the toll
-optimisation loop starts from the delivered rates and adjusts them over five
-passes, so a rate that was right for 2035 and wrong for 2020 carries into the
-volumes on those 598 links. Unlike the gateway tables there is no second year
-to measure that against, because a change in toll rates between two years is a
-policy decision rather than a trend.
+The same decision covered the 2020 toll rates, which were also absent and
+are now also real. The borrowed toll table had carried no growth bias: all
+three delivered networks price the same 79 toll segments on the same 598
+links, so the 2020 network was fully tolled infrastructure that had arrived
+without its rate table. That one is now resolved the same way as the other
+two, on SACOG's own 2020 rates.
 
 **Two need a run of the source model to settle**, not a decision: D-04 (the
 duplicated station connector length) and D-29 (whether the source's transit

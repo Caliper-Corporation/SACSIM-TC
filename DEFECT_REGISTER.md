@@ -2913,7 +2913,8 @@ for errors.
 
 ### S-01 -- 2020 station links borrowed from 2035, filtered
 
-**Status**: DECIDED (D6) | **Priority**: 2 | **Module**: transit geography
+**Status**: RESOLVED 2026-09-15 -- SACOG delivered 2020's own
+`station_links.csv`. | **Priority**: 2 | **Module**: transit geography
 
 `base_2020` has no `station_links.csv`; none exists anywhere in the
 delivery, and no further data is being requested. Without it the 2020
@@ -2964,6 +2965,23 @@ access in 2020. Those are 2035-only stations, so their absence is correct
 rather than a loss.
 
 **Applies to the 2020 scenario only.** 2035 and 2050 use their own files.
+
+#### RESOLVED 2026-09-15: SACOG delivered 2020's own file
+
+`from_client\SACSIM23.00.01.beta.02_2020.zip`, received 2026-09-08, ships
+`run_folder\2020_station_links.csv` (538 lines against 2035's 533).
+Confirmed by byte comparison that it differs from the 2035 file it replaces.
+`scenarios.py`'s `station_links` entry for 2020 now points at this file
+instead of borrowing 2035's.
+
+**The 480-of-532 retained count above is for the OLD, borrowed input and no
+longer applies.** The endpoint filter in `build_transit_nodes.py` is
+unchanged and still needed -- it drops records that reference
+coordinate-free topological nodes, a Cube modelling artifact that can recur
+on any year's file, not a fact about 2020 specifically -- but it now needs
+to run again against 2020's own 538-line file to produce the real retained
+and dropped counts. **Not yet done**, pending the next full build/re-run of
+`base_2020`.
 
 ### S-03 -- The route system build, and a misdiagnosis worth recording
 
@@ -4670,10 +4688,9 @@ absolute difference finds the clamp, not the error.
 
 ### S-21 -- The 2020 scenario is missing three hand-maintained input tables, so the reference year cannot run complete
 
-**Status**: DECIDED and CLOSED (owner, 2026-08-24) -- 2020 borrows all three
-of 2035's missing tables: `ixxi.dbf`, `thru.dbf` and `tolls.csv`. |
-**Priority**: 1 | **Module**: ExternalModel.rsc, AuxiliaryDemand.rsc,
-Initialization.rsc, HighwayAssignment.rsc, DaySim.rsc
+**Status**: RESOLVED 2026-09-15 -- SACOG delivered all three real 2020
+tables. | **Priority**: 1 | **Module**: ExternalModel.rsc,
+AuxiliaryDemand.rsc, Initialization.rsc, HighwayAssignment.rsc, DaySim.rsc
 
 Every one of the six blocks in `ExternalModel.rsc` reads `?_ixxi.dbf`
 directly or reads something built from it. The delivery ships
@@ -4835,6 +4852,35 @@ year to measure that against** -- `tolls.csv` differs between 2035 and 2050, so
 a growth rate could be computed, but a 2020-to-2035 rate change is a policy
 decision rather than a trend and extrapolating one backwards would be
 invention. Stated, not quantified.
+
+#### RESOLVED 2026-09-15: SACOG delivered all three real 2020 tables
+
+`from_client\SACSIM23.00.01.beta.02_2020.zip`, received 2026-09-08, ships
+`run_folder\2020_ixxi.dbf`, `2020_thru.dbf` and `tolls.csv`. Confirmed by
+byte comparison that all three differ from the 2035 files staged in their
+place -- this is real 2020 data, not a re-send of what the borrow already
+used.
+
+`tables1_stage_inputs.py`'s `PER_SCEN["2020"]["tables"]` now points at the
+new `WORK20` tree instead of `WORK35`. The borrow, its measured bias (4.6%
+on person IX/XI trips, 19.8% on through auto, 26.5% on through trucks,
+landing at roughly 1 to 2% of regional VMT) and the toll table's separate
+reasoning above are kept as the record of what was substituted and why,
+since the delivery still needs to state that the earlier `base_2020` runs
+(63,146k VMT, scored against SACSIM's own 60,509k) carried that bias.
+
+**Also closes the threat to S-27.** With a real `ixxi.dbf` staged,
+`ExternalModel.rsc` step 19 computes `worker_ixxifractions.dat` for 2020 the
+normal way, the same as 2035 and 2050. The bootstrap copy `daysim2_recover_
+ixxi.py` staged has been deleted from `scenarios\base_2020\input\daysim\`,
+matching the plan S-27 recorded for exactly this event ("if SACOG ever sends
+`2020_ixxi.dbf`, delete the staged file").
+
+**Not yet done: a full re-run of `base_2020`.** The 63,146k VMT figure in
+the handoff and everywhere else in the validation record is the OLD,
+borrowed-table run. Every number downstream of the external, airport and
+auxiliary-demand models needs re-scoring once the model runs again on the
+real tables.
 
 ### S-22 -- The airport Fratar's stopping rule does not convert
 
@@ -5190,7 +5236,9 @@ conclusion that followed was load-bearing for the whole entry.
 
 ### S-26 -- The 2020 scenario runs on 2035's auto cost per mile, because no 2020 value was delivered
 
-**Status**: DECIDED 2026-08-28 | **Priority**: 3 | **Module**: sacsim23.scenarios
+**Status**: RESOLVED 2026-09-15 -- SACOG delivered the 2020 master script;
+its own value, 0.160, replaces the 0.1810 substitution. | **Priority**: 3 |
+**Module**: sacsim23.scenarios
 
 R0.1 established that the delivered 2035 and 2050 master scripts differ by
 exactly one line:
@@ -5255,11 +5303,31 @@ without needing the true number. That is a cheaper experiment than anything
 left on the transit side, and it is recorded here so the option is not lost
 with the decision.
 
+#### RESOLVED 2026-09-15: SACOG delivered the 2020 master script
+
+`from_client\SACSIM23.00.01.beta.02_2020.zip`, received 2026-09-08, ships
+`run_folder\RUN_sacsim23_2020_AO16_pricing.s`. Line 20 reads
+`auto_cost_per_mile = 0.160`, used consistently everywhere the constant
+appears in the script (checked at lines 724, 2354 and 3709) -- the same
+single-value-throughout shape R0.1 found in the 2035 and 2050 scripts. This
+is a REAL number, not an estimate: the "nominal vs. real-terms" question the
+DECIDED section above reasoned through no longer needs answering. 0.1810 to
+0.160 is a fall of 11.6% from 2020 to 2035, moving auto operating cost the
+same direction the "nominal series" reading anticipated.
+
+`sacsim23.scenarios`'s `base_2020` block now carries `AutoCostPerMile =
+0.160`. This changes the money term of every auto skim the 2020 comparison
+rests on, so the +4.4% VMT gap against SACSIM's own 60,509k figure needs
+re-measuring after the next full `base_2020` run -- it does not carry over
+from the 0.1810 run.
+
 ---
 
 ### S-27 -- 2020's ixxi worker fractions are RECOVERED from the delivery, and proved
 
-**Status**: REPRODUCED 2026-08-21 | **Priority**: 2 | **Module**: DaySim.rsc,
+**Status**: SUPERSEDED 2026-09-15 -- S-21 closed, so this recovery is no
+longer needed; kept as the record of what unblocked 2020 before the real
+table arrived. | **Priority**: 2 | **Module**: DaySim.rsc,
 dataprep/daysim2_recover_ixxi.py
 
 S-21 leaves 2020 without `?_ixxi.dbf`, so `ExternalModel.rsc` cannot run,
@@ -5341,6 +5409,15 @@ computes the fractions into the run folder, `DaySim Stage IXXI` logs
 `COMPUTED`, and nothing else changes. The comparison is then worth making:
 our computed 2020 fractions against this recovered file is a genuine external
 check on step 19, which the conversion currently has no way to run.
+
+#### DONE 2026-09-15
+
+SACOG sent it (S-21). The staged file at `scenarios\base_2020\input\daysim\
+worker_ixxifractions.dat` has been deleted per the plan above. The
+comparison this section anticipated -- step 19's computed 2020 fractions
+against this entry's recovered file -- is now possible and is unclaimed
+work: worth doing on the next `base_2020` run as a genuine external check,
+since nothing else in the conversion can independently verify step 19.
 
 ### S-28 -- 17 zones ask the airport Fratar for trips no survey record can carry, and the two engines disagree about what that means
 

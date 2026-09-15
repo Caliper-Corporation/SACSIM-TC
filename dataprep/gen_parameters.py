@@ -421,9 +421,11 @@ section("Scenario Inputs|DaySim Raw", [
      "conversion as RawHouseholdPath"),
     ("InputWorkerIXXIFractions", "File",
      "%InputFolder%" + BS + "daysim" + BS + "worker_ixxifractions.dat",
-     "STAGED, 2020 only, and it WINS over the computed file. S-21 borrowed "
-     "2035's ixxi.dbf, so step 19 can now compute a 2035-derived one for "
-     "2020; this is 2020's own, proved on 2105 of 2105 zones -- S-27"),
+     "Would WIN over the computed file if ever staged again. Nothing is "
+     "staged for any scenario since S-21 closed 2026-09-15: 2020 now has "
+     "its own real ixxi.dbf, so step 19 computes this file for 2020 the "
+     "same as 2035 and 2050. S-27 is the record of the recovered file "
+     "that used to stand in, proved on 2105 of 2105 zones"),
     ("RawPersons", "File", "%InputFolder%" + BS + "daysim" + BS + "raw_person.txt",
      "Read ONLY by DaySim's raw conversion, as RawPersonPath. No converted "
      "step opens it, which is why it had no registry entry until the first "

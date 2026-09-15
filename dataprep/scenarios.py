@@ -15,11 +15,12 @@ the stale copy and nothing reports a difference.
 WHY EACH SCENARIO POINTS SOMEWHERE DIFFERENT
 
   2020  the delivered reference scenario. Its network and line deck sit in
-        from_client. It has NO station_links.csv anywhere in the delivery, so
-        it borrows the 2035 file, filtered at build time to records whose both
-        endpoints already exist in the 2020 network. That substitution is
-        S-01, and pointing at the borrowed file HERE is what keeps it visible
-        rather than buried in a script.
+        from_client. `2020_station_links.csv` was received 2026-09-08 in
+        `SACSIM23.00.01.beta.02_2020.zip`; before that date the delivery had
+        none and 2020 borrowed the 2035 file (S-01, CLOSED). The endpoint
+        filter in build_transit_nodes.py still runs -- some records reference
+        coordinate-free topological nodes on ANY year's file -- it now
+        filters 2020's own data instead of an inappropriate borrow.
 
   2035  its own everything, out of the delivered scenario zip.
 
@@ -52,6 +53,7 @@ WORK = r"C:\projects\SACOG\working"
 # of this same constant.
 PARAMS_DIR = REPO + r"\parameters"
 
+_S2020 = WORK + r"\SACSIM23.00.01.beta.02_2020\run_folder"
 _S2035 = WORK + r"\SACSIM23.00.01.beta.02_2035\run_folder"
 _S2050 = WORK + r"\SACSIM23.00.01.beta.02_2050\run_folder"
 
@@ -61,8 +63,9 @@ SCENARIOS = [
         "scen_dir": REPO + r"\scenarios\base_2020",
         "lin_deck": CLIENT + r"\SACSIM net\inputs\2020_tranline.lin",
         "transit_links": CLIENT + r"\SACSIM net\inputs\2020_transit_links.csv",
-        # S-01: borrowed from 2035, filtered to endpoints that exist in 2020.
-        "station_links": _S2035 + r"\2035_station_links.csv",
+        # 2020's own file, received 2026-09-08. S-01 CLOSED; filtered at
+        # build time the same way every scenario's station links are.
+        "station_links": _S2020 + r"\2020_station_links.csv",
         "pnr_dbf": CLIENT + r"\SACSIM net\inputs\2020_PNR.dbf",
         "expected_routes": 356,       # 356 LINE records, 0 ONEWAY=F
     },

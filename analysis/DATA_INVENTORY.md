@@ -88,13 +88,19 @@ scenario's deck lives:
 |---|---|
 | `tranline.lin` | `<Y>_tranline.lin` |
 | `transit_links.csv` | `<Y>_transit_links.csv` |
-| `station_links.csv` | `<Y>_station_links.csv` -- **2020 borrows 2035's, S-01** |
+| `station_links.csv` | `<Y>_station_links.csv` -- **2020 has its own since 2026-09-08, S-01 CLOSED** |
 | `PNR.dbf` | `<Y>_PNR.dbf` |
 
 Also per scenario: `ixxi.dbf` and `thru.dbf` into `tables\`, and
-`raw_parcel_pnr.dat` into `daysim\`. **2020 has none of those three** -- the
-same delivery gap already recorded for `station_links` above, and the reason
-2020's external and through-trip models cannot be run as delivered.
+`raw_parcel_pnr.dat` into `daysim\`. **2020 now has its own `ixxi.dbf` and
+`thru.dbf` too (S-21 CLOSED, 2026-09-08)**. `raw_parcel_pnr.dat` is not
+staged for 2020 and this is not a gap: it is S-17's bootstrap, needed only
+to exercise the DaySim seam before `Initialization.rsc` has run, and
+`base_2020` already runs its full pipeline end to end without it. The
+2026-09-08 delivery does include a `daysim\raw_parcel_pnr.dat` for 2020, and
+it is byte-identical to 2035's -- confirming it is the same engine-folder
+boilerplate S-27 found for `worker_ixxifractions.dat`, not 2020-specific
+data.
 
 **Correction, 2026-08-15.** The two DaySim `config.sacsim.*.properties` files
 were listed here as shared and are NOT: `tables1_stage_inputs.py`'s own
@@ -118,23 +124,28 @@ the same class of substitution as S-01.
 | `<Y>_tranline.lin` | yes | yes | yes |
 | `<Y>_transit_links.csv` | yes | yes | yes |
 | `<Y>_PNR.dbf` | yes | yes | yes |
-| `<Y>_station_links.csv` | **NO** | yes | yes |
-| `<Y>_ixxi.dbf` | **NO** | yes | yes |
-| `<Y>_thru.dbf` | **NO** | yes | yes |
-| `tolls.csv` | **NO** | yes | yes |
+| `<Y>_station_links.csv` | **yes, since 2026-09-08** | yes | yes |
+| `<Y>_ixxi.dbf` | **yes, since 2026-09-08** | yes | yes |
+| `<Y>_thru.dbf` | **yes, since 2026-09-08** | yes | yes |
+| `tolls.csv` | **yes, since 2026-09-08** | yes | yes |
 
-## The 2020 package is incomplete, and it matters
+## The 2020 package WAS incomplete, and this section is history
 
-Four scenario inputs have no 2020 version anywhere in the delivery. A
-`find` across all of `from_client` for `*station*`, `*ixxi*` and `*thru*`
-returns nothing at all.
+**RESOLVED 2026-09-15.** All four scenario inputs below arrived in
+`SACSIM23.00.01.beta.02_2020.zip` (files dated 2026-09-08). Each was
+confirmed by byte comparison to differ from the 2035 file that had stood in
+for it, so this is real 2020 data. The table records what the gap cost
+while it stood, since the bias it introduced is still what every `base_2020`
+number on record before this date carries.
 
-| Missing | Consumed by | Effect of absence | Resolution |
+| Was missing | Consumed by | Effect of absence | Resolution while it stood |
 |---|---|---|---|
-| `2020_station_links.csv` | TransitSkimming, TransitAssignment | **Walk access to light rail and other exclusive-ROW stops.** Without it, transit skims lose station access and transit levels of service are wrong | **BORROWED from 2035**, filtered to endpoints that exist -- 480 of 532 records. S-01 |
-| `2020_ixxi.dbf` | ExternalModel, AirportModel, AuxiliaryDemand | The external trip model cannot run, and DaySim will not START -- `ImportIxxi` is unconditional | **BORROWED from 2035** by owner decision 2026-08-24. Overstates a 2020 gateway by about 4.6% on person trips. S-21 |
-| `2020_thru.dbf` | AuxiliaryDemand | Through (X-X) trips absent from assignment | **BORROWED from 2035**, same decision. Overstates by about 20% on autos and 26% on trucks -- the largest bias of the three. S-21 |
-| `tolls.csv` for 2020 | Initialization, HighwayAssignment | Toll network undefined on 598 links that ARE coded in the 2020 network | **BORROWED from 2035**, same decision. 711 rows, identical to 2035. No growth bias -- it prices infrastructure that is present -- but the optimizer starts from these rates. S-21 |
+| `2020_station_links.csv` | TransitSkimming, TransitAssignment | **Walk access to light rail and other exclusive-ROW stops.** Without it, transit skims lose station access and transit levels of service are wrong | **BORROWED from 2035**, filtered to endpoints that exist -- 480 of 532 records. S-01, CLOSED |
+| `2020_ixxi.dbf` | ExternalModel, AirportModel, AuxiliaryDemand | The external trip model cannot run, and DaySim will not START -- `ImportIxxi` is unconditional | **BORROWED from 2035** by owner decision 2026-08-24. Overstated a 2020 gateway by about 4.6% on person trips. S-21, CLOSED |
+| `2020_thru.dbf` | AuxiliaryDemand | Through (X-X) trips absent from assignment | **BORROWED from 2035**, same decision. Overstated by about 20% on autos and 26% on trucks -- the largest bias of the three. S-21, CLOSED |
+| `tolls.csv` for 2020 | Initialization, HighwayAssignment | Toll network undefined on 598 links that ARE coded in the 2020 network | **BORROWED from 2035**, same decision. 711 rows, identical to 2035. No growth bias -- it prices infrastructure that is present -- but the optimizer starts from these rates. S-21, CLOSED |
+
+**A `base_2020` re-run on the real tables is owed and not yet done.**
 
 **Consequence for Phase 3 (the DaySim seam proof).** The seam still
 works: network, parcels, households and persons are all present, so we
@@ -176,6 +187,11 @@ statistics and transit boardings; all three need the 2020 assignment, the
 assignment needs these tables, and without them the conversion has no external
 comparison at all. The bias is quantified in S-21 from the 2035-to-2050 growth
 the delivery does contain, and it is stated wherever a 2020 number is reported.
+
+**Superseded 2026-09-15.** SACOG delivered real 2020 versions of all four
+files this section discusses. The borrow, and the measured bias it carried,
+is history rather than the present state of the model; see the resolved
+section above.
 
 ## Loose ends
 

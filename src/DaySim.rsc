@@ -573,6 +573,11 @@ endMacro
 // whose provenance is not in the log is a run whose results cannot be
 // attributed later.
 //
+// SUPERSEDED 2026-09-15: S-21 closed on real data, so nothing is staged for
+// 2020 any longer and this precedence question does not arise in practice.
+// Kept below as the record of why the reversal was necessary while the
+// borrow stood.
+//
 // **THE STAGED FILE WINS, AND THAT PRECEDENCE WAS REVERSED ON 2026-08-24.**
 // It used to be the other way round, on the reasoning that a scenario able to
 // compute its own fractions should use them. S-21 made that reasoning wrong.
@@ -604,8 +609,10 @@ Macro "DaySim Stage IXXI" (Args)
 
     if staged <> null and GetFileInfo(staged) <> null then do
         // Whether it is REPLACING a computed file is the part worth logging.
-        // On 2020 it now always is, because the borrowed `ixxi.dbf` lets step
-        // 19 write one.
+        // Nothing stages anything for 2020 any longer (S-21 CLOSED,
+        // 2026-09-15: real `ixxi.dbf` delivered, step 19 computes this file
+        // for 2020 the same as every other scenario), so this branch should
+        // not fire at all unless a scenario input tree stages one by hand.
         overrode = (GetFileInfo(target) <> null)
         CopyFile(staged, target)
         if GetFileInfo(target) = null
@@ -635,7 +642,5 @@ Macro "DaySim Stage IXXI" (Args)
           "and will throw FileNotFoundException without this file. It is " +
           "normally written by the External Model step, which needs this " +
           "scenario's ixxi.dbf. If the External Model step ran and this is " +
-          "still missing, look there first. For 2020 the staged copy is the " +
-          "one that should be used (S-27); re-create it with " +
-          "dataprep\\daysim2_recover_ixxi.py --write.")
+          "still missing, look there first.")
 endMacro

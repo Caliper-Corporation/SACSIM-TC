@@ -41,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scenarios import PARAMS_DIR, selected  # noqa: E402
 
 CLIENT = r"C:\projects\SACOG\from_client"
+WORK20 = r"C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2020"
 WORK35 = r"C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2035"
 WORK50 = r"C:\projects\SACOG\working\SACSIM23.00.01.beta.02_2050"
 
@@ -131,43 +132,16 @@ DAYSIM_PROPERTIES = {
 # 2050, which DATA_INVENTORY calls out explicitly.
 PER_SCEN = {
     "2020": {
-        # S-21, DECIDED 2026-08-24: 2020 BORROWS 2035's gateway tables.
-        #
-        # No 2020 `ixxi.dbf` or `thru.dbf` exists anywhere in the delivery and
-        # none is being requested. Without them the base year cannot reach
-        # External Model, Airport Model or Auxiliary Demand, and therefore
-        # cannot reach the highway assignment -- which is the only route to
-        # the three comparisons chapter 11 of the documentation publishes for
-        # 2020 (regional VMT, the link validation statistics, and transit
-        # boardings by service type).
-        #
-        # THIS IS NOT THE SAME CLASS OF BORROW AS THE PROPERTIES FILES ABOVE.
-        # Those are behavioural constants and are byte-identical between
-        # years. These are ABSOLUTE DAILY TRIP VOLUMES at the thirty gateways
-        # and they grow with time, so 2035's numbers are too big for 2020.
-        # Measured on the two years the delivery does contain, 2035 against
-        # 2050 over fifteen years:
-        #
-        #     person IX/XI trips   +4.55%   (0.297% a year)
-        #     through auto AUXX   +19.8%
-        #     through 3+ axle     +26.5%
-        #
-        # Extrapolated back the same span, 2035 overstates a 2020 gateway
-        # table by roughly those amounts. The trips are long, so the bias
-        # lands on VMT; it is estimated at about 1 to 2 percent of regional
-        # VMT and it is stated in S-21 rather than corrected here. Scaling
-        # the tables back would substitute an invented number for a borrowed
-        # one, and a borrowed one is at least traceable to a file.
-        # The toll half of S-21, DECIDED 2026-08-24 on the same call. It is
-        # a WEAKER act than the two above: all three networks code the
-        # SAME 79 toll segments on the SAME 598 links, so 2020 is fully
-        # tolled infrastructure that was delivered with no rates. This is
-        # a price on infrastructure that is present, which is the S-01
-        # class of borrow, not the demand class. Without it the 2020
-        # assignment runs UNPRICED on 598 links.
-        "tables": [(WORK35 + r"\run_folder\2035_ixxi.dbf", "ixxi.dbf"),
-                   (WORK35 + r"\run_folder\2035_thru.dbf", "thru.dbf"),
-                   (WORK35 + r"\run_folder\tolls.csv", "tolls.csv")],
+        # S-21, CLOSED 2026-09-15: SACOG delivered 2020's own gateway,
+        # through-trip and toll tables 2026-09-08
+        # (`SACSIM23.00.01.beta.02_2020.zip`, `run_folder\2020_ixxi.dbf`,
+        # `2020_thru.dbf`, `tolls.csv`). All three were confirmed to differ
+        # from the 2035 files they replace -- this is real 2020 data, not a
+        # re-send. The borrow that used to sit here (2035's tables, biased
+        # per the measured growth rates in DEFECT_REGISTER S-21) is gone.
+        "tables": [(WORK20 + r"\run_folder\2020_ixxi.dbf", "ixxi.dbf"),
+                   (WORK20 + r"\run_folder\2020_thru.dbf", "thru.dbf"),
+                   (WORK20 + r"\run_folder\tolls.csv", "tolls.csv")],
         "daysim": [(CLIENT + r"\SACSIM inputs\2020_raw_parcel.csv",
                     "raw_parcel.csv"),
                    (CLIENT + r"\SACSIM inputs\2020_raw_household.txt",
@@ -278,9 +252,10 @@ def main(argv):
 
         # The per-scenario transit SOURCE files. Paths come from
         # `scenarios.py` rather than being repeated here, so there is ONE
-        # definition of where each scenario's deck lives -- and 2020's
-        # station_links stays visibly the borrowed 2035 file (S-01) instead
-        # of being silently re-pointed in a second place.
+        # definition of where each scenario's deck lives -- 2020's
+        # station_links is its own file now (S-01, CLOSED 2026-09-15)
+        # rather than a borrow from 2035, and that change lives in
+        # `scenarios.py` alone.
         tsrc = [(s["lin_deck"], "tranline.lin"),
                 (s["transit_links"], "transit_links.csv"),
                 (s["station_links"], "station_links.csv"),

@@ -206,7 +206,8 @@
 //         of them (I-05), so no route-set output is produced here at all.
 //   I-04  The source loops `p=1,6`. The sixth pass is a Cube Cluster dummy
 //         thread carrying `Wait4Files` and has no modelling content.
-//   S-01  2020's station links are borrowed from 2035, filtered.
+//   S-01  2020's station links, filtered (CLOSED 2026-09-15: SACOG's own
+//         file replaces the earlier borrow from 2035).
 //   S-04  The congested term is cold on iteration 1, above.
 //   S-05  Cube's walk-link exclusion is per direction and TransCAD's
 //         `WalkLinkFilter` is a link-level selection set. 96 links follow

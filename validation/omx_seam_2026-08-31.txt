@@ -1,0 +1,59 @@
+S-18 -- the DaySim OMX seam, read the way DaySim reads it
+
+DaySim ignores an OMX lookup group that holds more than one dataset and
+falls back to treating row N as zone N. These are the consequences,
+measured rather than assumed.
+
+------------------------------------------------------------------
+sweep: 43 files in C:/projects/SACOG_deploy/converted_model/scenarios/mtp_2035/output/skims
+
+  skim.auto.ev2.1.omx                clean
+  skim.auto.ev2.2.omx                clean
+  skim.auto.ev2.3.omx                clean
+  skim.auto.h07.1.omx                clean
+  skim.auto.h07.2.omx                clean
+  skim.auto.h07.3.omx                clean
+  skim.auto.h08.1.omx                clean
+  skim.auto.h08.2.omx                clean
+  skim.auto.h08.3.omx                clean
+  skim.auto.h09.1.omx                clean
+  skim.auto.h09.2.omx                clean
+  skim.auto.h09.3.omx                clean
+  skim.auto.h15.1.omx                clean
+  skim.auto.h15.2.omx                clean
+  skim.auto.h15.3.omx                clean
+  skim.auto.h16.1.omx                clean
+  skim.auto.h16.2.omx                clean
+  skim.auto.h16.3.omx                clean
+  skim.auto.h17.1.omx                clean
+  skim.auto.h17.2.omx                clean
+  skim.auto.h17.3.omx                clean
+  skim.auto.md5.1.omx                clean
+  skim.auto.md5.2.omx                clean
+  skim.auto.md5.3.omx                clean
+  skim.auto.n11.1.omx                clean
+  skim.auto.n11.2.omx                clean
+  skim.auto.n11.3.omx                clean
+  skim.bike.omx                      clean
+  skim.tran.am4.mustcomm.omx         clean
+  skim.tran.am4.mustrail.omx         clean
+  skim.tran.am4.onlyloc.omx          clean
+  skim.tran.ev2.mustcomm.omx         clean
+  skim.tran.ev2.mustrail.omx         clean
+  skim.tran.ev2.onlyloc.omx          clean
+  skim.tran.md6.mustcomm.omx         clean
+  skim.tran.md6.mustrail.omx         clean
+  skim.tran.md6.onlyloc.omx          clean
+  skim.tran.ni9.mustcomm.omx         clean
+  skim.tran.ni9.mustrail.omx         clean
+  skim.tran.ni9.onlyloc.omx          clean
+  skim.tran.pm3.mustcomm.omx         clean
+  skim.tran.pm3.mustrail.omx         clean
+  skim.tran.pm3.onlyloc.omx          clean
+
+A sentinel is TransCAD's null written through the OMX writer as
+-DBL_MAX. DaySim reads it as a number. A skim of times, distances,
+tolls and fares can hold none of these three.
+
+==================================================================
+OVERALL: as expected
