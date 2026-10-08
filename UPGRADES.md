@@ -16,6 +16,41 @@ Entries are permanent and numbered `U-nn`.
 
 ---
 
+## U-23 -- DaySim runs as a Release build of its own source, with speed changes
+
+**Module**: dataprep\daysim1_stage_engine.py, daysim\software\ | **Cube**: the
+`daysim` call, three per feedback loop plus five location runs
+
+The delivered `DaySim.exe` is a **Debug** build. Its `DebuggableAttribute` is
+`0x107` (DisableOptimizations), it is byte-identical in all three delivery
+zips, and a Debug rebuild of RSGInc/DaySim commit `4928c04` (2022-09-30)
+reproduces it method for method in IL. In that build the JIT optimizer is off,
+and every random draw also updates a diagnostic lock counter shared by all 24
+threads, the "Lock counts" block at the end of each DaySim run log.
+
+The staged engine is now a Release build of the `sacog-optimize` branch of
+`C:\projects\SACOG\DaySim` (GPLv3): `4928c04` plus changes that remove
+per-call reflection, precompute the day-pattern model's term lists, index the
+destination sampler's loops, interleave each OMX file's skims per cell, and
+read OMX chunks directly with parallel inflate. `ENGINE_BUILD.txt` beside
+`DaySim.exe` names the commit.
+
+**No value changes.** Every change was gated on `base_2020`'s frozen DaySim
+inputs, full population: all six output files hold the same rows, and all 30
+checksums DaySim prints at the end of its log agree (`sacog\bench.py` in the
+DaySim repository). Row order in the output files is not reproduced, and was
+never stable: the writer emits households in thread order, so two runs of the
+delivered binary differ the same way.
+
+**Speed**, one DaySim invocation on `base_2020`, full population: trips run
+2245 s -> 706 s (3.2x); work/school-location run 626 s -> about 250 s.
+
+**A new runtime dependency**: `hdf5.dll` (HDF5 1.10.6) for the OMX chunk
+index, which needs the Visual C++ 2015 or later x64 runtime. Without it DaySim
+reads skims the original way, slower, and says so once in its run log.
+
+---
+
 ## U-22 -- One matrix index convention, not two
 
 **Module**: Initialization.rsc, HighwaySkimming.rsc, HighwayAssignment.rsc,
