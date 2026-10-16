@@ -1,3 +1,4 @@
+
 // ===========================================================================
 // sacsim23.model -- the SACSIM23 flowchart
 //
@@ -60,49 +61,48 @@
 // records every input and output of all twelve groups, which is a fuller
 // record than a node's In/Out list would be.
 // ===========================================================================
-
 Macro "sacsim23" (Args)
 Body:
-    model = FlowChart({"Initialization"}, {"Post Process"}, )
-
-    FlowChartNode(model, "Initialization", , , )
-    FlowChartNode(model, "Highway Skimming", , , )
-    FlowChartNode(model, "Transit Skimming", , , )
-    FlowChartNode(model, "Bike And Daily Volume", , , )
-    FlowChartNode(model, "External Model", , , )
-    FlowChartNode(model, "DaySim", , , )
-    FlowChartNode(model, "DaySim Outputs", , , )
-    FlowChartNode(model, "Airport Model", , , )
-    FlowChartNode(model, "Auxiliary Demand", , , )
-    FlowChartNode(model, "Highway Assignment", , , )
-    FlowChartNode(model, "Feedback Control", , , )
-    FlowChartNode(model, "Transit Demand", , , )
-    FlowChartNode(model, "Transit Assignment", , , )
-    FlowChartNode(model, "Post Process", , , )
-
-    // Pre-loop.
-    FlowChartLink(model, "Initialization", "Highway Skimming", True, , )
-
-    // The loop body, in deck order.
-    FlowChartLink(model, "Highway Skimming", "Transit Skimming", True, , )
-    FlowChartLink(model, "Transit Skimming", "Bike And Daily Volume", True, , )
-    FlowChartLink(model, "Bike And Daily Volume", "External Model", True, , )
-    FlowChartLink(model, "External Model", "DaySim", True, , )
-    FlowChartLink(model, "DaySim", "DaySim Outputs", True, , )
-    FlowChartLink(model, "DaySim Outputs", "Airport Model", True, , )
-    FlowChartLink(model, "Airport Model", "Auxiliary Demand", True, , )
-    FlowChartLink(model, "Auxiliary Demand", "Highway Assignment", True, , )
-    FlowChartLink(model, "Highway Assignment", "Feedback Control", True, , )
-
-    // Branch 1 loops back to the loop head; branch 2 leaves the loop.
-    FlowChartLink(model, "Feedback Control", "Highway Skimming", True, , 1)
-    FlowChartLink(model, "Feedback Control", "Transit Demand", 2, , )
-
-    // Post-loop.
-    FlowChartLink(model, "Transit Demand", "Transit Assignment", True, , )
-    FlowChartLink(model, "Transit Assignment", "Post Process", True, , )
-
-
+    // model = FlowChart( { StartNodes } , { EndNodes } , Description)
+    model = FlowChart({"Initialization"},{"Post Process"},)
+    //
+    // Nodes
+    //
+    // FlowChartNode(model,NodeName,MacroName,UI,Description)
+    //
+    FlowChartNode(model,"Initialization",,,)
+    FlowChartNode(model,"Highway Skimming",,,)
+    FlowChartNode(model,"Transit Skimming",,,)
+    FlowChartNode(model,"Bike And Daily Volume",,,)
+    FlowChartNode(model,"External Model",,,)
+    FlowChartNode(model,"DaySim",,,)
+    FlowChartNode(model,"DaySim Outputs",,,)
+    FlowChartNode(model,"Airport Model",,,)
+    FlowChartNode(model,"Auxiliary Demand",,,)
+    FlowChartNode(model,"Highway Assignment",,,)
+    FlowChartNode(model,"Feedback Control",,,)
+    FlowChartNode(model,"Transit Demand",,,)
+    FlowChartNode(model,"Transit Assignment",,,)
+    FlowChartNode(model,"Post Process",,,)
+    //
+    // Links
+    //
+    // FlowChartLink(model , FromNode , ToNode , Condition , Description , IsFeedbackLoop)
+    //
+    FlowChartLink(model,"Initialization","Highway Skimming",True,,)
+    FlowChartLink(model,"Highway Skimming","Transit Skimming",True,,)
+    FlowChartLink(model,"Transit Skimming","Bike And Daily Volume",True,,)
+    FlowChartLink(model,"Bike And Daily Volume","External Model",True,,)
+    FlowChartLink(model,"External Model","DaySim",True,,)
+    FlowChartLink(model,"DaySim","DaySim Outputs",True,,)
+    FlowChartLink(model,"DaySim Outputs","Airport Model",True,,)
+    FlowChartLink(model,"Airport Model","Auxiliary Demand",True,,)
+    FlowChartLink(model,"Auxiliary Demand","Highway Assignment",True,,)
+    FlowChartLink(model,"Highway Assignment","Feedback Control",True,,)
+    FlowChartLink(model,"Feedback Control","Highway Skimming",True,,1)
+    FlowChartLink(model,"Feedback Control","Transit Demand",2,,)
+    FlowChartLink(model,"Transit Demand","Transit Assignment",True,,)
+    FlowChartLink(model,"Transit Assignment","Post Process",True,,)
     Return(model)
 EndMacro
 
@@ -112,7 +112,6 @@ Macro "Initialization" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"Initialization"}}
     }
-Data:
 EndMacro
 
 
@@ -121,7 +120,6 @@ Macro "Highway Skimming" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"HighwaySkimming"}}
     }
-Data:
 EndMacro
 
 
@@ -130,7 +128,6 @@ Macro "Transit Skimming" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"TransitSkimming"}}
     }
-Data:
 EndMacro
 
 
@@ -139,7 +136,6 @@ Macro "Bike And Daily Volume" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"BikeAndDailyVolume"}}
     }
-Data:
 EndMacro
 
 
@@ -148,7 +144,6 @@ Macro "External Model" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"ExternalModel"}}
     }
-Data:
 EndMacro
 
 
@@ -157,7 +152,6 @@ Macro "DaySim" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"DaySim"}}
     }
-Data:
 EndMacro
 
 
@@ -166,7 +160,6 @@ Macro "DaySim Outputs" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"DaySimOutputs"}}
     }
-Data:
 EndMacro
 
 
@@ -175,7 +168,6 @@ Macro "Airport Model" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"AirportModel"}}
     }
-Data:
 EndMacro
 
 
@@ -184,7 +176,6 @@ Macro "Auxiliary Demand" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"AuxiliaryDemand"}}
     }
-Data:
 EndMacro
 
 
@@ -193,7 +184,6 @@ Macro "Highway Assignment" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"HighwayAssignment"}}
     }
-Data:
 EndMacro
 
 
@@ -203,7 +193,6 @@ Macro "Feedback Control" (Args, Result)
         {"Shape", "Decision"},
         {"MacroNames", {"FeedbackControl"}}
     }
-Data:
 EndMacro
 
 
@@ -212,7 +201,6 @@ Macro "Transit Demand" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"TransitDemand"}}
     }
-Data:
 EndMacro
 
 
@@ -221,7 +209,6 @@ Macro "Transit Assignment" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"TransitAssignment"}}
     }
-Data:
 EndMacro
 
 
@@ -230,5 +217,15 @@ Macro "Post Process" (Args, Result)
         {"Class", {"GISDK"}},
         {"MacroNames", {"PostProcess"}}
     }
-Data:
 EndMacro
+
+
+Macro "Banner" (Args,Result)
+    Attributes = {
+        {"Class", {"GISDK"}},
+        {"Picture", "SACOG.jpg"},
+        {"MacroNames", { /* "Macro Name 1", ..., "Macro Name n" */ }},
+        {"Text", "'"}
+    }
+EndMacro
+
