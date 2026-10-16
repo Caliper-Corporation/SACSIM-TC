@@ -108,6 +108,9 @@ validation/_omx_probe/
 # fresh clone will always have to stage.
 daysim/
 
+# Parcels, etc.
+data/
+
 # VDF build and test outputs; sacsim.vdf IS tracked (it is the deliverable)
 vdf/harness.exe
 vdf/grid.csv
