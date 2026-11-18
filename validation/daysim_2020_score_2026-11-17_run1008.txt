@@ -1,0 +1,58 @@
+Our 2020 DaySim run against SACOG's own 2020 run
+======================================================================
+
+ours      : C:\projects\SACOG\converted_model\scenarios\base_2020\output\daysim_run
+reference : C:\projects\SACOG\from_client\DaySim Outs
+
+The random seed is fixed at 1234 in both, so nothing below is
+run-to-run noise. Differences trace to the skims and to
+shadow-price convergence.
+
+----------------------------------------------------------------------
+PASS-THROUGH -- confirms the seam, not the model
+----------------------------------------------------------------------
+  _household       ours     910298   reference     910298   +0.00%
+  _person          ours    2540354   reference    2540354   +0.00%
+  _household_day   ours     910298   reference     910298   +0.00%
+  _person_day      ours    2540354   reference    2540354   +0.00%
+
+  These four must match exactly. DaySim copies the synthetic
+  population it was handed, so a difference here is a seam
+  fault rather than a behavioural one.
+
+----------------------------------------------------------------------
+BEHAVIOUR -- this is the actual comparison
+----------------------------------------------------------------------
+  _tour            ours    3311557   reference    3365053   -1.59%
+  _trip            ours    9250150   reference    9467560   -2.30%
+
+----------------------------------------------------------------------
+TRIPS BY MODE, expanded by trexpfac
+----------------------------------------------------------------------
+  mode                             ours      reference       diff  share pt
+  walk                           855639         882625     -3.06%     -0.07
+  bike                           204349         208543     -2.01%     +0.01
+  drive alone                   3812298        4025726     -5.30%     -1.31
+  shared ride 2                 2138877        2142275     -0.16%     +0.50
+  shared ride 3+                2053861        2044898     +0.44%     +0.60
+  transit walk-access            124856         100323    +24.45%     +0.29
+  school bus                      28247          28256     -0.03%     +0.01
+  other                           32022          34913     -8.28%     -0.02
+
+  The last column is the SHARE difference in percentage points,
+  which is what mode choice is judged on. A mode that moves with
+  the total is not a finding; a mode whose SHARE moves is.
+
+----------------------------------------------------------------------
+TOTALS
+----------------------------------------------------------------------
+  trips            ours          9250149   reference          9467559   -2.30%
+  person miles     ours         53015097   reference         55752796   -4.91%
+  person minutes   ours        125391500   reference        130085513   -3.61%
+  miles per trip   ours            5.731   reference            5.889   -2.68%
+  minutes per trip ours           13.556   reference           13.740   -1.34%
+
+======================================================================
+Read the per-trip averages before the totals. A total moves
+with the trip count; an average moves only if the trips
+THEMSELVES are different, which is what the skims would do.
