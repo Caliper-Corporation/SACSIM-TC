@@ -110,7 +110,8 @@ EndMacro
 Macro "Initialization" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"Initialization"}}
+        {"MacroNames", {"Initialization"}},
+        {"Picture", "bmp\\plan_config_v3.bmp"}
     }
 Data:
 EndMacro
@@ -119,7 +120,8 @@ EndMacro
 Macro "Highway Skimming" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"HighwaySkimming"}}
+        {"MacroNames", {"HighwaySkimming"}},
+        {"Picture", "bmp\\planskim_v3.bmp"}
     }
 Data:
 EndMacro
@@ -128,7 +130,8 @@ EndMacro
 Macro "Transit Skimming" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"TransitSkimming"}}
+        {"MacroNames", {"TransitSkimming"}},
+        {"Picture", "bmp\\plantrain_v3.bmp"}
     }
 Data:
 EndMacro
@@ -137,7 +140,8 @@ EndMacro
 Macro "Bike And Daily Volume" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"BikeAndDailyVolume"}}
+        {"MacroNames", {"BikeAndDailyVolume"}},
+        {"Picture", "bmp\\planbike_v3.bmp"}
     }
 Data:
 EndMacro
@@ -146,7 +150,8 @@ EndMacro
 Macro "External Model" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"ExternalModel"}}
+        {"MacroNames", {"ExternalModel"}},
+        {"Picture", "bmp\\planlocation_v3.bmp"}
     }
 Data:
 EndMacro
@@ -155,7 +160,8 @@ EndMacro
 Macro "DaySim" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"DaySim"}}
+        {"MacroNames", {"DaySim"}},
+        {"Picture", "bmp\\planpeoplehouse_v3.bmp"}
     }
 Data:
 EndMacro
@@ -164,7 +170,8 @@ EndMacro
 Macro "DaySim Outputs" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"DaySimOutputs"}}
+        {"MacroNames", {"DaySimOutputs"}},
+        {"Picture", "bmp\\plantours_v3.bmp"}
     }
 Data:
 EndMacro
@@ -173,7 +180,8 @@ EndMacro
 Macro "Airport Model" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"AirportModel"}}
+        {"MacroNames", {"AirportModel"}},
+        {"Picture", "bmp\\planmodesplit_v3.bmp"}
     }
 Data:
 EndMacro
@@ -182,7 +190,8 @@ EndMacro
 Macro "Auxiliary Demand" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"AuxiliaryDemand"}}
+        {"MacroNames", {"AuxiliaryDemand"}},
+        {"Picture", "bmp\\plantruck_v3.bmp"}
     }
 Data:
 EndMacro
@@ -191,17 +200,28 @@ EndMacro
 Macro "Highway Assignment" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"HighwayAssignment"}}
+        {"MacroNames", {"HighwayAssignment"}},
+        {"Picture", "bmp\\planassigncar_v3.bmp"}
     }
 Data:
 EndMacro
 
 
+// The Oahu decision node: a 100 x 100 diamond carrying the iteration icon
+// and no label, in SACSIM cyan {27,164,222}. No comments inside the
+// Attributes array: the flowchart evaluates it as an expression.
 Macro "Feedback Control" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
+        {"MacroNames", {"FeedbackControl"}},
         {"Shape", "Decision"},
-        {"MacroNames", {"FeedbackControl"}}
+        {"Height", 100},
+        {"Width", 100},
+        {"Picture", "bmp\\planiteration_v3.bmp"},
+        {"PicturePosition", "Center"},
+        {"Text", " "},
+        {"FillColor", {27, 164, 222}},
+        {"FillColor2", {27, 164, 222}}
     }
 Data:
 EndMacro
@@ -210,7 +230,8 @@ EndMacro
 Macro "Transit Demand" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"TransitDemand"}}
+        {"MacroNames", {"TransitDemand"}},
+        {"Picture", "bmp\\planmatrix_v3.bmp"}
     }
 Data:
 EndMacro
@@ -219,7 +240,8 @@ EndMacro
 Macro "Transit Assignment" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"TransitAssignment"}}
+        {"MacroNames", {"TransitAssignment"}},
+        {"Picture", "bmp\\planassignbus_v3.bmp"}
     }
 Data:
 EndMacro
@@ -228,7 +250,8 @@ EndMacro
 Macro "Post Process" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"PostProcess"}}
+        {"MacroNames", {"PostProcess"}},
+        {"Picture", "bmp\\PlanReport_v3.bmp"}
     }
 Data:
 EndMacro

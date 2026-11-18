@@ -1,3 +1,9 @@
+// Banner and canvas, after the Oahu TDFM model. The banner is SACOG's logo
+// beside the SACSIM wordmark, both lifted from the delivered model
+// documentation (pages 1 and 2), on SACSIM navy.
+// NO COMMENTS INSIDE an Attributes array: the flowchart evaluates the
+// array as an expression and a // line inside it fails at model open,
+// although rscc compiles it clean.
 Macro "Model.Attributes" (Args, Result)
     Attributes = {
         {"Requires", {{"Program", "TransCAD"}, {"Version", 10}, {"Build", 40755}}},
@@ -5,30 +11,51 @@ Macro "Model.Attributes" (Args, Result)
         {"DebugMode", 1},
         {"ReportAfterStep", 1},
         {"ShowTaskMonitor", 1},
-        {"HideBanner", 1},
+        {"HideBanner", 0},
+        {"BannerPicture", "src\\flow_chart\\bmp\\sacsim23_banner.bmp"},
+        {"BannerWidth", 250},
+        {"BannerHeight", 119},
+        {"ResizePicture", 1},
+        {"BackgroundColor", {255, 255, 255}},
         {"Shape", "Rectangle"},
         {"ExpandStages", "Side by Side"},
-        {"MinItemSpacing", 24},
+        {"MinItemSpacing", 20},
         {"MaxProgressBars", 4},
         {"Output Folder Parameter", "OutputFolder"}
     }
 EndMacro
 
+// Every step box the same size, as in Oahu: 250 x 40, the label left and the
+// stock TransCAD icon right. SACSIM navy {33,45,105} with white bold text.
 Macro "Model.Step" (Args, Result)
     Attributes = {
-        {"FrameColor", {255, 255, 255}},
-        {"Height", 30},
-        {"Width", 260},
-        {"TextFont", "Calibri|12|400|000000|0"}
+        {"FillColor", {33, 45, 105}},
+        {"FillColor2", {33, 45, 105}},
+        {"FrameColor", {33, 45, 105}},
+        {"Height", 40},
+        {"Width", 250},
+        {"PicturePosition", "CenterRight"},
+        {"TextColor", {255, 255, 255}},
+        {"TextFont", "Verdana|10|700|ffffff|0"},
+        {"TextStyle", "Left"},
+        {"PenWidth", 0},
+        {"Shape", "Rectangle"}
     }
 EndMacro
 
 Macro "Model.Arrow" (Args, Result)
     Attributes = {
         {"ArrowHead", "Triangle"},
-        {"ArrowHeadSize", 10},
-        {"ArrowBaseSize", 12},
-        {"PenWidth", 2}
+        {"ArrowHeadSize", 9},
+        {"Color", "#1ba4de"},
+        {"FillColor", "#1ba4de"},
+        {"ForwardColor", "#212d69"},
+        {"FeedbackColor", "#1ba4de"},
+        {"PenStyle", "Solid"},
+        {"PenWidth", 2},
+        {"TextColor", "#202020"},
+        {"TextStyle", "Center"},
+        {"TextFont", "Verdana|9|700|202020|0"}
     }
 EndMacro
 
