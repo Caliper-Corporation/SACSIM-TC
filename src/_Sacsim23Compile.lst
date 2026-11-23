@@ -14,3 +14,6 @@ TransitDemand.rsc
 TransitAssignment.rsc
 PostProcess.rsc
 CompanionReports.rsc
+dashboard\export_supply.rsc
+dashboard\dashboard_host.rsc
+Dashboard.rsc

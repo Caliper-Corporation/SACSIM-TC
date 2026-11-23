@@ -212,10 +212,15 @@ Macro "Transit Assignment" (Args, Result)
 EndMacro
 
 
+// "Dashboard" (src\Dashboard.rsc) rebuilds the scenario's dashboard package
+// after the post-processing. A second macro on this node, not a node of its
+// own: a fifteenth node once broke Initialization (D-44). No comments INSIDE
+// the Attributes array: the framework evaluates it as one expression and a
+// comment there fails the model's open ("Cannot evaluate expression").
 Macro "Post Process" (Args, Result)
     Attributes = {
         {"Class", {"GISDK"}},
-        {"MacroNames", {"PostProcess"}}
+        {"MacroNames", {"PostProcess", "Dashboard"}}
     }
 EndMacro
 

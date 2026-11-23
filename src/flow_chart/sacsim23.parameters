@@ -569,3 +569,10 @@ Section = "Reports and Logs"
     Args.PersonTripsLog = { "Type": "File", "Value": "%SummaryFolder%\\persontripslog.txt", "Description": "Appended" }
     Args.VehTripsLog = { "Type": "File", "Value": "%SummaryFolder%\\vehtripslog.txt", "Description": "Appended" }
 
+Section = "Dashboard"
+
+    Args.DashboardBuild = { "Type": "int", "Value": 1, "Description": "1 rebuilds this scenario's dashboard package at the end of Post Process (a few minutes); 0 skips it" }
+    Args.DashboardLibrary = { "Type": "Folder", "Value": "%ScenariosFolder%\\_dashboard_library", "Description": "The dashboard library: one data package per scenario, plus the viewer (index.html, _viewer). Shown in a window beside the flowchart" }
+    Args.DashboardProgram = { "Type": "File", "Value": "%Base Folder%\\..\\ABM_Dashboard\\dashboard.py", "Description": "The dashboard producer: dashboard.exe, or dashboard.py (run with py)" }
+    Args.DashboardProject = { "Type": "File", "Value": "%Base Folder%\\..\\ABM_Dashboard\\projects\\sacsim23\\project.json", "Description": "The producer's SACSIM23 project config" }
+    Args.DashboardSupplyConfig = { "Type": "File", "Value": "%Base Folder%\\..\\ABM_Dashboard\\adapters\\transcad\\sacsim23.json", "Description": "The link-geometry export config (read by GISDK, the one step that needs TransCAD)" }
