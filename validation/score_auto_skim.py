@@ -90,7 +90,14 @@ def main():
                                     float(r["travtime"]), float(r["travdist"])))
 
     with h5py.File(OMX, "r") as f:
-        ids = list(f["lookup"]["RowZoneIndex"][:])
+        # The row lookup's name depends on which matrix-creation call built the
+        # skim: RowZoneIndex (CreateFromArrays), Origin (Model New Matrix), or
+        # RCIndex (one shared index). Take the first present, fail otherwise.
+        lookup = f["lookup"]
+        name = next((n for n in ("RowZoneIndex", "Origin", "RCIndex") if n in lookup), None)
+        if name is None:
+            sys.exit("no row lookup in %s: %s" % (OMX, list(lookup.keys())))
+        ids = list(lookup[name][:])
         pos = {int(z): i for i, z in enumerate(ids)}
         tim = f["data"][TIME_CORE][:]
         dis = f["data"][DIST_CORE][:]

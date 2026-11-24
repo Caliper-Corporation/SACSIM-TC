@@ -1,0 +1,118 @@
+SACSIM23 conversion: replication scores, base_2020 run of 2026-10-08
+==============================================================================
+
+A1. AUTO SKIMS vs Cube's, sampled through SACOG's DaySim trips (drive alone)
+    ratio = ours / Cube's, per trip; all 27 period x VOT cells
+    cell         trips     time      p25      p75     dist
+    ev2.1       140485    0.996    0.986    1.002    1.000
+    ev2.2       120128    0.996    0.988    1.001    1.000
+    ev2.3        94338    0.996    0.989    1.000    1.000
+    h07.1        84349    0.985    0.964    1.001    1.000
+    h07.2        87767    0.984    0.966    0.999    1.000
+    h07.3        82064    0.984    0.966    0.999    1.000
+    h08.1       101681    0.993    0.972    1.034    1.000
+    h08.2        94061    0.994    0.974    1.040    1.000
+    h08.3        81928    0.994    0.975    1.054    1.000
+    h09.1        90369    0.995    0.977    1.005    1.000
+    h09.2        79201    0.994    0.981    1.002    1.000
+    h09.3        66608    0.994    0.982    1.001    1.000
+    h15.1       133848    0.993    0.973    1.004    1.000
+    h15.2       117554    0.992    0.976    1.002    1.000
+    h15.3        94950    0.992    0.977    1.001    1.000
+    h16.1       126844    0.987    0.963    1.004    1.000
+    h16.2       121314    0.986    0.965    1.001    1.000
+    h16.3       106635    0.984    0.966    0.999    1.000
+    h17.1       109703    0.985    0.962    1.007    1.000
+    h17.2       109656    0.983    0.963    1.001    1.000
+    h17.3       101366    0.981    0.963    0.999    1.000
+    md5.1       546959    0.998    0.983    1.004    1.000
+    md5.2       408178    0.998    0.987    1.002    1.000
+    md5.3       269138    0.998    0.989    1.002    1.000
+    n11.1       211762    0.997    0.979    1.000    1.000
+    n11.2       229086    0.996    0.986    1.000    1.000
+    n11.3       215754    0.996    0.989    0.999    1.000
+    ALL        4025726    0.995    0.974    1.002    1.000
+    trips within +/-10% on time: 79.6%
+
+A2. LINK VOLUMES vs 2020 COUNTS (C20DYD), Chapter 11's measures
+    counts on the network 2367, matched to an assigned direction 2367
+    measure (CTC threshold)                  SACSIM       ours
+    within max deviation (>75%)                 83%      75.1%
+    correlation (>0.88)                        0.97      0.967
+    percent RMSE (<0.40)                       0.36      0.371
+    sum model / sum count                     0.991      0.952
+    Gateways (Table 11-21) are not scored: only 4 counted links touch the 40
+    external stations, so the gateway count locations cannot be identified.
+
+    By functional class (Table 11-20 beside ours)
+    class              n S  n us |  ratio   ours |    err   ours |   RMSE   ours
+    Freeway            440   444 |   0.99   0.95 |    24%    16% |   0.20   0.22
+    Expressway           2     4 |   1.40   1.21 |    40%    21% |   0.40   0.21
+    Major Arterial     411   411 |   1.04   1.00 |    23%    23% |   0.32   0.31
+    Minor Arterial     494   494 |   0.93   0.90 |    36%    36% |   0.51   0.52
+    Collector          493   493 |   0.89   0.87 |    53%    53% |   0.76   0.76
+    Ramp                77    77 |   0.97   0.93 |    38%    38% |   0.57   0.57
+    Rural Hwy           17    17 |   1.21   1.16 |    29%    25% |   0.34   0.31
+    Rural Art./Coll    422   422 |   1.02   1.00 |    33%    33% |   0.46   0.45
+    Total             2356  2367 |   0.99   0.95 |    22%    22% |   0.36   0.37
+    count links on capclasses outside Table 11-20: {99: 4, 7: 1}
+
+A3. DAILY VMT
+    ours 63704k  SACSIM 60509k (+5.28%)  HPMS 2019 62162k (+2.48%)
+
+B1. TRANSIT SKIMS vs Cube's, sampled through SACOG's DaySim transit trips
+    the model's own skims (the OMX DaySim read); ratio = (ivtt+iwait+xwait) / Cube's same sum
+    reference rows 76496, scored 75404, not served by our skim 1092
+    stratum                  n  median     p25     p75    +/-10%
+    ALL                  75404   0.990   0.903   1.036     56.9%
+    class:mustcomm        3356   1.065   0.920   1.241     31.6%
+    class:mustrail       19126   1.000   0.949   1.147     58.0%
+    class:onlyloc        52922   0.979   0.870   1.001     58.2%
+    len0x:mustcomm:a 0-20     772   0.908   0.729   1.039     34.2%
+    len0x:mustcomm:b 20-30     294   0.994   0.740   1.085     39.5%
+    len0x:mustcomm:c 30-40     225   1.183   1.005   1.293     24.4%
+    len0x:mustcomm:d 40-50     217   1.160   1.012   1.296     27.2%
+    len0x:mustcomm:e 50-70     187   1.052   0.985   1.192     44.9%
+    len0x:mustcomm:f 70-100      91   1.079   0.898   1.277     27.5%
+    len0x:mustcomm:g 100+      16   0.834   0.754   0.985     18.8%
+    len0x:mustrail:a 0-20    3680   0.941   0.913   0.999     80.9%
+    len0x:mustrail:b 20-30    1437   0.967   0.933   0.973     79.3%
+    len0x:mustrail:c 30-40     518   0.974   0.848   0.981     70.5%
+    len0x:mustrail:d 40-50     145   0.981   0.814   0.983     69.0%
+    len0x:mustrail:e 50-70      44   0.966   0.577   1.000     56.8%
+    len0x:mustrail:f 70-100       7   0.665   0.345   0.716      0.0%
+    len0x:onlyloc:a 0-20   18237   0.988   0.895   1.001     67.2%
+    len0x:onlyloc:b 20-30    8114   0.995   0.844   1.000     63.6%
+    len0x:onlyloc:c 30-40    3686   0.984   0.744   1.000     58.7%
+    len0x:onlyloc:d 40-50    1693   0.935   0.533   0.999     47.1%
+    len0x:onlyloc:e 50-70     923   0.832   0.415   0.997     36.2%
+    len0x:onlyloc:f 70-100     132   0.574   0.310   0.806     16.7%
+    len0x:onlyloc:g 100+      20   0.224   0.144   0.339      0.0%
+    period:am4           19416   0.989   0.914   1.073     55.0%
+    period:ev2            5546   0.971   0.822   1.011     50.0%
+    period:md6           27976   0.995   0.908   1.013     60.2%
+    period:ni9            3328   0.940   0.773   1.000     46.0%
+    period:pm3           19138   0.994   0.907   1.050     58.1%
+    xfers:0              40438   0.972   0.863   1.000     64.2%
+    xfers:1              27191   0.990   0.913   1.113     51.6%
+    xfers:2               5502   1.078   0.967   1.248     39.5%
+    xfers:3+              2273   1.127   1.010   1.262     33.7%
+
+B2. TRIPS BY MODE, ours vs SACOG's DaySim run (expanded)
+    walk                       855639     882625    -3.06%   share -0.07 pt
+    bike                       204349     208543    -2.01%   share +0.01 pt
+    drive alone               3812298    4025726    -5.30%   share -1.31 pt
+    shared ride 2             2138877    2142275    -0.16%   share +0.50 pt
+    shared ride 3+            2053861    2044898    +0.44%   share +0.60 pt
+    transit walk-access        124856     100323   +24.45%   share +0.29 pt
+    school bus                  28247      28256    -0.03%   share +0.01 pt
+    other                       32022      34913    -8.28%   share -0.02 pt
+    all                       9250149    9467559    -2.30%
+
+B3. WEEKDAY BOARDINGS BY SERVICE TYPE (Table 11-24 beside ours)
+    from the five period on-off tables, so both directions of two-way lines are counted
+    service                         observed    SACSIM      ours ours/obs ours/SAC
+    Light Rail                         37016     43571     47461     1.28     1.09
+    Express Bus                         6659      4237      8952     1.34     2.11
+    Local Bus                          74993     95090    126545     1.69     1.33
+    All Service Types                 118668    142897    182958     1.54     1.28

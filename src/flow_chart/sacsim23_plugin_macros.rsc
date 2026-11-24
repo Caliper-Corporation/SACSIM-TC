@@ -1,3 +1,9 @@
+// Banner and canvas, after the Oahu TDFM model. The banner is SACOG's logo
+// beside the SACSIM wordmark, both lifted from the delivered model
+// documentation (pages 1 and 2), on SACSIM navy.
+// NO COMMENTS INSIDE an Attributes array: the flowchart evaluates the
+// array as an expression and a // line inside it fails at model open,
+// although rscc compiles it clean.
 Macro "Model.Attributes" (Args, Result)
     Attributes = {
         {"Requires", {{"Program", "TransCAD"}, {"Version", 10}, {"Build", 40755}}},
@@ -8,7 +14,7 @@ Macro "Model.Attributes" (Args, Result)
         {"HideBanner", 0},
         {"Shape", "Rectangle"},
         {"ExpandStages", "Side by Side"},
-        {"MinItemSpacing", 24},
+        {"MinItemSpacing", 20},
         {"MaxProgressBars", 4},
         {"Output Folder Parameter", "OutputFolder"},
         {"WallPaper", "SACOG2d.jpg"},
@@ -22,6 +28,8 @@ Macro "Model.Attributes" (Args, Result)
     }
 EndMacro
 
+// Every step box the same size, as in Oahu: 250 x 40, the label left and the
+// stock TransCAD icon right. SACSIM navy {33,45,105} with white bold text.
 Macro "Model.Step" (Args, Result)
     Attributes = {
         {"FrameColor", {255, 255, 255}},
@@ -37,9 +45,16 @@ EndMacro
 Macro "Model.Arrow" (Args, Result)
     Attributes = {
         {"ArrowHead", "Triangle"},
-        {"ArrowHeadSize", 10},
-        {"ArrowBaseSize", 12},
-        {"PenWidth", 2}
+        {"ArrowHeadSize", 9},
+        {"Color", "#1ba4de"},
+        {"FillColor", "#1ba4de"},
+        {"ForwardColor", "#212d69"},
+        {"FeedbackColor", "#1ba4de"},
+        {"PenStyle", "Solid"},
+        {"PenWidth", 2},
+        {"TextColor", "#202020"},
+        {"TextStyle", "Center"},
+        {"TextFont", "Verdana|9|700|202020|0"}
     }
 EndMacro
 
