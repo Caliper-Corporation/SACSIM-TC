@@ -1,0 +1,21 @@
+{
+  "_doc": "2020 base-year traffic counts for the Highway validation tab (dashboard.py observed). Counts are the daily directional count fields on the SACSIM23 2020 highway line layer; the package borrows base_2020's network geometry, so stations match on link_id.",
+  "id": "obs_2020",
+  "label": "2020 traffic counts",
+  "year": 2020,
+  "description": "Daily directional traffic counts on the SACSIM23 2020 highway network (AB/BA C20DYD)",
+  "network_package": "base_2020",
+  "sources": [
+    { "name": "SACOG 2020 daily counts on the model network (AB/BA C20DYD)", "type": "counts",
+      "notes": "Count type assumed AADT-like daily totals; to confirm with SACOG (weekday vs. annual average). 2020 counts are affected by COVID-19." }
+  ],
+  "counts": {
+    "link_table": "{scenario_dir}/input/networks/Highway.bin",
+    "link_id_field": "ID",
+    "period": "day",
+    "count_type": "AADT",
+    "count": { "AB": "AB C20DYD", "BA": "BA C20DYD" },
+    "station": { "AB": "AB COUNTID", "BA": "BA COUNTID" },
+    "screenline": { "AB": "AB SCREEN", "BA": "BA SCREEN" }
+  }
+}

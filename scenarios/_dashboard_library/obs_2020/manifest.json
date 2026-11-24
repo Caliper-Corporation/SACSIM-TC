@@ -1,0 +1,114 @@
+{
+  "contract_version": "0.6",
+  "kind": "observed",
+  "scenario": {
+    "id": "obs_2020",
+    "label": "2020 traffic counts",
+    "year": 2020,
+    "description": "Daily directional traffic counts on the SACSIM23 2020 highway network (AB/BA C20DYD)"
+  },
+  "observed": {
+    "data_year": 2020,
+    "sources": [
+      {
+        "name": "SACOG 2020 daily counts on the model network (AB/BA C20DYD)",
+        "type": "counts",
+        "notes": "Count type assumed AADT-like daily totals; to confirm with SACOG (weekday vs. annual average). 2020 counts are affected by COVID-19."
+      }
+    ]
+  },
+  "geometry_id": "sacsim23_8344569b6cc2",
+  "periods": {
+    "highway": [
+      {
+        "id": "h07",
+        "label": "7-8 AM",
+        "start_min": 420,
+        "end_min": 480
+      },
+      {
+        "id": "h08",
+        "label": "8-9 AM",
+        "start_min": 480,
+        "end_min": 540
+      },
+      {
+        "id": "h09",
+        "label": "9-10 AM",
+        "start_min": 540,
+        "end_min": 600
+      },
+      {
+        "id": "md5",
+        "label": "10 AM-3 PM",
+        "start_min": 600,
+        "end_min": 900
+      },
+      {
+        "id": "h15",
+        "label": "3-4 PM",
+        "start_min": 900,
+        "end_min": 960
+      },
+      {
+        "id": "h16",
+        "label": "4-5 PM",
+        "start_min": 960,
+        "end_min": 1020
+      },
+      {
+        "id": "h17",
+        "label": "5-6 PM",
+        "start_min": 1020,
+        "end_min": 1080
+      },
+      {
+        "id": "ev2",
+        "label": "6-8 PM",
+        "start_min": 1080,
+        "end_min": 1200
+      },
+      {
+        "id": "n11",
+        "label": "8 PM-7 AM",
+        "start_min": 1200,
+        "end_min": 420
+      }
+    ]
+  },
+  "producers": {
+    "observed": {
+      "built": "2026-10-27T19:27:05",
+      "config": "C:\\git\\ABM_Dashboard\\projects\\sacsim23\\observed_2020.json",
+      "link_table": "C:/git/SACOG/scenarios/base_2020/input/networks/Highway.bin"
+    }
+  },
+  "tables": [
+    {
+      "id": "counts",
+      "file": "network/counts.csv",
+      "dims": [
+        "station_id",
+        "link_id",
+        "a",
+        "b",
+        "dir",
+        "period",
+        "count_type",
+        "screenline"
+      ],
+      "measures": [
+        {
+          "name": "count",
+          "agg": "sum"
+        }
+      ],
+      "family": "observed",
+      "tab": "val_highway",
+      "title": "Traffic counts",
+      "rows": 2367,
+      "geometry_id": "sacsim23_8344569b6cc2",
+      "producer": "observed"
+    }
+  ]
+}

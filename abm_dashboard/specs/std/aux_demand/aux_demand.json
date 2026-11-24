@@ -1,0 +1,121 @@
+{
+  "_doc": "Auxiliary demand tab (DESIGN §4): demand by source (abm, external, cv, airport, ...) from the aggregate demand adapter's od_demand table. Measures: vehicles = assignable highway vehicle trips; person_trips = od_demand.trips, NULL (shown as 0 by the engine) where the source has no person-trip concept (commercial vehicles, vehicle-coded through trips) and for abm, whose person trips come from the microdata; vmt = vehicles x skim distance. Skim VMT is a demand-side measure: it differs from network VMT (assigned paths, MSA-averaged demand), but its split by source is the share of each source in assigned VMT. Daily = sum over the highway periods.",
+  "specs": [
+    {
+      "id": "std/demand_by_source", "tab": "aux_demand", "title": "Daily vehicle trips, person trips and VMT by source",
+      "source": "od_demand", "dims": ["source"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ],
+      "derived": [
+        { "name": "vehicle_share", "op": "share", "of": "vehicles" },
+        { "name": "vmt_share", "op": "share", "of": "vmt" },
+        { "name": "avg_trip_miles", "op": "ratio", "num": "vmt", "den": "vehicles" }
+      ],
+      "notes": "abm rows are DaySim vehicle trips (autotrips matrices); DaySim person trips are in the trip tables (std/trips_by_mode). person_trips = 0 means not modeled at this level (abm, commercial vehicles, through trips), not zero travel."
+    },
+    {
+      "id": "std/demand_by_source_period", "totals": { "period": "day" }, "tab": "aux_demand", "title": "Vehicle trips and VMT by source and assignment period",
+      "source": "od_demand", "dims": ["source", "period"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ],
+      "derived": [
+        { "name": "vehicle_share", "op": "share", "of": "vehicles", "within": ["period"] },
+        { "name": "vmt_share", "op": "share", "of": "vmt", "within": ["period"] }
+      ]
+    },
+    {
+      "id": "std/aux_demand_by_source_purpose_period", "totals": { "period": "day" }, "tab": "aux_demand", "title": "Auxiliary demand by source, purpose and period",
+      "source": "od_demand", "filter": [ ["source", "!=", "abm"] ], "dims": ["source", "purpose", "period"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ]
+    },
+    {
+      "id": "std/aux_demand_by_source_segment_mode", "tab": "aux_demand", "title": "Daily auxiliary demand by source, segment and mode",
+      "source": "od_demand", "filter": [ ["source", "!=", "abm"] ], "dims": ["source", "segment", "mode"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ],
+      "derived": [ { "name": "avg_trip_miles", "op": "ratio", "num": "vmt", "den": "vehicles" } ]
+    },
+    {
+      "id": "std/aux_person_trips_by_source_mode", "tab": "aux_demand", "title": "Daily auxiliary person trips by source and mode",
+      "source": "od_demand", "filter": [ ["source", "!=", "abm"], ["trips", "is not null"] ], "dims": ["source", "mode"],
+      "measures": [ { "name": "person_trips", "agg": "sum", "of": "trips" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "person_trips", "within": ["source"] } ],
+      "notes": "Airport ground access by access mode and external IX/XI by occupancy. Commercial vehicles and through trips are vehicle-only."
+    },
+    {
+      "id": "std/demand_by_source_od_type", "tab": "aux_demand", "title": "Daily demand by source and internal/external type (II, IX, XI, XX)",
+      "source": "od_demand", "dims": ["source", "od_type"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ]
+    },
+    {
+      "id": "std/external_by_gateway", "tab": "aux_demand", "title": "Daily vehicle trips through each external gateway by source",
+      "dims": ["source", "gateway"],
+      "parts": [
+        { "source": "od_demand", "filter": [ ["od_type", "in", ["xi", "xx"]] ], "dim_columns": { "gateway": "origin_zone" },
+          "measures": [ { "name": "inbound_vehicles", "agg": "sum", "of": "vehicles" } ] },
+        { "source": "od_demand", "filter": [ ["od_type", "in", ["ix", "xx"]] ], "dim_columns": { "gateway": "dest_zone" },
+          "measures": [ { "name": "outbound_vehicles", "agg": "sum", "of": "vehicles" } ] }
+      ],
+      "notes": "Inbound = trips whose origin is the gateway; outbound = trips whose destination is the gateway. Through trips count at both of their gateways."
+    },
+    {
+      "id": "std/aux_od_county", "tab": "aux_demand", "title": "Daily auxiliary vehicle trips, county to county, by source",
+      "source": "od_demand", "filter": [ ["source", "!=", "abm"] ], "dims": ["source", "origin_county", "dest_county"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ]
+    },
+    {
+      "id": "std/aux_od_district", "tab": "aux_demand", "title": "Daily auxiliary vehicle trips, district to district, by source",
+      "source": "od_demand", "filter": [ ["source", "!=", "abm"] ], "dims": ["source", "origin_district", "dest_district"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" }
+      ]
+    },
+    {
+      "id": "std/aux_trip_ends_by_zone", "tab": "aux_demand", "title": "Daily auxiliary vehicle trip ends by zone and source",
+      "dims": ["source", "zone"],
+      "parts": [
+        { "source": "od_demand", "filter": [ ["source", "!=", "abm"] ], "dim_columns": { "zone": "origin_zone" },
+          "measures": [ { "name": "origins", "agg": "sum", "of": "vehicles" } ] },
+        { "source": "od_demand", "filter": [ ["source", "!=", "abm"] ], "dim_columns": { "zone": "dest_zone" },
+          "measures": [ { "name": "destinations", "agg": "sum", "of": "vehicles" } ] }
+      ]
+    },
+    {
+      "id": "std/vmt_by_source_period", "totals": { "period": "day" }, "tab": "vmt", "title": "Skim VMT by source and period",
+      "source": "od_demand", "dims": ["source", "period"],
+      "measures": [ { "name": "vmt", "agg": "sum", "of": "vmt" }, { "name": "vehicles", "agg": "sum", "of": "vehicles" } ],
+      "derived": [
+        { "name": "vmt_share", "op": "share", "of": "vmt", "within": ["period"] },
+        { "name": "avg_trip_miles", "op": "ratio", "num": "vmt", "den": "vehicles" }
+      ]
+    },
+    {
+      "id": "std/vmt_by_source_origin_county", "tab": "vmt", "title": "Daily skim VMT by source and origin county",
+      "source": "od_demand", "dims": ["source", "origin_county"],
+      "measures": [ { "name": "vmt", "agg": "sum", "of": "vmt" }, { "name": "vehicles", "agg": "sum", "of": "vehicles" } ],
+      "derived": [ { "name": "vmt_share", "op": "share", "of": "vmt", "within": ["origin_county"] } ]
+    }
+  ]
+}

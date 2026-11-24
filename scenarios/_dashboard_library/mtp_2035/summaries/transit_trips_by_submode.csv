@@ -1,0 +1,8 @@
+mode,transit_submode,trips,n_records,avg_dist
+drive_transit,light_rail,4110,4110,8.470973
+drive_transit,local_bus,3520,3520,4.229578
+drive_transit,premium_bus,588,588,19.831855
+walk_transit,light_rail,47875,47875,7.027333
+walk_transit,local_bus,121402,121402,3.864498
+walk_transit,premium_bus,15946,15946,5.720023
+walk_transit,,5,5,0

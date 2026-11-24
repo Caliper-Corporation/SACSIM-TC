@@ -1,0 +1,689 @@
+home_district,work_district,workers,n_records,avg_dist,avg_dist_sl,avg_time
+Auburn,Auburn,1377,1377,1.518213,0.801474,4.093291
+Auburn,Citrus Heights,46,46,20.567609,18.580615,30.885761
+Auburn,Colfax,2,2,18.26,15.620709,24.5925
+Auburn,Davis,3,3,47.176667,42.719644,67.851667
+Auburn,El Dorado County (uninc.),92,92,22.272446,14.265181,37.649402
+Auburn,Elk Grove,5,5,47.547,39.118126,65.785
+Auburn,Folsom,92,92,20.971196,17.31117,41.763913
+Auburn,Galt,1,1,57.04,45.060255,77.05
+Auburn,Lincoln,70,70,15.392429,12.531863,24.299071
+Auburn,Loomis,67,67,10.117388,8.974932,15.41097
+Auburn,Marysville,4,4,38.46,32.625607,51.01875
+Auburn,Placer County (uninc.),1413,1413,5.162028,3.906782,9.890673
+Auburn,Placerville,23,23,25.618696,18.295102,41.631087
+Auburn,Rancho Cordova,63,63,28.759127,24.312312,49.722698
+Auburn,Rocklin,171,171,14.045146,11.722398,20.01883
+Auburn,Roseville,350,350,17.077757,14.651265,23.871257
+Auburn,Sacramento,192,192,33.532891,30.795256,49.334245
+Auburn,Sacramento County (uninc.),197,197,27.13368,24.147888,42.31731
+Auburn,Sutter County (uninc.),3,3,44.255,37.284688,61.84
+Auburn,West Sacramento,16,16,39.562188,34.731756,54.105
+Auburn,Wheatland,1,1,26.63,20.970276,39.035
+Auburn,Woodland,1,1,50.135,42.994084,71.42
+Auburn,Yolo County (uninc.),4,4,49.39625,42.539305,71.71875
+Auburn,Yuba City,8,8,41.765,34.242011,58.09
+Auburn,Yuba County (uninc.),13,13,36.075385,23.966744,51.47
+Citrus Heights,Auburn,197,197,20.11632,18.173331,27.91769
+Citrus Heights,Citrus Heights,6450,6450,2.654926,1.273205,7.022925
+Citrus Heights,Colfax,2,2,37.5,33.454321,48.95
+Citrus Heights,Davis,128,128,29.308867,26.20157,48.763789
+Citrus Heights,El Dorado County (uninc.),707,707,20.482115,15.327098,35.194816
+Citrus Heights,Elk Grove,229,229,25.777991,20.452499,44.615939
+Citrus Heights,Folsom,2387,2387,9.393094,7.09348,21.90925
+Citrus Heights,Galt,13,13,36.04,29.436829,56.676538
+Citrus Heights,Isleton,1,1,53.49,40.224222,77.855
+Citrus Heights,Lincoln,297,297,15.86229,12.571293,24.568552
+Citrus Heights,Live Oak,2,2,53.5025,44.484806,69.3575
+Citrus Heights,Loomis,328,328,11.199131,9.46742,19.479085
+Citrus Heights,Marysville,12,12,41.304167,34.977495,52.530417
+Citrus Heights,Placer County (uninc.),1674,1674,12.385341,9.623213,21.236753
+Citrus Heights,Placerville,59,59,31.96178,25.609896,45.013644
+Citrus Heights,Rancho Cordova,3385,3385,8.793672,7.203527,23.135789
+Citrus Heights,Rocklin,1167,1167,9.543359,7.704583,17.532211
+Citrus Heights,Roseville,7590,7590,5.791247,4.535042,12.972814
+Citrus Heights,Sacramento,6100,6100,14.797971,12.476159,28.290391
+Citrus Heights,Sacramento County (uninc.),11287,11287,7.393211,5.984447,16.003848
+Citrus Heights,Sutter County (uninc.),91,91,24.337967,18.742953,38.950879
+Citrus Heights,West Sacramento,674,674,19.979726,16.060258,33.096602
+Citrus Heights,Wheatland,10,10,29.165,23.133609,39.0045
+Citrus Heights,Winters,4,4,44.23125,38.129814,70.94875
+Citrus Heights,Woodland,205,205,29.311073,25.319348,46.045659
+Citrus Heights,Yolo County (uninc.),130,130,34.434269,30.402724,56.839885
+Citrus Heights,Yuba City,19,19,43.930526,35.816019,57.922105
+Citrus Heights,Yuba County (uninc.),45,45,38.494556,29.711844,52.397333
+Colfax,Auburn,41,41,17.463659,14.737332,24.49439
+Colfax,Citrus Heights,2,2,37.015,33.281158,48.425
+Colfax,Colfax,67,67,3.575259,0.376264,10.363464
+Colfax,El Dorado County (uninc.),10,10,40.161,27.347174,61.566
+Colfax,Elk Grove,5,5,62.124,52.810051,85.497
+Colfax,Folsom,9,9,37.217778,31.477329,63.000556
+Colfax,Galt,1,1,74.53,59.918791,99.805
+Colfax,Lincoln,4,4,30.8975,23.349435,43.20625
+Colfax,Loomis,8,8,26.253125,22.619705,35.894375
+Colfax,Placer County (uninc.),230,230,12.674692,9.484436,20.286322
+Colfax,Placerville,1,1,40.615,25.447047,64.49
+Colfax,Rancho Cordova,3,3,44.793333,38.135715,69.211667
+Colfax,Rocklin,16,16,30.01,25.180403,40.151875
+Colfax,Roseville,28,28,32.817679,28.150276,44.388036
+Colfax,Sacramento,27,27,49.553333,44.566851,69.310926
+Colfax,Sacramento County (uninc.),24,24,42.684583,37.383442,61.451042
+Colfax,Sutter County (uninc.),1,1,46.88,32.140971,61.415
+Colfax,West Sacramento,1,1,56.55,47.902592,74.285
+Colfax,Woodland,2,2,63.7575,51.285865,85.0725
+Colfax,Yolo County (uninc.),1,1,64.6,57.929775,93.7
+Colfax,Yuba City,1,1,57.285,35.696587,72.825
+Davis,Auburn,7,7,47.335,42.382634,57.737143
+Davis,Citrus Heights,45,45,28.974111,25.441754,39.911222
+Davis,Davis,11767,11767,2.183818,1.466677,5.270149
+Davis,El Dorado County (uninc.),35,35,43.675143,38.89201,55.413429
+Davis,Elk Grove,157,157,27.117707,19.947345,37.072675
+Davis,Folsom,99,99,35.49399,31.743734,46.519798
+Davis,Galt,4,4,38.635,30.179589,50.33375
+Davis,Lincoln,11,11,43.707727,32.625741,55.34
+Davis,Live Oak,1,1,53,50.09676,65.71
+Davis,Loomis,10,10,37.8725,33.214077,48.7525
+Davis,Marysville,2,2,49.5775,41.555568,54.565
+Davis,Placer County (uninc.),45,45,41.801778,33.805012,53.587222
+Davis,Placerville,7,7,55.952857,51.3989,66.332857
+Davis,Rancho Cordova,278,278,26.595863,24.04998,36.744406
+Davis,Rocklin,23,23,36.557609,30.597645,46.65413
+Davis,Roseville,135,135,33.586407,28.382318,44.729259
+Davis,Sacramento,3687,3687,16.314977,13.927149,25.00367
+Davis,Sacramento County (uninc.),1189,1189,22.211392,18.286923,31.948478
+Davis,Sutter County (uninc.),24,24,33.830625,26.71697,43.077083
+Davis,West Sacramento,1334,1334,12.049055,10.009839,20.28419
+Davis,Winters,311,311,13.554293,11.851705,21.797106
+Davis,Woodland,2524,2524,10.34419,8.608861,15.128601
+Davis,Yolo County (uninc.),9172,9172,3.320049,2.552002,7.433679
+Davis,Yuba City,18,18,43.915833,40.418049,55.220278
+Davis,Yuba County (uninc.),7,7,50.465,40.777714,60.804286
+El Dorado County (uninc.),Auburn,707,707,20.316605,12.776527,37.076492
+El Dorado County (uninc.),Citrus Heights,668,668,22.517687,17.236367,41.06003
+El Dorado County (uninc.),Colfax,9,9,37.634444,25.419938,57.711111
+El Dorado County (uninc.),Davis,90,90,47.765556,42.128395,72.211889
+El Dorado County (uninc.),El Dorado County (uninc.),29662,29662,8.27113,5.23528,15.171367
+El Dorado County (uninc.),Elk Grove,436,436,36.254209,29.841748,55.258028
+El Dorado County (uninc.),Folsom,8535,8535,12.311391,9.153732,21.426965
+El Dorado County (uninc.),Galt,32,32,43.8975,34.349421,60.781563
+El Dorado County (uninc.),Lincoln,207,207,30.488502,21.673089,55.144493
+El Dorado County (uninc.),Loomis,284,284,22.97368,15.360271,44.506514
+El Dorado County (uninc.),Marysville,7,7,54.279286,42.562787,81.225714
+El Dorado County (uninc.),Placer County (uninc.),2032,2032,24.173895,15.962622,44.597867
+El Dorado County (uninc.),Placerville,6851,6851,9.520565,6.89729,15.239103
+El Dorado County (uninc.),Rancho Cordova,3807,3807,22.263671,18.328032,34.617765
+El Dorado County (uninc.),Rocklin,653,653,24.895115,16.988107,48.372259
+El Dorado County (uninc.),Roseville,2446,2446,22.987142,16.516055,45.540871
+El Dorado County (uninc.),Sacramento,4906,4906,34.62749,28.697209,51.504566
+El Dorado County (uninc.),Sacramento County (uninc.),5391,5391,25.197679,20.12531,41.499761
+El Dorado County (uninc.),Sutter County (uninc.),31,31,46.344032,35.556141,77.313548
+El Dorado County (uninc.),West Sacramento,677,677,40.701713,34.297777,59.394298
+El Dorado County (uninc.),Wheatland,3,3,38.796667,30.592873,64.496667
+El Dorado County (uninc.),Winters,1,1,71.925,64.462014,102.605
+El Dorado County (uninc.),Woodland,85,85,54.620294,42.731907,78.624294
+El Dorado County (uninc.),Yolo County (uninc.),93,93,52.637903,44.754729,80.311828
+El Dorado County (uninc.),Yuba City,24,24,60.244583,46.876469,91.384792
+El Dorado County (uninc.),Yuba County (uninc.),31,31,54.906129,37.782856,86.851452
+Elk Grove,Auburn,44,44,44.3,37.736277,64.438068
+Elk Grove,Citrus Heights,304,304,25.031957,19.740603,44.640658
+Elk Grove,Davis,497,497,27.549326,19.811371,47.31004
+Elk Grove,El Dorado County (uninc.),615,615,32.16313,26.913486,49.79274
+Elk Grove,Elk Grove,31063,31063,3.38666,2.2575,7.442565
+Elk Grove,Folsom,1057,1057,25.819186,21.269676,42.806381
+Elk Grove,Galt,860,860,13.292738,11.369542,19.499506
+Elk Grove,Isleton,21,21,26.414524,19.467986,38.31619
+Elk Grove,Lincoln,53,53,41.069906,32.637204,61.107358
+Elk Grove,Loomis,55,55,35.8,29.50492,55.840818
+Elk Grove,Marysville,17,17,55.562647,50.852211,66.333824
+Elk Grove,Placer County (uninc.),288,288,39.025972,31.102869,60.172674
+Elk Grove,Placerville,72,72,44.336875,38.198512,61.074236
+Elk Grove,Rancho Cordova,3848,3848,17.660839,13.325829,32.7248
+Elk Grove,Rocklin,170,170,34.775088,28.103546,53.9255
+Elk Grove,Roseville,854,854,31.394169,25.174889,51.471165
+Elk Grove,Sacramento,29305,29305,12.493369,10.174048,23.437513
+Elk Grove,Sacramento County (uninc.),14702,14702,12.73084,10.050153,24.695193
+Elk Grove,Sutter County (uninc.),64,64,42.284063,35.757102,57.601016
+Elk Grove,West Sacramento,3183,3183,17.721533,13.331906,30.01368
+Elk Grove,Wheatland,4,4,52.0725,41.586626,66.45375
+Elk Grove,Winters,22,22,42.456591,31.449784,70.092045
+Elk Grove,Woodland,501,501,34.477924,26.325983,51.276597
+Elk Grove,Yolo County (uninc.),472,472,29.933994,21.155654,50.671282
+Elk Grove,Yuba City,26,26,55.915,51.289981,70.503846
+Elk Grove,Yuba County (uninc.),37,37,53.510405,46.571127,67.521757
+Folsom,Auburn,200,200,20.767025,16.605308,38.7651
+Folsom,Citrus Heights,977,977,9.481709,7.586922,21.375486
+Folsom,Davis,100,100,36.8159,33.242359,57.5724
+Folsom,El Dorado County (uninc.),5072,5072,8.43597,6.088452,14.376015
+Folsom,Elk Grove,355,355,26.68338,22.41163,42.162324
+Folsom,Folsom,17327,17327,3.201851,1.990691,7.584374
+Folsom,Galt,33,33,35.413788,28.539867,50.348485
+Folsom,Lincoln,155,155,21.920355,16.825887,41.754645
+Folsom,Loomis,278,278,13.231637,10.586202,29.259676
+Folsom,Marysville,3,3,45.061667,38.777746,63.18
+Folsom,Placer County (uninc.),1130,1130,16.007336,12.240448,32.520763
+Folsom,Placerville,380,380,21.178816,17.942682,26.481605
+Folsom,Rancho Cordova,4110,4110,10.951045,9.354225,19.53441
+Folsom,Rocklin,633,633,14.424455,10.796406,32.170616
+Folsom,Roseville,2819,2819,12.084464,9.13837,28.021823
+Folsom,Sacramento,4700,4700,22.635949,18.96347,36.0042
+Folsom,Sacramento County (uninc.),6781,6781,12.252395,10.015922,23.387012
+Folsom,Sutter County (uninc.),25,25,37.0594,29.508834,62.1278
+Folsom,West Sacramento,595,595,27.126647,22.967563,41.419924
+Folsom,Wheatland,7,7,35.978571,29.262827,58.772857
+Folsom,Winters,5,5,50.053,45.052655,77.188
+Folsom,Woodland,88,88,40.79108,33.405033,62.971818
+Folsom,Yolo County (uninc.),68,68,40.579265,36.097086,65.162647
+Folsom,Yuba City,28,28,49.827321,41.426283,74.3525
+Folsom,Yuba County (uninc.),31,31,44.863387,34.730533,70.041613
+Galt,Auburn,4,4,55.99375,45.020545,77.11875
+Galt,Citrus Heights,19,19,34.006579,28.420922,57.403947
+Galt,Davis,33,33,38.69303,30.624462,64.827879
+Galt,El Dorado County (uninc.),80,80,40.728375,32.308332,55.495875
+Galt,Elk Grove,1293,1293,12.142065,10.799815,20.178701
+Galt,Folsom,126,126,34.756667,27.593925,50.196429
+Galt,Galt,2720,2720,2.102045,1.02852,5.384766
+Galt,Isleton,3,3,23.26,17.943023,33.648333
+Galt,Lincoln,4,4,52.21,42.691859,74.32625
+Galt,Loomis,4,4,46.5025,37.234299,69.23
+Galt,Placer County (uninc.),23,23,47.288478,37.598279,71.436304
+Galt,Placerville,11,11,49.356818,41.482911,65.822727
+Galt,Rancho Cordova,405,405,25.939963,21.505752,43.127556
+Galt,Rocklin,13,13,46.287308,36.876777,67.785385
+Galt,Roseville,55,55,42.544727,34.152454,65.201818
+Galt,Sacramento,1896,1896,24.106142,21.856372,40.431205
+Galt,Sacramento County (uninc.),1869,1869,14.77756,12.463002,25.114791
+Galt,Sutter County (uninc.),6,6,50.4775,41.956987,67.563333
+Galt,West Sacramento,249,249,29.296124,24.730727,47.276667
+Galt,Winters,1,1,51.785,39.826363,86.08
+Galt,Woodland,33,33,46.883333,37.68356,68.566364
+Galt,Yolo County (uninc.),37,37,41.393378,32.464493,68.428784
+Galt,Yuba City,2,2,68.34,63.922754,91.1475
+Galt,Yuba County (uninc.),5,5,67.707,57.991351,89.933
+Isleton,Citrus Heights,1,1,50.61,38.886884,69.91
+Isleton,El Dorado County (uninc.),1,1,52.96,44.405489,80.055
+Isleton,Elk Grove,16,16,27.719375,20.4552,40.278438
+Isleton,Galt,7,7,23.282857,18.119848,33.622143
+Isleton,Isleton,22,22,0.891419,0.263859,2.674258
+Isleton,Rancho Cordova,2,2,45.795,34.248916,68.3925
+Isleton,Roseville,1,1,59.275,45.864564,83.865
+Isleton,Sacramento,30,30,37.290833,29.55007,53.885167
+Isleton,Sacramento County (uninc.),30,30,22.11727,15.877011,34.575192
+Isleton,West Sacramento,10,10,33.2295,28.235653,47.6875
+Isleton,Woodland,1,1,51.065,34.555274,74.865
+Lincoln,Auburn,474,474,14.935791,11.893104,23.681983
+Lincoln,Citrus Heights,370,370,16.558108,13.176614,29.1255
+Lincoln,Colfax,5,5,30.788,23.862383,43.875
+Lincoln,Davis,49,49,43.890612,32.693667,64.161429
+Lincoln,El Dorado County (uninc.),247,247,30.199636,21.359472,55.124615
+Lincoln,Elk Grove,64,64,41.87875,32.671006,62.941406
+Lincoln,Folsom,528,528,22.025114,16.470925,44.050881
+Lincoln,Galt,4,4,53.78375,42.509551,76.6825
+Lincoln,Lincoln,6307,6307,3.065181,1.461439,7.516427
+Lincoln,Live Oak,5,5,37.176,32.515114,49.969
+Lincoln,Loomis,541,541,9.636645,6.498227,17.25195
+Lincoln,Marysville,76,76,26.204013,23.688339,32.789803
+Lincoln,Placer County (uninc.),4156,4156,8.914346,6.611159,15.894489
+Lincoln,Placerville,49,49,39.747245,27.731466,62.610816
+Lincoln,Rancho Cordova,605,605,23.734802,19.885896,49.685017
+Lincoln,Rocklin,2556,2556,6.883159,4.930944,12.64585
+Lincoln,Roseville,4738,4738,9.968346,7.607372,17.773537
+Lincoln,Sacramento,1988,1988,29.460108,22.494042,46.847342
+Lincoln,Sacramento County (uninc.),1901,1901,23.429621,18.097491,39.522743
+Lincoln,Sutter County (uninc.),162,162,23.048364,18.610872,32.275556
+Lincoln,West Sacramento,225,225,34.829711,25.057862,51.200511
+Lincoln,Wheatland,83,83,13.590843,11.308549,19.517651
+Lincoln,Winters,3,3,59.315,43.050131,80.011667
+Lincoln,Woodland,144,144,39.901493,28.335199,54.568125
+Lincoln,Yolo County (uninc.),44,44,48.437727,34.817323,68.36125
+Lincoln,Yuba City,171,171,28.777895,25.209537,38.724825
+Lincoln,Yuba County (uninc.),325,325,23.675723,18.288614,33.225554
+Live Oak,Auburn,7,7,50.353571,40.633981,72.444286
+Live Oak,Citrus Heights,4,4,53.095,44.533785,75.12875
+Live Oak,Davis,10,10,52.9375,50.258506,71.7445
+Live Oak,El Dorado County (uninc.),2,2,71.3025,57.411343,108.0925
+Live Oak,Elk Grove,6,6,66.385,60.960863,85.9225
+Live Oak,Folsom,8,8,59.159375,49.898081,92.34
+Live Oak,Lincoln,23,23,36.953043,32.98546,53.46413
+Live Oak,Live Oak,843,843,1.52158,0.462011,4.084102
+Live Oak,Loomis,5,5,45.676,40.674014,67.506
+Live Oak,Marysville,272,272,12.122555,9.820974,20.757923
+Live Oak,Placer County (uninc.),32,32,46.087344,37.772076,65.997031
+Live Oak,Rancho Cordova,9,9,65.132778,51.446265,86.667222
+Live Oak,Rocklin,15,15,45.681333,39.769508,65.016333
+Live Oak,Roseville,45,45,46.689333,39.825807,65.091444
+Live Oak,Sacramento,429,429,52.377494,48.831699,68.738904
+Live Oak,Sacramento County (uninc.),81,81,50.205123,43.720344,65.889259
+Live Oak,Sutter County (uninc.),293,293,11.661291,8.764261,17.27858
+Live Oak,West Sacramento,107,107,55.061542,48.895702,72.494579
+Live Oak,Wheatland,7,7,25.3,22.143465,36.596429
+Live Oak,Woodland,63,63,44.291825,41.150394,59.536905
+Live Oak,Yolo County (uninc.),23,23,57.182826,43.698386,76.522391
+Live Oak,Yuba City,1068,1068,10.548937,9.411994,15.621044
+Live Oak,Yuba County (uninc.),323,323,21.128653,14.981692,34.039938
+Loomis,Auburn,130,130,9.865692,8.676824,14.155346
+Loomis,Citrus Heights,100,100,11.72715,9.958635,22.3456
+Loomis,Davis,13,13,38.618846,34.295633,59.296154
+Loomis,El Dorado County (uninc.),93,93,21.128656,14.893313,41.097796
+Loomis,Elk Grove,16,16,36.644375,29.736989,55.950625
+Loomis,Folsom,221,221,13.245566,10.832373,30.081403
+Loomis,Galt,2,2,49.875,39.473422,68.815
+Loomis,Lincoln,136,136,9.847169,6.867886,17.143199
+Loomis,Loomis,662,662,3.112448,0.839838,8.768361
+Loomis,Marysville,6,6,35.08,31.216078,47.438333
+Loomis,Placer County (uninc.),522,522,10.789724,8.039524,17.759263
+Loomis,Placerville,14,14,33.738571,21.98067,53.022143
+Loomis,Rancho Cordova,161,161,19.717329,16.250127,39.370186
+Loomis,Rocklin,638,638,4.417135,2.860747,9.416095
+Loomis,Roseville,1124,1124,7.600418,5.564784,13.963621
+Loomis,Sacramento,487,487,24.656129,21.813565,40.527587
+Loomis,Sacramento County (uninc.),456,456,17.978004,15.391847,31.796129
+Loomis,Sutter County (uninc.),14,14,28.971429,23.265981,43.283214
+Loomis,West Sacramento,57,57,29.452105,25.050753,44.275789
+Loomis,Wheatland,7,7,21.571429,17.980508,32.366429
+Loomis,Woodland,16,16,39.560625,32.047127,58.093438
+Loomis,Yolo County (uninc.),9,9,39.876667,35.960561,63.058333
+Loomis,Yuba City,14,14,36.666429,32.140843,51.220357
+Loomis,Yuba County (uninc.),16,16,31.079375,23.579542,46.293438
+Marysville,Auburn,13,13,39.758462,32.22703,55.632692
+Marysville,Citrus Heights,5,5,43.489,35.742607,59.544
+Marysville,Davis,9,9,46.982222,42.327438,65.847778
+Marysville,El Dorado County (uninc.),6,6,52.285,40.711392,81.045833
+Marysville,Elk Grove,3,3,57.115,51.640679,68.773333
+Marysville,Folsom,15,15,48.962667,41.211702,76.325333
+Marysville,Lincoln,47,47,26.509468,23.731385,36.604255
+Marysville,Live Oak,18,18,12.436667,9.113803,20.706111
+Marysville,Loomis,8,8,35.064375,30.645761,50.320625
+Marysville,Marysville,1461,1461,1.456162,0.803892,3.519856
+Marysville,Placer County (uninc.),66,66,34.910076,28.745416,48.320152
+Marysville,Rancho Cordova,12,12,56.14375,42.24199,71.525417
+Marysville,Rocklin,35,35,33.262429,29.0309,44.248857
+Marysville,Roseville,70,70,36.423143,31.100609,49.619071
+Marysville,Sacramento,335,335,42.625194,39.828615,52.66403
+Marysville,Sacramento County (uninc.),76,76,43.058882,36.565614,54.536316
+Marysville,Sutter County (uninc.),195,195,10.748513,8.035972,19.157949
+Marysville,West Sacramento,32,32,45.044219,40.31027,56.008438
+Marysville,Wheatland,24,24,14.557083,12.864498,19.203125
+Marysville,Woodland,42,42,39.645476,34.335414,56.197262
+Marysville,Yolo County (uninc.),13,13,48.342692,37.782772,68.289231
+Marysville,Yuba City,1790,1790,4.061215,2.935778,9.792824
+Marysville,Yuba County (uninc.),869,869,8.085153,5.732092,13.089058
+Placer County (uninc.),Auburn,3549,3549,7.86061,6.142299,13.235172
+Placer County (uninc.),Citrus Heights,1060,1060,14.084631,11.42603,25.37768
+Placer County (uninc.),Colfax,218,218,8.085937,5.517101,14.422835
+Placer County (uninc.),Davis,84,84,40.730476,34.473708,62.89631
+Placer County (uninc.),El Dorado County (uninc.),1225,1225,24.761049,16.253314,43.784265
+Placer County (uninc.),Elk Grove,150,150,39.418767,31.424737,60.9503
+Placer County (uninc.),Folsom,2360,2360,14.385607,11.286912,30.828068
+Placer County (uninc.),Galt,21,21,47.781429,38.839214,72.065238
+Placer County (uninc.),Lincoln,1623,1623,11.218532,8.366111,18.410635
+Placer County (uninc.),Live Oak,4,4,47.795,38.734987,65.93
+Placer County (uninc.),Loomis,1349,1349,9.808142,7.742526,16.238118
+Placer County (uninc.),Marysville,76,76,32.548224,26.731819,42.524737
+Placer County (uninc.),Placer County (uninc.),18069,18069,8.423372,5.187119,16.228867
+Placer County (uninc.),Placerville,237,237,33.117257,22.062601,52.847869
+Placer County (uninc.),Rancho Cordova,1609,1609,21.919652,17.782767,42.925699
+Placer County (uninc.),Rocklin,2686,2686,11.556773,8.685407,19.222543
+Placer County (uninc.),Roseville,8703,8703,11.288819,8.816022,18.766157
+Placer County (uninc.),Sacramento,4771,4771,26.87158,22.54687,44.710079
+Placer County (uninc.),Sacramento County (uninc.),4882,4882,19.836769,16.306899,34.931482
+Placer County (uninc.),Sutter County (uninc.),184,184,28.183533,22.014048,41.058913
+Placer County (uninc.),West Sacramento,589,589,33.364194,27.056592,50.71118
+Placer County (uninc.),Wheatland,85,85,18.927647,14.417928,27.823235
+Placer County (uninc.),Winters,8,8,53.25625,42.904991,80.033125
+Placer County (uninc.),Woodland,242,242,36.032934,28.8247,53.754132
+Placer County (uninc.),Yolo County (uninc.),99,99,46.249192,37.31513,69.634192
+Placer County (uninc.),Yuba City,163,163,36.522393,29.652105,50.032791
+Placer County (uninc.),Yuba County (uninc.),326,326,29.862561,20.498565,43.03523
+Placerville,Auburn,19,19,25.263421,18.54159,43.518421
+Placerville,Citrus Heights,6,6,31.849167,26.179251,46.515833
+Placerville,Davis,4,4,57.23875,53.042842,79.75875
+Placerville,El Dorado County (uninc.),1259,1259,6.933882,5.278249,11.009644
+Placerville,Elk Grove,11,11,43.711364,37.561386,60.069545
+Placerville,Folsom,123,123,22.016748,19.190262,29.831301
+Placerville,Lincoln,4,4,39.17625,27.914517,64.52125
+Placerville,Loomis,4,4,33.47,22.053675,55.86125
+Placerville,Placer County (uninc.),43,43,28.82907,21.400239,50.103721
+Placerville,Placerville,1465,1465,1.951252,1.070205,4.354348
+Placerville,Rancho Cordova,70,70,30.715357,27.671872,40.839857
+Placerville,Rocklin,11,11,36.758182,25.075437,62.107273
+Placerville,Roseville,36,36,33.825556,25.465987,59.005278
+Placerville,Sacramento,99,99,42.466818,37.580433,57.154394
+Placerville,Sacramento County (uninc.),112,112,33.487857,29.163334,47.716786
+Placerville,Sutter County (uninc.),1,1,51.46,39.551999,80.965
+Placerville,West Sacramento,27,27,46.84037,42.394411,62.83963
+Placerville,Woodland,3,3,63.648333,52.32355,85.465
+Placerville,Yuba County (uninc.),1,1,62.72,42.612842,99.025
+Rancho Cordova,Auburn,71,71,28.674507,24.593066,47.581056
+Rancho Cordova,Citrus Heights,971,971,8.715726,6.918908,18.866658
+Rancho Cordova,Davis,156,156,28.171282,25.196785,47.186795
+Rancho Cordova,El Dorado County (uninc.),1117,1117,17.959745,14.580837,26.267489
+Rancho Cordova,Elk Grove,855,855,16.959801,13.540339,28.94924
+Rancho Cordova,Folsom,2709,2709,10.360122,8.29644,17.733433
+Rancho Cordova,Galt,58,58,25.196466,21.05276,38.420862
+Rancho Cordova,Lincoln,103,103,25.154806,21.127554,46.356893
+Rancho Cordova,Loomis,81,81,20.741111,17.124371,39.750679
+Rancho Cordova,Marysville,4,4,57.96625,45.87266,77.85
+Rancho Cordova,Placer County (uninc.),400,400,21.834938,17.439718,41.1803
+Rancho Cordova,Placerville,112,112,30.661205,27.107279,37.407098
+Rancho Cordova,Rancho Cordova,17279,17279,3.459853,2.190016,8.147872
+Rancho Cordova,Rocklin,293,293,18.659096,15.661397,38.234027
+Rancho Cordova,Roseville,1473,1473,15.551208,12.770979,33.513031
+Rancho Cordova,Sacramento,8818,8818,13.800579,10.62958,24.333618
+Rancho Cordova,Sacramento County (uninc.),11115,11115,8.155169,5.789867,16.392267
+Rancho Cordova,Sutter County (uninc.),35,35,39.914143,28.458759,58.956286
+Rancho Cordova,West Sacramento,1007,1007,18.367339,14.972044,30.57932
+Rancho Cordova,Wheatland,4,4,37.165,31.020658,58.99375
+Rancho Cordova,Winters,6,6,42.140833,37.606511,68.2125
+Rancho Cordova,Woodland,142,142,34.601197,27.41854,52.261021
+Rancho Cordova,Yolo County (uninc.),156,156,33.018141,28.696462,55.062628
+Rancho Cordova,Yuba City,5,5,53.045,41.892369,69.615
+Rancho Cordova,Yuba County (uninc.),9,9,50.782778,39.062552,76.715556
+Rocklin,Auburn,425,425,14.854259,11.789244,21.749447
+Rocklin,Citrus Heights,798,798,10.207306,8.447345,20.903659
+Rocklin,Colfax,2,2,31.82,26.444167,45.39
+Rocklin,Davis,83,83,37.393554,31.517807,58.578916
+Rocklin,El Dorado County (uninc.),425,425,23.825424,16.798027,46.661506
+Rocklin,Elk Grove,93,93,35.135914,28.200478,54.286075
+Rocklin,Folsom,1084,1084,15.607242,11.322264,35.415609
+Rocklin,Galt,4,4,47.54625,38.310287,67.87625
+Rocklin,Lincoln,1495,1495,6.718247,4.826084,11.816245
+Rocklin,Loomis,1068,1068,5.288149,3.198261,11.320823
+Rocklin,Marysville,40,40,33.407375,29.091976,41.161875
+Rocklin,Placer County (uninc.),4134,4134,8.124622,5.7886,14.438324
+Rocklin,Placerville,38,38,34.813158,24.642364,59.413026
+Rocklin,Rancho Cordova,1142,1142,17.83968,15.259505,41.231966
+Rocklin,Rocklin,7284,7284,3.081945,1.567817,7.315667
+Rocklin,Roseville,11331,11331,4.870146,3.547476,10.316883
+Rocklin,Sacramento,3459,3459,23.314276,19.427743,39.391262
+Rocklin,Sacramento County (uninc.),3337,3337,17.149882,14.009217,31.626176
+Rocklin,Sutter County (uninc.),128,128,23.822734,19.289401,34.906445
+Rocklin,West Sacramento,428,428,28.568037,22.451445,43.772617
+Rocklin,Wheatland,19,19,20.143158,16.298502,26.503684
+Rocklin,Winters,3,3,53.476667,43.540438,81.851667
+Rocklin,Woodland,137,137,36.306058,28.595137,55.12781
+Rocklin,Yolo County (uninc.),72,72,40.561528,33.302876,64.272569
+Rocklin,Yuba City,87,87,35.606149,30.1108,46.426322
+Rocklin,Yuba County (uninc.),148,148,30.374122,23.403125,40.837939
+Roseville,Auburn,568,568,19.052174,15.995161,26.139305
+Roseville,Citrus Heights,2480,2480,7.416228,5.559657,16.962256
+Roseville,Colfax,8,8,36.221875,31.125941,46.8175
+Roseville,Davis,211,211,34.422891,27.051329,54.446754
+Roseville,El Dorado County (uninc.),859,859,24.243306,17.995443,46.396345
+Roseville,Elk Grove,307,307,31.952671,24.957924,52.944088
+Roseville,Folsom,2308,2308,14.567513,10.559115,33.405795
+Roseville,Galt,23,23,42.676087,34.828647,65.142391
+Roseville,Lincoln,1798,1798,10.029102,7.692498,16.623348
+Roseville,Live Oak,2,2,45.1575,38.292328,59.21
+Roseville,Loomis,1012,1012,9.473157,6.924061,16.700865
+Roseville,Marysville,67,67,33.120746,28.389692,41.860224
+Roseville,Placer County (uninc.),6948,6948,8.774123,6.394966,15.223473
+Roseville,Placerville,96,96,36.276094,27.61769,60.306927
+Roseville,Rancho Cordova,2759,2759,15.983534,12.571453,38.361076
+Roseville,Rocklin,5315,5315,5.985313,4.410619,11.588285
+Roseville,Roseville,30776,30776,4.003398,2.629004,8.831076
+Roseville,Sacramento,9835,9835,19.73769,15.247458,36.922108
+Roseville,Sacramento County (uninc.),10169,10169,13.443853,10.4824,28.040356
+Roseville,Sutter County (uninc.),408,408,18.219081,13.958603,27.758137
+Roseville,West Sacramento,1175,1175,24.96997,18.136514,41.426668
+Roseville,Wheatland,53,53,21.012547,16.571973,29.109434
+Roseville,Winters,15,15,49.081,37.842955,71.363667
+Roseville,Woodland,506,506,30.561611,23.435588,46.546838
+Roseville,Yolo County (uninc.),263,263,38.908118,29.69756,59.538669
+Roseville,Yuba City,189,189,36.198757,29.465515,47.571032
+Roseville,Yuba County (uninc.),269,269,31.092825,23.809606,42.883457
+Sacramento,Auburn,201,201,34.546567,31.192303,44.695174
+Sacramento,Citrus Heights,1564,1564,15.202088,12.586987,25.5861
+Sacramento,Colfax,3,3,52.781667,48.122666,69.415
+Sacramento,Davis,2199,2199,17.996871,14.158076,32.629061
+Sacramento,El Dorado County (uninc.),1021,1021,32.279187,26.784324,45.01049
+Sacramento,Elk Grove,9554,9554,9.160308,7.359472,15.413841
+Sacramento,Folsom,2336,2336,22.399827,18.617574,34.796447
+Sacramento,Galt,445,445,21.999348,19.651807,30.650449
+Sacramento,Isleton,11,11,34.835,26.954288,48.239091
+Sacramento,Lincoln,302,302,29.646871,22.277781,40.420166
+Sacramento,Live Oak,3,3,45.256667,42.810494,54.108333
+Sacramento,Loomis,260,260,25.148365,21.896774,35.759731
+Sacramento,Marysville,41,41,39.845732,36.786756,43.957439
+Sacramento,Placer County (uninc.),1480,1480,26.802426,21.556501,38.846047
+Sacramento,Placerville,136,136,43.230846,37.878636,54.314118
+Sacramento,Rancho Cordova,8419,8419,14.499974,10.870904,24.465682
+Sacramento,Rocklin,880,880,23.600705,19.40938,33.798517
+Sacramento,Roseville,4332,4332,19.869223,16.289641,30.772034
+Sacramento,Sacramento,169389,169389,4.674782,3.414745,10.452176
+Sacramento,Sacramento County (uninc.),49845,49845,8.110689,6.249422,15.600984
+Sacramento,Sutter County (uninc.),492,492,24.087612,19.51805,32.419106
+Sacramento,West Sacramento,16724,16724,7.828196,5.293908,15.792699
+Sacramento,Wheatland,24,24,36.210208,29.30231,46.26375
+Sacramento,Winters,90,90,32.973889,26.594846,54.906278
+Sacramento,Woodland,3400,3400,19.316885,15.662709,29.509287
+Sacramento,Yolo County (uninc.),2025,2025,22.521543,18.015158,38.822153
+Sacramento,Yuba City,178,178,41.370169,37.630629,50.098511
+Sacramento,Yuba County (uninc.),185,185,38.227405,33.050393,46.475568
+Sacramento County (uninc.),Auburn,600,600,25.129625,22.401161,35.956875
+Sacramento County (uninc.),Citrus Heights,9287,9287,5.671419,4.523559,12.383498
+Sacramento County (uninc.),Colfax,11,11,41.015455,36.137778,54.586818
+Sacramento County (uninc.),Davis,1205,1205,25.295963,21.242562,44.313324
+Sacramento County (uninc.),El Dorado County (uninc.),3517,3517,21.948512,17.331166,34.939672
+Sacramento County (uninc.),Elk Grove,9183,9183,10.596932,8.237498,19.017168
+Sacramento County (uninc.),Folsom,10660,10660,11.352386,8.82849,22.56747
+Sacramento County (uninc.),Galt,991,991,13.204766,10.803334,20.484171
+Sacramento County (uninc.),Isleton,39,39,18.005253,12.572578,29.045253
+Sacramento County (uninc.),Lincoln,1007,1007,19.411639,15.578253,31.143972
+Sacramento County (uninc.),Loomis,933,933,16.036801,13.580361,27.198221
+Sacramento County (uninc.),Marysville,52,52,44.008558,36.800464,54.917115
+Sacramento County (uninc.),Placer County (uninc.),5322,5322,15.375095,12.239941,26.314759
+Sacramento County (uninc.),Placerville,388,388,32.931624,28.023186,44.843995
+Sacramento County (uninc.),Rancho Cordova,21926,21926,9.225621,6.46317,20.051313
+Sacramento County (uninc.),Rocklin,3139,3139,13.974065,11.338832,24.647829
+Sacramento County (uninc.),Roseville,17446,17446,10.166105,8.181436,20.007887
+Sacramento County (uninc.),Sacramento,80722,80722,9.393643,7.510985,19.605299
+Sacramento County (uninc.),Sacramento County (uninc.),96546,96546,6.156604,4.487541,13.503206
+Sacramento County (uninc.),Sutter County (uninc.),469,469,21.983945,16.611915,33.948262
+Sacramento County (uninc.),West Sacramento,7237,7237,15.259937,11.663736,28.205497
+Sacramento County (uninc.),Wheatland,48,48,30.850833,24.913679,44.665729
+Sacramento County (uninc.),Winters,46,46,40.052065,33.83448,65.399239
+Sacramento County (uninc.),Woodland,1929,1929,26.458152,22.291194,41.570705
+Sacramento County (uninc.),Yolo County (uninc.),1093,1093,30.078843,25.067688,51.525741
+Sacramento County (uninc.),Yuba City,146,146,44.276027,36.473083,57.74976
+Sacramento County (uninc.),Yuba County (uninc.),227,227,40.486322,31.937358,56.311696
+Sutter County (uninc.),Auburn,26,26,39.888462,32.136844,57.558654
+Sutter County (uninc.),Citrus Heights,35,35,35.734857,26.706869,54.066714
+Sutter County (uninc.),Davis,69,69,39.348043,33.490574,53.908261
+Sutter County (uninc.),El Dorado County (uninc.),6,6,48.416667,36.620612,78.36
+Sutter County (uninc.),Elk Grove,35,35,48.177714,41.69626,65.201429
+Sutter County (uninc.),Folsom,28,28,47.985714,36.527292,76.63875
+Sutter County (uninc.),Lincoln,106,106,25.936132,20.684176,36.923726
+Sutter County (uninc.),Live Oak,123,123,7.717039,5.900834,12.407806
+Sutter County (uninc.),Loomis,17,17,35.327059,28.177866,51.731765
+Sutter County (uninc.),Marysville,610,610,8.428238,6.285624,15.594902
+Sutter County (uninc.),Placer County (uninc.),201,201,31.56,24.101486,45.454303
+Sutter County (uninc.),Placerville,1,1,45.02,36.773207,78.715
+Sutter County (uninc.),Rancho Cordova,50,50,45.7617,33.286135,64.8091
+Sutter County (uninc.),Rocklin,90,90,30.627611,23.788121,42.903278
+Sutter County (uninc.),Roseville,282,282,30.263351,23.171634,43.722287
+Sutter County (uninc.),Sacramento,1176,1176,37.338869,32.106791,51.76594
+Sutter County (uninc.),Sacramento County (uninc.),438,438,31.047043,24.791346,44.994349
+Sutter County (uninc.),Sutter County (uninc.),1595,1595,6.975531,3.307165,14.239081
+Sutter County (uninc.),West Sacramento,214,214,41.802687,34.812952,57.294206
+Sutter County (uninc.),Wheatland,35,35,16.510143,12.436931,24.636571
+Sutter County (uninc.),Winters,2,2,52.0175,39.342881,65.35
+Sutter County (uninc.),Woodland,296,296,32.78478,26.847847,44.202382
+Sutter County (uninc.),Yolo County (uninc.),112,112,42.69,32.171154,56.930223
+Sutter County (uninc.),Yuba City,3178,3178,5.848784,4.371025,9.957686
+Sutter County (uninc.),Yuba County (uninc.),716,716,16.084295,11.284427,26.862542
+West Sacramento,Auburn,14,14,38.178929,33.835059,48.2275
+West Sacramento,Citrus Heights,103,103,19.649126,15.720056,31.447573
+West Sacramento,Davis,420,420,13.369345,10.474501,27.626548
+West Sacramento,El Dorado County (uninc.),102,102,35.308186,30.04885,46.637696
+West Sacramento,Elk Grove,453,453,16.683631,12.598933,25.135397
+West Sacramento,Folsom,212,212,25.625401,21.613738,36.086887
+West Sacramento,Galt,29,29,29.882069,24.116937,40.316034
+West Sacramento,Isleton,3,3,31.193333,26.023607,40.878333
+West Sacramento,Lincoln,24,24,34.905208,25.133439,46.150625
+West Sacramento,Loomis,25,25,29.485,25.170285,40.705
+West Sacramento,Marysville,4,4,42.6,39.358478,49.27125
+West Sacramento,Placer County (uninc.),95,95,32.661789,25.601968,45.776895
+West Sacramento,Placerville,14,14,46.286429,41.23598,56.321786
+West Sacramento,Rancho Cordova,834,834,16.898082,13.890878,26.530995
+West Sacramento,Rocklin,75,75,28.2606,22.513677,39.725867
+West Sacramento,Roseville,365,365,24.41889,19.525886,36.303027
+West Sacramento,Sacramento,17371,17371,5.216465,3.647354,12.432284
+West Sacramento,Sacramento County (uninc.),3192,3192,12.64737,9.39599,22.263362
+West Sacramento,Sutter County (uninc.),29,29,25.320517,19.598883,34.724828
+West Sacramento,West Sacramento,7243,7243,3.09371,1.688333,8.006493
+West Sacramento,Wheatland,3,3,38.26,30.427797,47.845
+West Sacramento,Winters,13,13,28.047308,23.975282,49.726154
+West Sacramento,Woodland,402,402,19.328719,14.3936,30.463035
+West Sacramento,Yolo County (uninc.),378,378,17.585926,13.976734,34.619921
+West Sacramento,Yuba City,24,24,43.91125,39.596425,53.961042
+West Sacramento,Yuba County (uninc.),22,22,43.382955,37.168992,53.171364
+Wheatland,Auburn,24,24,25.808958,20.607265,38.902292
+Wheatland,Citrus Heights,17,17,29.157647,24.032553,44.256765
+Wheatland,Davis,7,7,47.541429,35.756585,62.912857
+Wheatland,El Dorado County (uninc.),15,15,43.804333,34.345207,73.199667
+Wheatland,Elk Grove,3,3,50.453333,41.200779,65.663333
+Wheatland,Folsom,24,24,35.075417,28.332374,60.188958
+Wheatland,Galt,1,1,62.07,51.74408,80.75
+Wheatland,Lincoln,118,118,12.963517,11.274451,20.313814
+Wheatland,Live Oak,5,5,24.267,21.680297,33.585
+Wheatland,Loomis,25,25,21.8448,18.314248,34.9538
+Wheatland,Marysville,80,80,13.522125,12.472975,16.50475
+Wheatland,Placer County (uninc.),190,190,20.978921,16.534775,31.752553
+Wheatland,Placerville,1,1,51.285,39.312623,79.77
+Wheatland,Rancho Cordova,38,38,36.384342,30.392392,64.838289
+Wheatland,Rocklin,79,79,20.076519,16.639551,28.961646
+Wheatland,Roseville,210,210,22.37219,18.437669,32.675905
+Wheatland,Sacramento,198,198,35.910152,29.464746,49.161162
+Wheatland,Sacramento County (uninc.),142,142,33.159648,26.294526,49.123662
+Wheatland,Sutter County (uninc.),46,46,18.608804,14.225872,26.694891
+Wheatland,West Sacramento,26,26,37.970577,30.95734,50.577692
+Wheatland,Wheatland,352,352,2.036687,0.467027,5.93627
+Wheatland,Woodland,24,24,41.567083,29.451972,53.74125
+Wheatland,Yolo County (uninc.),12,12,51.395,37.108042,67.252917
+Wheatland,Yuba City,168,168,15.961518,13.911468,22.237232
+Wheatland,Yuba County (uninc.),337,337,10.690887,7.867757,16.712524
+Winters,Auburn,1,1,62.8,55.275073,81.46
+Winters,Citrus Heights,5,5,42.363,37.009815,60.097
+Winters,Davis,260,260,14.260942,12.855028,23.979442
+Winters,El Dorado County (uninc.),5,5,56.595,51.231613,75.294
+Winters,Elk Grove,14,14,41.308571,31.381304,58.762857
+Winters,Folsom,9,9,50.632778,45.550142,69.763333
+Winters,Isleton,1,1,58.825,31.600117,84.555
+Winters,Lincoln,3,3,57.64,43.679367,74.356667
+Winters,Placer County (uninc.),2,2,51.2675,38.960544,66.6875
+Winters,Rancho Cordova,30,30,41.523333,37.662058,59.1775
+Winters,Rocklin,6,6,51.353333,42.168211,68.841667
+Winters,Roseville,14,14,49.403214,41.265205,67.9775
+Winters,Sacramento,361,361,31.183698,27.227327,47.355942
+Winters,Sacramento County (uninc.),91,91,36.738077,30.981039,53.121484
+Winters,Sutter County (uninc.),4,4,47.2175,31.775426,58.7025
+Winters,West Sacramento,102,102,26.871618,23.402813,42.856029
+Winters,Wheatland,1,1,61.265,44.494567,73.45
+Winters,Winters,743,743,1.958247,0.606967,5.889847
+Winters,Woodland,227,227,21.415022,15.423845,28.009912
+Winters,Yolo County (uninc.),695,695,10.214295,8.220899,17.740279
+Winters,Yuba City,2,2,58.24,46.026195,67.255
+Woodland,Auburn,10,10,48.3905,39.964806,59.5245
+Woodland,Citrus Heights,78,78,30.655449,25.910343,43.176026
+Woodland,Davis,1806,1806,10.182273,8.272726,15.223613
+Woodland,El Dorado County (uninc.),21,21,50.245476,39.866784,65.582381
+Woodland,Elk Grove,130,130,34.075538,25.791907,47.293154
+Woodland,Folsom,69,69,40.834058,32.680814,57.421812
+Woodland,Galt,3,3,46.965,39.019676,62.463333
+Woodland,Lincoln,37,37,40.499595,29.246711,52.452027
+Woodland,Live Oak,4,4,46.12625,42.343009,59.12125
+Woodland,Loomis,13,13,40.745,32.591928,53.296538
+Woodland,Marysville,10,10,39.826,34.382434,52.9455
+Woodland,Placer County (uninc.),100,100,36.96845,28.756955,50.9191
+Woodland,Placerville,6,6,61.39,50.120104,74.983333
+Woodland,Rancho Cordova,241,241,34.061369,26.620341,48.076618
+Woodland,Rocklin,46,46,36.474239,28.93607,49.86413
+Woodland,Roseville,300,300,33.577417,26.823179,46.240967
+Woodland,Sacramento,3815,3815,20.19843,16.207062,30.597794
+Woodland,Sacramento County (uninc.),1895,1895,20.116042,16.544273,30.271675
+Woodland,Sutter County (uninc.),70,70,26.223,19.009309,34.633571
+Woodland,West Sacramento,846,846,19.379622,13.427727,30.30315
+Woodland,Wheatland,3,3,41.756667,30.310207,50.6
+Woodland,Winters,128,128,19.815195,14.539921,27.058594
+Woodland,Woodland,16806,16806,2.269737,1.564585,5.455963
+Woodland,Yolo County (uninc.),2839,2839,12.214498,9.897198,18.547351
+Woodland,Yuba City,77,77,36.905,33.362154,46.652013
+Woodland,Yuba County (uninc.),27,27,46.061111,33.731623,57.072778
+Yolo County (uninc.),Auburn,3,3,51.808333,41.430433,66.991667
+Yolo County (uninc.),Citrus Heights,15,15,34.653667,28.502986,50.162333
+Yolo County (uninc.),Davis,1199,1199,7.835726,5.871461,13.260994
+Yolo County (uninc.),El Dorado County (uninc.),13,13,49.911154,40.890912,66.241538
+Yolo County (uninc.),Elk Grove,85,85,26.311235,18.205138,37.635588
+Yolo County (uninc.),Folsom,26,26,44.828846,36.657668,63.696923
+Yolo County (uninc.),Galt,4,4,25.37375,16.95504,34.305
+Yolo County (uninc.),Lincoln,6,6,47.204167,28.002145,59.445833
+Yolo County (uninc.),Live Oak,1,1,40.48,29.333057,55.665
+Yolo County (uninc.),Loomis,6,6,42.191667,35.65217,55.46
+Yolo County (uninc.),Marysville,3,3,44.841667,35.310394,56.571667
+Yolo County (uninc.),Placer County (uninc.),19,19,44.126316,34.196199,61.826316
+Yolo County (uninc.),Rancho Cordova,112,112,33.73567,27.231996,49.039911
+Yolo County (uninc.),Rocklin,13,13,40.756154,32.052726,57.558462
+Yolo County (uninc.),Roseville,67,67,39.948582,31.47012,56.022687
+Yolo County (uninc.),Sacramento,1316,1316,22.995243,18.656011,35.481919
+Yolo County (uninc.),Sacramento County (uninc.),505,505,27.693733,22.000698,41.229871
+Yolo County (uninc.),Sutter County (uninc.),25,25,33.774,25.197275,44.0714
+Yolo County (uninc.),West Sacramento,342,342,20.921433,16.320699,32.627178
+Yolo County (uninc.),Winters,276,276,7.522232,5.565392,12.065231
+Yolo County (uninc.),Woodland,1654,1654,10.74474,8.905194,17.244195
+Yolo County (uninc.),Yolo County (uninc.),2989,2989,9.041522,5.571219,17.18825
+Yolo County (uninc.),Yuba City,17,17,36.353824,27.70244,45.240882
+Yolo County (uninc.),Yuba County (uninc.),9,9,42.767778,29.46278,55.371111
+Yuba City,Auburn,42,42,42.078452,33.946088,60.071786
+Yuba City,Citrus Heights,39,39,44.906795,35.900908,64.985641
+Yuba City,Colfax,2,2,59.5475,36.286575,79.8825
+Yuba City,Davis,96,96,43.238438,40.082621,57.85526
+Yuba City,El Dorado County (uninc.),14,14,58.592857,46.219166,91.192143
+Yuba City,Elk Grove,37,37,55.421486,50.355455,72.886757
+Yuba City,Folsom,52,52,51.199327,41.429965,81.09875
+Yuba City,Galt,1,1,67.295,62.23531,85.235
+Yuba City,Lincoln,170,170,29.073412,24.485946,40.987882
+Yuba City,Live Oak,172,172,10.918459,9.752675,15.343924
+Yuba City,Loomis,34,34,37.956029,31.843243,55.575
+Yuba City,Marysville,2720,2720,4.111271,2.961139,9.439993
+Yuba City,Placer County (uninc.),301,301,37.764668,29.99304,53.775282
+Yuba City,Placerville,2,2,65.75,52.21671,97.4125
+Yuba City,Rancho Cordova,60,60,55.387917,41.889763,73.630917
+Yuba City,Rocklin,120,120,36.314708,29.972055,49.87175
+Yuba City,Roseville,367,367,38.493515,31.088106,53.299237
+Yuba City,Sacramento,3074,3074,42.546602,39.095015,56.189127
+Yuba City,Sacramento County (uninc.),478,478,41.406768,35.06486,55.836705
+Yuba City,Sutter County (uninc.),1839,1839,7.264858,5.238005,11.602122
+Yuba City,West Sacramento,579,579,45.022642,39.334685,59.626071
+Yuba City,Wheatland,95,95,16.672947,13.949001,24.059579
+Yuba City,Winters,7,7,57.295714,45.276372,69.230714
+Yuba City,Woodland,428,428,35.237512,31.577522,46.759883
+Yuba City,Yolo County (uninc.),179,179,45.212933,36.894497,59.869609
+Yuba City,Yuba City,17353,17353,2.451229,1.592435,5.525432
+Yuba City,Yuba County (uninc.),2564,2564,11.053537,7.917266,19.65616
+Yuba County (uninc.),Auburn,120,120,36.216625,26.871975,51.33475
+Yuba County (uninc.),Citrus Heights,103,103,38.821068,29.652099,55.92335
+Yuba County (uninc.),Colfax,1,1,49.755,31.495398,70.75
+Yuba County (uninc.),Davis,92,92,46.685707,37.01573,61.726685
+Yuba County (uninc.),El Dorado County (uninc.),60,60,54.407167,40.087536,85.080083
+Yuba County (uninc.),Elk Grove,71,71,51.678239,46.362782,65.934225
+Yuba County (uninc.),Folsom,147,147,44.982041,34.774235,72.323095
+Yuba County (uninc.),Galt,3,3,76.178333,67.334963,97.296667
+Yuba County (uninc.),Lincoln,563,563,23.352931,18.493833,32.843588
+Yuba County (uninc.),Live Oak,82,82,19.82878,14.549137,30.94128
+Yuba County (uninc.),Loomis,101,101,32.318218,25.444947,47.317822
+Yuba County (uninc.),Marysville,2716,2716,6.960115,5.621442,10.846383
+Yuba County (uninc.),Placer County (uninc.),957,957,31.64675,23.317345,44.814937
+Yuba County (uninc.),Placerville,11,11,66.376364,47.510262,97.230909
+Yuba County (uninc.),Rancho Cordova,201,201,50.48102,36.615113,67.8401
+Yuba County (uninc.),Rocklin,377,377,29.753183,23.2039,40.511393
+Yuba County (uninc.),Roseville,1100,1100,32.538264,25.114351,45.001268
+Yuba County (uninc.),Sacramento,2789,2789,38.223498,34.205396,49.968897
+Yuba County (uninc.),Sacramento County (uninc.),1328,1328,36.65901,30.267239,48.887131
+Yuba County (uninc.),Sutter County (uninc.),970,970,17.225737,11.701666,26.63834
+Yuba County (uninc.),West Sacramento,455,455,39.345637,34.710392,51.375736
+Yuba County (uninc.),Wheatland,358,358,10.735903,8.493951,16.261044
+Yuba County (uninc.),Winters,9,9,59.798889,42.904313,76.422222
+Yuba County (uninc.),Woodland,345,345,41.112507,29.780436,53.38013
+Yuba County (uninc.),Yolo County (uninc.),151,151,50.829305,36.674116,67.328278
+Yuba County (uninc.),Yuba City,5407,5407,9.828652,7.406815,17.340951
+Yuba County (uninc.),Yuba County (uninc.),10720,10720,7.714137,4.607204,14.587516

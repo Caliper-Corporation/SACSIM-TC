@@ -1,0 +1,105 @@
+{
+  "_doc": "Animations tab: people present by half-mile hex and hour (3D daytime population), and a reproducible sample of people's days (moving dots). From the canonical episode table; the day runs from the model's day start (DaySim 3 AM).",
+  "specs": [
+    {
+      "id": "std/presence_by_hex_hour",
+      "tab": "animation",
+      "title": "People present by half-mile hex and hour",
+      "source": "episode",
+      "filter": [
+        [
+          "location",
+          "in",
+          [
+            "home",
+            "destination"
+          ]
+        ],
+        [
+          "hex",
+          "is not null"
+        ]
+      ],
+      "dims": [
+        "hex",
+        "slot"
+      ],
+      "slots": {
+        "start": "start_min",
+        "end": "end_min",
+        "step": 60,
+        "from": 180,
+        "to": 1620,
+        "as": "slot"
+      },
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum",
+          "of": "weight"
+        }
+      ],
+      "notes": "Presence at the middle of each hour; people traveling at that moment are not counted."
+    },
+    {
+      "id": "std/day_sample",
+      "tab": "animation",
+      "title": "Sampled people's days (about 1 in 500)",
+      "source": "episode",
+      "filter": [
+        [
+          "sample_slot",
+          "<",
+          20
+        ]
+      ],
+      "dims": [
+        "person_id",
+        "person_type",
+        "start_min",
+        "end_min",
+        "location",
+        "activity",
+        "lon",
+        "lat"
+      ],
+      "measures": [
+        {
+          "name": "n",
+          "agg": "count"
+        }
+      ],
+      "notes": "One row per episode of each sampled person; lon/lat are empty while traveling (the viewer moves the dot in a straight line between the two places)."
+    },
+    {
+      "id": "std/day_sample_100",
+      "tab": "animation",
+      "title": "Sampled people's days (about 1 in 100)",
+      "source": "episode",
+      "filter": [
+        [
+          "sample_slot",
+          "<",
+          100
+        ]
+      ],
+      "dims": [
+        "person_id",
+        "person_type",
+        "start_min",
+        "end_min",
+        "location",
+        "activity",
+        "lon",
+        "lat"
+      ],
+      "measures": [
+        {
+          "name": "n",
+          "agg": "count"
+        }
+      ],
+      "notes": "One row per episode of each sampled person; lon/lat are empty while traveling (the viewer moves the dot in a straight line between the two places)."
+    }
+  ]
+}

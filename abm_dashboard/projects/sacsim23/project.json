@@ -1,0 +1,125 @@
+{
+  "_doc": "SACSIM23 project config for the dashboard producer. Paths use {run_dir} (the scenario's output folder, passed as --run) and {scenario_dir} (its parent). No client data lives in this repo; everything is read in place.",
+  "project": {
+    "id": "sacsim23",
+    "name": "SACSIM23",
+    "default_reference": "base_2020"
+  },
+  "model": { "family": "abm", "name": "SACSIM23", "demand_model": "DaySim", "demand_version": "" },
+  "platform": { "software": "TransCAD", "version": "10.0", "build": 40755 },
+
+  "producers": [
+    {
+      "_doc": "One entry per adapter-based producer, built in order. options are passed to the adapter constructor ({run_dir}/{scenario_dir} substituted; *_path / *_dir keys resolved relative to this file). Optional specs.dirs overrides the project spec dirs for this producer.",
+      "adapter": "daysim",
+      "run_dir": "{run_dir}/daysim_run",
+      "options": {}
+    },
+    {
+      "adapter": "transcad_supply",
+      "run_dir": "{run_dir}",
+      "options": { "config_path": "../../adapters/transcad/sacsim23.json" }
+    },
+    {"adapter": "aggregate", "run_dir": "{run_dir}", "options": {"config_path": "../../adapters/aggregate/sacsim23.json"}, "specs": {"dirs": ["../../specs/std/aux_demand", "../../specs/aggregate"]}}
+  ],
+
+  "specs": {
+    "_doc": "Spec directories in override order (later wins on same id). Relative paths are relative to this file.",
+    "dirs": ["../../specs/std", "../../specs/daysim", "specs"]
+  },
+
+  "geography": {
+    "zone_table": {
+      "path": "{scenario_dir}/input/tables/TAZ21.dbf",
+      "zone_field": "TAZ",
+      "fields": { "rad": "RAD", "puma": "PUMA" },
+      "join": [
+        { "_doc": "SACOG's TAZ21 zone layer (C:/git/SACOG/data, beside the scenarios folder): official district (jurisdiction) and county per internal zone. The 30 external gateway zones are not in it.",
+          "path": "{project_dir}/data/TAZ21.bin", "zone_field": "TAZ21",
+          "fields": { "district_code": "DISTRICT", "county": "COUNTY" }, "default": "External" }
+      ]
+    },
+    "derived": {
+      "district": {
+        "from": "district_code",
+        "map_file": "districts.json",
+        "default": "External",
+        "_doc": "SACOG district names, shortened for display (cities by name, unincorporated areas as '<County> County (uninc.)')."
+      }
+    },
+    "levels": ["district", "county"],
+    "zone_polygons": {
+      "_doc": "TAZ21 polygons exported from TransCAD (ExportGeoJson of data/TAZ21.dbd, lon/lat). District and county outlines are dissolved from them.",
+      "path": "{scenario_dir}/../../data/TAZ21.geojson", "zone_field": "TAZ21"
+    },
+    "parcel": {
+      "_doc": "Parcel coordinates are NAD83 / California State Plane zone 2 (US feet). Hexagons: SACOG's regional hexagon grid (about 160 acres each), parcels assigned to the nearest hexagon center.",
+      "crs": "EPSG:2226",
+      "hex": { "polygons": "{project_dir}/data/SACOG_Regional_Hexagon.geojson", "id_field": "GRID_ID", "label": "SACOG hexagon" }
+    },
+    "labels": { "zone": "TAZ", "district": "District", "county": "County", "hex": "SACOG hexagon" },
+    "gaps": [
+      "No super-district level: SACOG's districts (28 cities and unincorporated county areas) are the middle level.",
+      "RADs (Regional Analysis Districts) are kept in the crosswalk but not offered as a level."
+    ]
+  },
+
+  "boundaries": {
+    "_doc": "Outline layers for maps: US Census cartographic county boundaries (dashboard.py areas downloads them once).",
+    "county": { "source": "census", "year": 2023, "state": "06", "counties": ["017", "061", "067", "101", "113", "115"],
+                "names": { "017": "El Dorado", "061": "Placer", "067": "Sacramento", "101": "Sutter", "113": "Yolo", "115": "Yuba" } }
+  },
+
+  "population_groups": {
+    "_doc": "Equity groups, as conditions on the synthetic population (person columns plus hh_size, hh_adults, hh_children, hh_seniors). SACOG's EJ groups minority and LIHM, and the vulnerable populations linguistically isolated, low educational attainment, severely housing cost burdened and disabled, are not in the SACSIM23 population: to add when SACOG supplies them (person attributes or home-area flags via zone_flags). Income is in 2000 dollars (DaySim HouseholdIncomeAdjustmentFactorTo2000Dollars=1), so low income is below 200% of the 2000 HHS poverty guideline (48 states: $8,350 for one person + $2,900 per additional person).",
+    "groups": [
+      { "id": "low_income", "label": "Low income", "when": "hh_income < 2 * (8350 + 2900 * (hh_size - 1))",
+        "doc": "Household income below 200% of the federal poverty guideline for its size (2000 dollars)" },
+      { "id": "older_adults", "label": "Older adults (65+)", "when": "age >= 65", "doc": "Persons aged 65 and over" },
+      { "id": "single_parent", "label": "Single-parent households", "when": "hh_adults = 1 AND hh_children > 0",
+        "doc": "Persons in households with one adult (18+) and at least one child under 18" }
+    ],
+    "pending": ["Minority", "Low income, high minority (LIHM)", "Linguistically isolated", "Low educational attainment", "Severely housing cost burdened", "Disabled"],
+    "any": { "id": "any", "label": "Any of these groups" },
+    "none": { "id": "none", "label": "None of these groups" },
+    "all": { "id": "all", "label": "Everyone" }
+  },
+
+  "code_labels": {
+    "pop_group": {"low_income": "Low income", "older_adults": "Older adults (65+)", "single_parent": "Single-parent households", "any": "Any of these groups", "none": "None of these groups", "all": "Everyone"},
+    "_doc": "Display names for native (model-specific) codes. DaySim modes; SACSIM23 path types per src/TransitDemand.rsc (transit: 3 local only, 4 must use light rail, 5 must use commuter/premium; auto and non-motorized trips carry 1).",
+    "mode_native": { "1": "Walk", "2": "Bike", "3": "Drive alone", "4": "Shared ride 2", "5": "Shared ride 3+",
+                     "6": "Walk to transit", "7": "Drive to transit", "8": "School bus", "9": "TNC / ride-hail", "10": "Other" },
+    "pathtype_native": { "0": "None (transit, unassigned)", "1": "Full network", "2": "No-toll network", "3": "Transit: local bus only",
+                         "4": "Transit: must use light rail", "5": "Transit: must use commuter / premium" }
+  },
+
+  "periods": {
+    "demand_time_resolution_min": 30,
+    "_doc": "Minutes after midnight; a period whose end <= start wraps midnight. Highway from the 9 assignment periods; transit from SACSIM23 BLOCK_MAP (am4 05-09, md6 09-15, pm3 15-18, ev2 18-20, ni9 20-05).",
+    "highway": [
+      { "id": "h07", "label": "7-8 AM", "start_min": 420, "end_min": 480 },
+      { "id": "h08", "label": "8-9 AM", "start_min": 480, "end_min": 540 },
+      { "id": "h09", "label": "9-10 AM", "start_min": 540, "end_min": 600 },
+      { "id": "md5", "label": "10 AM-3 PM", "start_min": 600, "end_min": 900 },
+      { "id": "h15", "label": "3-4 PM", "start_min": 900, "end_min": 960 },
+      { "id": "h16", "label": "4-5 PM", "start_min": 960, "end_min": 1020 },
+      { "id": "h17", "label": "5-6 PM", "start_min": 1020, "end_min": 1080 },
+      { "id": "ev2", "label": "6-8 PM", "start_min": 1080, "end_min": 1200 },
+      { "id": "n11", "label": "8 PM-7 AM", "start_min": 1200, "end_min": 420 }
+    ],
+    "transit": [
+      { "id": "am4", "label": "AM peak (5-9 AM)", "start_min": 300, "end_min": 540 },
+      { "id": "md6", "label": "Midday (9 AM-3 PM)", "start_min": 540, "end_min": 900 },
+      { "id": "pm3", "label": "PM peak (3-6 PM)", "start_min": 900, "end_min": 1080 },
+      { "id": "ev2", "label": "Evening (6-8 PM)", "start_min": 1080, "end_min": 1200 },
+      { "id": "ni9", "label": "Night (8 PM-5 AM)", "start_min": 1200, "end_min": 300 }
+    ]
+  },
+
+  "scenarios": {
+    "base_2020": { "label": "2020 Base", "year": 2020, "description": "SACSIM23 2020 base year (TransCAD conversion)" },
+    "mtp_2035": { "label": "MTP 2035", "year": 2035, "description": "" },
+    "mtp_2050": { "label": "MTP 2050", "year": 2050, "description": "" }
+  }
+}

@@ -1,0 +1,13 @@
+home_county,transit_pass,persons,n_records,share
+El Dorado,no_pass,158569,158569,0.972231
+El Dorado,pass,4529,4529,0.027769
+Placer,no_pass,377775,377775,0.964255
+Placer,pass,14004,14004,0.035745
+Sacramento,no_pass,1495639,1495639,0.947089
+Sacramento,pass,83557,83557,0.052911
+Sutter,no_pass,95829,95829,0.965775
+Sutter,pass,3396,3396,0.034225
+Yolo,no_pass,200330,200330,0.893445
+Yolo,pass,23892,23892,0.106555
+Yuba,no_pass,80467,80467,0.971437
+Yuba,pass,2366,2366,0.028563

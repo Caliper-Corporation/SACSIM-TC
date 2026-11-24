@@ -1,0 +1,13 @@
+person_type,work_location_type,workers,n_records,share
+driving_student,home,150,150,0.01065
+driving_student,none,478,478,0.033939
+driving_student,workplace,13456,13456,0.95541
+ft_worker,home,31748,31748,0.034552
+ft_worker,none,30948,30948,0.033681
+ft_worker,workplace,856162,856162,0.931767
+pt_worker,home,12430,12430,0.051968
+pt_worker,none,7645,7645,0.031963
+pt_worker,workplace,219110,219110,0.916069
+univ_student,home,1158,1158,0.010065
+univ_student,none,5268,5268,0.045787
+univ_student,workplace,108629,108629,0.944148

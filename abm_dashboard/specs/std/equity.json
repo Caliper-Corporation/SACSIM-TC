@@ -1,0 +1,105 @@
+{
+ "_doc": "Equity page: travel by population group (producer/population_groups.py: groups overlap, so tables are in long form with pop_group). Time is DaySim trip travel time (minutes), cost its trip cost (2000 dollars: auto operating cost, tolls, parking and transit fare as the model computes them), per person per day.",
+ "specs": [
+  {
+   "id": "std/equity_persons",
+   "tab": "equity",
+   "title": "Persons by population group",
+   "source": "person_group",
+   "dims": [
+    "pop_group"
+   ],
+   "measures": [
+    {
+     "name": "persons",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/equity_travel",
+   "tab": "equity",
+   "title": "Trips, travel time and cost by population group, tour purpose and mode",
+   "source": "trip_group",
+   "dims": [
+    "pop_group",
+    "tour_purpose",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    },
+    {
+     "name": "minutes",
+     "agg": "sum",
+     "of": "time",
+     "weight": "weight"
+    },
+    {
+     "name": "cost",
+     "agg": "sum",
+     "of": "cost",
+     "weight": "weight"
+    },
+    {
+     "name": "miles",
+     "agg": "sum",
+     "of": "dist",
+     "weight": "weight"
+    }
+   ]
+  },
+  {
+   "id": "std/equity_travel_county",
+   "tab": "equity",
+   "title": "Trips, travel time and cost by population group, home county and mode",
+   "source": "trip_group",
+   "dims": [
+    "pop_group",
+    "home_county",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    },
+    {
+     "name": "minutes",
+     "agg": "sum",
+     "of": "time",
+     "weight": "weight"
+    },
+    {
+     "name": "cost",
+     "agg": "sum",
+     "of": "cost",
+     "weight": "weight"
+    },
+    {
+     "name": "miles",
+     "agg": "sum",
+     "of": "dist",
+     "weight": "weight"
+    }
+   ]
+  }
+ ]
+}

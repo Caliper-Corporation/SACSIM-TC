@@ -1,0 +1,964 @@
+person_type,home_county,location,activity,companion,person_minutes,n_records,persons
+child_0_4,El Dorado,destination,escort,family,1147,57,7209
+child_0_4,El Dorado,destination,escort,public,133175,3481,7209
+child_0_4,El Dorado,destination,meal,family,271,10,7209
+child_0_4,El Dorado,destination,meal,public,57207,1142,7209
+child_0_4,El Dorado,destination,pers_bus,family,107,3,7209
+child_0_4,El Dorado,destination,pers_bus,public,102459,1492,7209
+child_0_4,El Dorado,destination,school,family,89615,702,7209
+child_0_4,El Dorado,destination,school,public,684078,3263,7209
+child_0_4,El Dorado,destination,shop,family,404,12,7209
+child_0_4,El Dorado,destination,shop,public,82032,1832,7209
+child_0_4,El Dorado,destination,social_rec,family,235,5,7209
+child_0_4,El Dorado,destination,social_rec,public,181204,2379,7209
+child_0_4,El Dorado,home,home_alone,alone,295630,2305,7209
+child_0_4,El Dorado,home,home_with_others,family,8437038,77871,7209
+child_0_4,El Dorado,traveling,commuting,alone,17245,481,7209
+child_0_4,El Dorado,traveling,commuting,family,7677,673,7209
+child_0_4,El Dorado,traveling,commuting,public,76996,6649,7209
+child_0_4,El Dorado,traveling,other_travel,alone,19091,553,7209
+child_0_4,El Dorado,traveling,other_travel,family,98268,6279,7209
+child_0_4,El Dorado,traveling,other_travel,public,97081,5928,7209
+child_0_4,Placer,destination,escort,family,4288,118,20996
+child_0_4,Placer,destination,escort,public,426798,10718,20996
+child_0_4,Placer,destination,meal,family,976,19,20996
+child_0_4,Placer,destination,meal,public,173191,3427,20996
+child_0_4,Placer,destination,pers_bus,family,905,24,20996
+child_0_4,Placer,destination,pers_bus,public,303197,4595,20996
+child_0_4,Placer,destination,school,family,32453,259,20996
+child_0_4,Placer,destination,school,public,1159457,5116,20996
+child_0_4,Placer,destination,shop,family,844,26,20996
+child_0_4,Placer,destination,shop,public,265626,6149,20996
+child_0_4,Placer,destination,social_rec,family,287,5,20996
+child_0_4,Placer,destination,social_rec,public,625669,7772,20996
+child_0_4,Placer,home,home_alone,alone,955317,8459,20996
+child_0_4,Placer,home,home_with_others,family,25586093,234881,20996
+child_0_4,Placer,traveling,commuting,alone,27298,878,20996
+child_0_4,Placer,traveling,commuting,family,10602,1072,20996
+child_0_4,Placer,traveling,commuting,public,97302,10361,20996
+child_0_4,Placer,traveling,other_travel,alone,76024,2439,20996
+child_0_4,Placer,traveling,other_travel,family,243060,21570,20996
+child_0_4,Placer,traveling,other_travel,public,244853,21207,20996
+child_0_4,Sacramento,destination,escort,family,8862,292,102291
+child_0_4,Sacramento,destination,escort,public,2017439,51501,102291
+child_0_4,Sacramento,destination,meal,family,924,36,102291
+child_0_4,Sacramento,destination,meal,public,833897,16588,102291
+child_0_4,Sacramento,destination,pers_bus,family,2913,58,102291
+child_0_4,Sacramento,destination,pers_bus,public,1568269,23087,102291
+child_0_4,Sacramento,destination,school,family,117398,890,102291
+child_0_4,Sacramento,destination,school,public,4706628,20055,102291
+child_0_4,Sacramento,destination,shop,family,2823,104,102291
+child_0_4,Sacramento,destination,shop,public,1262134,29767,102291
+child_0_4,Sacramento,destination,social_rec,family,760,12,102291
+child_0_4,Sacramento,destination,social_rec,public,3074108,37140,102291
+child_0_4,Sacramento,home,home_alone,alone,4166577,34620,102291
+child_0_4,Sacramento,home,home_with_others,family,126458336,1200775,102291
+child_0_4,Sacramento,traveling,commuting,alone,134987,4669,102291
+child_0_4,Sacramento,traveling,commuting,family,36409,3951,102291
+child_0_4,Sacramento,traveling,commuting,public,334277,39546,102291
+child_0_4,Sacramento,traveling,other_travel,alone,482066,16126,102291
+child_0_4,Sacramento,traveling,other_travel,family,1056425,106743,102291
+child_0_4,Sacramento,traveling,other_travel,public,1033808,101336,102291
+child_0_4,Sutter,destination,escort,family,2366,61,6413
+child_0_4,Sutter,destination,escort,public,124991,3071,6413
+child_0_4,Sutter,destination,meal,family,298,6,6413
+child_0_4,Sutter,destination,meal,public,46706,1005,6413
+child_0_4,Sutter,destination,pers_bus,family,469,10,6413
+child_0_4,Sutter,destination,pers_bus,public,105472,1453,6413
+child_0_4,Sutter,destination,school,family,13796,139,6413
+child_0_4,Sutter,destination,school,public,323803,1436,6413
+child_0_4,Sutter,destination,shop,family,237,12,6413
+child_0_4,Sutter,destination,shop,public,82512,1853,6413
+child_0_4,Sutter,destination,social_rec,family,328,4,6413
+child_0_4,Sutter,destination,social_rec,public,175885,2144,6413
+child_0_4,Sutter,home,home_alone,alone,142619,1339,6413
+child_0_4,Sutter,home,home_with_others,family,8068265,82901,6413
+child_0_4,Sutter,traveling,commuting,alone,7565,350,6413
+child_0_4,Sutter,traveling,commuting,family,1370,229,6413
+child_0_4,Sutter,traveling,commuting,public,16954,2748,6413
+child_0_4,Sutter,traveling,other_travel,alone,30491,1307,6413
+child_0_4,Sutter,traveling,other_travel,family,47954,6268,6413
+child_0_4,Sutter,traveling,other_travel,public,42639,5654,6413
+child_0_4,Yolo,destination,escort,family,3216,109,12448
+child_0_4,Yolo,destination,escort,public,236621,5853,12448
+child_0_4,Yolo,destination,meal,family,886,20,12448
+child_0_4,Yolo,destination,meal,public,105709,2087,12448
+child_0_4,Yolo,destination,pers_bus,family,1363,19,12448
+child_0_4,Yolo,destination,pers_bus,public,173154,2584,12448
+child_0_4,Yolo,destination,school,family,93115,722,12448
+child_0_4,Yolo,destination,school,public,1072525,4908,12448
+child_0_4,Yolo,destination,shop,family,498,19,12448
+child_0_4,Yolo,destination,shop,public,146704,3366,12448
+child_0_4,Yolo,destination,social_rec,family,21,3,12448
+child_0_4,Yolo,destination,social_rec,public,363308,4627,12448
+child_0_4,Yolo,home,home_alone,alone,476787,3430,12448
+child_0_4,Yolo,home,home_with_others,family,14874691,152806,12448
+child_0_4,Yolo,traveling,commuting,alone,27141,1380,12448
+child_0_4,Yolo,traveling,commuting,family,6611,936,12448
+child_0_4,Yolo,traveling,commuting,public,67868,9033,12448
+child_0_4,Yolo,traveling,other_travel,alone,51096,2314,12448
+child_0_4,Yolo,traveling,other_travel,family,109343,10894,12448
+child_0_4,Yolo,traveling,other_travel,public,114463,10553,12448
+child_0_4,Yuba,destination,escort,family,1681,60,6598
+child_0_4,Yuba,destination,escort,public,125189,3117,6598
+child_0_4,Yuba,destination,meal,family,161,6,6598
+child_0_4,Yuba,destination,meal,public,50905,1003,6598
+child_0_4,Yuba,destination,pers_bus,family,202,9,6598
+child_0_4,Yuba,destination,pers_bus,public,95078,1434,6598
+child_0_4,Yuba,destination,school,family,16943,162,6598
+child_0_4,Yuba,destination,school,public,307323,1442,6598
+child_0_4,Yuba,destination,shop,family,291,18,6598
+child_0_4,Yuba,destination,shop,public,83632,1871,6598
+child_0_4,Yuba,destination,social_rec,family,33,2,6598
+child_0_4,Yuba,destination,social_rec,public,175256,2101,6598
+child_0_4,Yuba,home,home_alone,alone,181034,1592,6598
+child_0_4,Yuba,home,home_with_others,family,8254550,79199,6598
+child_0_4,Yuba,traveling,commuting,alone,6314,302,6598
+child_0_4,Yuba,traveling,commuting,family,2519,257,6598
+child_0_4,Yuba,traveling,commuting,public,27060,2705,6598
+child_0_4,Yuba,traveling,other_travel,alone,18179,871,6598
+child_0_4,Yuba,traveling,other_travel,family,77357,6213,6598
+child_0_4,Yuba,traveling,other_travel,public,77413,5940,6598
+child_5_15,El Dorado,destination,escort,family,2076,70,21836
+child_5_15,El Dorado,destination,escort,public,143428,3743,21836
+child_5_15,El Dorado,destination,meal,family,416,13,21836
+child_5_15,El Dorado,destination,meal,public,169881,3397,21836
+child_5_15,El Dorado,destination,pers_bus,family,1261,36,21836
+child_5_15,El Dorado,destination,pers_bus,public,347868,5079,21836
+child_5_15,El Dorado,destination,school,family,314680,2634,21836
+child_5_15,El Dorado,destination,school,public,3866787,18498,21836
+child_5_15,El Dorado,destination,shop,family,712,23,21836
+child_5_15,El Dorado,destination,shop,public,165252,4133,21836
+child_5_15,El Dorado,destination,social_rec,family,172,5,21836
+child_5_15,El Dorado,destination,social_rec,public,355683,4406,21836
+child_5_15,El Dorado,home,home_alone,alone,698858,6768,21836
+child_5_15,El Dorado,home,home_with_others,family,24423776,244047,21836
+child_5_15,El Dorado,traveling,commuting,alone,81818,2461,21836
+child_5_15,El Dorado,traveling,commuting,family,16271,1390,21836
+child_5_15,El Dorado,traveling,commuting,public,500911,37019,21836
+child_5_15,El Dorado,traveling,other_travel,alone,40532,1207,21836
+child_5_15,El Dorado,traveling,other_travel,family,76619,5284,21836
+child_5_15,El Dorado,traveling,other_travel,public,236839,14775,21836
+child_5_15,Placer,destination,escort,family,3097,105,57808
+child_5_15,Placer,destination,escort,public,367197,9743,57808
+child_5_15,Placer,destination,meal,family,1488,46,57808
+child_5_15,Placer,destination,meal,public,448501,9164,57808
+child_5_15,Placer,destination,pers_bus,family,2741,72,57808
+child_5_15,Placer,destination,pers_bus,public,842255,13015,57808
+child_5_15,Placer,destination,school,family,542897,4394,57808
+child_5_15,Placer,destination,school,public,11689204,53910,57808
+child_5_15,Placer,destination,shop,family,1172,45,57808
+child_5_15,Placer,destination,shop,public,432963,10991,57808
+child_5_15,Placer,destination,social_rec,family,435,12,57808
+child_5_15,Placer,destination,social_rec,public,913005,11853,57808
+child_5_15,Placer,home,home_alone,alone,2038533,19359,57808
+child_5_15,Placer,home,home_with_others,family,63819677,624991,57808
+child_5_15,Placer,traveling,commuting,alone,304449,10138,57808
+child_5_15,Placer,traveling,commuting,family,38698,3708,57808
+child_5_15,Placer,traveling,commuting,public,1094167,104561,57808
+child_5_15,Placer,traveling,other_travel,alone,144409,4626,57808
+child_5_15,Placer,traveling,other_travel,family,144613,13297,57808
+child_5_15,Placer,traveling,other_travel,public,414019,36075,57808
+child_5_15,Sacramento,destination,escort,family,7459,264,232338
+child_5_15,Sacramento,destination,escort,public,1400008,37845,232338
+child_5_15,Sacramento,destination,meal,family,2409,70,232338
+child_5_15,Sacramento,destination,meal,public,1769651,36578,232338
+child_5_15,Sacramento,destination,pers_bus,family,7574,181,232338
+child_5_15,Sacramento,destination,pers_bus,public,3343593,51883,232338
+child_5_15,Sacramento,destination,school,family,1359380,10324,232338
+child_5_15,Sacramento,destination,school,public,48156409,218788,232338
+child_5_15,Sacramento,destination,shop,family,2639,111,232338
+child_5_15,Sacramento,destination,shop,public,1649066,43434,232338
+child_5_15,Sacramento,destination,social_rec,family,963,27,232338
+child_5_15,Sacramento,destination,social_rec,public,3725922,48747,232338
+child_5_15,Sacramento,home,home_alone,alone,8033841,75241,232338
+child_5_15,Sacramento,home,home_with_others,family,256987616,2488802,232338
+child_5_15,Sacramento,traveling,commuting,alone,1421509,52158,232338
+child_5_15,Sacramento,traveling,commuting,family,132403,14396,232338
+child_5_15,Sacramento,traveling,commuting,public,3980385,413211,232338
+child_5_15,Sacramento,traveling,other_travel,alone,754836,25069,232338
+child_5_15,Sacramento,traveling,other_travel,family,479824,51262,232338
+child_5_15,Sacramento,traveling,other_travel,public,1351233,138360,232338
+child_5_15,Sutter,destination,escort,family,1939,42,16880
+child_5_15,Sutter,destination,escort,public,96777,2642,16880
+child_5_15,Sutter,destination,meal,family,338,7,16880
+child_5_15,Sutter,destination,meal,public,120707,2557,16880
+child_5_15,Sutter,destination,pers_bus,family,1738,30,16880
+child_5_15,Sutter,destination,pers_bus,public,242432,3753,16880
+child_5_15,Sutter,destination,school,family,304691,2602,16880
+child_5_15,Sutter,destination,school,public,3330505,16206,16880
+child_5_15,Sutter,destination,shop,family,363,7,16880
+child_5_15,Sutter,destination,shop,public,118696,3054,16880
+child_5_15,Sutter,destination,social_rec,family,209,4,16880
+child_5_15,Sutter,destination,social_rec,public,245017,3328,16880
+child_5_15,Sutter,home,home_alone,alone,448611,4271,16880
+child_5_15,Sutter,home,home_with_others,family,18952259,189720,16880
+child_5_15,Sutter,traveling,commuting,alone,91801,4495,16880
+child_5_15,Sutter,traveling,commuting,family,7550,1088,16880
+child_5_15,Sutter,traveling,commuting,public,202377,28989,16880
+child_5_15,Sutter,traveling,other_travel,alone,49583,2253,16880
+child_5_15,Sutter,traveling,other_travel,family,25978,3391,16880
+child_5_15,Sutter,traveling,other_travel,public,65629,8710,16880
+child_5_15,Yolo,destination,escort,family,1178,48,28877
+child_5_15,Yolo,destination,escort,public,165783,4457,28877
+child_5_15,Yolo,destination,meal,family,338,14,28877
+child_5_15,Yolo,destination,meal,public,210432,4505,28877
+child_5_15,Yolo,destination,pers_bus,family,1451,52,28877
+child_5_15,Yolo,destination,pers_bus,public,403936,6476,28877
+child_5_15,Yolo,destination,school,family,326129,2405,28877
+child_5_15,Yolo,destination,school,public,6137522,28325,28877
+child_5_15,Yolo,destination,shop,family,567,27,28877
+child_5_15,Yolo,destination,shop,public,207041,5236,28877
+child_5_15,Yolo,destination,social_rec,family,474,11,28877
+child_5_15,Yolo,destination,social_rec,public,453423,5975,28877
+child_5_15,Yolo,home,home_alone,alone,1200344,11753,28877
+child_5_15,Yolo,home,home_with_others,family,31525823,255828,28877
+child_5_15,Yolo,traveling,commuting,alone,177041,8362,28877
+child_5_15,Yolo,traveling,commuting,family,15156,1778,28877
+child_5_15,Yolo,traveling,commuting,public,455499,50567,28877
+child_5_15,Yolo,traveling,other_travel,alone,86142,3637,28877
+child_5_15,Yolo,traveling,other_travel,family,53107,5764,28877
+child_5_15,Yolo,traveling,other_travel,public,161494,15689,28877
+child_5_15,Yuba,destination,escort,family,990,41,16031
+child_5_15,Yuba,destination,escort,public,101775,2665,16031
+child_5_15,Yuba,destination,meal,family,358,22,16031
+child_5_15,Yuba,destination,meal,public,117693,2465,16031
+child_5_15,Yuba,destination,pers_bus,family,1622,45,16031
+child_5_15,Yuba,destination,pers_bus,public,233555,3719,16031
+child_5_15,Yuba,destination,school,family,304647,2645,16031
+child_5_15,Yuba,destination,school,public,2962493,14774,16031
+child_5_15,Yuba,destination,shop,family,470,24,16031
+child_5_15,Yuba,destination,shop,public,124657,3010,16031
+child_5_15,Yuba,destination,social_rec,family,119,3,16031
+child_5_15,Yuba,destination,social_rec,public,230402,2974,16031
+child_5_15,Yuba,home,home_alone,alone,450459,4183,16031
+child_5_15,Yuba,home,home_with_others,family,17983825,176001,16031
+child_5_15,Yuba,traveling,commuting,alone,75062,3654,16031
+child_5_15,Yuba,traveling,commuting,family,9361,997,16031
+child_5_15,Yuba,traveling,commuting,public,289727,26496,16031
+child_5_15,Yuba,traveling,other_travel,alone,32049,1347,16031
+child_5_15,Yuba,traveling,other_travel,family,42411,3590,16031
+child_5_15,Yuba,traveling,other_travel,public,122965,9371,16031
+driving_student,El Dorado,destination,escort,family,55,4,6732
+driving_student,El Dorado,destination,escort,public,13840,385,6732
+driving_student,El Dorado,destination,meal,family,9,1,6732
+driving_student,El Dorado,destination,meal,public,24087,489,6732
+driving_student,El Dorado,destination,pers_bus,family,161,3,6732
+driving_student,El Dorado,destination,pers_bus,public,49438,874,6732
+driving_student,El Dorado,destination,school,family,120246,894,6732
+driving_student,El Dorado,destination,school,public,1209666,5216,6732
+driving_student,El Dorado,destination,shop,family,17,2,6732
+driving_student,El Dorado,destination,shop,public,20427,595,6732
+driving_student,El Dorado,destination,social_rec,public,55386,876,6732
+driving_student,El Dorado,destination,work,family,391,2,6732
+driving_student,El Dorado,destination,work,public,28153,83,6732
+driving_student,El Dorado,home,home_alone,alone,317420,2506,6732
+driving_student,El Dorado,home,home_with_others,family,7409539,66186,6732
+driving_student,El Dorado,home,work_at_home,alone,14332,143,6732
+driving_student,El Dorado,home,work_at_home,family,227613,4260,6732
+driving_student,El Dorado,traveling,commuting,alone,53819,3209,6732
+driving_student,El Dorado,traveling,commuting,family,1885,171,6732
+driving_student,El Dorado,traveling,commuting,public,90515,7222,6732
+driving_student,El Dorado,traveling,other_travel,alone,25306,1492,6732
+driving_student,El Dorado,traveling,other_travel,family,7127,515,6732
+driving_student,El Dorado,traveling,other_travel,public,24648,1656,6732
+driving_student,Placer,destination,escort,family,245,8,14785
+driving_student,Placer,destination,escort,public,23839,781,14785
+driving_student,Placer,destination,meal,family,62,3,14785
+driving_student,Placer,destination,meal,public,49079,1146,14785
+driving_student,Placer,destination,pers_bus,family,134,8,14785
+driving_student,Placer,destination,pers_bus,public,112867,1975,14785
+driving_student,Placer,destination,school,family,129996,840,14785
+driving_student,Placer,destination,school,public,3034496,12223,14785
+driving_student,Placer,destination,shop,family,5,1,14785
+driving_student,Placer,destination,shop,public,48386,1331,14785
+driving_student,Placer,destination,social_rec,family,14,1,14785
+driving_student,Placer,destination,social_rec,public,125702,2005,14785
+driving_student,Placer,destination,work,family,6,1,14785
+driving_student,Placer,destination,work,public,54443,143,14785
+driving_student,Placer,home,home_alone,alone,741860,5804,14785
+driving_student,Placer,home,home_with_others,family,16182506,131709,14785
+driving_student,Placer,home,work_at_home,alone,48996,473,14785
+driving_student,Placer,home,work_at_home,family,346200,4870,14785
+driving_student,Placer,traveling,commuting,alone,126290,8256,14785
+driving_student,Placer,traveling,commuting,family,3164,335,14785
+driving_student,Placer,traveling,commuting,public,154916,16079,14785
+driving_student,Placer,traveling,other_travel,alone,57511,3755,14785
+driving_student,Placer,traveling,other_travel,family,11403,1034,14785
+driving_student,Placer,traveling,other_travel,public,38280,3445,14785
+driving_student,Sacramento,destination,escort,family,231,13,54336
+driving_student,Sacramento,destination,escort,public,105493,3161,54336
+driving_student,Sacramento,destination,meal,family,193,10,54336
+driving_student,Sacramento,destination,meal,public,175769,4220,54336
+driving_student,Sacramento,destination,pers_bus,family,935,27,54336
+driving_student,Sacramento,destination,pers_bus,public,422022,7363,54336
+driving_student,Sacramento,destination,school,family,409771,2636,54336
+driving_student,Sacramento,destination,school,public,10823708,43285,54336
+driving_student,Sacramento,destination,shop,family,238,13,54336
+driving_student,Sacramento,destination,shop,public,175321,4873,54336
+driving_student,Sacramento,destination,social_rec,family,76,3,54336
+driving_student,Sacramento,destination,social_rec,public,477287,7540,54336
+driving_student,Sacramento,destination,work,family,393,4,54336
+driving_student,Sacramento,destination,work,public,113280,322,54336
+driving_student,Sacramento,home,home_alone,alone,2195506,17420,54336
+driving_student,Sacramento,home,home_with_others,family,61109145,542925,54336
+driving_student,Sacramento,home,work_at_home,alone,85609,826,54336
+driving_student,Sacramento,home,work_at_home,family,823722,14710,54336
+driving_student,Sacramento,traveling,commuting,alone,396750,26115,54336
+driving_student,Sacramento,traveling,commuting,family,9954,1137,54336
+driving_student,Sacramento,traveling,commuting,public,541149,60121,54336
+driving_student,Sacramento,traveling,other_travel,alone,216533,14227,54336
+driving_student,Sacramento,traveling,other_travel,family,38766,4390,54336
+driving_student,Sacramento,traveling,other_travel,public,121989,12765,54336
+driving_student,Sutter,destination,escort,public,5479,182,3751
+driving_student,Sutter,destination,meal,family,21,1,3751
+driving_student,Sutter,destination,meal,public,11450,305,3751
+driving_student,Sutter,destination,pers_bus,family,3,1,3751
+driving_student,Sutter,destination,pers_bus,public,19810,398,3751
+driving_student,Sutter,destination,school,family,36195,262,3751
+driving_student,Sutter,destination,school,public,848366,3408,3751
+driving_student,Sutter,destination,shop,family,370,2,3751
+driving_student,Sutter,destination,shop,public,11172,322,3751
+driving_student,Sutter,destination,social_rec,public,31833,467,3751
+driving_student,Sutter,destination,work,family,166,1,3751
+driving_student,Sutter,destination,work,public,5824,16,3751
+driving_student,Sutter,home,home_alone,alone,176025,1586,3751
+driving_student,Sutter,home,home_with_others,family,4128734,24207,3751
+driving_student,Sutter,home,work_at_home,alone,3451,31,3751
+driving_student,Sutter,home,work_at_home,family,43198,557,3751
+driving_student,Sutter,traveling,commuting,alone,25806,1944,3751
+driving_student,Sutter,traveling,commuting,family,458,80,3751
+driving_student,Sutter,traveling,commuting,public,35189,4668,3751
+driving_student,Sutter,traveling,other_travel,alone,11522,929,3751
+driving_student,Sutter,traveling,other_travel,family,1587,199,3751
+driving_student,Sutter,traveling,other_travel,public,4781,619,3751
+driving_student,Yolo,destination,escort,family,112,5,8098
+driving_student,Yolo,destination,escort,public,15462,428,8098
+driving_student,Yolo,destination,meal,family,47,3,8098
+driving_student,Yolo,destination,meal,public,27166,605,8098
+driving_student,Yolo,destination,pers_bus,family,228,9,8098
+driving_student,Yolo,destination,pers_bus,public,71635,1175,8098
+driving_student,Yolo,destination,school,family,63906,495,8098
+driving_student,Yolo,destination,school,public,1343433,5400,8098
+driving_student,Yolo,destination,shop,family,63,3,8098
+driving_student,Yolo,destination,shop,public,24447,719,8098
+driving_student,Yolo,destination,social_rec,public,70215,1081,8098
+driving_student,Yolo,destination,work,family,361,1,8098
+driving_student,Yolo,destination,work,public,13434,45,8098
+driving_student,Yolo,home,home_alone,alone,307658,2496,8098
+driving_student,Yolo,home,home_with_others,family,9485755,86213,8098
+driving_student,Yolo,home,work_at_home,alone,17957,147,8098
+driving_student,Yolo,home,work_at_home,family,61358,598,8098
+driving_student,Yolo,traveling,commuting,alone,41504,3200,8098
+driving_student,Yolo,traveling,commuting,family,1126,141,8098
+driving_student,Yolo,traveling,commuting,public,62351,7342,8098
+driving_student,Yolo,traveling,other_travel,alone,28749,2179,8098
+driving_student,Yolo,traveling,other_travel,family,6037,629,8098
+driving_student,Yolo,traveling,other_travel,public,18116,1992,8098
+driving_student,Yuba,destination,escort,public,5875,166,3309
+driving_student,Yuba,destination,meal,public,11321,242,3309
+driving_student,Yuba,destination,pers_bus,family,40,1,3309
+driving_student,Yuba,destination,pers_bus,public,19536,358,3309
+driving_student,Yuba,destination,school,family,19337,154,3309
+driving_student,Yuba,destination,school,public,715446,2863,3309
+driving_student,Yuba,destination,shop,family,4,1,3309
+driving_student,Yuba,destination,shop,public,11068,328,3309
+driving_student,Yuba,destination,social_rec,public,28681,438,3309
+driving_student,Yuba,destination,work,public,1520,12,3309
+driving_student,Yuba,home,home_alone,alone,144279.5,1196,3309
+driving_student,Yuba,home,home_with_others,family,3678437.5,22317,3309
+driving_student,Yuba,home,work_at_home,alone,1933.5,19,3309
+driving_student,Yuba,home,work_at_home,family,35992.5,513,3309
+driving_student,Yuba,traveling,commuting,alone,25244,1609,3309
+driving_student,Yuba,traveling,commuting,family,617,78,3309
+driving_student,Yuba,traveling,commuting,public,43732,3892,3309
+driving_student,Yuba,traveling,other_travel,alone,12707,787,3309
+driving_student,Yuba,traveling,other_travel,family,2029,184,3309
+driving_student,Yuba,traveling,other_travel,public,7160,629,3309
+ft_worker,El Dorado,destination,escort,family,4001,118,47539
+ft_worker,El Dorado,destination,escort,public,612383,14373,47539
+ft_worker,El Dorado,destination,meal,family,881,20,47539
+ft_worker,El Dorado,destination,meal,public,922757,17648,47539
+ft_worker,El Dorado,destination,pers_bus,family,2641,45,47539
+ft_worker,El Dorado,destination,pers_bus,public,2071165,31184,47539
+ft_worker,El Dorado,destination,shop,family,775,26,47539
+ft_worker,El Dorado,destination,shop,public,865440,19123,47539
+ft_worker,El Dorado,destination,social_rec,family,705,8,47539
+ft_worker,El Dorado,destination,social_rec,public,1272179,15271,47539
+ft_worker,El Dorado,destination,work,family,29436,220,47539
+ft_worker,El Dorado,destination,work,public,13727016,41466,47539
+ft_worker,El Dorado,home,home_alone,alone,6155158,34653,47539
+ft_worker,El Dorado,home,home_with_others,family,33248539,173655,47539
+ft_worker,El Dorado,home,work_at_home,alone,1625854,11112,47539
+ft_worker,El Dorado,home,work_at_home,family,4341407,46001,47539
+ft_worker,El Dorado,traveling,commuting,alone,1681124,81610,47539
+ft_worker,El Dorado,traveling,commuting,family,99691,5900,47539
+ft_worker,El Dorado,traveling,commuting,public,322507,16308,47539
+ft_worker,El Dorado,traveling,other_travel,alone,708175,47089,47539
+ft_worker,El Dorado,traveling,other_travel,family,348023,20205,47539
+ft_worker,El Dorado,traveling,other_travel,public,416303,26032,47539
+ft_worker,Placer,destination,escort,family,8755,274,127874
+ft_worker,Placer,destination,escort,public,1742956,43322,127874
+ft_worker,Placer,destination,meal,family,3483,97,127874
+ft_worker,Placer,destination,meal,public,2537962,50480,127874
+ft_worker,Placer,destination,pers_bus,family,6838,140,127874
+ft_worker,Placer,destination,pers_bus,public,5388132,83281,127874
+ft_worker,Placer,destination,shop,family,2565,98,127874
+ft_worker,Placer,destination,shop,public,2267064,52409,127874
+ft_worker,Placer,destination,social_rec,family,594,10,127874
+ft_worker,Placer,destination,social_rec,public,3571544,44173,127874
+ft_worker,Placer,destination,work,family,60063,546,127874
+ft_worker,Placer,destination,work,public,37477776,115757,127874
+ft_worker,Placer,home,home_alone,alone,16187443,91292,127874
+ft_worker,Placer,home,home_with_others,family,90410460,530508,127874
+ft_worker,Placer,home,work_at_home,alone,4060943,28546,127874
+ft_worker,Placer,home,work_at_home,family,12054255,144873,127874
+ft_worker,Placer,traveling,commuting,alone,3942445,221777,127874
+ft_worker,Placer,traveling,commuting,family,249313,17224,127874
+ft_worker,Placer,traveling,commuting,public,805111,49825,127874
+ft_worker,Placer,traveling,other_travel,alone,1782600,135778,127874
+ft_worker,Placer,traveling,other_travel,family,741209,61045,127874
+ft_worker,Placer,traveling,other_travel,public,837049,70894,127874
+ft_worker,Sacramento,destination,escort,family,21771,720,509613
+ft_worker,Sacramento,destination,escort,public,6299464,160208,509613
+ft_worker,Sacramento,destination,meal,family,5482,189,509613
+ft_worker,Sacramento,destination,meal,public,10081146,202790,509613
+ft_worker,Sacramento,destination,pers_bus,family,18741,442,509613
+ft_worker,Sacramento,destination,pers_bus,public,20765630,323730,509613
+ft_worker,Sacramento,destination,shop,family,6146,221,509613
+ft_worker,Sacramento,destination,shop,public,8594467,202013,509613
+ft_worker,Sacramento,destination,social_rec,family,745,28,509613
+ft_worker,Sacramento,destination,social_rec,public,14524717,178219,509613
+ft_worker,Sacramento,destination,work,family,196284,1636,509613
+ft_worker,Sacramento,destination,work,public,150027851,470955,509613
+ft_worker,Sacramento,home,home_alone,alone,80041489.5,396244,509613
+ft_worker,Sacramento,home,home_with_others,family,352015509.5,2149748,509613
+ft_worker,Sacramento,home,work_at_home,alone,16832544.5,112872,509613
+ft_worker,Sacramento,home,work_at_home,family,44508900.5,563943,509613
+ft_worker,Sacramento,traveling,commuting,alone,13823852,883691,509613
+ft_worker,Sacramento,traveling,commuting,family,844626,66124,509613
+ft_worker,Sacramento,traveling,commuting,public,3047294,215224,509613
+ft_worker,Sacramento,traveling,other_travel,alone,7138972,558365,509613
+ft_worker,Sacramento,traveling,other_travel,family,2268409,219861,509613
+ft_worker,Sacramento,traveling,other_travel,public,2778679,269196,509613
+ft_worker,Sutter,destination,escort,family,5225,176,32701
+ft_worker,Sutter,destination,escort,public,461811,11529,32701
+ft_worker,Sutter,destination,meal,family,625,16,32701
+ft_worker,Sutter,destination,meal,public,624996,12365,32701
+ft_worker,Sutter,destination,pers_bus,family,2065,50,32701
+ft_worker,Sutter,destination,pers_bus,public,1326994,20684,32701
+ft_worker,Sutter,destination,shop,family,417,20,32701
+ft_worker,Sutter,destination,shop,public,562124,13099,32701
+ft_worker,Sutter,destination,social_rec,family,544,9,32701
+ft_worker,Sutter,destination,social_rec,public,849777,10519,32701
+ft_worker,Sutter,destination,work,family,21209,178,32701
+ft_worker,Sutter,destination,work,public,9370096,28912,32701
+ft_worker,Sutter,home,home_alone,alone,3643734,19281,32701
+ft_worker,Sutter,home,home_with_others,family,24304450,160191,32701
+ft_worker,Sutter,home,work_at_home,alone,845503,5831,32701
+ft_worker,Sutter,home,work_at_home,family,3293571,43317,32701
+ft_worker,Sutter,traveling,commuting,alone,863445,53405,32701
+ft_worker,Sutter,traveling,commuting,family,57399,4564,32701
+ft_worker,Sutter,traveling,commuting,public,225083,14041,32701
+ft_worker,Sutter,traveling,other_travel,alone,346895,33431,32701
+ft_worker,Sutter,traveling,other_travel,family,146352,16078,32701
+ft_worker,Sutter,traveling,other_travel,public,137125,16305,32701
+ft_worker,Yolo,destination,escort,family,5569,171,61758
+ft_worker,Yolo,destination,escort,public,775916,19380,61758
+ft_worker,Yolo,destination,meal,family,1307,42,61758
+ft_worker,Yolo,destination,meal,public,1212680,24283,61758
+ft_worker,Yolo,destination,pers_bus,family,5148,111,61758
+ft_worker,Yolo,destination,pers_bus,public,2506479,38841,61758
+ft_worker,Yolo,destination,shop,family,1815,54,61758
+ft_worker,Yolo,destination,shop,public,1031659,23970,61758
+ft_worker,Yolo,destination,social_rec,family,492,9,61758
+ft_worker,Yolo,destination,social_rec,public,1751178,21236,61758
+ft_worker,Yolo,destination,work,family,100052,753,61758
+ft_worker,Yolo,destination,work,public,18062633,56907,61758
+ft_worker,Yolo,home,home_alone,alone,7699416,42513,61758
+ft_worker,Yolo,home,home_with_others,family,44775538,260197,61758
+ft_worker,Yolo,home,work_at_home,alone,1791039,12650,61758
+ft_worker,Yolo,home,work_at_home,family,5649484,67388,61758
+ft_worker,Yolo,traveling,commuting,alone,1667744,105480,61758
+ft_worker,Yolo,traveling,commuting,family,102405,8059,61758
+ft_worker,Yolo,traveling,commuting,public,367065,25888,61758
+ft_worker,Yolo,traveling,other_travel,alone,797383,64791,61758
+ft_worker,Yolo,traveling,other_travel,family,284174,26182,61758
+ft_worker,Yolo,traveling,other_travel,public,342344,31575,61758
+ft_worker,Yuba,destination,escort,family,5019,146,24259
+ft_worker,Yuba,destination,escort,public,360416,8962,24259
+ft_worker,Yuba,destination,meal,family,707,17,24259
+ft_worker,Yuba,destination,meal,public,443443,8683,24259
+ft_worker,Yuba,destination,pers_bus,family,2031,44,24259
+ft_worker,Yuba,destination,pers_bus,public,982807,14966,24259
+ft_worker,Yuba,destination,shop,family,628,27,24259
+ft_worker,Yuba,destination,shop,public,418008,9596,24259
+ft_worker,Yuba,destination,social_rec,family,143,8,24259
+ft_worker,Yuba,destination,social_rec,public,624603,7545,24259
+ft_worker,Yuba,destination,work,family,21813,171,24259
+ft_worker,Yuba,destination,work,public,6820423,20574,24259
+ft_worker,Yuba,home,home_alone,alone,2897293.5,14256,24259
+ft_worker,Yuba,home,home_with_others,family,17489053.5,112126,24259
+ft_worker,Yuba,home,work_at_home,alone,678801.5,4581,24259
+ft_worker,Yuba,home,work_at_home,family,2477301.5,31820,24259
+ft_worker,Yuba,traveling,commuting,alone,777016,38577,24259
+ft_worker,Yuba,traveling,commuting,family,56171,3461,24259
+ft_worker,Yuba,traveling,commuting,public,191117,9618,24259
+ft_worker,Yuba,traveling,other_travel,alone,296933,22187,24259
+ft_worker,Yuba,traveling,other_travel,family,193767,12628,24259
+ft_worker,Yuba,traveling,other_travel,public,195465,13277,24259
+nonworker,El Dorado,destination,escort,family,9752,290,27012
+nonworker,El Dorado,destination,escort,public,559778,13799,27012
+nonworker,El Dorado,destination,meal,family,478,15,27012
+nonworker,El Dorado,destination,meal,public,266335,4952,27012
+nonworker,El Dorado,destination,pers_bus,family,1804,28,27012
+nonworker,El Dorado,destination,pers_bus,public,1096438,13869,27012
+nonworker,El Dorado,destination,shop,family,1001,36,27012
+nonworker,El Dorado,destination,shop,public,593198,13980,27012
+nonworker,El Dorado,destination,social_rec,family,417,2,27012
+nonworker,El Dorado,destination,social_rec,public,823414,9224,27012
+nonworker,El Dorado,home,home_alone,alone,4624119,18822,27012
+nonworker,El Dorado,home,home_with_others,family,29269870,201341,27012
+nonworker,El Dorado,traveling,other_travel,alone,517684,27941,27012
+nonworker,El Dorado,traveling,other_travel,family,620081,32309,27012
+nonworker,El Dorado,traveling,other_travel,public,512911,26146,27012
+nonworker,Placer,destination,escort,family,9504,274,55271
+nonworker,Placer,destination,escort,public,1068999,27059,55271
+nonworker,Placer,destination,meal,family,837,31,55271
+nonworker,Placer,destination,meal,public,610700,11217,55271
+nonworker,Placer,destination,pers_bus,family,3870,74,55271
+nonworker,Placer,destination,pers_bus,public,2274085,28799,55271
+nonworker,Placer,destination,shop,family,2989,91,55271
+nonworker,Placer,destination,shop,public,1187574,28482,55271
+nonworker,Placer,destination,social_rec,family,441,5,55271
+nonworker,Placer,destination,social_rec,public,1774863,19649,55271
+nonworker,Placer,home,home_alone,alone,8589102,38873,55271
+nonworker,Placer,home,home_with_others,family,61619189,436210,55271
+nonworker,Placer,traveling,other_travel,alone,963595,64070,55271
+nonworker,Placer,traveling,other_travel,family,801604,63130,55271
+nonworker,Placer,traveling,other_travel,public,682888,52279,55271
+nonworker,Sacramento,destination,escort,family,31337,977,255587
+nonworker,Sacramento,destination,escort,public,5082050,130807,255587
+nonworker,Sacramento,destination,meal,family,3018,86,255587
+nonworker,Sacramento,destination,meal,public,2768236,52007,255587
+nonworker,Sacramento,destination,pers_bus,family,13547,317,255587
+nonworker,Sacramento,destination,pers_bus,public,10493581,134790,255587
+nonworker,Sacramento,destination,shop,family,6542,293,255587
+nonworker,Sacramento,destination,shop,public,5381557,130883,255587
+nonworker,Sacramento,destination,social_rec,family,1707,26,255587
+nonworker,Sacramento,destination,social_rec,public,8197894,91491,255587
+nonworker,Sacramento,home,home_alone,alone,35567959,151410,255587
+nonworker,Sacramento,home,home_with_others,family,290309632,2265983,255587
+nonworker,Sacramento,traveling,other_travel,alone,4264035,294897,255587
+nonworker,Sacramento,traveling,other_travel,family,3175834,305058,255587
+nonworker,Sacramento,traveling,other_travel,public,2748351,245154,255587
+nonworker,Sutter,destination,escort,family,6457,173,16777
+nonworker,Sutter,destination,escort,public,316429,7821,16777
+nonworker,Sutter,destination,meal,family,400,7,16777
+nonworker,Sutter,destination,meal,public,178471,3225,16777
+nonworker,Sutter,destination,pers_bus,family,1398,36,16777
+nonworker,Sutter,destination,pers_bus,public,662033,8399,16777
+nonworker,Sutter,destination,shop,family,905,37,16777
+nonworker,Sutter,destination,shop,public,347047,8403,16777
+nonworker,Sutter,destination,social_rec,family,349,5,16777
+nonworker,Sutter,destination,social_rec,public,500017,5473,16777
+nonworker,Sutter,home,home_alone,alone,2242512,10674,16777
+nonworker,Sutter,home,home_with_others,family,19381198,138475,16777
+nonworker,Sutter,traveling,other_travel,alone,222116,19375,16777
+nonworker,Sutter,traveling,other_travel,family,172110,17986,16777
+nonworker,Sutter,traveling,other_travel,public,127438,13937,16777
+nonworker,Yolo,destination,escort,family,7010,241,25353
+nonworker,Yolo,destination,escort,public,594328,15132,25353
+nonworker,Yolo,destination,meal,family,541,25,25353
+nonworker,Yolo,destination,meal,public,272652,5131,25353
+nonworker,Yolo,destination,pers_bus,family,2965,62,25353
+nonworker,Yolo,destination,pers_bus,public,1026832,13313,25353
+nonworker,Yolo,destination,shop,family,2205,66,25353
+nonworker,Yolo,destination,shop,public,554456,13093,25353
+nonworker,Yolo,destination,social_rec,family,316,8,25353
+nonworker,Yolo,destination,social_rec,public,803061,9044,25353
+nonworker,Yolo,home,home_alone,alone,3077918,13967,25353
+nonworker,Yolo,home,home_with_others,family,29136197,250960,25353
+nonworker,Yolo,traveling,other_travel,alone,385079,28463,25353
+nonworker,Yolo,traveling,other_travel,family,376025,34682,25353
+nonworker,Yolo,traveling,other_travel,public,268735,23183,25353
+nonworker,Yuba,destination,escort,family,6797,192,16311
+nonworker,Yuba,destination,escort,public,314435,7871,16311
+nonworker,Yuba,destination,meal,family,415,16,16311
+nonworker,Yuba,destination,meal,public,162492,2998,16311
+nonworker,Yuba,destination,pers_bus,family,2635,47,16311
+nonworker,Yuba,destination,pers_bus,public,655913,8509,16311
+nonworker,Yuba,destination,shop,family,1331,55,16311
+nonworker,Yuba,destination,shop,public,347896,8064,16311
+nonworker,Yuba,destination,social_rec,family,485,6,16311
+nonworker,Yuba,destination,social_rec,public,456115,5052,16311
+nonworker,Yuba,home,home_alone,alone,2520397,10797,16311
+nonworker,Yuba,home,home_with_others,family,18268621,124513,16311
+nonworker,Yuba,traveling,other_travel,alone,260531,17485,16311
+nonworker,Yuba,traveling,other_travel,family,273794,18060,16311
+nonworker,Yuba,traveling,other_travel,public,215983,14181,16311
+pt_worker,El Dorado,destination,escort,family,1271,46,15614
+pt_worker,El Dorado,destination,escort,public,236656,5915,15614
+pt_worker,El Dorado,destination,meal,family,510,14,15614
+pt_worker,El Dorado,destination,meal,public,312874,6138,15614
+pt_worker,El Dorado,destination,pers_bus,family,779,14,15614
+pt_worker,El Dorado,destination,pers_bus,public,490230,7358,15614
+pt_worker,El Dorado,destination,shop,family,472,14,15614
+pt_worker,El Dorado,destination,shop,public,290278,6715,15614
+pt_worker,El Dorado,destination,social_rec,family,61,3,15614
+pt_worker,El Dorado,destination,social_rec,public,571675,6759,15614
+pt_worker,El Dorado,destination,work,family,14161,94,15614
+pt_worker,El Dorado,destination,work,public,2795093,10635,15614
+pt_worker,El Dorado,home,home_alone,alone,2566425,13641,15614
+pt_worker,El Dorado,home,home_with_others,family,12343889,64276,15614
+pt_worker,El Dorado,home,work_at_home,alone,503155,3472,15614
+pt_worker,El Dorado,home,work_at_home,family,1319306,13478,15614
+pt_worker,El Dorado,traveling,commuting,alone,313286,20784,15614
+pt_worker,El Dorado,traveling,commuting,family,23677,1594,15614
+pt_worker,El Dorado,traveling,commuting,public,60208,4220,15614
+pt_worker,El Dorado,traveling,other_travel,alone,269675,16832,15614
+pt_worker,El Dorado,traveling,other_travel,family,185347,9961,15614
+pt_worker,El Dorado,traveling,other_travel,public,185132,10971,15614
+pt_worker,Placer,destination,escort,family,3745,133,37287
+pt_worker,Placer,destination,escort,public,631267,16480,37287
+pt_worker,Placer,destination,meal,family,725,37,37287
+pt_worker,Placer,destination,meal,public,795657,15722,37287
+pt_worker,Placer,destination,pers_bus,family,1571,43,37287
+pt_worker,Placer,destination,pers_bus,public,1174338,18067,37287
+pt_worker,Placer,destination,shop,family,1213,28,37287
+pt_worker,Placer,destination,shop,public,665485,16123,37287
+pt_worker,Placer,destination,social_rec,family,335,5,37287
+pt_worker,Placer,destination,social_rec,public,1445860,17628,37287
+pt_worker,Placer,destination,work,family,20433,203,37287
+pt_worker,Placer,destination,work,public,6874435,26709,37287
+pt_worker,Placer,home,home_alone,alone,6351162.5,33982,37287
+pt_worker,Placer,home,home_with_others,family,29170296.5,182006,37287
+pt_worker,Placer,home,work_at_home,alone,1238281.5,8514,37287
+pt_worker,Placer,home,work_at_home,family,3160461.5,38561,37287
+pt_worker,Placer,traveling,commuting,alone,678094,50472,37287
+pt_worker,Placer,traveling,commuting,family,54904,4503,37287
+pt_worker,Placer,traveling,commuting,public,139491,12042,37287
+pt_worker,Placer,traveling,other_travel,alone,626413,44903,37287
+pt_worker,Placer,traveling,other_travel,family,342688,27532,37287
+pt_worker,Placer,traveling,other_travel,public,316424,25834,37287
+pt_worker,Sacramento,destination,escort,family,10398,298,127449
+pt_worker,Sacramento,destination,escort,public,2181175,55647,127449
+pt_worker,Sacramento,destination,meal,family,2070,67,127449
+pt_worker,Sacramento,destination,meal,public,2686156,53994,127449
+pt_worker,Sacramento,destination,pers_bus,family,3316,86,127449
+pt_worker,Sacramento,destination,pers_bus,public,3712815,57815,127449
+pt_worker,Sacramento,destination,shop,family,1591,66,127449
+pt_worker,Sacramento,destination,shop,public,2229107,54044,127449
+pt_worker,Sacramento,destination,social_rec,family,875,11,127449
+pt_worker,Sacramento,destination,social_rec,public,4862082,59372,127449
+pt_worker,Sacramento,destination,work,family,46100,463,127449
+pt_worker,Sacramento,destination,work,public,23391750,91586,127449
+pt_worker,Sacramento,home,home_alone,alone,24162585,114115,127449
+pt_worker,Sacramento,home,home_with_others,family,98993906,644006,127449
+pt_worker,Sacramento,home,work_at_home,alone,4029393,26517,127449
+pt_worker,Sacramento,home,work_at_home,family,10362243,133988,127449
+pt_worker,Sacramento,traveling,commuting,alone,2234404,168616,127449
+pt_worker,Sacramento,traveling,commuting,family,180425,15682,127449
+pt_worker,Sacramento,traveling,commuting,public,504887,44936,127449
+pt_worker,Sacramento,traveling,other_travel,alone,2068171,153073,127449
+pt_worker,Sacramento,traveling,other_travel,family,957255,91712,127449
+pt_worker,Sacramento,traveling,other_travel,public,905856,85696,127449
+pt_worker,Sutter,destination,escort,family,737,24,6569
+pt_worker,Sutter,destination,escort,public,92596,2507,6569
+pt_worker,Sutter,destination,meal,family,182,6,6569
+pt_worker,Sutter,destination,meal,public,142648,2661,6569
+pt_worker,Sutter,destination,pers_bus,family,53,4,6569
+pt_worker,Sutter,destination,pers_bus,public,195336,3062,6569
+pt_worker,Sutter,destination,shop,family,336,8,6569
+pt_worker,Sutter,destination,shop,public,115867,2795,6569
+pt_worker,Sutter,destination,social_rec,family,5,2,6569
+pt_worker,Sutter,destination,social_rec,public,229893,2817,6569
+pt_worker,Sutter,destination,work,family,2956,33,6569
+pt_worker,Sutter,destination,work,public,1230236,4734,6569
+pt_worker,Sutter,home,home_alone,alone,1458152,6972,6569
+pt_worker,Sutter,home,home_with_others,family,4944187,27180,6569
+pt_worker,Sutter,home,work_at_home,alone,262614,1656,6569
+pt_worker,Sutter,home,work_at_home,family,505398,5581,6569
+pt_worker,Sutter,traveling,commuting,alone,92199,8649,6569
+pt_worker,Sutter,traveling,commuting,family,7252,756,6569
+pt_worker,Sutter,traveling,commuting,public,20875,2176,6569
+pt_worker,Sutter,traveling,other_travel,alone,86279,8152,6569
+pt_worker,Sutter,traveling,other_travel,family,40821,4027,6569
+pt_worker,Sutter,traveling,other_travel,public,30738,3650,6569
+pt_worker,Yolo,destination,escort,family,466,26,11485
+pt_worker,Yolo,destination,escort,public,156192,4037,11485
+pt_worker,Yolo,destination,meal,family,525,18,11485
+pt_worker,Yolo,destination,meal,public,233469,4729,11485
+pt_worker,Yolo,destination,pers_bus,family,431,16,11485
+pt_worker,Yolo,destination,pers_bus,public,324876,5097,11485
+pt_worker,Yolo,destination,shop,family,507,19,11485
+pt_worker,Yolo,destination,shop,public,189066,4618,11485
+pt_worker,Yolo,destination,social_rec,family,156,3,11485
+pt_worker,Yolo,destination,social_rec,public,439125,5369,11485
+pt_worker,Yolo,destination,work,family,17577,145,11485
+pt_worker,Yolo,destination,work,public,2158621,8400,11485
+pt_worker,Yolo,home,home_alone,alone,2339861.5,11445,11485
+pt_worker,Yolo,home,home_with_others,family,8828925.5,48816,11485
+pt_worker,Yolo,home,work_at_home,alone,401005.5,2680,11485
+pt_worker,Yolo,home,work_at_home,family,883041.5,9561,11485
+pt_worker,Yolo,traveling,commuting,alone,188861,15698,11485
+pt_worker,Yolo,traveling,commuting,family,13458,1144,11485
+pt_worker,Yolo,traveling,commuting,public,35759,3484,11485
+pt_worker,Yolo,traveling,other_travel,alone,173263,13879,11485
+pt_worker,Yolo,traveling,other_travel,family,75384,6564,11485
+pt_worker,Yolo,traveling,other_travel,public,77830,6805,11485
+pt_worker,Yuba,destination,escort,family,587,31,5486
+pt_worker,Yuba,destination,escort,public,91677,2356,5486
+pt_worker,Yuba,destination,meal,family,260,6,5486
+pt_worker,Yuba,destination,meal,public,110389,2086,5486
+pt_worker,Yuba,destination,pers_bus,family,169,11,5486
+pt_worker,Yuba,destination,pers_bus,public,163105,2493,5486
+pt_worker,Yuba,destination,shop,family,459,10,5486
+pt_worker,Yuba,destination,shop,public,98286,2257,5486
+pt_worker,Yuba,destination,social_rec,family,88,3,5486
+pt_worker,Yuba,destination,social_rec,public,189664,2323,5486
+pt_worker,Yuba,destination,work,family,5451,51,5486
+pt_worker,Yuba,destination,work,public,946138,3693,5486
+pt_worker,Yuba,home,home_alone,alone,1217560.5,5498,5486
+pt_worker,Yuba,home,home_with_others,family,4067806.5,24437,5486
+pt_worker,Yuba,home,work_at_home,alone,223152.5,1392,5486
+pt_worker,Yuba,home,work_at_home,family,463352.5,5631,5486
+pt_worker,Yuba,traveling,commuting,alone,93244,6749,5486
+pt_worker,Yuba,traveling,commuting,family,8001,625,5486
+pt_worker,Yuba,traveling,commuting,public,23447,1825,5486
+pt_worker,Yuba,traveling,other_travel,alone,87388,5980,5486
+pt_worker,Yuba,traveling,other_travel,family,58667,3919,5486
+pt_worker,Yuba,traveling,other_travel,public,50948,3358,5486
+retiree,El Dorado,destination,escort,family,2216,77,30766
+retiree,El Dorado,destination,escort,public,150835,3706,30766
+retiree,El Dorado,destination,meal,family,280,15,30766
+retiree,El Dorado,destination,meal,public,460229,8099,30766
+retiree,El Dorado,destination,pers_bus,family,765,23,30766
+retiree,El Dorado,destination,pers_bus,public,1117237,13181,30766
+retiree,El Dorado,destination,shop,family,941,36,30766
+retiree,El Dorado,destination,shop,public,764062,17214,30766
+retiree,El Dorado,destination,social_rec,family,13,3,30766
+retiree,El Dorado,destination,social_rec,public,1055458,10959,30766
+retiree,El Dorado,home,home_alone,alone,11103834,31003,30766
+retiree,El Dorado,home,home_with_others,family,28260457,136159,30766
+retiree,El Dorado,traveling,other_travel,alone,744041,42898,30766
+retiree,El Dorado,traveling,other_travel,family,147855,8954,30766
+retiree,El Dorado,traveling,other_travel,public,494817,28181,30766
+retiree,Placer,destination,escort,family,960,36,61812
+retiree,Placer,destination,escort,public,254991,6188,61812
+retiree,Placer,destination,meal,family,999,26,61812
+retiree,Placer,destination,meal,public,953153,16722,61812
+retiree,Placer,destination,pers_bus,family,1129,22,61812
+retiree,Placer,destination,pers_bus,public,2289248,27111,61812
+retiree,Placer,destination,shop,family,1326,61,61812
+retiree,Placer,destination,shop,public,1501643,35047,61812
+retiree,Placer,destination,social_rec,family,298,7,61812
+retiree,Placer,destination,social_rec,public,2196666,23082,61812
+retiree,Placer,home,home_alone,alone,25177843,67783,61812
+retiree,Placer,home,home_with_others,family,54290483,236537,61812
+retiree,Placer,traveling,other_travel,alone,1432110,97469,61812
+retiree,Placer,traveling,other_travel,family,181600,14857,61812
+retiree,Placer,traveling,other_travel,public,726831,52735,61812
+retiree,Sacramento,destination,escort,family,3288,97,190350
+retiree,Sacramento,destination,escort,public,808310,20124,190350
+retiree,Sacramento,destination,meal,family,1619,56,190350
+retiree,Sacramento,destination,meal,public,2974982,52746,190350
+retiree,Sacramento,destination,pers_bus,family,5153,98,190350
+retiree,Sacramento,destination,pers_bus,public,7123272,85277,190350
+retiree,Sacramento,destination,shop,family,3699,146,190350
+retiree,Sacramento,destination,shop,public,4570425,108961,190350
+retiree,Sacramento,destination,social_rec,family,747,16,190350
+retiree,Sacramento,destination,social_rec,public,6945504,73480,190350
+retiree,Sacramento,home,home_alone,alone,76019450,204451,190350
+retiree,Sacramento,home,home_with_others,family,168761431,824277,190350
+retiree,Sacramento,traveling,other_travel,alone,4192613,301978,190350
+retiree,Sacramento,traveling,other_travel,family,507897,48115,190350
+retiree,Sacramento,traveling,other_travel,public,2185610,173459,190350
+retiree,Sutter,destination,escort,family,875,29,12806
+retiree,Sutter,destination,escort,public,75599,2011,12806
+retiree,Sutter,destination,meal,family,208,7,12806
+retiree,Sutter,destination,meal,public,176614,3314,12806
+retiree,Sutter,destination,pers_bus,family,345,11,12806
+retiree,Sutter,destination,pers_bus,public,444372,5397,12806
+retiree,Sutter,destination,shop,family,556,18,12806
+retiree,Sutter,destination,shop,public,326812,7240,12806
+retiree,Sutter,destination,social_rec,family,315,5,12806
+retiree,Sutter,destination,social_rec,public,431911,4541,12806
+retiree,Sutter,home,home_alone,alone,4516584,11328,12806
+retiree,Sutter,home,home_with_others,family,12129767,63787,12806
+retiree,Sutter,traveling,other_travel,alone,209917,19327,12806
+retiree,Sutter,traveling,other_travel,family,38994,4693,12806
+retiree,Sutter,traveling,other_travel,public,87771,10018,12806
+retiree,Yolo,destination,escort,family,1571,45,25023
+retiree,Yolo,destination,escort,public,134853,3105,25023
+retiree,Yolo,destination,meal,family,606,14,25023
+retiree,Yolo,destination,meal,public,404381,7097,25023
+retiree,Yolo,destination,pers_bus,family,979,18,25023
+retiree,Yolo,destination,pers_bus,public,936783,11209,25023
+retiree,Yolo,destination,shop,family,1057,43,25023
+retiree,Yolo,destination,shop,public,621631,14563,25023
+retiree,Yolo,destination,social_rec,family,45,3,25023
+retiree,Yolo,destination,social_rec,public,930328,9826,25023
+retiree,Yolo,home,home_alone,alone,10260297,28778,25023
+retiree,Yolo,home,home_with_others,family,21866978,109061,25023
+retiree,Yolo,traveling,other_travel,alone,526858,41218,25023
+retiree,Yolo,traveling,other_travel,family,76275,7299,25023
+retiree,Yolo,traveling,other_travel,public,270478,20466,25023
+retiree,Yuba,destination,escort,family,233,13,7571
+retiree,Yuba,destination,escort,public,35870,893,7571
+retiree,Yuba,destination,meal,family,9,2,7571
+retiree,Yuba,destination,meal,public,117631,1934,7571
+retiree,Yuba,destination,pers_bus,family,311,9,7571
+retiree,Yuba,destination,pers_bus,public,272345,3167,7571
+retiree,Yuba,destination,shop,family,148,13,7571
+retiree,Yuba,destination,shop,public,180285,4085,7571
+retiree,Yuba,destination,social_rec,family,6,1,7571
+retiree,Yuba,destination,social_rec,public,233511,2437,7571
+retiree,Yuba,home,home_alone,alone,3342531,7113,7571
+retiree,Yuba,home,home_with_others,family,6405719,30260,7571
+retiree,Yuba,traveling,other_travel,alone,167612,10155,7571
+retiree,Yuba,traveling,other_travel,family,33575,2087,7571
+retiree,Yuba,traveling,other_travel,public,112454,6401,7571
+univ_student,El Dorado,destination,escort,family,1024,29,6390
+univ_student,El Dorado,destination,escort,public,141475,3244,6390
+univ_student,El Dorado,destination,meal,family,6,1,6390
+univ_student,El Dorado,destination,meal,public,83235,1446,6390
+univ_student,El Dorado,destination,pers_bus,family,567,10,6390
+univ_student,El Dorado,destination,pers_bus,public,190093,2550,6390
+univ_student,El Dorado,destination,shop,family,44,3,6390
+univ_student,El Dorado,destination,shop,public,56963,1273,6390
+univ_student,El Dorado,destination,social_rec,family,120,1,6390
+univ_student,El Dorado,destination,social_rec,public,153961,1708,6390
+univ_student,El Dorado,destination,univ,family,7350,74,6390
+univ_student,El Dorado,destination,univ,public,536299,3505,6390
+univ_student,El Dorado,destination,work,family,658,10,6390
+univ_student,El Dorado,destination,work,public,488510,1744,6390
+univ_student,El Dorado,home,home_alone,alone,388690,3102,6390
+univ_student,El Dorado,home,home_with_others,family,6223596,38784,6390
+univ_student,El Dorado,home,work_at_home,alone,77108,647,6390
+univ_student,El Dorado,home,work_at_home,family,342557,3928,6390
+univ_student,El Dorado,traveling,commuting,alone,164808,7033,6390
+univ_student,El Dorado,traveling,commuting,family,18319,1012,6390
+univ_student,El Dorado,traveling,commuting,public,112137,4499,6390
+univ_student,El Dorado,traveling,other_travel,alone,60075,3249,6390
+univ_student,El Dorado,traveling,other_travel,family,100199,5010,6390
+univ_student,El Dorado,traveling,other_travel,public,53806,2845,6390
+univ_student,Placer,destination,escort,family,2509,76,15946
+univ_student,Placer,destination,escort,public,370985,9448,15946
+univ_student,Placer,destination,meal,family,282,6,15946
+univ_student,Placer,destination,meal,public,225830,4113,15946
+univ_student,Placer,destination,pers_bus,family,1084,24,15946
+univ_student,Placer,destination,pers_bus,public,411007,6083,15946
+univ_student,Placer,destination,shop,family,256,10,15946
+univ_student,Placer,destination,shop,public,138910,3158,15946
+univ_student,Placer,destination,social_rec,family,132,2,15946
+univ_student,Placer,destination,social_rec,public,389696,4423,15946
+univ_student,Placer,destination,univ,family,45724,415,15946
+univ_student,Placer,destination,univ,public,1713535,11659,15946
+univ_student,Placer,destination,work,family,4437,37,15946
+univ_student,Placer,destination,work,public,1315279,4983,15946
+univ_student,Placer,home,home_alone,alone,895615.5,7738,15946
+univ_student,Placer,home,home_with_others,family,15342784.5,116622,15946
+univ_student,Placer,home,work_at_home,alone,173515.5,1453,15946
+univ_student,Placer,home,work_at_home,family,910970.5,12386,15946
+univ_student,Placer,traveling,commuting,alone,371252,22350,15946
+univ_student,Placer,traveling,commuting,family,44754,3307,15946
+univ_student,Placer,traveling,commuting,public,231988,13720,15946
+univ_student,Placer,traveling,other_travel,alone,115366,8193,15946
+univ_student,Placer,traveling,other_travel,family,175438,13367,15946
+univ_student,Placer,traveling,other_travel,public,80890,6474,15946
+univ_student,Sacramento,destination,escort,family,10354,356,107232
+univ_student,Sacramento,destination,escort,public,2397976,60402,107232
+univ_student,Sacramento,destination,meal,family,1353,49,107232
+univ_student,Sacramento,destination,meal,public,1520242,27107,107232
+univ_student,Sacramento,destination,pers_bus,family,4313,98,107232
+univ_student,Sacramento,destination,pers_bus,public,2844600,42662,107232
+univ_student,Sacramento,destination,shop,family,1101,52,107232
+univ_student,Sacramento,destination,shop,public,904818,21650,107232
+univ_student,Sacramento,destination,social_rec,family,509,12,107232
+univ_student,Sacramento,destination,social_rec,public,2557244,29837,107232
+univ_student,Sacramento,destination,univ,family,476531,4430,107232
+univ_student,Sacramento,destination,univ,public,11558685,80968,107232
+univ_student,Sacramento,destination,work,family,22374,216,107232
+univ_student,Sacramento,destination,work,public,8046789,31037,107232
+univ_student,Sacramento,home,home_alone,alone,8599351.5,52534,107232
+univ_student,Sacramento,home,home_with_others,family,102035861.5,819947,107232
+univ_student,Sacramento,home,work_at_home,alone,1007913.5,8686,107232
+univ_student,Sacramento,home,work_at_home,family,5935333.5,81612,107232
+univ_student,Sacramento,traveling,commuting,alone,2218186,139714,107232
+univ_student,Sacramento,traveling,commuting,family,274897,20750,107232
+univ_student,Sacramento,traveling,commuting,public,1874351,103861,107232
+univ_student,Sacramento,traveling,other_travel,alone,807148,57999,107232
+univ_student,Sacramento,traveling,other_travel,family,880210,86818,107232
+univ_student,Sacramento,traveling,other_travel,public,433939,42622,107232
+univ_student,Sutter,destination,escort,family,622,20,3328
+univ_student,Sutter,destination,escort,public,72299,1884,3328
+univ_student,Sutter,destination,meal,family,133,1,3328
+univ_student,Sutter,destination,meal,public,42986,777,3328
+univ_student,Sutter,destination,pers_bus,family,45,5,3328
+univ_student,Sutter,destination,pers_bus,public,88161,1370,3328
+univ_student,Sutter,destination,shop,family,14,2,3328
+univ_student,Sutter,destination,shop,public,29589,715,3328
+univ_student,Sutter,destination,social_rec,family,195,3,3328
+univ_student,Sutter,destination,social_rec,public,77185,877,3328
+univ_student,Sutter,destination,univ,family,5310,52,3328
+univ_student,Sutter,destination,univ,public,318631,2199,3328
+univ_student,Sutter,destination,work,family,584,7,3328
+univ_student,Sutter,destination,work,public,240234,950,3328
+univ_student,Sutter,home,home_alone,alone,215326,1825,3328
+univ_student,Sutter,home,home_with_others,family,3309526,22295,3328
+univ_student,Sutter,home,work_at_home,alone,36876,299,3328
+univ_student,Sutter,home,work_at_home,family,167567,1869,3328
+univ_student,Sutter,traveling,commuting,alone,68079,4068,3328
+univ_student,Sutter,traveling,commuting,family,6992,586,3328
+univ_student,Sutter,traveling,commuting,public,53985,2784,3328
+univ_student,Sutter,traveling,other_travel,alone,19566,1890,3328
+univ_student,Sutter,traveling,other_travel,family,28464,2804,3328
+univ_student,Sutter,traveling,other_travel,public,9951,1185,3328
+univ_student,Yolo,destination,escort,family,5217,191,51180
+univ_student,Yolo,destination,escort,public,796720,19473,51180
+univ_student,Yolo,destination,meal,family,3052,72,51180
+univ_student,Yolo,destination,meal,public,680592,12452,51180
+univ_student,Yolo,destination,pers_bus,family,5458,146,51180
+univ_student,Yolo,destination,pers_bus,public,1165525,17538,51180
+univ_student,Yolo,destination,shop,family,1306,52,51180
+univ_student,Yolo,destination,shop,public,377923,8843,51180
+univ_student,Yolo,destination,social_rec,family,238,4,51180
+univ_student,Yolo,destination,social_rec,public,1124573,12954,51180
+univ_student,Yolo,destination,univ,family,1343873,14178,51180
+univ_student,Yolo,destination,univ,public,4996655,38023,51180
+univ_student,Yolo,destination,work,family,36268,460,51180
+univ_student,Yolo,destination,work,public,3236710,12811,51180
+univ_student,Yolo,home,home_alone,alone,13138547.5,43787,51180
+univ_student,Yolo,home,home_with_others,family,40881848.5,283466,51180
+univ_student,Yolo,home,work_at_home,alone,626137.5,4520,51180
+univ_student,Yolo,home,work_at_home,family,2302669.5,29900,51180
+univ_student,Yolo,traveling,commuting,alone,1035821,62622,51180
+univ_student,Yolo,traveling,commuting,family,118701,7601,51180
+univ_student,Yolo,traveling,commuting,public,989904,49051,51180
+univ_student,Yolo,traveling,other_travel,alone,369351,29072,51180
+univ_student,Yolo,traveling,other_travel,family,316449,26933,51180
+univ_student,Yolo,traveling,other_travel,public,145661,14676,51180
+univ_student,Yuba,destination,escort,family,1131,33,3268
+univ_student,Yuba,destination,escort,public,84010,2083,3268
+univ_student,Yuba,destination,meal,family,46,3,3268
+univ_student,Yuba,destination,meal,public,45354,790,3268
+univ_student,Yuba,destination,pers_bus,family,526,15,3268
+univ_student,Yuba,destination,pers_bus,public,86493,1297,3268
+univ_student,Yuba,destination,shop,family,405,7,3268
+univ_student,Yuba,destination,shop,public,28889,666,3268
+univ_student,Yuba,destination,social_rec,public,68233,803,3268
+univ_student,Yuba,destination,univ,family,22675,218,3268
+univ_student,Yuba,destination,univ,public,343300,2542,3268
+univ_student,Yuba,destination,work,family,2502,14,3268
+univ_student,Yuba,destination,work,public,182943,711,3268
+univ_student,Yuba,home,home_alone,alone,174283,1456,3268
+univ_student,Yuba,home,home_with_others,family,3291983,24023,3268
+univ_student,Yuba,home,work_at_home,alone,28317,240,3268
+univ_student,Yuba,home,work_at_home,family,146222,1639,3268
+univ_student,Yuba,traveling,commuting,alone,63483,4036,3268
+univ_student,Yuba,traveling,commuting,family,8825,708,3268
+univ_student,Yuba,traveling,commuting,public,48203,3001,3268
+univ_student,Yuba,traveling,other_travel,alone,21312,1514,3268
+univ_student,Yuba,traveling,other_travel,family,39177,2915,3268
+univ_student,Yuba,traveling,other_travel,public,17608,1259,3268

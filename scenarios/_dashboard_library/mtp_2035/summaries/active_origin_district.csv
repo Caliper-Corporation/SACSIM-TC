@@ -1,0 +1,83 @@
+origin_district,mode,trips,n_records
+Auburn,bike,787,787
+Auburn,walk,5774,5774
+Auburn,walk_transit,497,497
+Citrus Heights,bike,5826,5826
+Citrus Heights,walk,26964,26964
+Citrus Heights,walk_transit,3362,3362
+Colfax,bike,28,28
+Colfax,walk,243,243
+Davis,bike,12807,12807
+Davis,walk,37433,37433
+Davis,walk_transit,12263,12263
+El Dorado County (uninc.),bike,6056,6056
+El Dorado County (uninc.),walk,24945,24945
+El Dorado County (uninc.),walk_transit,874,874
+Elk Grove,bike,14854,14854
+Elk Grove,walk,53407,53407
+Elk Grove,walk_transit,7704,7704
+Folsom,bike,6874,6874
+Folsom,walk,31215,31215
+Folsom,walk_transit,3240,3240
+Galt,bike,1596,1596
+Galt,walk,9518,9518
+Galt,walk_transit,176,176
+Isleton,bike,21,21
+Isleton,walk,278,278
+Lincoln,bike,2899,2899
+Lincoln,walk,14049,14049
+Lincoln,walk_transit,566,566
+Live Oak,bike,704,704
+Live Oak,walk,4323,4323
+Live Oak,walk_transit,75,75
+Loomis,bike,719,719
+Loomis,walk,2881,2881
+Loomis,walk_transit,211,211
+Marysville,bike,1408,1408
+Marysville,walk,6691,6691
+Marysville,walk_transit,744,744
+Placer County (uninc.),bike,4280,4280
+Placer County (uninc.),walk,19950,19950
+Placer County (uninc.),walk_transit,861,861
+Placerville,bike,934,934
+Placerville,walk,5247,5247
+Placerville,walk_transit,286,286
+Rancho Cordova,bike,7982,7982
+Rancho Cordova,walk,32225,32225
+Rancho Cordova,walk_transit,5806,5806
+Rocklin,bike,5417,5417
+Rocklin,walk,20981,20981
+Rocklin,walk_transit,1908,1908
+Roseville,bike,12108,12108
+Roseville,walk,50678,50678
+Roseville,walk_transit,5953,5953
+Sacramento,bike,88411,88411
+Sacramento,walk,325032,325032
+Sacramento,walk_transit,82946,82946
+Sacramento County (uninc.),bike,48936,48936
+Sacramento County (uninc.),walk,178102,178102
+Sacramento County (uninc.),walk_transit,32223,32223
+Sutter County (uninc.),bike,870,870
+Sutter County (uninc.),walk,3461,3461
+Sutter County (uninc.),walk_transit,127,127
+West Sacramento,bike,8095,8095
+West Sacramento,walk,22896,22896
+West Sacramento,walk_transit,5951,5951
+Wheatland,bike,199,199
+Wheatland,walk,1887,1887
+Wheatland,walk_transit,1,1
+Winters,bike,460,460
+Winters,walk,2962,2962
+Winters,walk_transit,74,74
+Woodland,bike,6391,6391
+Woodland,walk,33354,33354
+Woodland,walk_transit,3046,3046
+Yolo County (uninc.),bike,13806,13806
+Yolo County (uninc.),walk,16089,16089
+Yolo County (uninc.),walk_transit,12314,12314
+Yuba City,bike,6524,6524
+Yuba City,walk,33028,33028
+Yuba City,walk_transit,2797,2797
+Yuba County (uninc.),bike,3503,3503
+Yuba County (uninc.),walk,17083,17083
+Yuba County (uninc.),walk_transit,1223,1223

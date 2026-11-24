@@ -1,0 +1,33 @@
+{
+  "_doc": "SACOG's official districts (TAZ21 DISTRICT field: the 21 cities and town and the unincorporated remainder of each of the 6 counties) -> display names.",
+  "map": {
+    "CITY OF AUBURN": "Auburn",
+    "CITY OF CITRUS HEIGHTS": "Citrus Heights",
+    "CITY OF COLFAX": "Colfax",
+    "CITY OF DAVIS": "Davis",
+    "EL DORADO COUNTY": "El Dorado County (uninc.)",
+    "CITY OF ELK GROVE": "Elk Grove",
+    "CITY OF FOLSOM": "Folsom",
+    "CITY OF GALT": "Galt",
+    "CITY OF ISLETON": "Isleton",
+    "CITY OF LINCOLN": "Lincoln",
+    "CITY OF LIVE OAK": "Live Oak",
+    "TOWN OF LOOMIS": "Loomis",
+    "CITY OF MARYSVILLE": "Marysville",
+    "PLACER COUNTY": "Placer County (uninc.)",
+    "CITY OF PLACERVILLE": "Placerville",
+    "CITY OF RANCHO CORDOVA": "Rancho Cordova",
+    "CITY OF ROCKLIN": "Rocklin",
+    "CITY OF ROSEVILLE": "Roseville",
+    "CITY OF SACRAMENTO": "Sacramento",
+    "SACRAMENTO COUNTY": "Sacramento County (uninc.)",
+    "SUTTER COUNTY": "Sutter County (uninc.)",
+    "CITY OF WEST SACRAMENTO": "West Sacramento",
+    "CITY OF WHEATLAND": "Wheatland",
+    "CITY OF WINTERS": "Winters",
+    "CITY OF WOODLAND": "Woodland",
+    "YOLO COUNTY": "Yolo County (uninc.)",
+    "CITY OF YUBA CITY": "Yuba City",
+    "YUBA COUNTY": "Yuba County (uninc.)"
+  }
+}

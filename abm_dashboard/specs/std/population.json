@@ -1,0 +1,153 @@
+{
+  "_doc": "Land use & population tab (DESIGN §4). Synthetic population vs control totals is not covered: no controls in hand.",
+  "specs": [
+    {
+      "id": "std/demand_kpis", "tab": "overview", "title": "Demand headline totals",
+      "dims": [],
+      "parts": [
+        { "source": "household", "measures": [ { "name": "households", "agg": "sum", "of": "weight" } ] },
+        { "source": "person", "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ] },
+        { "source": "person", "filter": [ ["worker_type", "!=", "none"] ],
+          "measures": [ { "name": "workers", "agg": "sum", "of": "weight" } ] },
+        { "source": "land_use", "measures": [ { "name": "jobs", "agg": "sum", "of": "jobs_total" } ] },
+        { "source": "tour", "measures": [ { "name": "tours", "agg": "sum", "of": "weight" } ] },
+        { "source": "trip", "measures": [
+          { "name": "person_trips", "agg": "sum", "of": "weight" },
+          { "name": "vehicle_trips", "agg": "sum", "of": "veh_factor", "weight": "weight" },
+          { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" },
+          { "name": "person_miles", "agg": "sum", "of": "dist", "weight": "weight" } ] }
+      ],
+      "derived": [
+        { "name": "persons_per_household", "op": "ratio", "num": "persons", "den": "households" },
+        { "name": "trips_per_person", "op": "ratio", "num": "person_trips", "den": "persons" },
+        { "name": "vmt_per_capita", "op": "ratio", "num": "vmt", "den": "persons" }
+      ],
+      "notes": "Resident (DaySim) demand only: excludes external, airport, commercial and through travel."
+    },
+    {
+      "id": "std/population_by_person_type", "tab": "land_use_population", "title": "Persons by person type",
+      "source": "person", "dims": ["person_type"],
+      "measures": [
+        { "name": "persons", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_age", "agg": "wmean", "of": "age", "weight": "weight" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "persons" } ]
+    },
+    {
+      "id": "std/population_by_age_gender", "tab": "land_use_population", "title": "Persons by age and gender",
+      "source": "person", "dims": ["age", "gender"],
+      "bins": { "age": { "as": "age_group",
+        "edges": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 200],
+        "labels": ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80-84", "85+"] } },
+      "measures": [ { "name": "persons", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/households_by_size_workers", "tab": "land_use_population", "title": "Households by size and workers",
+      "source": "household", "dims": ["size", "workers"],
+      "bins": {
+        "size": { "as": "hh_size", "edges": [1, 2, 3, 4, 5, 6, 1000], "labels": ["1", "2", "3", "4", "5", "6+"] },
+        "workers": { "as": "hh_workers", "edges": [0, 1, 2, 3, 1000], "labels": ["0", "1", "2", "3+"] }
+      },
+      "measures": [ { "name": "households", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/households_by_income", "tab": "land_use_population", "title": "Households by income",
+      "source": "household", "dims": ["income"],
+      "bins": { "income": { "as": "income_group",
+        "edges": [-1e12, 25000, 50000, 75000, 100000, 150000, 200000, 1e12],
+        "labels": ["<25k", "25-50k", "50-75k", "75-100k", "100-150k", "150-200k", "200k+"] } },
+      "measures": [
+        { "name": "households", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_size", "agg": "wmean", "of": "size", "weight": "weight" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "households" } ],
+      "notes": "Income in the model's native dollars (SACSIM23: no adjustment to 2000 dollars)."
+    },
+    {
+      "id": "std/population_by_county", "tab": "land_use_population", "title": "Households and persons by county",
+      "source": "household", "dims": ["home_county"],
+      "measures": [
+        { "name": "households", "agg": "sum", "of": "weight" },
+        { "name": "persons", "agg": "sum", "of": "size", "weight": "weight" },
+        { "name": "workers", "agg": "sum", "of": "workers", "weight": "weight" },
+        { "name": "vehicles", "agg": "sum", "of": "vehicles", "weight": "weight" },
+        { "name": "n_records", "agg": "count" }
+      ],
+      "derived": [ { "name": "persons_per_household", "op": "ratio", "num": "persons", "den": "households" } ]
+    },
+    {
+      "id": "std/population_by_district", "tab": "land_use_population", "title": "Households and persons by district",
+      "source": "household", "dims": ["home_district"],
+      "measures": [
+        { "name": "households", "agg": "sum", "of": "weight" },
+        { "name": "persons", "agg": "sum", "of": "size", "weight": "weight" },
+        { "name": "workers", "agg": "sum", "of": "workers", "weight": "weight" },
+        { "name": "vehicles", "agg": "sum", "of": "vehicles", "weight": "weight" },
+        { "name": "n_records", "agg": "count" }
+      ]
+    },
+    {
+      "id": "std/population_by_zone", "tab": "land_use_population", "title": "Households and persons by TAZ",
+      "source": "household", "dims": ["home_zone"],
+      "measures": [
+        { "name": "households", "agg": "sum", "of": "weight" },
+        { "name": "persons", "agg": "sum", "of": "size", "weight": "weight" },
+        { "name": "workers", "agg": "sum", "of": "workers", "weight": "weight" },
+        { "name": "vehicles", "agg": "sum", "of": "vehicles", "weight": "weight" },
+        { "name": "n_records", "agg": "count" }
+      ]
+    },
+    {
+      "id": "std/land_use_by_county", "tab": "land_use_population", "title": "Households, jobs and enrollment by county (land use input)",
+      "source": "land_use", "dims": ["county"],
+      "measures": [
+        { "name": "households", "agg": "sum", "of": "households" },
+        { "name": "jobs_total", "agg": "sum", "of": "jobs_total" },
+        { "name": "jobs_edu", "agg": "sum", "of": "jobs_edu" },
+        { "name": "jobs_food", "agg": "sum", "of": "jobs_food" },
+        { "name": "jobs_gov", "agg": "sum", "of": "jobs_gov" },
+        { "name": "jobs_ind", "agg": "sum", "of": "jobs_ind" },
+        { "name": "jobs_med", "agg": "sum", "of": "jobs_med" },
+        { "name": "jobs_office", "agg": "sum", "of": "jobs_office" },
+        { "name": "jobs_retail", "agg": "sum", "of": "jobs_retail" },
+        { "name": "jobs_service", "agg": "sum", "of": "jobs_service" },
+        { "name": "jobs_other", "agg": "sum", "of": "jobs_other" },
+        { "name": "enroll_k8", "agg": "sum", "of": "enroll_k8" },
+        { "name": "enroll_9_12", "agg": "sum", "of": "enroll_9_12" },
+        { "name": "enroll_univ", "agg": "sum", "of": "enroll_univ" },
+        { "name": "n_parcels", "agg": "count" }
+      ]
+    },
+    {"id": "std/land_use_by_district", "tab": "land_use_population", "title": "Households, jobs and enrollment by district", "source": "land_use", "dims": ["district"], "measures": [{"name": "households", "agg": "sum", "of": "households"}, {"name": "jobs_total", "agg": "sum", "of": "jobs_total"}, {"name": "jobs_edu", "agg": "sum", "of": "jobs_edu"}, {"name": "jobs_food", "agg": "sum", "of": "jobs_food"}, {"name": "jobs_gov", "agg": "sum", "of": "jobs_gov"}, {"name": "jobs_ind", "agg": "sum", "of": "jobs_ind"}, {"name": "jobs_med", "agg": "sum", "of": "jobs_med"}, {"name": "jobs_office", "agg": "sum", "of": "jobs_office"}, {"name": "jobs_retail", "agg": "sum", "of": "jobs_retail"}, {"name": "jobs_service", "agg": "sum", "of": "jobs_service"}, {"name": "jobs_other", "agg": "sum", "of": "jobs_other"}, {"name": "enroll_k8", "agg": "sum", "of": "enroll_k8"}, {"name": "enroll_9_12", "agg": "sum", "of": "enroll_9_12"}, {"name": "enroll_univ", "agg": "sum", "of": "enroll_univ"}]},
+    {
+      "id": "std/land_use_by_zone", "tab": "land_use_population", "title": "Households, jobs and enrollment by TAZ",
+      "source": "land_use", "dims": ["zone"],
+      "measures": [
+        { "name": "households", "agg": "sum", "of": "households" },
+        { "name": "jobs_total", "agg": "sum", "of": "jobs_total" },
+        { "name": "enroll_k8", "agg": "sum", "of": "enroll_k8" },
+        { "name": "enroll_9_12", "agg": "sum", "of": "enroll_9_12" },
+        { "name": "enroll_univ", "agg": "sum", "of": "enroll_univ" }
+      ]
+    },
+    {
+      "id": "std/jobs_workers_by_county", "tab": "land_use_population", "title": "Jobs vs modeled workers by county",
+      "dims": ["county"],
+      "parts": [
+        { "source": "land_use", "measures": [ { "name": "jobs", "agg": "sum", "of": "jobs_total" } ] },
+        { "source": "person", "dim_columns": { "county": "work_county" }, "filter": [ ["work_zone", "is not null"] ],
+          "measures": [ { "name": "workers_at_workplace", "agg": "sum", "of": "weight" } ] },
+        { "source": "person", "dim_columns": { "county": "home_county" }, "filter": [ ["worker_type", "!=", "none"] ],
+          "measures": [ { "name": "resident_workers", "agg": "sum", "of": "weight" } ] }
+      ],
+      "derived": [ { "name": "workplace_workers_per_job", "op": "ratio", "num": "workers_at_workplace", "den": "jobs" } ],
+      "notes": "workers_at_workplace counts modeled usual work locations (including work at home) by workplace county."
+    },
+    {"id": "std/population_by_hex", "tab": "land_use_population", "title": "Households and persons by hex", "source": "household", "dims": ["home_hex"], "measures": [{"name": "households", "agg": "sum", "of": "weight"}, {"name": "persons", "agg": "sum", "of": "size", "weight": "weight"}, {"name": "workers", "agg": "sum", "of": "workers", "weight": "weight"}, {"name": "vehicles", "agg": "sum", "of": "vehicles", "weight": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/population_by_superdistrict", "tab": "land_use_population", "title": "Households and persons by super-district", "source": "household", "dims": ["home_superdistrict"], "measures": [{"name": "households", "agg": "sum", "of": "weight"}, {"name": "persons", "agg": "sum", "of": "size", "weight": "weight"}, {"name": "workers", "agg": "sum", "of": "workers", "weight": "weight"}, {"name": "vehicles", "agg": "sum", "of": "vehicles", "weight": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/land_use_by_hex", "tab": "land_use_population", "title": "Households, jobs and enrollment by hex", "source": "land_use", "dims": ["hex"], "measures": [{"name": "households", "agg": "sum", "of": "households"}, {"name": "jobs_total", "agg": "sum", "of": "jobs_total"}, {"name": "jobs_edu", "agg": "sum", "of": "jobs_edu"}, {"name": "jobs_food", "agg": "sum", "of": "jobs_food"}, {"name": "jobs_gov", "agg": "sum", "of": "jobs_gov"}, {"name": "jobs_ind", "agg": "sum", "of": "jobs_ind"}, {"name": "jobs_med", "agg": "sum", "of": "jobs_med"}, {"name": "jobs_office", "agg": "sum", "of": "jobs_office"}, {"name": "jobs_retail", "agg": "sum", "of": "jobs_retail"}, {"name": "jobs_service", "agg": "sum", "of": "jobs_service"}, {"name": "jobs_other", "agg": "sum", "of": "jobs_other"}, {"name": "enroll_k8", "agg": "sum", "of": "enroll_k8"}, {"name": "enroll_9_12", "agg": "sum", "of": "enroll_9_12"}, {"name": "enroll_univ", "agg": "sum", "of": "enroll_univ"}]},
+    {"id": "std/land_use_by_superdistrict", "tab": "land_use_population", "title": "Households, jobs and enrollment by super-district", "source": "land_use", "dims": ["superdistrict"], "measures": [{"name": "households", "agg": "sum", "of": "households"}, {"name": "jobs_total", "agg": "sum", "of": "jobs_total"}, {"name": "jobs_edu", "agg": "sum", "of": "jobs_edu"}, {"name": "jobs_food", "agg": "sum", "of": "jobs_food"}, {"name": "jobs_gov", "agg": "sum", "of": "jobs_gov"}, {"name": "jobs_ind", "agg": "sum", "of": "jobs_ind"}, {"name": "jobs_med", "agg": "sum", "of": "jobs_med"}, {"name": "jobs_office", "agg": "sum", "of": "jobs_office"}, {"name": "jobs_retail", "agg": "sum", "of": "jobs_retail"}, {"name": "jobs_service", "agg": "sum", "of": "jobs_service"}, {"name": "jobs_other", "agg": "sum", "of": "jobs_other"}, {"name": "enroll_k8", "agg": "sum", "of": "enroll_k8"}, {"name": "enroll_9_12", "agg": "sum", "of": "enroll_9_12"}, {"name": "enroll_univ", "agg": "sum", "of": "enroll_univ"}]}
+  ]
+}

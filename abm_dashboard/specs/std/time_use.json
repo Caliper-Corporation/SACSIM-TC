@@ -1,0 +1,26 @@
+{
+  "_doc": "Time use (Overview and Day patterns): how residents spend the simulated day, from the canonical episode table (producer/episodes.py). The day runs from the model's day start (DaySim: 3 AM); slots are minutes from midnight in that shifted range (clock = value mod 1440). Companionship: family = with household members at the same place or on a matching trip; public = elsewhere among others; alone = at home alone or driving/walking/cycling alone.",
+  "specs": [
+    {
+      "id": "std/time_use_minutes", "tab": "day_patterns", "title": "Person-minutes by activity, location and companionship",
+      "dims": ["person_type", "home_county", "location", "activity", "companion"],
+      "parts": [
+        { "source": "episode", "measures": [ { "name": "person_minutes", "agg": "sum", "of": "minutes", "weight": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "person_day", "dims": ["person_type", "home_county"], "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ] }
+      ],
+      "notes": "Share of the day = person_minutes / (persons x 1440) within a group."
+    },
+    {
+      "id": "std/time_use_by_slot_person_type", "tab": "day_patterns", "title": "People in each activity through the day, by person type",
+      "source": "episode", "dims": ["person_type", "slot", "activity", "companion"],
+      "slots": { "start": "start_min", "end": "end_min", "step": 15, "from": 180, "to": 1620, "as": "slot" },
+      "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ]
+    },
+    {
+      "id": "std/time_use_by_slot_county", "tab": "day_patterns", "title": "People in each activity through the day, by home county",
+      "source": "episode", "dims": ["home_county", "slot", "activity", "companion"],
+      "slots": { "start": "start_min", "end": "end_min", "step": 15, "from": 180, "to": 1620, "as": "slot" },
+      "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ]
+    }
+  ]
+}

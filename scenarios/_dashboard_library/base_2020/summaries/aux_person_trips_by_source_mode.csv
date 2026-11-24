@@ -1,0 +1,10 @@
+source,mode,person_trips,share
+airport,drive_alone,11808.852197,0.438792
+airport,drive_transit,249.682651,0.009278
+airport,other,1391.174435,0.051693
+airport,shared_2,12933.94919,0.480598
+airport,tnc,360.389864,0.013391
+airport,walk_transit,168.137881,0.006248
+external,drive_alone,287630.423211,0.537896
+external,shared_2,146548.893049,0.27406
+external,shared_3p,100553.134135,0.188044

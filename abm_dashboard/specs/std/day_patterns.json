@@ -1,0 +1,335 @@
+{
+  "_doc": "Day patterns tab: day pattern, tours, trips and stops per person by person type (DESIGN §4). Pattern M = any work/school tour, N = other tours only, H = no tours. Terms (DATA_CONTRACT §3): a stop is any out-of-home activity location, including a tour's primary destination; intermediate stops exclude it.",
+  "specs": [
+    {
+      "id": "std/day_pattern_by_person_type",
+      "tab": "day_patterns",
+      "title": "Day pattern by person type",
+      "source": "person_day",
+      "dims": [
+        "person_type",
+        "pattern"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum",
+          "of": "weight"
+        },
+        {
+          "name": "n_records",
+          "agg": "count"
+        }
+      ],
+      "derived": [
+        {
+          "name": "share",
+          "op": "share",
+          "of": "persons",
+          "within": [
+            "person_type"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "std/tours_per_person_by_person_type",
+      "tab": "day_patterns",
+      "title": "Tours, trips and stops per person by person type",
+      "source": "person_day",
+      "dims": [
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum",
+          "of": "weight"
+        },
+        {
+          "name": "tours",
+          "agg": "sum",
+          "of": "n_tours",
+          "weight": "weight"
+        },
+        {
+          "name": "subtours",
+          "agg": "sum",
+          "of": "n_subtours",
+          "weight": "weight"
+        },
+        {
+          "name": "trips",
+          "agg": "sum",
+          "of": "n_trips",
+          "weight": "weight"
+        },
+        {
+          "name": "stops",
+          "agg": "sum",
+          "of": "n_stops",
+          "weight": "weight"
+        },
+        {
+          "name": "intermediate_stops",
+          "agg": "sum",
+          "of": "n_intermediate_stops",
+          "weight": "weight"
+        },
+        {
+          "name": "n_records",
+          "agg": "count"
+        }
+      ],
+      "derived": [
+        {
+          "name": "tours_per_person",
+          "op": "ratio",
+          "num": "tours",
+          "den": "persons"
+        },
+        {
+          "name": "subtours_per_person",
+          "op": "ratio",
+          "num": "subtours",
+          "den": "persons"
+        },
+        {
+          "name": "trips_per_person",
+          "op": "ratio",
+          "num": "trips",
+          "den": "persons"
+        },
+        {
+          "name": "stops_per_person",
+          "op": "ratio",
+          "num": "stops",
+          "den": "persons"
+        },
+        {
+          "name": "intermediate_stops_per_person",
+          "op": "ratio",
+          "num": "intermediate_stops",
+          "den": "persons"
+        }
+      ],
+      "notes": "tours = home-based tours; subtours = work-based tours; stops = primary destinations of tours and subtours plus intermediate stops; trips counted from the trip records."
+    },
+    {
+      "id": "std/tours_per_person_by_county",
+      "tab": "day_patterns",
+      "title": "Tours, trips and stops per person by home county",
+      "source": "person_day",
+      "dims": [
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum",
+          "of": "weight"
+        },
+        {
+          "name": "tours",
+          "agg": "sum",
+          "of": "n_tours",
+          "weight": "weight"
+        },
+        {
+          "name": "trips",
+          "agg": "sum",
+          "of": "n_trips",
+          "weight": "weight"
+        },
+        {
+          "name": "stops",
+          "agg": "sum",
+          "of": "n_stops",
+          "weight": "weight"
+        },
+        {
+          "name": "intermediate_stops",
+          "agg": "sum",
+          "of": "n_intermediate_stops",
+          "weight": "weight"
+        }
+      ],
+      "derived": [
+        {
+          "name": "tours_per_person",
+          "op": "ratio",
+          "num": "tours",
+          "den": "persons"
+        },
+        {
+          "name": "trips_per_person",
+          "op": "ratio",
+          "num": "trips",
+          "den": "persons"
+        },
+        {
+          "name": "stops_per_person",
+          "op": "ratio",
+          "num": "stops",
+          "den": "persons"
+        },
+        {
+          "name": "intermediate_stops_per_person",
+          "op": "ratio",
+          "num": "intermediate_stops",
+          "den": "persons"
+        }
+      ]
+    },
+    {
+      "id": "std/tour_rate_by_person_type_purpose",
+      "tab": "day_patterns",
+      "title": "Home-based tours per person by person type and purpose",
+      "dims": [
+        "person_type",
+        "purpose"
+      ],
+      "parts": [
+        {
+          "source": "tour",
+          "filter": [
+            [
+              "is_subtour",
+              "=",
+              0
+            ]
+          ],
+          "measures": [
+            {
+              "name": "tours",
+              "agg": "sum",
+              "of": "weight"
+            },
+            {
+              "name": "n_records",
+              "agg": "count"
+            }
+          ]
+        },
+        {
+          "source": "person",
+          "dims": [
+            "person_type"
+          ],
+          "measures": [
+            {
+              "name": "persons",
+              "agg": "sum",
+              "of": "weight"
+            }
+          ]
+        }
+      ],
+      "derived": [
+        {
+          "name": "tours_per_person",
+          "op": "ratio",
+          "num": "tours",
+          "den": "persons"
+        }
+      ]
+    },
+    {
+      "id": "std/tours_by_purpose_stops",
+      "tab": "day_patterns",
+      "title": "Tours by purpose and number of stops (including the primary destination)",
+      "source": "tour",
+      "dims": [
+        "purpose",
+        "n_stops"
+      ],
+      "bins": {
+        "n_stops": {
+          "as": "stops",
+          "edges": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            1000
+          ],
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5+"
+          ]
+        }
+      },
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum",
+          "of": "weight"
+        },
+        {
+          "name": "n_records",
+          "agg": "count"
+        }
+      ],
+      "derived": [
+        {
+          "name": "share",
+          "op": "share",
+          "of": "tours",
+          "within": [
+            "purpose"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "std/stops_per_tour_by_purpose",
+      "tab": "day_patterns",
+      "title": "Average stops per tour by purpose and direction",
+      "source": "tour",
+      "dims": [
+        "purpose",
+        "is_subtour"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum",
+          "of": "weight"
+        },
+        {
+          "name": "avg_stops",
+          "agg": "wmean",
+          "of": "n_stops",
+          "weight": "weight"
+        },
+        {
+          "name": "avg_intermediate_stops",
+          "agg": "wmean",
+          "of": "n_intermediate_stops",
+          "weight": "weight"
+        },
+        {
+          "name": "avg_intermediate_stops_out",
+          "agg": "wmean",
+          "of": "n_intermediate_stops_out",
+          "weight": "weight"
+        },
+        {
+          "name": "avg_intermediate_stops_in",
+          "agg": "wmean",
+          "of": "n_intermediate_stops_in",
+          "weight": "weight"
+        },
+        {
+          "name": "max_stops",
+          "agg": "max",
+          "of": "n_stops"
+        }
+      ]
+    }
+  ]
+}

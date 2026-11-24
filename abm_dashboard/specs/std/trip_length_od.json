@@ -1,0 +1,79 @@
+{
+  "_doc": "Trip lengths & OD tab (DESIGN §4). Distances are DaySim trip distances (miles, auto skim for auto modes). OD uses district (RAD) and county; no half-mile hex grid yet.",
+  "specs": [
+    {
+      "id": "std/trip_tlfd_by_purpose", "tab": "trip_length_od", "title": "Trip length distribution by tour purpose",
+      "source": "trip", "dims": ["tour_purpose"],
+      "bins": { "dist": [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1e9] },
+      "measures": [ { "name": "trips", "agg": "hist", "of": "dist", "weight": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips", "within": ["tour_purpose"] } ]
+    },
+    {
+      "id": "std/trip_tlfd_by_mode", "tab": "trip_length_od", "title": "Trip length distribution by mode",
+      "source": "trip", "dims": ["mode"],
+      "bins": { "dist": [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1e9] },
+      "measures": [ { "name": "trips", "agg": "hist", "of": "dist", "weight": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips", "within": ["mode"] } ]
+    },
+    {
+      "id": "std/trip_time_by_mode", "tab": "trip_length_od", "title": "Trip travel time distribution by mode",
+      "source": "trip", "dims": ["mode"],
+      "bins": { "time": [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 120, 1e9] },
+      "measures": [ { "name": "trips", "agg": "hist", "of": "time", "weight": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips", "within": ["mode"] } ]
+    },
+    {
+      "id": "std/trip_length_by_purpose_mode", "tab": "trip_length_od", "title": "Average trip length and time by tour purpose and mode",
+      "source": "trip", "dims": ["tour_purpose", "mode"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "person_miles", "agg": "sum", "of": "dist", "weight": "weight" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" },
+        { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" },
+        { "name": "max_dist", "agg": "max", "of": "dist" }
+      ]
+    },
+    {
+      "id": "std/trips_od_county", "tab": "trip_length_od", "title": "Trips by origin and destination county",
+      "source": "trip", "dims": ["origin_county", "dest_county"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }
+      ]
+    },
+    {
+      "id": "std/trips_od_county_mode", "tab": "trip_length_od", "title": "Trips by origin county, destination county and mode",
+      "source": "trip", "dims": ["origin_county", "dest_county", "mode"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trips_od_district", "tab": "trip_length_od", "title": "Trips by origin and destination district",
+      "source": "trip", "dims": ["origin_district", "dest_district"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }
+      ]
+    },
+    {
+      "id": "std/trips_od_district_transit", "tab": "trip_length_od", "title": "Transit trips by origin and destination district",
+      "source": "trip", "filter": [ ["mode", "in", ["walk_transit", "drive_transit"]] ],
+      "dims": ["origin_district", "dest_district"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trip_ends_by_zone", "tab": "trip_length_od", "title": "Trip origins by TAZ and mode",
+      "source": "trip", "dims": ["origin_zone", "mode"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "notes": "Every DaySim trip ends where the next one starts, so origins by zone equal destinations by zone over a full day (up to unclosed tours)."
+    },
+    {"id": "std/trip_tlfd_time_by_mode", "tab": "trip_length_od", "title": "Trip travel time distribution by mode", "source": "trip", "dims": ["mode"], "bins": {"time": [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 1000000000.0]}, "measures": [{"name": "trips", "agg": "hist", "of": "time", "weight": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/trip_tlfd_time_by_purpose", "tab": "trip_length_od", "title": "Trip travel time distribution by tour purpose", "source": "trip", "dims": ["tour_purpose"], "bins": {"time": [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 1000000000.0]}, "measures": [{"name": "trips", "agg": "hist", "of": "time", "weight": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/trip_tlfd_time_segment_person_type", "tab": "trip_length_od", "title": "Trip travel time distribution by mode, tour purpose and person type", "source": "trip", "dims": ["mode", "tour_purpose", "person_type"], "bins": {"time": [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 1000000000.0]}, "measures": [{"name": "trips", "agg": "hist", "of": "time", "weight": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/trip_tlfd_time_segment_county", "tab": "trip_length_od", "title": "Trip travel time distribution by mode, tour purpose and home county", "source": "trip", "dims": ["mode", "tour_purpose", "home_county"], "bins": {"time": [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 1000000000.0]}, "measures": [{"name": "trips", "agg": "hist", "of": "time", "weight": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/trips_od_county_hour", "tab": "trip_length_od", "title": "Trips by origin county, destination county, tour purpose, mode and departure hour", "source": "trip", "dims": ["origin_county", "dest_county", "tour_purpose", "mode", "depart_min"], "bins": {"depart_min": {"as": "depart_hour", "edges": [0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1380, 1440]}}, "measures": [{"name": "trips", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/trips_home_dest_county_hour", "tab": "trip_length_od", "title": "Trips by home county, destination county, tour purpose, mode and departure hour", "source": "trip", "dims": ["home_county", "dest_county", "tour_purpose", "mode", "depart_min"], "bins": {"depart_min": {"as": "depart_hour", "edges": [0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1380, 1440]}}, "measures": [{"name": "trips", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}]}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "_doc": "Segmented tables behind the Tours and trips and Locations and movements views: the same measures split by person type, home county, tour purpose and mode, so the viewer can filter and color by them. Each view lists the tables it may use and picks the smallest one that covers the chosen filters.",
+  "specs": [
+    {
+      "id": "std/trips_by_purpose_mode_segment", "tab": "tours_trips", "title": "Trips by destination purpose, mode, person type and home county",
+      "source": "trip", "dims": ["purpose_dest", "mode", "person_type", "home_county"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/tours_by_purpose_mode_segment", "tab": "tours_trips", "title": "Tours by purpose, mode, person type and home county",
+      "source": "tour", "dims": ["purpose", "mode", "person_type", "home_county"],
+      "measures": [ { "name": "tours", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trips_by_depart_halfhour_segment", "tab": "tours_trips", "title": "Trips by departure half hour, mode, tour purpose and person type",
+      "source": "trip", "dims": ["mode", "tour_purpose", "person_type", "depart_min"],
+      "bins": { "depart_min": { "as": "depart_halfhour",
+        "edges": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 810, 840, 870, 900, 930, 960, 990, 1020, 1050, 1080, 1110, 1140, 1170, 1200, 1230, 1260, 1290, 1320, 1350, 1380, 1410, 1440] } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trip_tlfd_segment_person_type", "tab": "trip_length_od", "title": "Trip length distribution by mode, tour purpose and person type",
+      "source": "trip", "dims": ["mode", "tour_purpose", "person_type"],
+      "bins": { "dist": [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1e9] },
+      "measures": [ { "name": "trips", "agg": "hist", "of": "dist", "weight": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trip_tlfd_segment_county", "tab": "trip_length_od", "title": "Trip length distribution by mode, tour purpose and home county",
+      "source": "trip", "dims": ["mode", "tour_purpose", "home_county"],
+      "bins": { "dist": [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1e9] },
+      "measures": [ { "name": "trips", "agg": "hist", "of": "dist", "weight": "weight" }, { "name": "n_records", "agg": "count" } ]
+    }
+  ]
+}

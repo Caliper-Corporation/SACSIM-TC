@@ -1,0 +1,211 @@
+{
+  "_doc": [
+    "Aggregate demand adapter config for SACSIM23 (DaySim + TransCAD). Read by adapters/aggregate/adapter.py; schema in adapters/aggregate/README.md.",
+    "Every stream below is one row group of od_demand: a sum of matrix-core terms times per-period factors, exactly as the model builds its assignment demand.",
+    "Provenance: src/AuxiliaryDemand.rsc 'AD Compile Vehicle Trips' (step 46) and 'AD Rates'; src/HighwayAssignment.rsc 'HA Vehicle Trips' and 'HA Auxiliary Shares'; src/ExternalModel.rsc steps 20-22; src/AirportModel.rsc steps 37-39; src/DaySimOutputs.rsc step 28.",
+    "No double counting by construction: autotrips.<per>.mtx is DaySim-only (9 cores DA/S2/S3 x VOT) and veh.aux.<per>.mtx is auxiliary-only (DA/S2/S3/C2/C3). They meet only in veh.<per>.mtx, which this config reads for reconciliation and never as a stream. The checks section proves both identities cell by cell."
+  ],
+  "model": "SACSIM23",
+  "zones": { "external": [[1, 30]], "_doc": "Zones 1-30 are gateways (Args.ExternalZoneMax = 30)." },
+
+  "paths": {
+    "demand": "{run_dir}/demand",
+    "skims": "{run_dir}/skims",
+    "summaries": "{run_dir}/_summaries",
+    "parameters": "{scenario_dir}/../../parameters"
+  },
+
+  "periods": ["h07", "h08", "h09", "md5", "h15", "h16", "h17", "ev2", "n11"],
+
+  "factor_tables": {
+    "tod": {
+      "_doc": "parameters/todfactors.txt: one row per highway period. *_pa applies to the production-to-attraction matrix, *_ap to its transpose.",
+      "file": "{parameters}/todfactors.txt",
+      "format": "whitespace", "comment": ";",
+      "columns": ["z", "period", "pb_pa", "sh_pa", "sr_pa", "wk_pa", "pb_ap", "sh_ap", "sr_ap", "wk_ap", "cv2", "cv3", "xxcv", "xxau", "ap_pa", "ap_ap"],
+      "key_column": "period",
+      "period_keys": { "h07": "a1", "h08": "a2", "h09": "a3", "md5": "md", "h15": "p1", "h16": "p2", "h17": "p3", "ev2": "ev", "n11": "ni" }
+    }
+  },
+
+  "constants": {
+    "_doc": "Hard-coded in the model source, not in a parameter file. If SACOG changes them, the veh_aux reconciliation check fails and names the class.",
+    "occ_s2": 2.0, "occ_s3": 3.5,
+    "_doc_occ": "Args.OccupancyS2 / OccupancyS3 (sacsim23.parameters).",
+    "wk_da": 0.890, "wk_s2": 0.085, "wk_s3": 0.025,
+    "pb_da": 0.54, "pb_s2": 0.29, "pb_s3": 0.17,
+    "sh_da": 0.45, "sh_s2": 0.40, "sh_s3": 0.15,
+    "sr_da": 0.29, "sr_s2": 0.31, "sr_s3": 0.40,
+    "_doc_ext": "AD Rates: external person-trip occupancy shares by purpose (Cube lines 3439-3441).",
+    "xx_da": 0.40, "xx_s2": 0.35, "xx_s3": 0.25,
+    "_doc_xx": "AD Rates: through autos are coded as vehicles, so this is a class split and is NOT divided by occupancy."
+  },
+
+  "matrices": {
+    "ext":   "{demand}/trips.external.mtx",
+    "thru":  "{demand}/trips.thru.mtx",
+    "cv":    "{demand}/trips.cv.mtx",
+    "air":   "{demand}/trips.airport.mtx",
+    "airpnr": "{demand}/pnrautopersik.airport.mtx",
+    "abm":   "{demand}/autotrips.{period}.mtx",
+    "aux":   "{demand}/veh.aux.{period}.mtx",
+    "veh":   "{demand}/veh.{period}.mtx",
+    "skim1": "{skims}/skim.auto.{period}.1.mtx",
+    "skim2": "{skims}/skim.auto.{period}.2.mtx",
+    "skim3": "{skims}/skim.auto.{period}.3.mtx"
+  },
+
+  "distance": {
+    "_doc": "Skim distance (miles) per stream, for vmt = vehicles x distance. Auxiliary demand has no VOT of its own; the assignment spreads it over the three VOT classes with the HA Auxiliary Shares, so its distance is the same weighted blend. There is no truck skim: C2/C3 use the drive-alone distance (truck restrictions are ignored).",
+    "da_v1": [ { "matrix": "skim1", "core": "dadi{period}_1" } ],
+    "da_v2": [ { "matrix": "skim2", "core": "dadi{period}_2" } ],
+    "da_v3": [ { "matrix": "skim3", "core": "dadi{period}_3" } ],
+    "s2_v1": [ { "matrix": "skim1", "core": "s2di{period}_1" } ],
+    "s2_v2": [ { "matrix": "skim2", "core": "s2di{period}_2" } ],
+    "s2_v3": [ { "matrix": "skim3", "core": "s2di{period}_3" } ],
+    "s3_v1": [ { "matrix": "skim1", "core": "s3di{period}_1" } ],
+    "s3_v2": [ { "matrix": "skim2", "core": "s3di{period}_2" } ],
+    "s3_v3": [ { "matrix": "skim3", "core": "s3di{period}_3" } ],
+    "aux_da": [ { "matrix": "skim1", "core": "dadi{period}_1", "weight": 0.1 }, { "matrix": "skim2", "core": "dadi{period}_2", "weight": 0.3 }, { "matrix": "skim3", "core": "dadi{period}_3", "weight": 0.6 } ],
+    "aux_s2": [ { "matrix": "skim1", "core": "s2di{period}_1", "weight": 0.1 }, { "matrix": "skim2", "core": "s2di{period}_2", "weight": 0.3 }, { "matrix": "skim3", "core": "s2di{period}_3", "weight": 0.6 } ],
+    "aux_s3": [ { "matrix": "skim1", "core": "s3di{period}_1", "weight": 0.1 }, { "matrix": "skim2", "core": "s3di{period}_2", "weight": 0.3 }, { "matrix": "skim3", "core": "s3di{period}_3", "weight": 0.6 } ],
+    "aux_c2": [ { "matrix": "skim1", "core": "dadi{period}_1", "weight": 0.08 }, { "matrix": "skim2", "core": "dadi{period}_2", "weight": 0.31 }, { "matrix": "skim3", "core": "dadi{period}_3", "weight": 0.61 } ],
+    "aux_c3": [ { "matrix": "skim1", "core": "dadi{period}_1", "weight": 0.07 }, { "matrix": "skim2", "core": "dadi{period}_2", "weight": 0.29 }, { "matrix": "skim3", "core": "dadi{period}_3", "weight": 0.64 } ]
+  },
+
+  "codes": {
+    "_doc": "Native -> standard codes. Standard codes are the DATA_CONTRACT §3 placeholders until W6 lands; anything without a placeholder maps to 'other' and keeps its meaning in *_native and segment.",
+    "purpose": {
+      "xwk": "work", "xpb": "pers_bus", "xsh": "shop", "xsr": "social_rec",
+      "xx_through": "other", "commercial": "other", "air_passenger": "other"
+    },
+    "mode": {
+      "DA": "drive_alone", "S2": "shared_2", "S3": "shared_3p", "C2": "other", "C3": "other",
+      "AuDrop": "shared_2", "AuPark": "drive_alone", "Taxi": "tnc", "Van": "other",
+      "TrWalk": "walk_transit", "TrDriv": "drive_transit", "TrDrop": "drive_transit"
+    }
+  },
+
+  "streams": [
+    { "_doc": "DaySim auto vehicle trips, autotrips.<per>.mtx (vehicles, already occupancy-adjusted by DaySimOutputs). Person trips come from the DaySim microdata (W1), so trips is left empty here to keep person totals free of double counting." },
+    { "id": "abm_da_v1", "source": "abm", "segment": "vot1", "mode_native": "DA", "assign_class": "DA", "unit": "vehicle", "distance": "da_v1", "terms": [ { "matrix": "abm", "core": "DA_VOT1" } ] },
+    { "id": "abm_s2_v1", "source": "abm", "segment": "vot1", "mode_native": "S2", "assign_class": "S2", "unit": "vehicle", "distance": "s2_v1", "terms": [ { "matrix": "abm", "core": "S2_VOT1" } ] },
+    { "id": "abm_s3_v1", "source": "abm", "segment": "vot1", "mode_native": "S3", "assign_class": "S3", "unit": "vehicle", "distance": "s3_v1", "terms": [ { "matrix": "abm", "core": "S3_VOT1" } ] },
+    { "id": "abm_da_v2", "source": "abm", "segment": "vot2", "mode_native": "DA", "assign_class": "DA", "unit": "vehicle", "distance": "da_v2", "terms": [ { "matrix": "abm", "core": "DA_VOT2" } ] },
+    { "id": "abm_s2_v2", "source": "abm", "segment": "vot2", "mode_native": "S2", "assign_class": "S2", "unit": "vehicle", "distance": "s2_v2", "terms": [ { "matrix": "abm", "core": "S2_VOT2" } ] },
+    { "id": "abm_s3_v2", "source": "abm", "segment": "vot2", "mode_native": "S3", "assign_class": "S3", "unit": "vehicle", "distance": "s3_v2", "terms": [ { "matrix": "abm", "core": "S3_VOT2" } ] },
+    { "id": "abm_da_v3", "source": "abm", "segment": "vot3", "mode_native": "DA", "assign_class": "DA", "unit": "vehicle", "distance": "da_v3", "terms": [ { "matrix": "abm", "core": "DA_VOT3" } ] },
+    { "id": "abm_s2_v3", "source": "abm", "segment": "vot3", "mode_native": "S2", "assign_class": "S2", "unit": "vehicle", "distance": "s2_v3", "terms": [ { "matrix": "abm", "core": "S2_VOT3" } ] },
+    { "id": "abm_s3_v3", "source": "abm", "segment": "vot3", "mode_native": "S3", "assign_class": "S3", "unit": "vehicle", "distance": "s3_v3", "terms": [ { "matrix": "abm", "core": "S3_VOT3" } ] },
+
+    { "_doc": "External IX/XI person trips, trips.external.mtx (daily PA, gateway at one end). Step 46: x = core*tod.<p>_pa + core.T*tod.<p>_ap, then occupancy share, then shared ride / occupancy -> vehicles." },
+    { "id": "ext_wk_da", "source": "external", "segment": "ix_xi", "purpose_native": "xwk", "mode_native": "DA", "assign_class": "DA", "unit": "person", "occupancy": 1, "distance": "aux_da",
+      "terms": [ { "matrix": "ext", "core": "xwk", "factors": ["tod.wk_pa", "const.wk_da"] }, { "matrix": "ext", "core": "xwk", "transpose": true, "factors": ["tod.wk_ap", "const.wk_da"] } ] },
+    { "id": "ext_wk_s2", "source": "external", "segment": "ix_xi", "purpose_native": "xwk", "mode_native": "S2", "assign_class": "S2", "unit": "person", "occupancy": "const.occ_s2", "distance": "aux_s2",
+      "terms": [ { "matrix": "ext", "core": "xwk", "factors": ["tod.wk_pa", "const.wk_s2"] }, { "matrix": "ext", "core": "xwk", "transpose": true, "factors": ["tod.wk_ap", "const.wk_s2"] } ] },
+    { "id": "ext_wk_s3", "source": "external", "segment": "ix_xi", "purpose_native": "xwk", "mode_native": "S3", "assign_class": "S3", "unit": "person", "occupancy": "const.occ_s3", "distance": "aux_s3",
+      "terms": [ { "matrix": "ext", "core": "xwk", "factors": ["tod.wk_pa", "const.wk_s3"] }, { "matrix": "ext", "core": "xwk", "transpose": true, "factors": ["tod.wk_ap", "const.wk_s3"] } ] },
+    { "id": "ext_pb_da", "source": "external", "segment": "ix_xi", "purpose_native": "xpb", "mode_native": "DA", "assign_class": "DA", "unit": "person", "occupancy": 1, "distance": "aux_da",
+      "terms": [ { "matrix": "ext", "core": "xpb", "factors": ["tod.pb_pa", "const.pb_da"] }, { "matrix": "ext", "core": "xpb", "transpose": true, "factors": ["tod.pb_ap", "const.pb_da"] } ] },
+    { "id": "ext_pb_s2", "source": "external", "segment": "ix_xi", "purpose_native": "xpb", "mode_native": "S2", "assign_class": "S2", "unit": "person", "occupancy": "const.occ_s2", "distance": "aux_s2",
+      "terms": [ { "matrix": "ext", "core": "xpb", "factors": ["tod.pb_pa", "const.pb_s2"] }, { "matrix": "ext", "core": "xpb", "transpose": true, "factors": ["tod.pb_ap", "const.pb_s2"] } ] },
+    { "id": "ext_pb_s3", "source": "external", "segment": "ix_xi", "purpose_native": "xpb", "mode_native": "S3", "assign_class": "S3", "unit": "person", "occupancy": "const.occ_s3", "distance": "aux_s3",
+      "terms": [ { "matrix": "ext", "core": "xpb", "factors": ["tod.pb_pa", "const.pb_s3"] }, { "matrix": "ext", "core": "xpb", "transpose": true, "factors": ["tod.pb_ap", "const.pb_s3"] } ] },
+    { "id": "ext_sh_da", "source": "external", "segment": "ix_xi", "purpose_native": "xsh", "mode_native": "DA", "assign_class": "DA", "unit": "person", "occupancy": 1, "distance": "aux_da",
+      "terms": [ { "matrix": "ext", "core": "xsh", "factors": ["tod.sh_pa", "const.sh_da"] }, { "matrix": "ext", "core": "xsh", "transpose": true, "factors": ["tod.sh_ap", "const.sh_da"] } ] },
+    { "id": "ext_sh_s2", "source": "external", "segment": "ix_xi", "purpose_native": "xsh", "mode_native": "S2", "assign_class": "S2", "unit": "person", "occupancy": "const.occ_s2", "distance": "aux_s2",
+      "terms": [ { "matrix": "ext", "core": "xsh", "factors": ["tod.sh_pa", "const.sh_s2"] }, { "matrix": "ext", "core": "xsh", "transpose": true, "factors": ["tod.sh_ap", "const.sh_s2"] } ] },
+    { "id": "ext_sh_s3", "source": "external", "segment": "ix_xi", "purpose_native": "xsh", "mode_native": "S3", "assign_class": "S3", "unit": "person", "occupancy": "const.occ_s3", "distance": "aux_s3",
+      "terms": [ { "matrix": "ext", "core": "xsh", "factors": ["tod.sh_pa", "const.sh_s3"] }, { "matrix": "ext", "core": "xsh", "transpose": true, "factors": ["tod.sh_ap", "const.sh_s3"] } ] },
+    { "id": "ext_sr_da", "source": "external", "segment": "ix_xi", "purpose_native": "xsr", "mode_native": "DA", "assign_class": "DA", "unit": "person", "occupancy": 1, "distance": "aux_da",
+      "terms": [ { "matrix": "ext", "core": "xsr", "factors": ["tod.sr_pa", "const.sr_da"] }, { "matrix": "ext", "core": "xsr", "transpose": true, "factors": ["tod.sr_ap", "const.sr_da"] } ] },
+    { "id": "ext_sr_s2", "source": "external", "segment": "ix_xi", "purpose_native": "xsr", "mode_native": "S2", "assign_class": "S2", "unit": "person", "occupancy": "const.occ_s2", "distance": "aux_s2",
+      "terms": [ { "matrix": "ext", "core": "xsr", "factors": ["tod.sr_pa", "const.sr_s2"] }, { "matrix": "ext", "core": "xsr", "transpose": true, "factors": ["tod.sr_ap", "const.sr_s2"] } ] },
+    { "id": "ext_sr_s3", "source": "external", "segment": "ix_xi", "purpose_native": "xsr", "mode_native": "S3", "assign_class": "S3", "unit": "person", "occupancy": "const.occ_s3", "distance": "aux_s3",
+      "terms": [ { "matrix": "ext", "core": "xsr", "factors": ["tod.sr_pa", "const.sr_s3"] }, { "matrix": "ext", "core": "xsr", "transpose": true, "factors": ["tod.sr_ap", "const.sr_s3"] } ] },
+
+    { "_doc": "Through (XX) trips, trips.thru.mtx: daily non-directional VEHICLES, symmetrized (x + x.T)/2. Autos split over DA/S2/S3 without occupancy division; through trucks ride in C3." },
+    { "id": "xx_auto_da", "source": "external", "segment": "xx", "purpose_native": "xx_through", "mode_native": "DA", "assign_class": "DA", "unit": "vehicle", "distance": "aux_da",
+      "terms": [ { "matrix": "thru", "core": "auxx", "factors": [0.5, "tod.xxau", "const.xx_da"] }, { "matrix": "thru", "core": "auxx", "transpose": true, "factors": [0.5, "tod.xxau", "const.xx_da"] } ] },
+    { "id": "xx_auto_s2", "source": "external", "segment": "xx", "purpose_native": "xx_through", "mode_native": "S2", "assign_class": "S2", "unit": "vehicle", "distance": "aux_s2",
+      "terms": [ { "matrix": "thru", "core": "auxx", "factors": [0.5, "tod.xxau", "const.xx_s2"] }, { "matrix": "thru", "core": "auxx", "transpose": true, "factors": [0.5, "tod.xxau", "const.xx_s2"] } ] },
+    { "id": "xx_auto_s3", "source": "external", "segment": "xx", "purpose_native": "xx_through", "mode_native": "S3", "assign_class": "S3", "unit": "vehicle", "distance": "aux_s3",
+      "terms": [ { "matrix": "thru", "core": "auxx", "factors": [0.5, "tod.xxau", "const.xx_s3"] }, { "matrix": "thru", "core": "auxx", "transpose": true, "factors": [0.5, "tod.xxau", "const.xx_s3"] } ] },
+    { "id": "xx_truck", "source": "external", "segment": "xx", "purpose_native": "xx_through", "mode_native": "C3", "assign_class": "C3", "unit": "vehicle", "distance": "aux_c3",
+      "terms": [ { "matrix": "thru", "core": "c3xx", "factors": [0.5, "tod.xxcv"] }, { "matrix": "thru", "core": "c3xx", "transpose": true, "factors": [0.5, "tod.xxcv"] } ] },
+
+    { "_doc": "Commercial vehicles, trips.cv.mtx: daily gravity PA tables in vehicles, symmetrized, split by tod.cv2 / tod.cv3. Includes the gateway (IX/XI) CV ends coded on the gateway table." },
+    { "id": "cv_2axle", "source": "cv", "segment": "2_axle", "purpose_native": "commercial", "mode_native": "C2", "assign_class": "C2", "unit": "vehicle", "distance": "aux_c2",
+      "terms": [ { "matrix": "cv", "core": "CV2X", "factors": [0.5, "tod.cv2"] }, { "matrix": "cv", "core": "CV2X", "transpose": true, "factors": [0.5, "tod.cv2"] } ] },
+    { "id": "cv_3axle", "source": "cv", "segment": "3plus_axle", "purpose_native": "commercial", "mode_native": "C3", "assign_class": "C3", "unit": "vehicle", "distance": "aux_c3",
+      "terms": [ { "matrix": "cv", "core": "CV3X", "factors": [0.5, "tod.cv3"] }, { "matrix": "cv", "core": "CV3X", "transpose": true, "factors": [0.5, "tod.cv3"] } ] },
+
+    { "_doc": "Airport ground access, trips.airport.mtx (zone -> airport zone 1283; return trips are the transpose with tod.ap_ap). Person trips by access mode carry no vehicles; the vehicle streams below carry the assignable vehicle trips (the model converts persons to vehicles by party size in step 37)." },
+    { "id": "air_p_audrop", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "AuDrop", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "AuDrop", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "AuDrop", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_p_aupark", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "AuPark", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "AuPark", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "AuPark", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_p_taxi", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "Taxi", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "Taxi", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "Taxi", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_p_van", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "Van", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "Van", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "Van", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_p_trwalk", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "TrWalk", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "TrWalk", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "TrWalk", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_p_trdriv", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "TrDriv", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "TrDriv", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "TrDriv", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_p_trdrop", "source": "airport", "segment": "air_passenger", "purpose_native": "air_passenger", "mode_native": "TrDrop", "unit": "person",
+      "terms": [ { "matrix": "air", "core": "TrDrop", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "TrDrop", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+
+    { "_doc": "Airport vehicle trips. auto_access = APVT* (drop-off, park, taxi, van vehicles to/from the airport); pnr_access = the origin-to-lot leg of drive-to-transit airport trips (pnrautopersik.airport.mtx), divided by occupancy exactly as step 46 codes it." },
+    { "id": "air_v_da", "source": "airport", "segment": "auto_access", "purpose_native": "air_passenger", "mode_native": "DA", "assign_class": "DA", "unit": "vehicle", "distance": "aux_da",
+      "terms": [ { "matrix": "air", "core": "APVTDA", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "APVTDA", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_v_s2", "source": "airport", "segment": "auto_access", "purpose_native": "air_passenger", "mode_native": "S2", "assign_class": "S2", "unit": "vehicle", "distance": "aux_s2",
+      "terms": [ { "matrix": "air", "core": "APVTS2", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "APVTS2", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_v_s3", "source": "airport", "segment": "auto_access", "purpose_native": "air_passenger", "mode_native": "S3", "assign_class": "S3", "unit": "vehicle", "distance": "aux_s3",
+      "terms": [ { "matrix": "air", "core": "APVTS3", "factors": ["tod.ap_pa"] }, { "matrix": "air", "core": "APVTS3", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_pnr_da", "source": "airport", "segment": "pnr_access", "purpose_native": "air_passenger", "mode_native": "DA", "assign_class": "DA", "unit": "vehicle", "distance": "aux_da",
+      "terms": [ { "matrix": "airpnr", "core": "ap1td", "factors": ["tod.ap_pa"] }, { "matrix": "airpnr", "core": "ap1td", "transpose": true, "factors": ["tod.ap_ap"] } ] },
+    { "id": "air_pnr_s2", "source": "airport", "segment": "pnr_access", "purpose_native": "air_passenger", "mode_native": "S2", "assign_class": "S2", "unit": "vehicle", "distance": "aux_s2",
+      "terms": [ { "matrix": "airpnr", "core": "ap2td", "factors": ["tod.ap_pa"], "divide": ["const.occ_s2"] }, { "matrix": "airpnr", "core": "ap2td", "transpose": true, "factors": ["tod.ap_ap"], "divide": ["const.occ_s2"] } ] },
+    { "id": "air_pnr_s3", "source": "airport", "segment": "pnr_access", "purpose_native": "air_passenger", "mode_native": "S3", "assign_class": "S3", "unit": "vehicle", "distance": "aux_s3",
+      "terms": [ { "matrix": "airpnr", "core": "ap3td", "factors": ["tod.ap_pa"], "divide": ["const.occ_s3"] }, { "matrix": "airpnr", "core": "ap3td", "transpose": true, "factors": ["tod.ap_ap"], "divide": ["const.occ_s3"] } ] }
+  ],
+
+  "checks": [
+    { "id": "veh_aux_cells", "kind": "matrix_cells",
+      "_doc": "Sum of every non-ABM stream, by assignment class, against the model's own auxiliary matrix veh.aux.<per> (step 46 output), cell by cell.",
+      "streams": { "source_not": ["abm"] }, "matrix": "aux",
+      "classes": { "DA": ["DA"], "S2": ["S2"], "S3": ["S3"], "C2": ["C2"], "C3": ["C3"] } },
+    { "id": "veh_total_cells", "kind": "matrix_cells",
+      "_doc": "Sum of ALL streams (ABM + auxiliary) against veh.<per>, the demand handed to assignment (before MSA averaging). Proves nothing is missing or counted twice.",
+      "streams": {}, "matrix": "veh",
+      "classes": { "DA": ["da1", "da2", "da3"], "S2": ["s21", "s22", "s23"], "S3": ["s31", "s32", "s33"], "C2": ["c21", "c22", "c23"], "C3": ["c31", "c32", "c33"] } },
+    { "id": "vehtripslog", "kind": "text_log",
+      "_doc": "DaySim vehicle trips by period and class (Occs x VOT, core order of autotrips), last feedback iteration.",
+      "file": "{summaries}/vehtripslog.txt", "skip_lines": 2, "columns": ["iter", "period", "cls", "value"],
+      "last": "iter", "period_column": "period", "measure": "vehicles",
+      "keys": { "cls": { "1": ["abm_da_v1"], "2": ["abm_s2_v1"], "3": ["abm_s3_v1"], "4": ["abm_da_v2"], "5": ["abm_s2_v2"], "6": ["abm_s3_v2"], "7": ["abm_da_v3"], "8": ["abm_s2_v3"], "9": ["abm_s3_v3"] } } },
+    { "id": "ixximat", "kind": "text_log",
+      "_doc": "ixximat.txt (ExternalModel step 22): daily IX/XI by gateway x zone. Columns 3-4 are WORKERS (x1.7 HBW trips per worker in step 21), and XI workers are split into workers and college students (col 12). The 0.00001 write floor on two columns adds a few trips. Daily stream totals differ from the generated trips by the TOD factor sums (e.g. shop pa+ap = 0.999).",
+      "file": "{summaries}/ixximat.txt", "skip_lines": 0,
+      "columns": ["i", "j", "w_ix", "w_xi", "pb_ix", "pb_xi", "sh_ix", "sh_xi", "sr_ix", "sr_xi", "stu_ix", "stu_xi"],
+      "measure": "trips", "tolerance_pct": 0.5,
+      "sums": [
+        { "key": "work (trips)", "columns": ["w_ix", "w_xi", "stu_ix", "stu_xi"], "scale": 1.7, "streams": ["ext_wk_da", "ext_wk_s2", "ext_wk_s3"] },
+        { "key": "pers_bus", "columns": ["pb_ix", "pb_xi"], "streams": ["ext_pb_da", "ext_pb_s2", "ext_pb_s3"] },
+        { "key": "shop", "columns": ["sh_ix", "sh_xi"], "streams": ["ext_sh_da", "ext_sh_s2", "ext_sh_s3"] },
+        { "key": "social_rec", "columns": ["sr_ix", "sr_xi"], "streams": ["ext_sr_da", "ext_sr_s2", "ext_sr_s3"] }
+      ] },
+    { "id": "network_vmt_by_class", "kind": "package_table",
+      "_doc": "Daily demand-side skim VMT by assignment class against assigned VMT on all links (W2 network_by_fclass, period 'day', contract v0.5). Tolerance 5 %: skim paths are not the assigned (MSA-averaged, multi-path) paths, auxiliary distance is one blend over the VOT classes, and trucks use the DA distance (no truck skim). C2/C3 are pure auxiliary, so these two rows are the truck reconciliation.",
+      "file": "summaries/network_by_fclass.csv", "filter": { "period": "day" }, "measure": "vmt", "tolerance_pct": 5.0,
+      "compare": [
+        { "key": "C2 truck_2ax", "columns": ["vmt_truck_2ax"], "assign_class": ["C2"] },
+        { "key": "C3 truck_3ax", "columns": ["vmt_truck_3ax"], "assign_class": ["C3"] },
+        { "key": "DA", "columns": ["vmt_da"], "assign_class": ["DA"] },
+        { "key": "S2", "columns": ["vmt_sr2"], "assign_class": ["S2"] },
+        { "key": "S3", "columns": ["vmt_sr3"], "assign_class": ["S3"] },
+        { "key": "all classes", "columns": ["vmt_da", "vmt_sr2", "vmt_sr3", "vmt_truck_2ax", "vmt_truck_3ax"], "assign_class": ["DA", "S2", "S3", "C2", "C3"] }
+      ] }
+  ]
+}

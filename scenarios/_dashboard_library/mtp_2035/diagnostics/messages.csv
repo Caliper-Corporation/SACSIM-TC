@@ -1,0 +1,6 @@
+level,source,procedure,message,count,sections,truncated_sections,steps,examples
+warning,transcad_log,Transit Skim PF,"No path can enter destination node #. Please check centroid connector and ""Max Egress Walk"" time.",1740,60,60,Transit Skimming (iteration 1); Transit Skimming (iteration 2); Transit Skimming (iteration 3),1740 146 291 1306 1 147 1307 2
+warning,transcad_log,PF Transit Assignment Model,Node # not found in the network.,40,20,0,Transit Assignment (iteration 3),22
+warning,transcad_log,PF Transit Assignment Model,# origin nodes not found in the network.,20,20,0,Transit Assignment (iteration 3),1
+warning,transcad_log,PF Transit Assignment Model,# destination nodes not found in the network.,20,20,0,Transit Assignment (iteration 3),1
+warning,transcad_log,PF Transit Assignment Model,"No path can enter destination node #. Please check centroid connector and ""Max Egress Walk"" time.",19,3,0,Transit Assignment (iteration 3),2125 2054 1837 1838 1839 1841 153 166

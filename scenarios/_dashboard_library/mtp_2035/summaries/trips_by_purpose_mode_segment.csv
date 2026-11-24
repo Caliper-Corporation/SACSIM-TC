@@ -1,0 +1,2389 @@
+purpose_dest,mode,person_type,home_county,trips,n_records
+change_mode,drive_alone,driving_student,Placer,1,1
+change_mode,drive_alone,driving_student,Sacramento,2,2
+change_mode,drive_alone,ft_worker,El Dorado,147,147
+change_mode,drive_alone,ft_worker,Placer,457,457
+change_mode,drive_alone,ft_worker,Sacramento,2435,2435
+change_mode,drive_alone,ft_worker,Sutter,75,75
+change_mode,drive_alone,ft_worker,Yolo,252,252
+change_mode,drive_alone,ft_worker,Yuba,68,68
+change_mode,drive_alone,pt_worker,El Dorado,16,16
+change_mode,drive_alone,pt_worker,Placer,46,46
+change_mode,drive_alone,pt_worker,Sacramento,291,291
+change_mode,drive_alone,pt_worker,Sutter,15,15
+change_mode,drive_alone,pt_worker,Yolo,21,21
+change_mode,drive_alone,pt_worker,Yuba,1,1
+change_mode,drive_alone,univ_student,El Dorado,14,14
+change_mode,drive_alone,univ_student,Placer,10,10
+change_mode,drive_alone,univ_student,Sacramento,123,123
+change_mode,drive_alone,univ_student,Sutter,2,2
+change_mode,drive_alone,univ_student,Yolo,34,34
+change_mode,drive_alone,univ_student,Yuba,2,2
+change_mode,drive_transit,driving_student,Placer,1,1
+change_mode,drive_transit,driving_student,Sacramento,2,2
+change_mode,drive_transit,ft_worker,El Dorado,149,149
+change_mode,drive_transit,ft_worker,Placer,464,464
+change_mode,drive_transit,ft_worker,Sacramento,2489,2489
+change_mode,drive_transit,ft_worker,Sutter,78,78
+change_mode,drive_transit,ft_worker,Yolo,253,253
+change_mode,drive_transit,ft_worker,Yuba,68,68
+change_mode,drive_transit,pt_worker,El Dorado,16,16
+change_mode,drive_transit,pt_worker,Placer,47,47
+change_mode,drive_transit,pt_worker,Sacramento,311,311
+change_mode,drive_transit,pt_worker,Sutter,15,15
+change_mode,drive_transit,pt_worker,Yolo,23,23
+change_mode,drive_transit,pt_worker,Yuba,1,1
+change_mode,drive_transit,univ_student,El Dorado,15,15
+change_mode,drive_transit,univ_student,Placer,10,10
+change_mode,drive_transit,univ_student,Sacramento,125,125
+change_mode,drive_transit,univ_student,Sutter,2,2
+change_mode,drive_transit,univ_student,Yolo,38,38
+change_mode,drive_transit,univ_student,Yuba,2,2
+change_mode,shared_2,ft_worker,El Dorado,2,2
+change_mode,shared_2,ft_worker,Placer,7,7
+change_mode,shared_2,ft_worker,Sacramento,54,54
+change_mode,shared_2,ft_worker,Sutter,3,3
+change_mode,shared_2,ft_worker,Yolo,1,1
+change_mode,shared_2,pt_worker,Placer,1,1
+change_mode,shared_2,pt_worker,Sacramento,20,20
+change_mode,shared_2,pt_worker,Yolo,2,2
+change_mode,shared_2,univ_student,El Dorado,1,1
+change_mode,shared_2,univ_student,Sacramento,2,2
+change_mode,shared_2,univ_student,Yolo,4,4
+escort,bike,child_0_4,El Dorado,57,57
+escort,bike,child_0_4,Placer,146,146
+escort,bike,child_0_4,Sacramento,814,814
+escort,bike,child_0_4,Sutter,49,49
+escort,bike,child_0_4,Yolo,98,98
+escort,bike,child_0_4,Yuba,45,45
+escort,bike,child_5_15,El Dorado,65,65
+escort,bike,child_5_15,Placer,132,132
+escort,bike,child_5_15,Sacramento,574,574
+escort,bike,child_5_15,Sutter,52,52
+escort,bike,child_5_15,Yolo,99,99
+escort,bike,child_5_15,Yuba,53,53
+escort,bike,driving_student,El Dorado,5,5
+escort,bike,driving_student,Placer,16,16
+escort,bike,driving_student,Sacramento,58,58
+escort,bike,driving_student,Sutter,4,4
+escort,bike,driving_student,Yolo,10,10
+escort,bike,ft_worker,El Dorado,103,103
+escort,bike,ft_worker,Placer,457,457
+escort,bike,ft_worker,Sacramento,2384,2384
+escort,bike,ft_worker,Sutter,143,143
+escort,bike,ft_worker,Yolo,270,270
+escort,bike,ft_worker,Yuba,93,93
+escort,bike,nonworker,El Dorado,111,111
+escort,bike,nonworker,Placer,345,345
+escort,bike,nonworker,Sacramento,2231,2231
+escort,bike,nonworker,Sutter,92,92
+escort,bike,nonworker,Yolo,330,330
+escort,bike,nonworker,Yuba,77,77
+escort,bike,pt_worker,El Dorado,72,72
+escort,bike,pt_worker,Placer,225,225
+escort,bike,pt_worker,Sacramento,1127,1127
+escort,bike,pt_worker,Sutter,34,34
+escort,bike,pt_worker,Yolo,97,97
+escort,bike,pt_worker,Yuba,35,35
+escort,bike,retiree,El Dorado,61,61
+escort,bike,retiree,Placer,194,194
+escort,bike,retiree,Sacramento,843,843
+escort,bike,retiree,Sutter,29,29
+escort,bike,retiree,Yolo,112,112
+escort,bike,retiree,Yuba,14,14
+escort,bike,univ_student,El Dorado,42,42
+escort,bike,univ_student,Placer,155,155
+escort,bike,univ_student,Sacramento,1455,1455
+escort,bike,univ_student,Sutter,31,31
+escort,bike,univ_student,Yolo,981,981
+escort,bike,univ_student,Yuba,33,33
+escort,drive_alone,driving_student,El Dorado,51,51
+escort,drive_alone,driving_student,Placer,108,108
+escort,drive_alone,driving_student,Sacramento,340,340
+escort,drive_alone,driving_student,Sutter,26,26
+escort,drive_alone,driving_student,Yolo,42,42
+escort,drive_alone,driving_student,Yuba,28,28
+escort,drive_alone,ft_worker,El Dorado,5620,5620
+escort,drive_alone,ft_worker,Placer,16372,16372
+escort,drive_alone,ft_worker,Sacramento,52729,52729
+escort,drive_alone,ft_worker,Sutter,3530,3530
+escort,drive_alone,ft_worker,Yolo,5918,5918
+escort,drive_alone,ft_worker,Yuba,3397,3397
+escort,drive_alone,nonworker,El Dorado,2858,2858
+escort,drive_alone,nonworker,Placer,5608,5608
+escort,drive_alone,nonworker,Sacramento,21355,21355
+escort,drive_alone,nonworker,Sutter,1462,1462
+escort,drive_alone,nonworker,Yolo,2514,2514
+escort,drive_alone,nonworker,Yuba,2063,2063
+escort,drive_alone,pt_worker,El Dorado,2508,2508
+escort,drive_alone,pt_worker,Placer,6073,6073
+escort,drive_alone,pt_worker,Sacramento,17616,17616
+escort,drive_alone,pt_worker,Sutter,811,811
+escort,drive_alone,pt_worker,Yolo,1240,1240
+escort,drive_alone,pt_worker,Yuba,921,921
+escort,drive_alone,retiree,El Dorado,1278,1278
+escort,drive_alone,retiree,Placer,2119,2119
+escort,drive_alone,retiree,Sacramento,6111,6111
+escort,drive_alone,retiree,Sutter,675,675
+escort,drive_alone,retiree,Yolo,799,799
+escort,drive_alone,retiree,Yuba,382,382
+escort,drive_alone,univ_student,El Dorado,995,995
+escort,drive_alone,univ_student,Placer,2563,2563
+escort,drive_alone,univ_student,Sacramento,14220,14220
+escort,drive_alone,univ_student,Sutter,531,531
+escort,drive_alone,univ_student,Yolo,4137,4137
+escort,drive_alone,univ_student,Yuba,597,597
+escort,school_bus,child_0_4,Yolo,1,1
+escort,school_bus,child_5_15,El Dorado,10,10
+escort,school_bus,child_5_15,Placer,22,22
+escort,school_bus,child_5_15,Sacramento,95,95
+escort,school_bus,child_5_15,Sutter,8,8
+escort,school_bus,child_5_15,Yolo,5,5
+escort,school_bus,child_5_15,Yuba,9,9
+escort,school_bus,driving_student,El Dorado,2,2
+escort,school_bus,driving_student,Sacramento,11,11
+escort,school_bus,univ_student,Placer,13,13
+escort,school_bus,univ_student,Sacramento,55,55
+escort,school_bus,univ_student,Sutter,1,1
+escort,school_bus,univ_student,Yolo,15,15
+escort,school_bus,univ_student,Yuba,3,3
+escort,shared_2,child_0_4,El Dorado,1309,1309
+escort,shared_2,child_0_4,Placer,4052,4052
+escort,shared_2,child_0_4,Sacramento,15375,15375
+escort,shared_2,child_0_4,Sutter,926,926
+escort,shared_2,child_0_4,Yolo,2011,2011
+escort,shared_2,child_0_4,Yuba,840,840
+escort,shared_2,child_5_15,El Dorado,1361,1361
+escort,shared_2,child_5_15,Placer,3872,3872
+escort,shared_2,child_5_15,Sacramento,13646,13646
+escort,shared_2,child_5_15,Sutter,995,995
+escort,shared_2,child_5_15,Yolo,1737,1737
+escort,shared_2,child_5_15,Yuba,973,973
+escort,shared_2,driving_student,El Dorado,116,116
+escort,shared_2,driving_student,Placer,369,369
+escort,shared_2,driving_student,Sacramento,1381,1381
+escort,shared_2,driving_student,Sutter,106,106
+escort,shared_2,driving_student,Yolo,163,163
+escort,shared_2,driving_student,Yuba,98,98
+escort,shared_2,ft_worker,El Dorado,4628,4628
+escort,shared_2,ft_worker,Placer,15073,15073
+escort,shared_2,ft_worker,Sacramento,53960,53960
+escort,shared_2,ft_worker,Sutter,3556,3556
+escort,shared_2,ft_worker,Yolo,6072,6072
+escort,shared_2,ft_worker,Yuba,2852,2852
+escort,shared_2,nonworker,El Dorado,2753,2753
+escort,shared_2,nonworker,Placer,8204,8204
+escort,shared_2,nonworker,Sacramento,40335,40335
+escort,shared_2,nonworker,Sutter,2016,2016
+escort,shared_2,nonworker,Yolo,4653,4653
+escort,shared_2,nonworker,Yuba,2028,2028
+escort,shared_2,pt_worker,El Dorado,2134,2134
+escort,shared_2,pt_worker,Placer,6278,6278
+escort,shared_2,pt_worker,Sacramento,20360,20360
+escort,shared_2,pt_worker,Sutter,788,788
+escort,shared_2,pt_worker,Yolo,1520,1520
+escort,shared_2,pt_worker,Yuba,691,691
+escort,shared_2,retiree,El Dorado,1352,1352
+escort,shared_2,retiree,Placer,3412,3412
+escort,shared_2,retiree,Sacramento,11794,11794
+escort,shared_2,retiree,Sutter,970,970
+escort,shared_2,retiree,Yolo,1422,1422
+escort,shared_2,retiree,Yuba,405,405
+escort,shared_2,univ_student,El Dorado,915,915
+escort,shared_2,univ_student,Placer,2781,2781
+escort,shared_2,univ_student,Sacramento,19873,19873
+escort,shared_2,univ_student,Sutter,626,626
+escort,shared_2,univ_student,Yolo,6213,6213
+escort,shared_2,univ_student,Yuba,722,722
+escort,shared_3p,child_0_4,El Dorado,2704,2704
+escort,shared_3p,child_0_4,Placer,8459,8459
+escort,shared_3p,child_0_4,Sacramento,33524,33524
+escort,shared_3p,child_0_4,Sutter,2166,2166
+escort,shared_3p,child_0_4,Yolo,4199,4199
+escort,shared_3p,child_0_4,Yuba,2333,2333
+escort,shared_3p,child_5_15,El Dorado,2435,2435
+escort,shared_3p,child_5_15,Placer,6236,6236
+escort,shared_3p,child_5_15,Sacramento,21166,21166
+escort,shared_3p,child_5_15,Sutter,1650,1650
+escort,shared_3p,child_5_15,Yolo,2478,2478
+escort,shared_3p,child_5_15,Yuba,1754,1754
+escort,shared_3p,driving_student,El Dorado,152,152
+escort,shared_3p,driving_student,Placer,359,359
+escort,shared_3p,driving_student,Sacramento,1257,1257
+escort,shared_3p,driving_student,Sutter,86,86
+escort,shared_3p,driving_student,Yolo,206,206
+escort,shared_3p,driving_student,Yuba,68,68
+escort,shared_3p,ft_worker,El Dorado,4561,4561
+escort,shared_3p,ft_worker,Placer,16712,16712
+escort,shared_3p,ft_worker,Sacramento,57729,57729
+escort,shared_3p,ft_worker,Sutter,4469,4469
+escort,shared_3p,ft_worker,Yolo,6508,6508
+escort,shared_3p,ft_worker,Yuba,3520,3520
+escort,shared_3p,nonworker,El Dorado,5356,5356
+escort,shared_3p,nonworker,Placer,11360,11360
+escort,shared_3p,nonworker,Sacramento,55107,55107
+escort,shared_3p,nonworker,Sutter,3357,3357
+escort,shared_3p,nonworker,Yolo,7392,7392
+escort,shared_3p,nonworker,Yuba,3679,3679
+escort,shared_3p,pt_worker,El Dorado,1816,1816
+escort,shared_3p,pt_worker,Placer,6130,6130
+escort,shared_3p,pt_worker,Sacramento,20060,20060
+escort,shared_3p,pt_worker,Sutter,746,746
+escort,shared_3p,pt_worker,Yolo,1091,1091
+escort,shared_3p,pt_worker,Yuba,875,875
+escort,shared_3p,retiree,El Dorado,1896,1896
+escort,shared_3p,retiree,Placer,3043,3043
+escort,shared_3p,retiree,Sacramento,9962,9962
+escort,shared_3p,retiree,Sutter,1368,1368
+escort,shared_3p,retiree,Yolo,1538,1538
+escort,shared_3p,retiree,Yuba,470,470
+escort,shared_3p,univ_student,El Dorado,1008,1008
+escort,shared_3p,univ_student,Placer,3331,3331
+escort,shared_3p,univ_student,Sacramento,22418,22418
+escort,shared_3p,univ_student,Sutter,691,691
+escort,shared_3p,univ_student,Yolo,5677,5677
+escort,shared_3p,univ_student,Yuba,921,921
+escort,tnc,child_0_4,Yolo,1,1
+escort,tnc,child_5_15,Sacramento,2,2
+escort,tnc,ft_worker,El Dorado,2,2
+escort,tnc,ft_worker,Placer,20,20
+escort,tnc,ft_worker,Sacramento,140,140
+escort,tnc,ft_worker,Sutter,9,9
+escort,tnc,ft_worker,Yolo,10,10
+escort,tnc,ft_worker,Yuba,3,3
+escort,tnc,pt_worker,El Dorado,2,2
+escort,tnc,pt_worker,Placer,15,15
+escort,tnc,pt_worker,Sacramento,48,48
+escort,tnc,pt_worker,Yolo,2,2
+escort,tnc,univ_student,El Dorado,1,1
+escort,tnc,univ_student,Placer,5,5
+escort,tnc,univ_student,Sacramento,34,34
+escort,tnc,univ_student,Yolo,10,10
+escort,walk,child_0_4,El Dorado,273,273
+escort,walk,child_0_4,Placer,805,805
+escort,walk,child_0_4,Sacramento,3560,3560
+escort,walk,child_0_4,Sutter,261,261
+escort,walk,child_0_4,Yolo,599,599
+escort,walk,child_0_4,Yuba,248,248
+escort,walk,child_5_15,El Dorado,182,182
+escort,walk,child_5_15,Placer,484,484
+escort,walk,child_5_15,Sacramento,2168,2168
+escort,walk,child_5_15,Sutter,194,194
+escort,walk,child_5_15,Yolo,363,363
+escort,walk,child_5_15,Yuba,206,206
+escort,walk,driving_student,El Dorado,17,17
+escort,walk,driving_student,Placer,55,55
+escort,walk,driving_student,Sacramento,205,205
+escort,walk,driving_student,Sutter,14,14
+escort,walk,driving_student,Yolo,24,24
+escort,walk,driving_student,Yuba,17,17
+escort,walk,ft_worker,El Dorado,951,951
+escort,walk,ft_worker,Placer,3100,3100
+escort,walk,ft_worker,Sacramento,12861,12861
+escort,walk,ft_worker,Sutter,1043,1043
+escort,walk,ft_worker,Yolo,1811,1811
+escort,walk,ft_worker,Yuba,807,807
+escort,walk,nonworker,El Dorado,639,639
+escort,walk,nonworker,Placer,1694,1694
+escort,walk,nonworker,Sacramento,8055,8055
+escort,walk,nonworker,Sutter,572,572
+escort,walk,nonworker,Yolo,1193,1193
+escort,walk,nonworker,Yuba,714,714
+escort,walk,pt_worker,El Dorado,498,498
+escort,walk,pt_worker,Placer,1225,1225
+escort,walk,pt_worker,Sacramento,4872,4872
+escort,walk,pt_worker,Sutter,239,239
+escort,walk,pt_worker,Yolo,439,439
+escort,walk,pt_worker,Yuba,236,236
+escort,walk,retiree,El Dorado,155,155
+escort,walk,retiree,Placer,401,401
+escort,walk,retiree,Sacramento,1546,1546
+escort,walk,retiree,Sutter,152,152
+escort,walk,retiree,Yolo,243,243
+escort,walk,retiree,Yuba,62,62
+escort,walk,univ_student,El Dorado,217,217
+escort,walk,univ_student,Placer,740,740
+escort,walk,univ_student,Sacramento,5392,5392
+escort,walk,univ_student,Sutter,203,203
+escort,walk,univ_student,Yolo,4620,4620
+escort,walk,univ_student,Yuba,241,241
+escort,walk_transit,child_0_4,Placer,1,1
+escort,walk_transit,child_0_4,Sacramento,1,1
+escort,walk_transit,child_5_15,Placer,8,8
+escort,walk_transit,child_5_15,Sacramento,148,148
+escort,walk_transit,child_5_15,Sutter,9,9
+escort,walk_transit,child_5_15,Yolo,21,21
+escort,walk_transit,child_5_15,Yuba,4,4
+escort,walk_transit,driving_student,El Dorado,1,1
+escort,walk_transit,driving_student,Placer,1,1
+escort,walk_transit,driving_student,Sacramento,15,15
+escort,walk_transit,driving_student,Sutter,1,1
+escort,walk_transit,driving_student,Yolo,2,2
+escort,walk_transit,driving_student,Yuba,2,2
+escort,walk_transit,ft_worker,El Dorado,5,5
+escort,walk_transit,ft_worker,Placer,26,26
+escort,walk_transit,ft_worker,Sacramento,319,319
+escort,walk_transit,ft_worker,Sutter,7,7
+escort,walk_transit,ft_worker,Yolo,33,33
+escort,walk_transit,ft_worker,Yuba,7,7
+escort,walk_transit,pt_worker,Placer,4,4
+escort,walk_transit,pt_worker,Sacramento,72,72
+escort,walk_transit,pt_worker,Yolo,7,7
+escort,walk_transit,pt_worker,Yuba,1,1
+escort,walk_transit,univ_student,El Dorado,8,8
+escort,walk_transit,univ_student,Placer,62,62
+escort,walk_transit,univ_student,Sacramento,1666,1666
+escort,walk_transit,univ_student,Sutter,18,18
+escort,walk_transit,univ_student,Yolo,929,929
+escort,walk_transit,univ_student,Yuba,33,33
+home,bike,child_0_4,El Dorado,176,176
+home,bike,child_0_4,Placer,395,395
+home,bike,child_0_4,Sacramento,2280,2280
+home,bike,child_0_4,Sutter,136,136
+home,bike,child_0_4,Yolo,419,419
+home,bike,child_0_4,Yuba,115,115
+home,bike,child_5_15,El Dorado,547,547
+home,bike,child_5_15,Placer,1764,1764
+home,bike,child_5_15,Sacramento,9416,9416
+home,bike,child_5_15,Sutter,743,743
+home,bike,child_5_15,Yolo,1387,1387
+home,bike,child_5_15,Yuba,550,550
+home,bike,driving_student,El Dorado,173,173
+home,bike,driving_student,Placer,405,405
+home,bike,driving_student,Sacramento,2176,2176
+home,bike,driving_student,Sutter,131,131
+home,bike,driving_student,Yolo,383,383
+home,bike,driving_student,Yuba,94,94
+home,bike,ft_worker,El Dorado,592,592
+home,bike,ft_worker,Placer,2330,2330
+home,bike,ft_worker,Sacramento,20972,20972
+home,bike,ft_worker,Sutter,866,866
+home,bike,ft_worker,Yolo,2552,2552
+home,bike,ft_worker,Yuba,428,428
+home,bike,nonworker,El Dorado,250,250
+home,bike,nonworker,Placer,920,920
+home,bike,nonworker,Sacramento,6455,6455
+home,bike,nonworker,Sutter,321,321
+home,bike,nonworker,Yolo,816,816
+home,bike,nonworker,Yuba,278,278
+home,bike,pt_worker,El Dorado,324,324
+home,bike,pt_worker,Placer,1067,1067
+home,bike,pt_worker,Sacramento,6303,6303
+home,bike,pt_worker,Sutter,228,228
+home,bike,pt_worker,Yolo,575,575
+home,bike,pt_worker,Yuba,161,161
+home,bike,retiree,El Dorado,552,552
+home,bike,retiree,Placer,1707,1707
+home,bike,retiree,Sacramento,7480,7480
+home,bike,retiree,Sutter,363,363
+home,bike,retiree,Yolo,941,941
+home,bike,retiree,Yuba,165,165
+home,bike,univ_student,El Dorado,150,150
+home,bike,univ_student,Placer,644,644
+home,bike,univ_student,Sacramento,8465,8465
+home,bike,univ_student,Sutter,120,120
+home,bike,univ_student,Yolo,9563,9563
+home,bike,univ_student,Yuba,207,207
+home,drive_alone,driving_student,El Dorado,1506,1506
+home,drive_alone,driving_student,Placer,3731,3731
+home,drive_alone,driving_student,Sacramento,12214,12214
+home,drive_alone,driving_student,Sutter,837,837
+home,drive_alone,driving_student,Yolo,1457,1457
+home,drive_alone,driving_student,Yuba,856,856
+home,drive_alone,ft_worker,El Dorado,41245,41245
+home,drive_alone,ft_worker,Placer,126308,126308
+home,drive_alone,ft_worker,Sacramento,460865,460865
+home,drive_alone,ft_worker,Sutter,27086,27086
+home,drive_alone,ft_worker,Yolo,50558,50558
+home,drive_alone,ft_worker,Yuba,22337,22337
+home,drive_alone,nonworker,El Dorado,8916,8916
+home,drive_alone,nonworker,Placer,24512,24512
+home,drive_alone,nonworker,Sacramento,100746,100746
+home,drive_alone,nonworker,Sutter,6430,6430
+home,drive_alone,nonworker,Yolo,9901,9901
+home,drive_alone,nonworker,Yuba,7332,7332
+home,drive_alone,pt_worker,El Dorado,13876,13876
+home,drive_alone,pt_worker,Placer,37512,37512
+home,drive_alone,pt_worker,Sacramento,114315,114315
+home,drive_alone,pt_worker,Sutter,5920,5920
+home,drive_alone,pt_worker,Yolo,9678,9678
+home,drive_alone,pt_worker,Yuba,5117,5117
+home,drive_alone,retiree,El Dorado,19373,19373
+home,drive_alone,retiree,Placer,44440,44440
+home,drive_alone,retiree,Sacramento,127906,127906
+home,drive_alone,retiree,Sutter,8057,8057
+home,drive_alone,retiree,Yolo,15583,15583
+home,drive_alone,retiree,Yuba,5043,5043
+home,drive_alone,univ_student,El Dorado,4121,4121
+home,drive_alone,univ_student,Placer,11539,11539
+home,drive_alone,univ_student,Sacramento,68244,68244
+home,drive_alone,univ_student,Sutter,2080,2080
+home,drive_alone,univ_student,Yolo,25031,25031
+home,drive_alone,univ_student,Yuba,2287,2287
+home,school_bus,child_0_4,Sacramento,13,13
+home,school_bus,child_0_4,Sutter,1,1
+home,school_bus,child_0_4,Yolo,2,2
+home,school_bus,child_0_4,Yuba,1,1
+home,school_bus,child_5_15,El Dorado,490,490
+home,school_bus,child_5_15,Placer,1255,1255
+home,school_bus,child_5_15,Sacramento,5344,5344
+home,school_bus,child_5_15,Sutter,481,481
+home,school_bus,child_5_15,Yolo,588,588
+home,school_bus,child_5_15,Yuba,435,435
+home,school_bus,driving_student,El Dorado,114,114
+home,school_bus,driving_student,Placer,324,324
+home,school_bus,driving_student,Sacramento,1461,1461
+home,school_bus,driving_student,Sutter,86,86
+home,school_bus,driving_student,Yolo,177,177
+home,school_bus,driving_student,Yuba,104,104
+home,school_bus,univ_student,El Dorado,45,45
+home,school_bus,univ_student,Placer,106,106
+home,school_bus,univ_student,Sacramento,719,719
+home,school_bus,univ_student,Sutter,29,29
+home,school_bus,univ_student,Yolo,466,466
+home,school_bus,univ_student,Yuba,28,28
+home,shared_2,child_0_4,El Dorado,3314,3314
+home,shared_2,child_0_4,Placer,9674,9674
+home,shared_2,child_0_4,Sacramento,36053,36053
+home,shared_2,child_0_4,Sutter,2160,2160
+home,shared_2,child_0_4,Yolo,5211,5211
+home,shared_2,child_0_4,Yuba,2230,2230
+home,shared_2,child_5_15,El Dorado,9402,9402
+home,shared_2,child_5_15,Placer,26243,26243
+home,shared_2,child_5_15,Sacramento,92990,92990
+home,shared_2,child_5_15,Sutter,6664,6664
+home,shared_2,child_5_15,Yolo,11217,11217
+home,shared_2,child_5_15,Yuba,6632,6632
+home,shared_2,driving_student,El Dorado,1479,1479
+home,shared_2,driving_student,Placer,3549,3549
+home,shared_2,driving_student,Sacramento,13818,13818
+home,shared_2,driving_student,Sutter,984,984
+home,shared_2,driving_student,Yolo,1751,1751
+home,shared_2,driving_student,Yuba,1047,1047
+home,shared_2,ft_worker,El Dorado,12251,12251
+home,shared_2,ft_worker,Placer,37682,37682
+home,shared_2,ft_worker,Sacramento,134555,134555
+home,shared_2,ft_worker,Sutter,8268,8268
+home,shared_2,ft_worker,Yolo,15337,15337
+home,shared_2,ft_worker,Yuba,6940,6940
+home,shared_2,nonworker,El Dorado,6820,6820
+home,shared_2,nonworker,Placer,18207,18207
+home,shared_2,nonworker,Sacramento,83723,83723
+home,shared_2,nonworker,Sutter,4703,4703
+home,shared_2,nonworker,Yolo,8781,8781
+home,shared_2,nonworker,Yuba,5193,5193
+home,shared_2,pt_worker,El Dorado,5390,5390
+home,shared_2,pt_worker,Placer,14768,14768
+home,shared_2,pt_worker,Sacramento,46331,46331
+home,shared_2,pt_worker,Sutter,1998,1998
+home,shared_2,pt_worker,Yolo,3660,3660
+home,shared_2,pt_worker,Yuba,1838,1838
+home,shared_2,retiree,El Dorado,11353,11353
+home,shared_2,retiree,Placer,23673,23673
+home,shared_2,retiree,Sacramento,71223,71223
+home,shared_2,retiree,Sutter,4262,4262
+home,shared_2,retiree,Yolo,8151,8151
+home,shared_2,retiree,Yuba,2905,2905
+home,shared_2,univ_student,El Dorado,1898,1898
+home,shared_2,univ_student,Placer,5298,5298
+home,shared_2,univ_student,Sacramento,36300,36300
+home,shared_2,univ_student,Sutter,1124,1124
+home,shared_2,univ_student,Yolo,12689,12689
+home,shared_2,univ_student,Yuba,1318,1318
+home,shared_3p,child_0_4,El Dorado,4809,4809
+home,shared_3p,child_0_4,Placer,13747,13747
+home,shared_3p,child_0_4,Sacramento,51495,51495
+home,shared_3p,child_0_4,Sutter,3157,3157
+home,shared_3p,child_0_4,Yolo,7245,7245
+home,shared_3p,child_0_4,Yuba,3423,3423
+home,shared_3p,child_5_15,El Dorado,13667,13667
+home,shared_3p,child_5_15,Placer,37639,37639
+home,shared_3p,child_5_15,Sacramento,129266,129266
+home,shared_3p,child_5_15,Sutter,9446,9446
+home,shared_3p,child_5_15,Yolo,16012,16012
+home,shared_3p,child_5_15,Yuba,9599,9599
+home,shared_3p,driving_student,El Dorado,1977,1977
+home,shared_3p,driving_student,Placer,4822,4822
+home,shared_3p,driving_student,Sacramento,18110,18110
+home,shared_3p,driving_student,Sutter,1348,1348
+home,shared_3p,driving_student,Yolo,2185,2185
+home,shared_3p,driving_student,Yuba,1395,1395
+home,shared_3p,ft_worker,El Dorado,9021,9021
+home,shared_3p,ft_worker,Placer,29814,29814
+home,shared_3p,ft_worker,Sacramento,108984,108984
+home,shared_3p,ft_worker,Sutter,8006,8006
+home,shared_3p,ft_worker,Yolo,12403,12403
+home,shared_3p,ft_worker,Yuba,6600,6600
+home,shared_3p,nonworker,El Dorado,7384,7384
+home,shared_3p,nonworker,Placer,17244,17244
+home,shared_3p,nonworker,Sacramento,84283,84283
+home,shared_3p,nonworker,Sutter,5010,5010
+home,shared_3p,nonworker,Yolo,10207,10207
+home,shared_3p,nonworker,Yuba,5629,5629
+home,shared_3p,pt_worker,El Dorado,3711,3711
+home,shared_3p,pt_worker,Placer,10813,10813
+home,shared_3p,pt_worker,Sacramento,36797,36797
+home,shared_3p,pt_worker,Sutter,1359,1359
+home,shared_3p,pt_worker,Yolo,2295,2295
+home,shared_3p,pt_worker,Yuba,1490,1490
+home,shared_3p,retiree,El Dorado,4955,4955
+home,shared_3p,retiree,Placer,10259,10259
+home,shared_3p,retiree,Sacramento,35521,35521
+home,shared_3p,retiree,Sutter,2722,2722
+home,shared_3p,retiree,Yolo,3319,3319
+home,shared_3p,retiree,Yuba,1603,1603
+home,shared_3p,univ_student,El Dorado,2052,2052
+home,shared_3p,univ_student,Placer,5848,5848
+home,shared_3p,univ_student,Sacramento,39429,39429
+home,shared_3p,univ_student,Sutter,1194,1194
+home,shared_3p,univ_student,Yolo,12832,12832
+home,shared_3p,univ_student,Yuba,1576,1576
+home,tnc,child_0_4,El Dorado,19,19
+home,tnc,child_0_4,Placer,76,76
+home,tnc,child_0_4,Sacramento,298,298
+home,tnc,child_0_4,Sutter,30,30
+home,tnc,child_0_4,Yolo,49,49
+home,tnc,child_0_4,Yuba,13,13
+home,tnc,child_5_15,El Dorado,66,66
+home,tnc,child_5_15,Placer,235,235
+home,tnc,child_5_15,Sacramento,837,837
+home,tnc,child_5_15,Sutter,68,68
+home,tnc,child_5_15,Yolo,116,116
+home,tnc,child_5_15,Yuba,45,45
+home,tnc,driving_student,El Dorado,6,6
+home,tnc,driving_student,Placer,28,28
+home,tnc,driving_student,Sacramento,158,158
+home,tnc,driving_student,Sutter,9,9
+home,tnc,driving_student,Yolo,12,12
+home,tnc,driving_student,Yuba,10,10
+home,tnc,ft_worker,El Dorado,208,208
+home,tnc,ft_worker,Placer,867,867
+home,tnc,ft_worker,Sacramento,6706,6706
+home,tnc,ft_worker,Sutter,297,297
+home,tnc,ft_worker,Yolo,686,686
+home,tnc,ft_worker,Yuba,164,164
+home,tnc,nonworker,El Dorado,34,34
+home,tnc,nonworker,Placer,167,167
+home,tnc,nonworker,Sacramento,1077,1077
+home,tnc,nonworker,Sutter,68,68
+home,tnc,nonworker,Yolo,132,132
+home,tnc,nonworker,Yuba,46,46
+home,tnc,pt_worker,El Dorado,86,86
+home,tnc,pt_worker,Placer,316,316
+home,tnc,pt_worker,Sacramento,1873,1873
+home,tnc,pt_worker,Sutter,93,93
+home,tnc,pt_worker,Yolo,161,161
+home,tnc,pt_worker,Yuba,41,41
+home,tnc,retiree,El Dorado,27,27
+home,tnc,retiree,Placer,122,122
+home,tnc,retiree,Sacramento,486,486
+home,tnc,retiree,Sutter,38,38
+home,tnc,retiree,Yolo,69,69
+home,tnc,retiree,Yuba,8,8
+home,tnc,univ_student,El Dorado,13,13
+home,tnc,univ_student,Placer,72,72
+home,tnc,univ_student,Sacramento,838,838
+home,tnc,univ_student,Sutter,24,24
+home,tnc,univ_student,Yolo,404,404
+home,tnc,univ_student,Yuba,3,3
+home,walk,child_0_4,El Dorado,510,510
+home,walk,child_0_4,Placer,1882,1882
+home,walk,child_0_4,Sacramento,9272,9272
+home,walk,child_0_4,Sutter,795,795
+home,walk,child_0_4,Yolo,1681,1681
+home,walk,child_0_4,Yuba,564,564
+home,walk,child_5_15,El Dorado,1166,1166
+home,walk,child_5_15,Placer,4595,4595
+home,walk,child_5_15,Sacramento,22160,22160
+home,walk,child_5_15,Sutter,1992,1992
+home,walk,child_5_15,Yolo,3776,3776
+home,walk,child_5_15,Yuba,1616,1616
+home,walk,driving_student,El Dorado,237,237
+home,walk,driving_student,Placer,755,755
+home,walk,driving_student,Sacramento,3916,3916
+home,walk,driving_student,Sutter,346,346
+home,walk,driving_student,Yolo,654,654
+home,walk,driving_student,Yuba,264,264
+home,walk,ft_worker,El Dorado,2052,2052
+home,walk,ft_worker,Placer,8926,8926
+home,walk,ft_worker,Sacramento,56239,56239
+home,walk,ft_worker,Sutter,3562,3562
+home,walk,ft_worker,Yolo,7890,7890
+home,walk,ft_worker,Yuba,2019,2019
+home,walk,nonworker,El Dorado,1111,1111
+home,walk,nonworker,Placer,4802,4802
+home,walk,nonworker,Sacramento,28605,28605
+home,walk,nonworker,Sutter,2293,2293
+home,walk,nonworker,Yolo,4081,4081
+home,walk,nonworker,Yuba,1877,1877
+home,walk,pt_worker,El Dorado,1164,1164
+home,walk,pt_worker,Placer,4067,4067
+home,walk,pt_worker,Sacramento,20127,20127
+home,walk,pt_worker,Sutter,1073,1073
+home,walk,pt_worker,Yolo,2143,2143
+home,walk,pt_worker,Yuba,674,674
+home,walk,retiree,El Dorado,2358,2358
+home,walk,retiree,Placer,7849,7849
+home,walk,retiree,Sacramento,35175,35175
+home,walk,retiree,Sutter,2383,2383
+home,walk,retiree,Yolo,5337,5337
+home,walk,retiree,Yuba,1044,1044
+home,walk,univ_student,El Dorado,318,318
+home,walk,univ_student,Placer,1343,1343
+home,walk,univ_student,Sacramento,13394,13394
+home,walk,univ_student,Sutter,372,372
+home,walk,univ_student,Yolo,13165,13165
+home,walk,univ_student,Yuba,480,480
+home,walk_transit,child_0_4,El Dorado,3,3
+home,walk_transit,child_0_4,Placer,54,54
+home,walk_transit,child_0_4,Sacramento,751,751
+home,walk_transit,child_0_4,Sutter,16,16
+home,walk_transit,child_0_4,Yolo,86,86
+home,walk_transit,child_0_4,Yuba,10,10
+home,walk_transit,child_5_15,El Dorado,71,71
+home,walk_transit,child_5_15,Placer,444,444
+home,walk_transit,child_5_15,Sacramento,5546,5546
+home,walk_transit,child_5_15,Sutter,286,286
+home,walk_transit,child_5_15,Yolo,873,873
+home,walk_transit,child_5_15,Yuba,169,169
+home,walk_transit,driving_student,El Dorado,18,18
+home,walk_transit,driving_student,Placer,106,106
+home,walk_transit,driving_student,Sacramento,1144,1144
+home,walk_transit,driving_student,Sutter,58,58
+home,walk_transit,driving_student,Yolo,166,166
+home,walk_transit,driving_student,Yuba,47,47
+home,walk_transit,ft_worker,El Dorado,59,59
+home,walk_transit,ft_worker,Placer,518,518
+home,walk_transit,ft_worker,Sacramento,7927,7927
+home,walk_transit,ft_worker,Sutter,239,239
+home,walk_transit,ft_worker,Yolo,785,785
+home,walk_transit,ft_worker,Yuba,95,95
+home,walk_transit,nonworker,El Dorado,29,29
+home,walk_transit,nonworker,Placer,301,301
+home,walk_transit,nonworker,Sacramento,3289,3289
+home,walk_transit,nonworker,Sutter,109,109
+home,walk_transit,nonworker,Yolo,432,432
+home,walk_transit,nonworker,Yuba,130,130
+home,walk_transit,pt_worker,El Dorado,31,31
+home,walk_transit,pt_worker,Placer,216,216
+home,walk_transit,pt_worker,Sacramento,2715,2715
+home,walk_transit,pt_worker,Sutter,72,72
+home,walk_transit,pt_worker,Yolo,209,209
+home,walk_transit,pt_worker,Yuba,30,30
+home,walk_transit,retiree,El Dorado,233,233
+home,walk_transit,retiree,Placer,1436,1436
+home,walk_transit,retiree,Sacramento,11318,11318
+home,walk_transit,retiree,Sutter,318,318
+home,walk_transit,retiree,Yolo,1430,1430
+home,walk_transit,retiree,Yuba,150,150
+home,walk_transit,univ_student,El Dorado,85,85
+home,walk_transit,univ_student,Placer,619,619
+home,walk_transit,univ_student,Sacramento,13258,13258
+home,walk_transit,univ_student,Sutter,119,119
+home,walk_transit,univ_student,Yolo,9398,9398
+home,walk_transit,univ_student,Yuba,175,175
+meal,bike,child_0_4,El Dorado,16,16
+meal,bike,child_0_4,Placer,45,45
+meal,bike,child_0_4,Sacramento,228,228
+meal,bike,child_0_4,Sutter,14,14
+meal,bike,child_0_4,Yolo,48,48
+meal,bike,child_0_4,Yuba,8,8
+meal,bike,child_5_15,El Dorado,58,58
+meal,bike,child_5_15,Placer,155,155
+meal,bike,child_5_15,Sacramento,779,779
+meal,bike,child_5_15,Sutter,61,61
+meal,bike,child_5_15,Yolo,121,121
+meal,bike,child_5_15,Yuba,36,36
+meal,bike,driving_student,El Dorado,11,11
+meal,bike,driving_student,Placer,20,20
+meal,bike,driving_student,Sacramento,123,123
+meal,bike,driving_student,Sutter,11,11
+meal,bike,driving_student,Yolo,15,15
+meal,bike,driving_student,Yuba,4,4
+meal,bike,ft_worker,El Dorado,150,150
+meal,bike,ft_worker,Placer,552,552
+meal,bike,ft_worker,Sacramento,3930,3930
+meal,bike,ft_worker,Sutter,164,164
+meal,bike,ft_worker,Yolo,528,528
+meal,bike,ft_worker,Yuba,76,76
+meal,bike,nonworker,El Dorado,38,38
+meal,bike,nonworker,Placer,135,135
+meal,bike,nonworker,Sacramento,782,782
+meal,bike,nonworker,Sutter,49,49
+meal,bike,nonworker,Yolo,114,114
+meal,bike,nonworker,Yuba,41,41
+meal,bike,pt_worker,El Dorado,64,64
+meal,bike,pt_worker,Placer,241,241
+meal,bike,pt_worker,Sacramento,1239,1239
+meal,bike,pt_worker,Sutter,41,41
+meal,bike,pt_worker,Yolo,117,117
+meal,bike,pt_worker,Yuba,31,31
+meal,bike,retiree,El Dorado,114,114
+meal,bike,retiree,Placer,327,327
+meal,bike,retiree,Sacramento,1521,1521
+meal,bike,retiree,Sutter,78,78
+meal,bike,retiree,Yolo,194,194
+meal,bike,retiree,Yuba,37,37
+meal,bike,univ_student,El Dorado,17,17
+meal,bike,univ_student,Placer,86,86
+meal,bike,univ_student,Sacramento,930,930
+meal,bike,univ_student,Sutter,18,18
+meal,bike,univ_student,Yolo,1122,1122
+meal,bike,univ_student,Yuba,33,33
+meal,drive_alone,driving_student,El Dorado,136,136
+meal,drive_alone,driving_student,Placer,332,332
+meal,drive_alone,driving_student,Sacramento,968,968
+meal,drive_alone,driving_student,Sutter,73,73
+meal,drive_alone,driving_student,Yolo,95,95
+meal,drive_alone,driving_student,Yuba,76,76
+meal,drive_alone,ft_worker,El Dorado,10921,10921
+meal,drive_alone,ft_worker,Placer,34259,34259
+meal,drive_alone,ft_worker,Sacramento,123573,123573
+meal,drive_alone,ft_worker,Sutter,7174,7174
+meal,drive_alone,ft_worker,Yolo,13331,13331
+meal,drive_alone,ft_worker,Yuba,5820,5820
+meal,drive_alone,nonworker,El Dorado,1330,1330
+meal,drive_alone,nonworker,Placer,3854,3854
+meal,drive_alone,nonworker,Sacramento,15640,15640
+meal,drive_alone,nonworker,Sutter,972,972
+meal,drive_alone,nonworker,Yolo,1462,1462
+meal,drive_alone,nonworker,Yuba,1053,1053
+meal,drive_alone,pt_worker,El Dorado,3681,3681
+meal,drive_alone,pt_worker,Placer,9954,9954
+meal,drive_alone,pt_worker,Sacramento,30753,30753
+meal,drive_alone,pt_worker,Sutter,1633,1633
+meal,drive_alone,pt_worker,Yolo,2587,2587
+meal,drive_alone,pt_worker,Yuba,1377,1377
+meal,drive_alone,retiree,El Dorado,4658,4658
+meal,drive_alone,retiree,Placer,10962,10962
+meal,drive_alone,retiree,Sacramento,31045,31045
+meal,drive_alone,retiree,Sutter,1969,1969
+meal,drive_alone,retiree,Yolo,3911,3911
+meal,drive_alone,retiree,Yuba,1239,1239
+meal,drive_alone,univ_student,El Dorado,696,696
+meal,drive_alone,univ_student,Placer,1978,1978
+meal,drive_alone,univ_student,Sacramento,11984,11984
+meal,drive_alone,univ_student,Sutter,360,360
+meal,drive_alone,univ_student,Yolo,4572,4572
+meal,drive_alone,univ_student,Yuba,374,374
+meal,school_bus,child_5_15,El Dorado,35,35
+meal,school_bus,child_5_15,Placer,53,53
+meal,school_bus,child_5_15,Sacramento,316,316
+meal,school_bus,child_5_15,Sutter,25,25
+meal,school_bus,child_5_15,Yolo,35,35
+meal,school_bus,child_5_15,Yuba,30,30
+meal,school_bus,driving_student,El Dorado,2,2
+meal,school_bus,driving_student,Placer,6,6
+meal,school_bus,driving_student,Sacramento,33,33
+meal,school_bus,driving_student,Sutter,1,1
+meal,school_bus,driving_student,Yolo,7,7
+meal,school_bus,driving_student,Yuba,4,4
+meal,school_bus,univ_student,El Dorado,4,4
+meal,school_bus,univ_student,Placer,7,7
+meal,school_bus,univ_student,Sacramento,65,65
+meal,school_bus,univ_student,Sutter,2,2
+meal,school_bus,univ_student,Yolo,49,49
+meal,school_bus,univ_student,Yuba,3,3
+meal,shared_2,child_0_4,El Dorado,624,624
+meal,shared_2,child_0_4,Placer,1925,1925
+meal,shared_2,child_0_4,Sacramento,7244,7244
+meal,shared_2,child_0_4,Sutter,416,416
+meal,shared_2,child_0_4,Yolo,946,946
+meal,shared_2,child_0_4,Yuba,453,453
+meal,shared_2,child_5_15,El Dorado,1566,1566
+meal,shared_2,child_5_15,Placer,4332,4332
+meal,shared_2,child_5_15,Sacramento,15117,15117
+meal,shared_2,child_5_15,Sutter,1068,1068
+meal,shared_2,child_5_15,Yolo,1821,1821
+meal,shared_2,child_5_15,Yuba,1087,1087
+meal,shared_2,driving_student,El Dorado,182,182
+meal,shared_2,driving_student,Placer,396,396
+meal,shared_2,driving_student,Sacramento,1422,1422
+meal,shared_2,driving_student,Sutter,90,90
+meal,shared_2,driving_student,Yolo,190,190
+meal,shared_2,driving_student,Yuba,106,106
+meal,shared_2,ft_worker,El Dorado,3950,3950
+meal,shared_2,ft_worker,Placer,11968,11968
+meal,shared_2,ft_worker,Sacramento,42860,42860
+meal,shared_2,ft_worker,Sutter,2550,2550
+meal,shared_2,ft_worker,Yolo,4712,4712
+meal,shared_2,ft_worker,Yuba,2164,2164
+meal,shared_2,nonworker,El Dorado,1353,1353
+meal,shared_2,nonworker,Placer,3774,3774
+meal,shared_2,nonworker,Sacramento,16474,16474
+meal,shared_2,nonworker,Sutter,972,972
+meal,shared_2,nonworker,Yolo,1639,1639
+meal,shared_2,nonworker,Yuba,1046,1046
+meal,shared_2,pt_worker,El Dorado,1613,1613
+meal,shared_2,pt_worker,Placer,4452,4452
+meal,shared_2,pt_worker,Sacramento,14208,14208
+meal,shared_2,pt_worker,Sutter,637,637
+meal,shared_2,pt_worker,Yolo,1107,1107
+meal,shared_2,pt_worker,Yuba,588,588
+meal,shared_2,retiree,El Dorado,3781,3781
+meal,shared_2,retiree,Placer,8199,8199
+meal,shared_2,retiree,Sacramento,24518,24518
+meal,shared_2,retiree,Sutter,1404,1404
+meal,shared_2,retiree,Yolo,2941,2941
+meal,shared_2,retiree,Yuba,998,998
+meal,shared_2,univ_student,El Dorado,438,438
+meal,shared_2,univ_student,Placer,1020,1020
+meal,shared_2,univ_student,Sacramento,7178,7178
+meal,shared_2,univ_student,Sutter,198,198
+meal,shared_2,univ_student,Yolo,2622,2622
+meal,shared_2,univ_student,Yuba,267,267
+meal,shared_3p,child_0_4,El Dorado,659,659
+meal,shared_3p,child_0_4,Placer,2117,2117
+meal,shared_3p,child_0_4,Sacramento,7885,7885
+meal,shared_3p,child_0_4,Sutter,483,483
+meal,shared_3p,child_0_4,Yolo,1077,1077
+meal,shared_3p,child_0_4,Yuba,493,493
+meal,shared_3p,child_5_15,El Dorado,1702,1702
+meal,shared_3p,child_5_15,Placer,4706,4706
+meal,shared_3p,child_5_15,Sacramento,16473,16473
+meal,shared_3p,child_5_15,Sutter,1153,1153
+meal,shared_3p,child_5_15,Yolo,2081,2081
+meal,shared_3p,child_5_15,Yuba,1215,1215
+meal,shared_3p,driving_student,El Dorado,150,150
+meal,shared_3p,driving_student,Placer,365,365
+meal,shared_3p,driving_student,Sacramento,1490,1490
+meal,shared_3p,driving_student,Sutter,105,105
+meal,shared_3p,driving_student,Yolo,187,187
+meal,shared_3p,driving_student,Yuba,114,114
+meal,shared_3p,ft_worker,El Dorado,2088,2088
+meal,shared_3p,ft_worker,Placer,7090,7090
+meal,shared_3p,ft_worker,Sacramento,27031,27031
+meal,shared_3p,ft_worker,Sutter,1910,1910
+meal,shared_3p,ft_worker,Yolo,3115,3115
+meal,shared_3p,ft_worker,Yuba,1537,1537
+meal,shared_3p,nonworker,El Dorado,951,951
+meal,shared_3p,nonworker,Placer,2603,2603
+meal,shared_3p,nonworker,Sacramento,13018,13018
+meal,shared_3p,nonworker,Sutter,763,763
+meal,shared_3p,nonworker,Yolo,1391,1391
+meal,shared_3p,nonworker,Yuba,815,815
+meal,shared_3p,pt_worker,El Dorado,893,893
+meal,shared_3p,pt_worker,Placer,2659,2659
+meal,shared_3p,pt_worker,Sacramento,9051,9051
+meal,shared_3p,pt_worker,Sutter,317,317
+meal,shared_3p,pt_worker,Yolo,635,635
+meal,shared_3p,pt_worker,Yuba,363,363
+meal,shared_3p,retiree,El Dorado,1262,1262
+meal,shared_3p,retiree,Placer,2794,2794
+meal,shared_3p,retiree,Sacramento,10165,10165
+meal,shared_3p,retiree,Sutter,654,654
+meal,shared_3p,retiree,Yolo,834,834
+meal,shared_3p,retiree,Yuba,426,426
+meal,shared_3p,univ_student,El Dorado,325,325
+meal,shared_3p,univ_student,Placer,860,860
+meal,shared_3p,univ_student,Sacramento,6178,6178
+meal,shared_3p,univ_student,Sutter,149,149
+meal,shared_3p,univ_student,Yolo,2197,2197
+meal,shared_3p,univ_student,Yuba,252,252
+meal,tnc,child_0_4,El Dorado,2,2
+meal,tnc,child_0_4,Placer,8,8
+meal,tnc,child_0_4,Sacramento,35,35
+meal,tnc,child_0_4,Yolo,8,8
+meal,tnc,child_0_4,Yuba,1,1
+meal,tnc,child_5_15,El Dorado,2,2
+meal,tnc,child_5_15,Placer,14,14
+meal,tnc,child_5_15,Sacramento,51,51
+meal,tnc,child_5_15,Sutter,4,4
+meal,tnc,child_5_15,Yolo,11,11
+meal,tnc,child_5_15,Yuba,2,2
+meal,tnc,driving_student,Sacramento,2,2
+meal,tnc,ft_worker,El Dorado,18,18
+meal,tnc,ft_worker,Placer,102,102
+meal,tnc,ft_worker,Sacramento,729,729
+meal,tnc,ft_worker,Sutter,37,37
+meal,tnc,ft_worker,Yolo,70,70
+meal,tnc,ft_worker,Yuba,13,13
+meal,tnc,nonworker,El Dorado,5,5
+meal,tnc,nonworker,Placer,19,19
+meal,tnc,nonworker,Sacramento,154,154
+meal,tnc,nonworker,Sutter,11,11
+meal,tnc,nonworker,Yolo,15,15
+meal,tnc,nonworker,Yuba,6,6
+meal,tnc,pt_worker,El Dorado,9,9
+meal,tnc,pt_worker,Placer,46,46
+meal,tnc,pt_worker,Sacramento,198,198
+meal,tnc,pt_worker,Sutter,11,11
+meal,tnc,pt_worker,Yolo,23,23
+meal,tnc,pt_worker,Yuba,5,5
+meal,tnc,retiree,El Dorado,7,7
+meal,tnc,retiree,Placer,29,29
+meal,tnc,retiree,Sacramento,119,119
+meal,tnc,retiree,Sutter,4,4
+meal,tnc,retiree,Yolo,16,16
+meal,tnc,retiree,Yuba,1,1
+meal,tnc,univ_student,El Dorado,1,1
+meal,tnc,univ_student,Placer,4,4
+meal,tnc,univ_student,Sacramento,57,57
+meal,tnc,univ_student,Yolo,34,34
+meal,walk,child_0_4,El Dorado,81,81
+meal,walk,child_0_4,Placer,266,266
+meal,walk,child_0_4,Sacramento,1467,1467
+meal,walk,child_0_4,Sutter,115,115
+meal,walk,child_0_4,Yolo,289,289
+meal,walk,child_0_4,Yuba,75,75
+meal,walk,child_5_15,El Dorado,171,171
+meal,walk,child_5_15,Placer,617,617
+meal,walk,child_5_15,Sacramento,3059,3059
+meal,walk,child_5_15,Sutter,236,236
+meal,walk,child_5_15,Yolo,462,462
+meal,walk,child_5_15,Yuba,192,192
+meal,walk,driving_student,El Dorado,33,33
+meal,walk,driving_student,Placer,85,85
+meal,walk,driving_student,Sacramento,424,424
+meal,walk,driving_student,Sutter,38,38
+meal,walk,driving_student,Yolo,72,72
+meal,walk,driving_student,Yuba,32,32
+meal,walk,ft_worker,El Dorado,1846,1846
+meal,walk,ft_worker,Placer,6510,6510
+meal,walk,ft_worker,Sacramento,37808,37808
+meal,walk,ft_worker,Sutter,2045,2045
+meal,walk,ft_worker,Yolo,5027,5027
+meal,walk,ft_worker,Yuba,1222,1222
+meal,walk,nonworker,El Dorado,200,200
+meal,walk,nonworker,Placer,882,882
+meal,walk,nonworker,Sacramento,5341,5341
+meal,walk,nonworker,Sutter,366,366
+meal,walk,nonworker,Yolo,776,776
+meal,walk,nonworker,Yuba,334,334
+meal,walk,pt_worker,El Dorado,621,621
+meal,walk,pt_worker,Placer,1880,1880
+meal,walk,pt_worker,Sacramento,9022,9022
+meal,walk,pt_worker,Sutter,453,453
+meal,walk,pt_worker,Yolo,977,977
+meal,walk,pt_worker,Yuba,305,305
+meal,walk,retiree,El Dorado,832,832
+meal,walk,retiree,Placer,2341,2341
+meal,walk,retiree,Sacramento,10420,10420
+meal,walk,retiree,Sutter,642,642
+meal,walk,retiree,Yolo,1587,1587
+meal,walk,retiree,Yuba,336,336
+meal,walk,univ_student,El Dorado,110,110
+meal,walk,univ_student,Placer,402,402
+meal,walk,univ_student,Sacramento,3760,3760
+meal,walk,univ_student,Sutter,107,107
+meal,walk,univ_student,Yolo,3178,3178
+meal,walk,univ_student,Yuba,88,88
+meal,walk_transit,child_0_4,El Dorado,1,1
+meal,walk_transit,child_0_4,Placer,9,9
+meal,walk_transit,child_0_4,Sacramento,114,114
+meal,walk_transit,child_0_4,Sutter,2,2
+meal,walk_transit,child_0_4,Yolo,20,20
+meal,walk_transit,child_0_4,Yuba,2,2
+meal,walk_transit,child_5_15,El Dorado,5,5
+meal,walk_transit,child_5_15,Placer,42,42
+meal,walk_transit,child_5_15,Sacramento,515,515
+meal,walk_transit,child_5_15,Sutter,19,19
+meal,walk_transit,child_5_15,Yolo,81,81
+meal,walk_transit,child_5_15,Yuba,9,9
+meal,walk_transit,driving_student,El Dorado,1,1
+meal,walk_transit,driving_student,Placer,4,4
+meal,walk_transit,driving_student,Sacramento,45,45
+meal,walk_transit,driving_student,Sutter,1,1
+meal,walk_transit,driving_student,Yolo,7,7
+meal,walk_transit,driving_student,Yuba,1,1
+meal,walk_transit,ft_worker,El Dorado,38,38
+meal,walk_transit,ft_worker,Placer,196,196
+meal,walk_transit,ft_worker,Sacramento,2469,2469
+meal,walk_transit,ft_worker,Sutter,73,73
+meal,walk_transit,ft_worker,Yolo,264,264
+meal,walk_transit,ft_worker,Yuba,44,44
+meal,walk_transit,nonworker,El Dorado,5,5
+meal,walk_transit,nonworker,Placer,52,52
+meal,walk_transit,nonworker,Sacramento,611,611
+meal,walk_transit,nonworker,Sutter,17,17
+meal,walk_transit,nonworker,Yolo,85,85
+meal,walk_transit,nonworker,Yuba,21,21
+meal,walk_transit,pt_worker,El Dorado,12,12
+meal,walk_transit,pt_worker,Placer,58,58
+meal,walk_transit,pt_worker,Sacramento,754,754
+meal,walk_transit,pt_worker,Sutter,26,26
+meal,walk_transit,pt_worker,Yolo,71,71
+meal,walk_transit,pt_worker,Yuba,10,10
+meal,walk_transit,retiree,El Dorado,49,49
+meal,walk_transit,retiree,Placer,361,361
+meal,walk_transit,retiree,Sacramento,3202,3202
+meal,walk_transit,retiree,Sutter,65,65
+meal,walk_transit,retiree,Yolo,410,410
+meal,walk_transit,retiree,Yuba,32,32
+meal,walk_transit,univ_student,El Dorado,8,8
+meal,walk_transit,univ_student,Placer,74,74
+meal,walk_transit,univ_student,Sacramento,1894,1894
+meal,walk_transit,univ_student,Sutter,12,12
+meal,walk_transit,univ_student,Yolo,1291,1291
+meal,walk_transit,univ_student,Yuba,15,15
+pers_bus,bike,child_0_4,El Dorado,24,24
+pers_bus,bike,child_0_4,Placer,78,78
+pers_bus,bike,child_0_4,Sacramento,495,495
+pers_bus,bike,child_0_4,Sutter,26,26
+pers_bus,bike,child_0_4,Yolo,69,69
+pers_bus,bike,child_0_4,Yuba,30,30
+pers_bus,bike,child_5_15,El Dorado,91,91
+pers_bus,bike,child_5_15,Placer,261,261
+pers_bus,bike,child_5_15,Sacramento,1349,1349
+pers_bus,bike,child_5_15,Sutter,91,91
+pers_bus,bike,child_5_15,Yolo,176,176
+pers_bus,bike,child_5_15,Yuba,75,75
+pers_bus,bike,driving_student,El Dorado,18,18
+pers_bus,bike,driving_student,Placer,50,50
+pers_bus,bike,driving_student,Sacramento,216,216
+pers_bus,bike,driving_student,Sutter,15,15
+pers_bus,bike,driving_student,Yolo,46,46
+pers_bus,bike,driving_student,Yuba,9,9
+pers_bus,bike,ft_worker,El Dorado,256,256
+pers_bus,bike,ft_worker,Placer,990,990
+pers_bus,bike,ft_worker,Sacramento,6860,6860
+pers_bus,bike,ft_worker,Sutter,362,362
+pers_bus,bike,ft_worker,Yolo,819,819
+pers_bus,bike,ft_worker,Yuba,177,177
+pers_bus,bike,nonworker,El Dorado,93,93
+pers_bus,bike,nonworker,Placer,444,444
+pers_bus,bike,nonworker,Sacramento,2656,2656
+pers_bus,bike,nonworker,Sutter,168,168
+pers_bus,bike,nonworker,Yolo,320,320
+pers_bus,bike,nonworker,Yuba,110,110
+pers_bus,bike,pt_worker,El Dorado,93,93
+pers_bus,bike,pt_worker,Placer,309,309
+pers_bus,bike,pt_worker,Sacramento,1462,1462
+pers_bus,bike,pt_worker,Sutter,63,63
+pers_bus,bike,pt_worker,Yolo,157,157
+pers_bus,bike,pt_worker,Yuba,40,40
+pers_bus,bike,retiree,El Dorado,250,250
+pers_bus,bike,retiree,Placer,689,689
+pers_bus,bike,retiree,Sacramento,2981,2981
+pers_bus,bike,retiree,Sutter,143,143
+pers_bus,bike,retiree,Yolo,361,361
+pers_bus,bike,retiree,Yuba,73,73
+pers_bus,bike,univ_student,El Dorado,33,33
+pers_bus,bike,univ_student,Placer,134,134
+pers_bus,bike,univ_student,Sacramento,1451,1451
+pers_bus,bike,univ_student,Sutter,35,35
+pers_bus,bike,univ_student,Yolo,1340,1340
+pers_bus,bike,univ_student,Yuba,39,39
+pers_bus,drive_alone,driving_student,El Dorado,296,296
+pers_bus,drive_alone,driving_student,Placer,801,801
+pers_bus,drive_alone,driving_student,Sacramento,2827,2827
+pers_bus,drive_alone,driving_student,Sutter,158,158
+pers_bus,drive_alone,driving_student,Yolo,391,391
+pers_bus,drive_alone,driving_student,Yuba,185,185
+pers_bus,drive_alone,ft_worker,El Dorado,21396,21396
+pers_bus,drive_alone,ft_worker,Placer,65673,65673
+pers_bus,drive_alone,ft_worker,Sacramento,229495,229495
+pers_bus,drive_alone,ft_worker,Sutter,13923,13923
+pers_bus,drive_alone,ft_worker,Yolo,24256,24256
+pers_bus,drive_alone,ft_worker,Yuba,11123,11123
+pers_bus,drive_alone,nonworker,El Dorado,4752,4752
+pers_bus,drive_alone,nonworker,Placer,13951,13951
+pers_bus,drive_alone,nonworker,Sacramento,58268,58268
+pers_bus,drive_alone,nonworker,Sutter,3833,3833
+pers_bus,drive_alone,nonworker,Yolo,5469,5469
+pers_bus,drive_alone,nonworker,Yuba,4146,4146
+pers_bus,drive_alone,pt_worker,El Dorado,4797,4797
+pers_bus,drive_alone,pt_worker,Placer,13596,13596
+pers_bus,drive_alone,pt_worker,Sacramento,40582,40582
+pers_bus,drive_alone,pt_worker,Sutter,2149,2149
+pers_bus,drive_alone,pt_worker,Yolo,3171,3171
+pers_bus,drive_alone,pt_worker,Yuba,1799,1799
+pers_bus,drive_alone,retiree,El Dorado,10059,10059
+pers_bus,drive_alone,retiree,Placer,23190,23190
+pers_bus,drive_alone,retiree,Sacramento,67951,67951
+pers_bus,drive_alone,retiree,Sutter,4225,4225
+pers_bus,drive_alone,retiree,Yolo,8013,8013
+pers_bus,drive_alone,retiree,Yuba,2646,2646
+pers_bus,drive_alone,univ_student,El Dorado,1421,1421
+pers_bus,drive_alone,univ_student,Placer,3654,3654
+pers_bus,drive_alone,univ_student,Sacramento,22005,22005
+pers_bus,drive_alone,univ_student,Sutter,649,649
+pers_bus,drive_alone,univ_student,Yolo,7909,7909
+pers_bus,drive_alone,univ_student,Yuba,738,738
+pers_bus,school_bus,child_0_4,Sacramento,3,3
+pers_bus,school_bus,child_0_4,Yolo,1,1
+pers_bus,school_bus,child_5_15,El Dorado,33,33
+pers_bus,school_bus,child_5_15,Placer,86,86
+pers_bus,school_bus,child_5_15,Sacramento,406,406
+pers_bus,school_bus,child_5_15,Sutter,33,33
+pers_bus,school_bus,child_5_15,Yolo,39,39
+pers_bus,school_bus,child_5_15,Yuba,32,32
+pers_bus,school_bus,driving_student,El Dorado,11,11
+pers_bus,school_bus,driving_student,Placer,9,9
+pers_bus,school_bus,driving_student,Sacramento,75,75
+pers_bus,school_bus,driving_student,Yolo,17,17
+pers_bus,school_bus,driving_student,Yuba,1,1
+pers_bus,school_bus,univ_student,El Dorado,4,4
+pers_bus,school_bus,univ_student,Placer,8,8
+pers_bus,school_bus,univ_student,Sacramento,68,68
+pers_bus,school_bus,univ_student,Sutter,4,4
+pers_bus,school_bus,univ_student,Yolo,55,55
+pers_bus,school_bus,univ_student,Yuba,4,4
+pers_bus,shared_2,child_0_4,El Dorado,774,774
+pers_bus,shared_2,child_0_4,Placer,2612,2612
+pers_bus,shared_2,child_0_4,Sacramento,10252,10252
+pers_bus,shared_2,child_0_4,Sutter,600,600
+pers_bus,shared_2,child_0_4,Yolo,1371,1371
+pers_bus,shared_2,child_0_4,Yuba,626,626
+pers_bus,shared_2,child_5_15,El Dorado,2370,2370
+pers_bus,shared_2,child_5_15,Placer,6263,6263
+pers_bus,shared_2,child_5_15,Sacramento,21692,21692
+pers_bus,shared_2,child_5_15,Sutter,1545,1545
+pers_bus,shared_2,child_5_15,Yolo,2605,2605
+pers_bus,shared_2,child_5_15,Yuba,1654,1654
+pers_bus,shared_2,driving_student,El Dorado,219,219
+pers_bus,shared_2,driving_student,Placer,543,543
+pers_bus,shared_2,driving_student,Sacramento,1858,1858
+pers_bus,shared_2,driving_student,Sutter,109,109
+pers_bus,shared_2,driving_student,Yolo,306,306
+pers_bus,shared_2,driving_student,Yuba,110,110
+pers_bus,shared_2,ft_worker,El Dorado,5472,5472
+pers_bus,shared_2,ft_worker,Placer,15925,15925
+pers_bus,shared_2,ft_worker,Sacramento,56492,56492
+pers_bus,shared_2,ft_worker,Sutter,3492,3492
+pers_bus,shared_2,ft_worker,Yolo,6411,6411
+pers_bus,shared_2,ft_worker,Yuba,3025,3025
+pers_bus,shared_2,nonworker,El Dorado,2829,2829
+pers_bus,shared_2,nonworker,Placer,7442,7442
+pers_bus,shared_2,nonworker,Sacramento,33054,33054
+pers_bus,shared_2,nonworker,Sutter,1981,1981
+pers_bus,shared_2,nonworker,Yolo,3392,3392
+pers_bus,shared_2,nonworker,Yuba,2290,2290
+pers_bus,shared_2,pt_worker,El Dorado,1497,1497
+pers_bus,shared_2,pt_worker,Placer,4082,4082
+pers_bus,shared_2,pt_worker,Sacramento,12227,12227
+pers_bus,shared_2,pt_worker,Sutter,546,546
+pers_bus,shared_2,pt_worker,Yolo,936,936
+pers_bus,shared_2,pt_worker,Yuba,492,492
+pers_bus,shared_2,retiree,El Dorado,4734,4734
+pers_bus,shared_2,retiree,Placer,9195,9195
+pers_bus,shared_2,retiree,Sacramento,27746,27746
+pers_bus,shared_2,retiree,Sutter,1671,1671
+pers_bus,shared_2,retiree,Yolo,3092,3092
+pers_bus,shared_2,retiree,Yuba,1092,1092
+pers_bus,shared_2,univ_student,El Dorado,578,578
+pers_bus,shared_2,univ_student,Placer,1249,1249
+pers_bus,shared_2,univ_student,Sacramento,9323,9323
+pers_bus,shared_2,univ_student,Sutter,297,297
+pers_bus,shared_2,univ_student,Yolo,3212,3212
+pers_bus,shared_2,univ_student,Yuba,390,390
+pers_bus,shared_3p,child_0_4,El Dorado,838,838
+pers_bus,shared_3p,child_0_4,Placer,2714,2714
+pers_bus,shared_3p,child_0_4,Sacramento,10423,10423
+pers_bus,shared_3p,child_0_4,Sutter,619,619
+pers_bus,shared_3p,child_0_4,Yolo,1258,1258
+pers_bus,shared_3p,child_0_4,Yuba,641,641
+pers_bus,shared_3p,child_5_15,El Dorado,2505,2505
+pers_bus,shared_3p,child_5_15,Placer,6429,6429
+pers_bus,shared_3p,child_5_15,Sacramento,22176,22176
+pers_bus,shared_3p,child_5_15,Sutter,1681,1681
+pers_bus,shared_3p,child_5_15,Yolo,2674,2674
+pers_bus,shared_3p,child_5_15,Yuba,1824,1824
+pers_bus,shared_3p,driving_student,El Dorado,218,218
+pers_bus,shared_3p,driving_student,Placer,590,590
+pers_bus,shared_3p,driving_student,Sacramento,1964,1964
+pers_bus,shared_3p,driving_student,Sutter,116,116
+pers_bus,shared_3p,driving_student,Yolo,303,303
+pers_bus,shared_3p,driving_student,Yuba,129,129
+pers_bus,shared_3p,ft_worker,El Dorado,3109,3109
+pers_bus,shared_3p,ft_worker,Placer,10044,10044
+pers_bus,shared_3p,ft_worker,Sacramento,36606,36606
+pers_bus,shared_3p,ft_worker,Sutter,2609,2609
+pers_bus,shared_3p,ft_worker,Yolo,4336,4336
+pers_bus,shared_3p,ft_worker,Yuba,2243,2243
+pers_bus,shared_3p,nonworker,El Dorado,2144,2144
+pers_bus,shared_3p,nonworker,Placer,5370,5370
+pers_bus,shared_3p,nonworker,Sacramento,26161,26161
+pers_bus,shared_3p,nonworker,Sutter,1631,1631
+pers_bus,shared_3p,nonworker,Yolo,2985,2985
+pers_bus,shared_3p,nonworker,Yuba,1843,1843
+pers_bus,shared_3p,pt_worker,El Dorado,862,862
+pers_bus,shared_3p,pt_worker,Placer,2372,2372
+pers_bus,shared_3p,pt_worker,Sacramento,7864,7864
+pers_bus,shared_3p,pt_worker,Sutter,273,273
+pers_bus,shared_3p,pt_worker,Yolo,509,509
+pers_bus,shared_3p,pt_worker,Yuba,284,284
+pers_bus,shared_3p,retiree,El Dorado,1687,1687
+pers_bus,shared_3p,retiree,Placer,3377,3377
+pers_bus,shared_3p,retiree,Sacramento,12319,12319
+pers_bus,shared_3p,retiree,Sutter,806,806
+pers_bus,shared_3p,retiree,Yolo,1055,1055
+pers_bus,shared_3p,retiree,Yuba,505,505
+pers_bus,shared_3p,univ_student,El Dorado,411,411
+pers_bus,shared_3p,univ_student,Placer,1107,1107
+pers_bus,shared_3p,univ_student,Sacramento,8279,8279
+pers_bus,shared_3p,univ_student,Sutter,255,255
+pers_bus,shared_3p,univ_student,Yolo,2596,2596
+pers_bus,shared_3p,univ_student,Yuba,319,319
+pers_bus,tnc,child_0_4,El Dorado,8,8
+pers_bus,tnc,child_0_4,Placer,25,25
+pers_bus,tnc,child_0_4,Sacramento,98,98
+pers_bus,tnc,child_0_4,Sutter,7,7
+pers_bus,tnc,child_0_4,Yolo,22,22
+pers_bus,tnc,child_0_4,Yuba,6,6
+pers_bus,tnc,child_5_15,El Dorado,16,16
+pers_bus,tnc,child_5_15,Placer,51,51
+pers_bus,tnc,child_5_15,Sacramento,196,196
+pers_bus,tnc,child_5_15,Sutter,8,8
+pers_bus,tnc,child_5_15,Yolo,25,25
+pers_bus,tnc,child_5_15,Yuba,13,13
+pers_bus,tnc,driving_student,El Dorado,1,1
+pers_bus,tnc,driving_student,Placer,9,9
+pers_bus,tnc,driving_student,Sacramento,32,32
+pers_bus,tnc,driving_student,Sutter,6,6
+pers_bus,tnc,driving_student,Yolo,3,3
+pers_bus,tnc,driving_student,Yuba,1,1
+pers_bus,tnc,ft_worker,El Dorado,31,31
+pers_bus,tnc,ft_worker,Placer,236,236
+pers_bus,tnc,ft_worker,Sacramento,1471,1471
+pers_bus,tnc,ft_worker,Sutter,72,72
+pers_bus,tnc,ft_worker,Yolo,171,171
+pers_bus,tnc,ft_worker,Yuba,43,43
+pers_bus,tnc,nonworker,El Dorado,25,25
+pers_bus,tnc,nonworker,Placer,86,86
+pers_bus,tnc,nonworker,Sacramento,532,532
+pers_bus,tnc,nonworker,Sutter,32,32
+pers_bus,tnc,nonworker,Yolo,67,67
+pers_bus,tnc,nonworker,Yuba,20,20
+pers_bus,tnc,pt_worker,El Dorado,15,15
+pers_bus,tnc,pt_worker,Placer,61,61
+pers_bus,tnc,pt_worker,Sacramento,297,297
+pers_bus,tnc,pt_worker,Sutter,16,16
+pers_bus,tnc,pt_worker,Yolo,21,21
+pers_bus,tnc,pt_worker,Yuba,9,9
+pers_bus,tnc,retiree,El Dorado,12,12
+pers_bus,tnc,retiree,Placer,58,58
+pers_bus,tnc,retiree,Sacramento,241,241
+pers_bus,tnc,retiree,Sutter,32,32
+pers_bus,tnc,retiree,Yolo,45,45
+pers_bus,tnc,retiree,Yuba,10,10
+pers_bus,tnc,univ_student,Placer,11,11
+pers_bus,tnc,univ_student,Sacramento,157,157
+pers_bus,tnc,univ_student,Sutter,9,9
+pers_bus,tnc,univ_student,Yolo,66,66
+pers_bus,tnc,univ_student,Yuba,2,2
+pers_bus,walk,child_0_4,El Dorado,106,106
+pers_bus,walk,child_0_4,Placer,418,418
+pers_bus,walk,child_0_4,Sacramento,1971,1971
+pers_bus,walk,child_0_4,Sutter,168,168
+pers_bus,walk,child_0_4,Yolo,276,276
+pers_bus,walk,child_0_4,Yuba,117,117
+pers_bus,walk,child_5_15,El Dorado,233,233
+pers_bus,walk,child_5_15,Placer,953,953
+pers_bus,walk,child_5_15,Sacramento,4198,4198
+pers_bus,walk,child_5_15,Sutter,444,444
+pers_bus,walk,child_5_15,Yolo,720,720
+pers_bus,walk,child_5_15,Yuba,311,311
+pers_bus,walk,driving_student,El Dorado,70,70
+pers_bus,walk,driving_student,Placer,137,137
+pers_bus,walk,driving_student,Sacramento,747,747
+pers_bus,walk,driving_student,Sutter,48,48
+pers_bus,walk,driving_student,Yolo,173,173
+pers_bus,walk,driving_student,Yuba,36,36
+pers_bus,walk,ft_worker,El Dorado,2356,2356
+pers_bus,walk,ft_worker,Placer,7660,7660
+pers_bus,walk,ft_worker,Sacramento,42517,42517
+pers_bus,walk,ft_worker,Sutter,2769,2769
+pers_bus,walk,ft_worker,Yolo,5906,5906
+pers_bus,walk,ft_worker,Yuba,1660,1660
+pers_bus,walk,nonworker,El Dorado,466,466
+pers_bus,walk,nonworker,Placer,1727,1727
+pers_bus,walk,nonworker,Sacramento,10803,10803
+pers_bus,walk,nonworker,Sutter,937,937
+pers_bus,walk,nonworker,Yolo,1558,1558
+pers_bus,walk,nonworker,Yuba,750,750
+pers_bus,walk,pt_worker,El Dorado,522,522
+pers_bus,walk,pt_worker,Placer,1606,1606
+pers_bus,walk,pt_worker,Sacramento,7008,7008
+pers_bus,walk,pt_worker,Sutter,443,443
+pers_bus,walk,pt_worker,Yolo,826,826
+pers_bus,walk,pt_worker,Yuba,287,287
+pers_bus,walk,retiree,El Dorado,955,955
+pers_bus,walk,retiree,Placer,2756,2756
+pers_bus,walk,retiree,Sacramento,11834,11834
+pers_bus,walk,retiree,Sutter,967,967
+pers_bus,walk,retiree,Yolo,1742,1742
+pers_bus,walk,retiree,Yuba,390,390
+pers_bus,walk,univ_student,El Dorado,116,116
+pers_bus,walk,univ_student,Placer,454,454
+pers_bus,walk,univ_student,Sacramento,4461,4461
+pers_bus,walk,univ_student,Sutter,125,125
+pers_bus,walk,univ_student,Yolo,3758,3758
+pers_bus,walk,univ_student,Yuba,164,164
+pers_bus,walk_transit,child_0_4,El Dorado,4,4
+pers_bus,walk_transit,child_0_4,Placer,31,31
+pers_bus,walk_transit,child_0_4,Sacramento,384,384
+pers_bus,walk_transit,child_0_4,Sutter,4,4
+pers_bus,walk_transit,child_0_4,Yolo,41,41
+pers_bus,walk_transit,child_0_4,Yuba,2,2
+pers_bus,walk_transit,child_5_15,El Dorado,11,11
+pers_bus,walk_transit,child_5_15,Placer,101,101
+pers_bus,walk_transit,child_5_15,Sacramento,951,951
+pers_bus,walk_transit,child_5_15,Sutter,41,41
+pers_bus,walk_transit,child_5_15,Yolo,156,156
+pers_bus,walk_transit,child_5_15,Yuba,33,33
+pers_bus,walk_transit,driving_student,El Dorado,3,3
+pers_bus,walk_transit,driving_student,Placer,14,14
+pers_bus,walk_transit,driving_student,Sacramento,123,123
+pers_bus,walk_transit,driving_student,Sutter,2,2
+pers_bus,walk_transit,driving_student,Yolo,13,13
+pers_bus,walk_transit,ft_worker,El Dorado,50,50
+pers_bus,walk_transit,ft_worker,Placer,420,420
+pers_bus,walk_transit,ft_worker,Sacramento,4938,4938
+pers_bus,walk_transit,ft_worker,Sutter,162,162
+pers_bus,walk_transit,ft_worker,Yolo,480,480
+pers_bus,walk_transit,ft_worker,Yuba,69,69
+pers_bus,walk_transit,nonworker,El Dorado,25,25
+pers_bus,walk_transit,nonworker,Placer,231,231
+pers_bus,walk_transit,nonworker,Sacramento,2349,2349
+pers_bus,walk_transit,nonworker,Sutter,66,66
+pers_bus,walk_transit,nonworker,Yolo,292,292
+pers_bus,walk_transit,nonworker,Yuba,102,102
+pers_bus,walk_transit,pt_worker,El Dorado,19,19
+pers_bus,walk_transit,pt_worker,Placer,117,117
+pers_bus,walk_transit,pt_worker,Sacramento,1361,1361
+pers_bus,walk_transit,pt_worker,Sutter,45,45
+pers_bus,walk_transit,pt_worker,Yolo,96,96
+pers_bus,walk_transit,pt_worker,Yuba,16,16
+pers_bus,walk_transit,retiree,El Dorado,149,149
+pers_bus,walk_transit,retiree,Placer,899,899
+pers_bus,walk_transit,retiree,Sacramento,6872,6872
+pers_bus,walk_transit,retiree,Sutter,180,180
+pers_bus,walk_transit,retiree,Yolo,818,818
+pers_bus,walk_transit,retiree,Yuba,104,104
+pers_bus,walk_transit,univ_student,El Dorado,11,11
+pers_bus,walk_transit,univ_student,Placer,129,129
+pers_bus,walk_transit,univ_student,Sacramento,3004,3004
+pers_bus,walk_transit,univ_student,Sutter,16,16
+pers_bus,walk_transit,univ_student,Yolo,2014,2014
+pers_bus,walk_transit,univ_student,Yuba,35,35
+school,bike,child_0_4,El Dorado,116,116
+school,bike,child_0_4,Placer,171,171
+school,bike,child_0_4,Sacramento,911,911
+school,bike,child_0_4,Sutter,72,72
+school,bike,child_0_4,Yolo,295,295
+school,bike,child_0_4,Yuba,55,55
+school,bike,child_5_15,El Dorado,499,499
+school,bike,child_5_15,Placer,1716,1716
+school,bike,child_5_15,Sacramento,8956,8956
+school,bike,child_5_15,Sutter,731,731
+school,bike,child_5_15,Yolo,1323,1323
+school,bike,child_5_15,Yuba,540,540
+school,bike,driving_student,El Dorado,182,182
+school,bike,driving_student,Placer,416,416
+school,bike,driving_student,Sacramento,2157,2157
+school,bike,driving_student,Sutter,157,157
+school,bike,driving_student,Yolo,377,377
+school,bike,driving_student,Yuba,98,98
+school,drive_alone,driving_student,El Dorado,1152,1152
+school,drive_alone,driving_student,Placer,2874,2874
+school,drive_alone,driving_student,Sacramento,9041,9041
+school,drive_alone,driving_student,Sutter,698,698
+school,drive_alone,driving_student,Yolo,924,924
+school,drive_alone,driving_student,Yuba,700,700
+school,school_bus,child_0_4,Placer,1,1
+school,school_bus,child_0_4,Sacramento,11,11
+school,school_bus,child_0_4,Yolo,2,2
+school,school_bus,child_0_4,Yuba,1,1
+school,school_bus,child_5_15,El Dorado,500,500
+school,school_bus,child_5_15,Placer,1361,1361
+school,school_bus,child_5_15,Sacramento,5759,5759
+school,school_bus,child_5_15,Sutter,488,488
+school,school_bus,child_5_15,Yolo,662,662
+school,school_bus,child_5_15,Yuba,473,473
+school,school_bus,driving_student,El Dorado,126,126
+school,school_bus,driving_student,Placer,329,329
+school,school_bus,driving_student,Sacramento,1509,1509
+school,school_bus,driving_student,Sutter,97,97
+school,school_bus,driving_student,Yolo,200,200
+school,school_bus,driving_student,Yuba,103,103
+school,shared_2,child_0_4,El Dorado,1415,1415
+school,shared_2,child_0_4,Placer,2437,2437
+school,shared_2,child_0_4,Sacramento,7192,7192
+school,shared_2,child_0_4,Sutter,483,483
+school,shared_2,child_0_4,Yolo,1786,1786
+school,shared_2,child_0_4,Yuba,545,545
+school,shared_2,child_5_15,El Dorado,6657,6657
+school,shared_2,child_5_15,Placer,19677,19677
+school,shared_2,child_5_15,Sacramento,71242,71242
+school,shared_2,child_5_15,Sutter,5379,5379
+school,shared_2,child_5_15,Yolo,8589,8589
+school,shared_2,child_5_15,Yuba,5081,5081
+school,shared_2,driving_student,El Dorado,1301,1301
+school,shared_2,driving_student,Placer,3077,3077
+school,shared_2,driving_student,Sacramento,12273,12273
+school,shared_2,driving_student,Sutter,968,968
+school,shared_2,driving_student,Yolo,1468,1468
+school,shared_2,driving_student,Yuba,973,973
+school,shared_3p,child_0_4,El Dorado,2216,2216
+school,shared_3p,child_0_4,Placer,4094,4094
+school,shared_3p,child_0_4,Sacramento,11564,11564
+school,shared_3p,child_0_4,Sutter,803,803
+school,shared_3p,child_0_4,Yolo,2689,2689
+school,shared_3p,child_0_4,Yuba,896,896
+school,shared_3p,child_5_15,El Dorado,11110,11110
+school,shared_3p,child_5_15,Placer,31955,31955
+school,shared_3p,child_5_15,Sacramento,110370,110370
+school,shared_3p,child_5_15,Sutter,8159,8159
+school,shared_3p,child_5_15,Yolo,14048,14048
+school,shared_3p,child_5_15,Yuba,8053,8053
+school,shared_3p,driving_student,El Dorado,1875,1875
+school,shared_3p,driving_student,Placer,4626,4626
+school,shared_3p,driving_student,Sacramento,17321,17321
+school,shared_3p,driving_student,Sutter,1337,1337
+school,shared_3p,driving_student,Yolo,1983,1983
+school,shared_3p,driving_student,Yuba,1401,1401
+school,tnc,child_0_4,El Dorado,7,7
+school,tnc,child_0_4,Placer,12,12
+school,tnc,child_0_4,Sacramento,23,23
+school,tnc,child_0_4,Sutter,2,2
+school,tnc,child_0_4,Yolo,3,3
+school,tnc,child_0_4,Yuba,3,3
+school,tnc,child_5_15,El Dorado,13,13
+school,tnc,child_5_15,Placer,67,67
+school,tnc,child_5_15,Sacramento,195,195
+school,tnc,child_5_15,Sutter,20,20
+school,tnc,child_5_15,Yolo,29,29
+school,tnc,child_5_15,Yuba,7,7
+school,tnc,driving_student,El Dorado,2,2
+school,tnc,driving_student,Placer,7,7
+school,tnc,driving_student,Sacramento,35,35
+school,tnc,driving_student,Sutter,3,3
+school,tnc,driving_student,Yolo,2,2
+school,tnc,driving_student,Yuba,1,1
+school,walk,child_0_4,El Dorado,172,172
+school,walk,child_0_4,Placer,389,389
+school,walk,child_0_4,Sacramento,1492,1492
+school,walk,child_0_4,Sutter,135,135
+school,walk,child_0_4,Yolo,426,426
+school,walk,child_0_4,Yuba,111,111
+school,walk,child_5_15,El Dorado,862,862
+school,walk,child_5_15,Placer,3409,3409
+school,walk,child_5_15,Sacramento,15531,15531
+school,walk,child_5_15,Sutter,1513,1513
+school,walk,child_5_15,Yolo,2748,2748
+school,walk,child_5_15,Yuba,1217,1217
+school,walk,driving_student,El Dorado,209,209
+school,walk,driving_student,Placer,658,658
+school,walk,driving_student,Sacramento,2823,2823
+school,walk,driving_student,Sutter,258,258
+school,walk,driving_student,Yolo,411,411
+school,walk,driving_student,Yuba,258,258
+school,walk_transit,child_0_4,Sacramento,26,26
+school,walk_transit,child_0_4,Sutter,1,1
+school,walk_transit,child_0_4,Yolo,5,5
+school,walk_transit,child_0_4,Yuba,2,2
+school,walk_transit,child_5_15,El Dorado,62,62
+school,walk_transit,child_5_15,Placer,381,381
+school,walk_transit,child_5_15,Sacramento,5266,5266
+school,walk_transit,child_5_15,Sutter,278,278
+school,walk_transit,child_5_15,Yolo,816,816
+school,walk_transit,child_5_15,Yuba,161,161
+school,walk_transit,driving_student,El Dorado,25,25
+school,walk_transit,driving_student,Placer,97,97
+school,walk_transit,driving_student,Sacramento,1238,1238
+school,walk_transit,driving_student,Sutter,57,57
+school,walk_transit,driving_student,Yolo,180,180
+school,walk_transit,driving_student,Yuba,39,39
+shop,bike,child_0_4,El Dorado,39,39
+shop,bike,child_0_4,Placer,112,112
+shop,bike,child_0_4,Sacramento,589,589
+shop,bike,child_0_4,Sutter,31,31
+shop,bike,child_0_4,Yolo,79,79
+shop,bike,child_0_4,Yuba,23,23
+shop,bike,child_5_15,El Dorado,68,68
+shop,bike,child_5_15,Placer,214,214
+shop,bike,child_5_15,Sacramento,1035,1035
+shop,bike,child_5_15,Sutter,81,81
+shop,bike,child_5_15,Yolo,147,147
+shop,bike,child_5_15,Yuba,53,53
+shop,bike,driving_student,El Dorado,8,8
+shop,bike,driving_student,Placer,29,29
+shop,bike,driving_student,Sacramento,136,136
+shop,bike,driving_student,Sutter,11,11
+shop,bike,driving_student,Yolo,25,25
+shop,bike,driving_student,Yuba,5,5
+shop,bike,ft_worker,El Dorado,199,199
+shop,bike,ft_worker,Placer,668,668
+shop,bike,ft_worker,Sacramento,4745,4745
+shop,bike,ft_worker,Sutter,240,240
+shop,bike,ft_worker,Yolo,566,566
+shop,bike,ft_worker,Yuba,161,161
+shop,bike,nonworker,El Dorado,105,105
+shop,bike,nonworker,Placer,388,388
+shop,bike,nonworker,Sacramento,2564,2564
+shop,bike,nonworker,Sutter,137,137
+shop,bike,nonworker,Yolo,313,313
+shop,bike,nonworker,Yuba,134,134
+shop,bike,pt_worker,El Dorado,79,79
+shop,bike,pt_worker,Placer,271,271
+shop,bike,pt_worker,Sacramento,1502,1502
+shop,bike,pt_worker,Sutter,52,52
+shop,bike,pt_worker,Yolo,138,138
+shop,bike,pt_worker,Yuba,41,41
+shop,bike,retiree,El Dorado,339,339
+shop,bike,retiree,Placer,986,986
+shop,bike,retiree,Sacramento,3940,3940
+shop,bike,retiree,Sutter,179,179
+shop,bike,retiree,Yolo,497,497
+shop,bike,retiree,Yuba,84,84
+shop,bike,univ_student,El Dorado,17,17
+shop,bike,univ_student,Placer,61,61
+shop,bike,univ_student,Sacramento,747,747
+shop,bike,univ_student,Sutter,11,11
+shop,bike,univ_student,Yolo,764,764
+shop,bike,univ_student,Yuba,19,19
+shop,drive_alone,driving_student,El Dorado,209,209
+shop,drive_alone,driving_student,Placer,482,482
+shop,drive_alone,driving_student,Sacramento,1723,1723
+shop,drive_alone,driving_student,Sutter,108,108
+shop,drive_alone,driving_student,Yolo,239,239
+shop,drive_alone,driving_student,Yuba,121,121
+shop,drive_alone,ft_worker,El Dorado,12922,12922
+shop,drive_alone,ft_worker,Placer,38395,38395
+shop,drive_alone,ft_worker,Sacramento,136772,136772
+shop,drive_alone,ft_worker,Sutter,8109,8109
+shop,drive_alone,ft_worker,Yolo,14720,14720
+shop,drive_alone,ft_worker,Yuba,6807,6807
+shop,drive_alone,nonworker,El Dorado,4383,4383
+shop,drive_alone,nonworker,Placer,12258,12258
+shop,drive_alone,nonworker,Sacramento,50269,50269
+shop,drive_alone,nonworker,Sutter,3332,3332
+shop,drive_alone,nonworker,Yolo,4725,4725
+shop,drive_alone,nonworker,Yuba,3670,3670
+shop,drive_alone,pt_worker,El Dorado,4218,4218
+shop,drive_alone,pt_worker,Placer,11159,11159
+shop,drive_alone,pt_worker,Sacramento,33870,33870
+shop,drive_alone,pt_worker,Sutter,1808,1808
+shop,drive_alone,pt_worker,Yolo,2725,2725
+shop,drive_alone,pt_worker,Yuba,1542,1542
+shop,drive_alone,retiree,El Dorado,12203,12203
+shop,drive_alone,retiree,Placer,27437,27437
+shop,drive_alone,retiree,Sacramento,78147,78147
+shop,drive_alone,retiree,Sutter,4940,4940
+shop,drive_alone,retiree,Yolo,9549,9549
+shop,drive_alone,retiree,Yuba,3215,3215
+shop,drive_alone,univ_student,El Dorado,622,622
+shop,drive_alone,univ_student,Placer,1639,1639
+shop,drive_alone,univ_student,Sacramento,10227,10227
+shop,drive_alone,univ_student,Sutter,331,331
+shop,drive_alone,univ_student,Yolo,3820,3820
+shop,drive_alone,univ_student,Yuba,343,343
+shop,school_bus,child_0_4,Placer,1,1
+shop,school_bus,child_0_4,Sacramento,2,2
+shop,school_bus,child_5_15,El Dorado,33,33
+shop,school_bus,child_5_15,Placer,76,76
+shop,school_bus,child_5_15,Sacramento,303,303
+shop,school_bus,child_5_15,Sutter,23,23
+shop,school_bus,child_5_15,Yolo,26,26
+shop,school_bus,child_5_15,Yuba,17,17
+shop,school_bus,driving_student,El Dorado,3,3
+shop,school_bus,driving_student,Placer,8,8
+shop,school_bus,driving_student,Sacramento,38,38
+shop,school_bus,driving_student,Sutter,4,4
+shop,school_bus,driving_student,Yolo,2,2
+shop,school_bus,driving_student,Yuba,2,2
+shop,school_bus,univ_student,Placer,3,3
+shop,school_bus,univ_student,Sacramento,49,49
+shop,school_bus,univ_student,Sutter,1,1
+shop,school_bus,univ_student,Yolo,24,24
+shop,school_bus,univ_student,Yuba,1,1
+shop,shared_2,child_0_4,El Dorado,1043,1043
+shop,shared_2,child_0_4,Placer,3444,3444
+shop,shared_2,child_0_4,Sacramento,13650,13650
+shop,shared_2,child_0_4,Sutter,801,801
+shop,shared_2,child_0_4,Yolo,1776,1776
+shop,shared_2,child_0_4,Yuba,843,843
+shop,shared_2,child_5_15,El Dorado,2060,2060
+shop,shared_2,child_5_15,Placer,5401,5401
+shop,shared_2,child_5_15,Sacramento,18717,18717
+shop,shared_2,child_5_15,Sutter,1313,1313
+shop,shared_2,child_5_15,Yolo,2138,2138
+shop,shared_2,child_5_15,Yuba,1407,1407
+shop,shared_2,driving_student,El Dorado,189,189
+shop,shared_2,driving_student,Placer,378,378
+shop,shared_2,driving_student,Sacramento,1490,1490
+shop,shared_2,driving_student,Sutter,94,94
+shop,shared_2,driving_student,Yolo,236,236
+shop,shared_2,driving_student,Yuba,102,102
+shop,shared_2,ft_worker,El Dorado,3842,3842
+shop,shared_2,ft_worker,Placer,11538,11538
+shop,shared_2,ft_worker,Sacramento,41034,41034
+shop,shared_2,ft_worker,Sutter,2520,2520
+shop,shared_2,ft_worker,Yolo,4628,4628
+shop,shared_2,ft_worker,Yuba,2209,2209
+shop,shared_2,nonworker,El Dorado,3072,3072
+shop,shared_2,nonworker,Placer,7999,7999
+shop,shared_2,nonworker,Sacramento,35818,35818
+shop,shared_2,nonworker,Sutter,2092,2092
+shop,shared_2,nonworker,Yolo,3600,3600
+shop,shared_2,nonworker,Yuba,2448,2448
+shop,shared_2,pt_worker,El Dorado,1580,1580
+shop,shared_2,pt_worker,Placer,4351,4351
+shop,shared_2,pt_worker,Sacramento,13180,13180
+shop,shared_2,pt_worker,Sutter,562,562
+shop,shared_2,pt_worker,Yolo,1001,1001
+shop,shared_2,pt_worker,Yuba,573,573
+shop,shared_2,retiree,El Dorado,6684,6684
+shop,shared_2,retiree,Placer,13737,13737
+shop,shared_2,retiree,Sacramento,40747,40747
+shop,shared_2,retiree,Sutter,2468,2468
+shop,shared_2,retiree,Yolo,4606,4606
+shop,shared_2,retiree,Yuba,1780,1780
+shop,shared_2,univ_student,El Dorado,351,351
+shop,shared_2,univ_student,Placer,768,768
+shop,shared_2,univ_student,Sacramento,5527,5527
+shop,shared_2,univ_student,Sutter,169,169
+shop,shared_2,univ_student,Yolo,1796,1796
+shop,shared_2,univ_student,Yuba,212,212
+shop,shared_3p,child_0_4,El Dorado,1085,1085
+shop,shared_3p,child_0_4,Placer,3494,3494
+shop,shared_3p,child_0_4,Sacramento,13510,13510
+shop,shared_3p,child_0_4,Sutter,862,862
+shop,shared_3p,child_0_4,Yolo,1822,1822
+shop,shared_3p,child_0_4,Yuba,845,845
+shop,shared_3p,child_5_15,El Dorado,2156,2156
+shop,shared_3p,child_5_15,Placer,5507,5507
+shop,shared_3p,child_5_15,Sacramento,18626,18626
+shop,shared_3p,child_5_15,Sutter,1317,1317
+shop,shared_3p,child_5_15,Yolo,2239,2239
+shop,shared_3p,child_5_15,Yuba,1478,1478
+shop,shared_3p,driving_student,El Dorado,145,145
+shop,shared_3p,driving_student,Placer,347,347
+shop,shared_3p,driving_student,Sacramento,1380,1380
+shop,shared_3p,driving_student,Sutter,100,100
+shop,shared_3p,driving_student,Yolo,170,170
+shop,shared_3p,driving_student,Yuba,133,133
+shop,shared_3p,ft_worker,El Dorado,2234,2234
+shop,shared_3p,ft_worker,Placer,7319,7319
+shop,shared_3p,ft_worker,Sacramento,26153,26153
+shop,shared_3p,ft_worker,Sutter,1898,1898
+shop,shared_3p,ft_worker,Yolo,2969,2969
+shop,shared_3p,ft_worker,Yuba,1712,1712
+shop,shared_3p,nonworker,El Dorado,2328,2328
+shop,shared_3p,nonworker,Placer,5516,5516
+shop,shared_3p,nonworker,Sacramento,27743,27743
+shop,shared_3p,nonworker,Sutter,1678,1678
+shop,shared_3p,nonworker,Yolo,3196,3196
+shop,shared_3p,nonworker,Yuba,1946,1946
+shop,shared_3p,pt_worker,El Dorado,930,930
+shop,shared_3p,pt_worker,Placer,2562,2562
+shop,shared_3p,pt_worker,Sacramento,8336,8336
+shop,shared_3p,pt_worker,Sutter,280,280
+shop,shared_3p,pt_worker,Yolo,564,564
+shop,shared_3p,pt_worker,Yuba,317,317
+shop,shared_3p,retiree,El Dorado,2331,2331
+shop,shared_3p,retiree,Placer,5050,5050
+shop,shared_3p,retiree,Sacramento,17274,17274
+shop,shared_3p,retiree,Sutter,1213,1213
+shop,shared_3p,retiree,Yolo,1458,1458
+shop,shared_3p,retiree,Yuba,795,795
+shop,shared_3p,univ_student,El Dorado,240,240
+shop,shared_3p,univ_student,Placer,659,659
+shop,shared_3p,univ_student,Sacramento,4530,4530
+shop,shared_3p,univ_student,Sutter,155,155
+shop,shared_3p,univ_student,Yolo,1477,1477
+shop,shared_3p,univ_student,Yuba,198,198
+shop,tnc,child_0_4,El Dorado,1,1
+shop,tnc,child_0_4,Placer,18,18
+shop,tnc,child_0_4,Sacramento,49,49
+shop,tnc,child_0_4,Sutter,5,5
+shop,tnc,child_0_4,Yolo,10,10
+shop,tnc,child_0_4,Yuba,3,3
+shop,tnc,child_5_15,El Dorado,2,2
+shop,tnc,child_5_15,Placer,19,19
+shop,tnc,child_5_15,Sacramento,68,68
+shop,tnc,child_5_15,Sutter,5,5
+shop,tnc,child_5_15,Yolo,9,9
+shop,tnc,child_5_15,Yuba,7,7
+shop,tnc,driving_student,El Dorado,1,1
+shop,tnc,driving_student,Placer,2,2
+shop,tnc,driving_student,Sacramento,12,12
+shop,tnc,driving_student,Yolo,1,1
+shop,tnc,driving_student,Yuba,1,1
+shop,tnc,ft_worker,El Dorado,25,25
+shop,tnc,ft_worker,Placer,100,100
+shop,tnc,ft_worker,Sacramento,810,810
+shop,tnc,ft_worker,Sutter,37,37
+shop,tnc,ft_worker,Yolo,76,76
+shop,tnc,ft_worker,Yuba,24,24
+shop,tnc,nonworker,El Dorado,8,8
+shop,tnc,nonworker,Placer,44,44
+shop,tnc,nonworker,Sacramento,279,279
+shop,tnc,nonworker,Sutter,17,17
+shop,tnc,nonworker,Yolo,38,38
+shop,tnc,nonworker,Yuba,13,13
+shop,tnc,pt_worker,El Dorado,8,8
+shop,tnc,pt_worker,Placer,37,37
+shop,tnc,pt_worker,Sacramento,203,203
+shop,tnc,pt_worker,Sutter,11,11
+shop,tnc,pt_worker,Yolo,19,19
+shop,tnc,pt_worker,Yuba,4,4
+shop,tnc,retiree,El Dorado,10,10
+shop,tnc,retiree,Placer,41,41
+shop,tnc,retiree,Sacramento,188,188
+shop,tnc,retiree,Sutter,20,20
+shop,tnc,retiree,Yolo,32,32
+shop,tnc,retiree,Yuba,4,4
+shop,tnc,univ_student,Placer,5,5
+shop,tnc,univ_student,Sacramento,44,44
+shop,tnc,univ_student,Sutter,1,1
+shop,tnc,univ_student,Yolo,15,15
+shop,walk,child_0_4,El Dorado,150,150
+shop,walk,child_0_4,Placer,525,525
+shop,walk,child_0_4,Sacramento,2651,2651
+shop,walk,child_0_4,Sutter,237,237
+shop,walk,child_0_4,Yolo,443,443
+shop,walk,child_0_4,Yuba,160,160
+shop,walk,child_5_15,El Dorado,182,182
+shop,walk,child_5_15,Placer,790,790
+shop,walk,child_5_15,Sacramento,3635,3635
+shop,walk,child_5_15,Sutter,310,310
+shop,walk,child_5_15,Yolo,629,629
+shop,walk,child_5_15,Yuba,257,257
+shop,walk,driving_student,El Dorado,37,37
+shop,walk,driving_student,Placer,109,109
+shop,walk,driving_student,Sacramento,551,551
+shop,walk,driving_student,Sutter,39,39
+shop,walk,driving_student,Yolo,92,92
+shop,walk,driving_student,Yuba,46,46
+shop,walk,ft_worker,El Dorado,1350,1350
+shop,walk,ft_worker,Placer,4451,4451
+shop,walk,ft_worker,Sacramento,24745,24745
+shop,walk,ft_worker,Sutter,1586,1586
+shop,walk,ft_worker,Yolo,3438,3438
+shop,walk,ft_worker,Yuba,1011,1011
+shop,walk,nonworker,El Dorado,528,528
+shop,walk,nonworker,Placer,2052,2052
+shop,walk,nonworker,Sacramento,12682,12682
+shop,walk,nonworker,Sutter,974,974
+shop,walk,nonworker,Yolo,1748,1748
+shop,walk,nonworker,Yuba,773,773
+shop,walk,pt_worker,El Dorado,487,487
+shop,walk,pt_worker,Placer,1537,1537
+shop,walk,pt_worker,Sacramento,7315,7315
+shop,walk,pt_worker,Sutter,395,395
+shop,walk,pt_worker,Yolo,750,750
+shop,walk,pt_worker,Yuba,245,245
+shop,walk,retiree,El Dorado,1602,1602
+shop,walk,retiree,Placer,4586,4586
+shop,walk,retiree,Sacramento,20171,20171
+shop,walk,retiree,Sutter,1278,1278
+shop,walk,retiree,Yolo,3034,3034
+shop,walk,retiree,Yuba,613,613
+shop,walk,univ_student,El Dorado,70,70
+shop,walk,univ_student,Placer,251,251
+shop,walk,univ_student,Sacramento,2370,2370
+shop,walk,univ_student,Sutter,84,84
+shop,walk,univ_student,Yolo,2436,2436
+shop,walk,univ_student,Yuba,98,98
+shop,walk_transit,child_0_4,El Dorado,4,4
+shop,walk_transit,child_0_4,Placer,22,22
+shop,walk_transit,child_0_4,Sacramento,231,231
+shop,walk_transit,child_0_4,Sutter,5,5
+shop,walk_transit,child_0_4,Yolo,34,34
+shop,walk_transit,child_0_4,Yuba,4,4
+shop,walk_transit,child_5_15,El Dorado,10,10
+shop,walk_transit,child_5_15,Placer,39,39
+shop,walk_transit,child_5_15,Sacramento,528,528
+shop,walk_transit,child_5_15,Sutter,21,21
+shop,walk_transit,child_5_15,Yolo,74,74
+shop,walk_transit,child_5_15,Yuba,12,12
+shop,walk_transit,driving_student,Placer,5,5
+shop,walk_transit,driving_student,Sacramento,53,53
+shop,walk_transit,driving_student,Sutter,1,1
+shop,walk_transit,driving_student,Yolo,6,6
+shop,walk_transit,driving_student,Yuba,1,1
+shop,walk_transit,ft_worker,El Dorado,16,16
+shop,walk_transit,ft_worker,Placer,185,185
+shop,walk_transit,ft_worker,Sacramento,2283,2283
+shop,walk_transit,ft_worker,Sutter,82,82
+shop,walk_transit,ft_worker,Yolo,211,211
+shop,walk_transit,ft_worker,Yuba,29,29
+shop,walk_transit,nonworker,El Dorado,8,8
+shop,walk_transit,nonworker,Placer,124,124
+shop,walk_transit,nonworker,Sacramento,1211,1211
+shop,walk_transit,nonworker,Sutter,42,42
+shop,walk_transit,nonworker,Yolo,162,162
+shop,walk_transit,nonworker,Yuba,53,53
+shop,walk_transit,pt_worker,El Dorado,14,14
+shop,walk_transit,pt_worker,Placer,57,57
+shop,walk_transit,pt_worker,Sacramento,782,782
+shop,walk_transit,pt_worker,Sutter,24,24
+shop,walk_transit,pt_worker,Yolo,55,55
+shop,walk_transit,pt_worker,Yuba,6,6
+shop,walk_transit,retiree,El Dorado,106,106
+shop,walk_transit,retiree,Placer,753,753
+shop,walk_transit,retiree,Sacramento,5774,5774
+shop,walk_transit,retiree,Sutter,141,141
+shop,walk_transit,retiree,Yolo,714,714
+shop,walk_transit,retiree,Yuba,90,90
+shop,walk_transit,univ_student,El Dorado,8,8
+shop,walk_transit,univ_student,Placer,58,58
+shop,walk_transit,univ_student,Sacramento,1114,1114
+shop,walk_transit,univ_student,Sutter,6,6
+shop,walk_transit,univ_student,Yolo,833,833
+shop,walk_transit,univ_student,Yuba,14,14
+social_rec,bike,child_0_4,El Dorado,52,52
+social_rec,bike,child_0_4,Placer,155,155
+social_rec,bike,child_0_4,Sacramento,875,875
+social_rec,bike,child_0_4,Sutter,55,55
+social_rec,bike,child_0_4,Yolo,131,131
+social_rec,bike,child_0_4,Yuba,40,40
+social_rec,bike,child_5_15,El Dorado,83,83
+social_rec,bike,child_5_15,Placer,260,260
+social_rec,bike,child_5_15,Sacramento,1395,1395
+social_rec,bike,child_5_15,Sutter,80,80
+social_rec,bike,child_5_15,Yolo,184,184
+social_rec,bike,child_5_15,Yuba,86,86
+social_rec,bike,driving_student,El Dorado,13,13
+social_rec,bike,driving_student,Placer,36,36
+social_rec,bike,driving_student,Sacramento,253,253
+social_rec,bike,driving_student,Sutter,8,8
+social_rec,bike,driving_student,Yolo,40,40
+social_rec,bike,driving_student,Yuba,12,12
+social_rec,bike,ft_worker,El Dorado,158,158
+social_rec,bike,ft_worker,Placer,633,633
+social_rec,bike,ft_worker,Sacramento,4479,4479
+social_rec,bike,ft_worker,Sutter,221,221
+social_rec,bike,ft_worker,Yolo,531,531
+social_rec,bike,ft_worker,Yuba,123,123
+social_rec,bike,nonworker,El Dorado,78,78
+social_rec,bike,nonworker,Placer,329,329
+social_rec,bike,nonworker,Sacramento,2158,2158
+social_rec,bike,nonworker,Sutter,129,129
+social_rec,bike,nonworker,Yolo,250,250
+social_rec,bike,nonworker,Yuba,110,110
+social_rec,bike,pt_worker,El Dorado,106,106
+social_rec,bike,pt_worker,Placer,349,349
+social_rec,bike,pt_worker,Sacramento,1825,1825
+social_rec,bike,pt_worker,Sutter,54,54
+social_rec,bike,pt_worker,Yolo,169,169
+social_rec,bike,pt_worker,Yuba,44,44
+social_rec,bike,retiree,El Dorado,244,244
+social_rec,bike,retiree,Placer,760,760
+social_rec,bike,retiree,Sacramento,3280,3280
+social_rec,bike,retiree,Sutter,154,154
+social_rec,bike,retiree,Yolo,417,417
+social_rec,bike,retiree,Yuba,77,77
+social_rec,bike,univ_student,El Dorado,27,27
+social_rec,bike,univ_student,Placer,96,96
+social_rec,bike,univ_student,Sacramento,1032,1032
+social_rec,bike,univ_student,Sutter,18,18
+social_rec,bike,univ_student,Yolo,1098,1098
+social_rec,bike,univ_student,Yuba,34,34
+social_rec,drive_alone,driving_student,El Dorado,248,248
+social_rec,drive_alone,driving_student,Placer,676,676
+social_rec,drive_alone,driving_student,Sacramento,2423,2423
+social_rec,drive_alone,driving_student,Sutter,136,136
+social_rec,drive_alone,driving_student,Yolo,303,303
+social_rec,drive_alone,driving_student,Yuba,149,149
+social_rec,drive_alone,ft_worker,El Dorado,10366,10366
+social_rec,drive_alone,ft_worker,Placer,32187,32187
+social_rec,drive_alone,ft_worker,Sacramento,118509,118509
+social_rec,drive_alone,ft_worker,Sutter,6409,6409
+social_rec,drive_alone,ft_worker,Yolo,12719,12719
+social_rec,drive_alone,ft_worker,Yuba,5210,5210
+social_rec,drive_alone,nonworker,El Dorado,2747,2747
+social_rec,drive_alone,nonworker,Placer,8139,8139
+social_rec,drive_alone,nonworker,Sacramento,33327,33327
+social_rec,drive_alone,nonworker,Sutter,2092,2092
+social_rec,drive_alone,nonworker,Yolo,3130,3130
+social_rec,drive_alone,nonworker,Yuba,2197,2197
+social_rec,drive_alone,pt_worker,El Dorado,4301,4301
+social_rec,drive_alone,pt_worker,Placer,12188,12188
+social_rec,drive_alone,pt_worker,Sacramento,36739,36739
+social_rec,drive_alone,pt_worker,Sutter,1853,1853
+social_rec,drive_alone,pt_worker,Yolo,3081,3081
+social_rec,drive_alone,pt_worker,Yuba,1506,1506
+social_rec,drive_alone,retiree,El Dorado,7427,7427
+social_rec,drive_alone,retiree,Placer,17583,17583
+social_rec,drive_alone,retiree,Sacramento,50120,50120
+social_rec,drive_alone,retiree,Sutter,3010,3010
+social_rec,drive_alone,retiree,Yolo,6084,6084
+social_rec,drive_alone,retiree,Yuba,1805,1805
+social_rec,drive_alone,univ_student,El Dorado,819,819
+social_rec,drive_alone,univ_student,Placer,2328,2328
+social_rec,drive_alone,univ_student,Sacramento,13953,13953
+social_rec,drive_alone,univ_student,Sutter,426,426
+social_rec,drive_alone,univ_student,Yolo,5104,5104
+social_rec,drive_alone,univ_student,Yuba,451,451
+social_rec,school_bus,child_5_15,El Dorado,20,20
+social_rec,school_bus,child_5_15,Placer,70,70
+social_rec,school_bus,child_5_15,Sacramento,282,282
+social_rec,school_bus,child_5_15,Sutter,32,32
+social_rec,school_bus,child_5_15,Yolo,40,40
+social_rec,school_bus,child_5_15,Yuba,15,15
+social_rec,school_bus,driving_student,El Dorado,8,8
+social_rec,school_bus,driving_student,Placer,5,5
+social_rec,school_bus,driving_student,Sacramento,45,45
+social_rec,school_bus,driving_student,Sutter,1,1
+social_rec,school_bus,driving_student,Yolo,2,2
+social_rec,school_bus,driving_student,Yuba,7,7
+social_rec,school_bus,univ_student,El Dorado,4,4
+social_rec,school_bus,univ_student,Placer,4,4
+social_rec,school_bus,univ_student,Sacramento,46,46
+social_rec,school_bus,univ_student,Sutter,2,2
+social_rec,school_bus,univ_student,Yolo,44,44
+social_rec,school_bus,univ_student,Yuba,1,1
+social_rec,shared_2,child_0_4,El Dorado,1177,1177
+social_rec,shared_2,child_0_4,Placer,4122,4122
+social_rec,shared_2,child_0_4,Sacramento,15551,15551
+social_rec,shared_2,child_0_4,Sutter,855,855
+social_rec,shared_2,child_0_4,Yolo,2051,2051
+social_rec,shared_2,child_0_4,Yuba,889,889
+social_rec,shared_2,child_5_15,El Dorado,2045,2045
+social_rec,shared_2,child_5_15,Placer,5581,5581
+social_rec,shared_2,child_5_15,Sacramento,19244,19244
+social_rec,shared_2,child_5_15,Sutter,1377,1377
+social_rec,shared_2,child_5_15,Yolo,2370,2370
+social_rec,shared_2,child_5_15,Yuba,1316,1316
+social_rec,shared_2,driving_student,El Dorado,227,227
+social_rec,shared_2,driving_student,Placer,533,533
+social_rec,shared_2,driving_student,Sacramento,2109,2109
+social_rec,shared_2,driving_student,Sutter,135,135
+social_rec,shared_2,driving_student,Yolo,270,270
+social_rec,shared_2,driving_student,Yuba,130,130
+social_rec,shared_2,ft_worker,El Dorado,3277,3277
+social_rec,shared_2,ft_worker,Placer,9471,9471
+social_rec,shared_2,ft_worker,Sacramento,34728,34728
+social_rec,shared_2,ft_worker,Sutter,1917,1917
+social_rec,shared_2,ft_worker,Yolo,3830,3830
+social_rec,shared_2,ft_worker,Yuba,1703,1703
+social_rec,shared_2,nonworker,El Dorado,2035,2035
+social_rec,shared_2,nonworker,Placer,5239,5239
+social_rec,shared_2,nonworker,Sacramento,23115,23115
+social_rec,shared_2,nonworker,Sutter,1272,1272
+social_rec,shared_2,nonworker,Yolo,2373,2373
+social_rec,shared_2,nonworker,Yuba,1422,1422
+social_rec,shared_2,pt_worker,El Dorado,1694,1694
+social_rec,shared_2,pt_worker,Placer,4297,4297
+social_rec,shared_2,pt_worker,Sacramento,13619,13619
+social_rec,shared_2,pt_worker,Sutter,501,501
+social_rec,shared_2,pt_worker,Yolo,1087,1087
+social_rec,shared_2,pt_worker,Yuba,510,510
+social_rec,shared_2,retiree,El Dorado,4284,4284
+social_rec,shared_2,retiree,Placer,8502,8502
+social_rec,shared_2,retiree,Sacramento,26149,26149
+social_rec,shared_2,retiree,Sutter,1385,1385
+social_rec,shared_2,retiree,Yolo,2916,2916
+social_rec,shared_2,retiree,Yuba,954,954
+social_rec,shared_2,univ_student,El Dorado,424,424
+social_rec,shared_2,univ_student,Placer,1030,1030
+social_rec,shared_2,univ_student,Sacramento,6976,6976
+social_rec,shared_2,univ_student,Sutter,181,181
+social_rec,shared_2,univ_student,Yolo,2360,2360
+social_rec,shared_2,univ_student,Yuba,223,223
+social_rec,shared_3p,child_0_4,El Dorado,1368,1368
+social_rec,shared_3p,child_0_4,Placer,4414,4414
+social_rec,shared_3p,child_0_4,Sacramento,16522,16522
+social_rec,shared_3p,child_0_4,Sutter,975,975
+social_rec,shared_3p,child_0_4,Yolo,2127,2127
+social_rec,shared_3p,child_0_4,Yuba,980,980
+social_rec,shared_3p,child_5_15,El Dorado,2242,2242
+social_rec,shared_3p,child_5_15,Placer,5761,5761
+social_rec,shared_3p,child_5_15,Sacramento,19937,19937
+social_rec,shared_3p,child_5_15,Sutter,1332,1332
+social_rec,shared_3p,child_5_15,Yolo,2470,2470
+social_rec,shared_3p,child_5_15,Yuba,1443,1443
+social_rec,shared_3p,driving_student,El Dorado,222,222
+social_rec,shared_3p,driving_student,Placer,510,510
+social_rec,shared_3p,driving_student,Sacramento,2066,2066
+social_rec,shared_3p,driving_student,Sutter,127,127
+social_rec,shared_3p,driving_student,Yolo,266,266
+social_rec,shared_3p,driving_student,Yuba,137,137
+social_rec,shared_3p,ft_worker,El Dorado,1891,1891
+social_rec,shared_3p,ft_worker,Placer,6195,6195
+social_rec,shared_3p,ft_worker,Sacramento,23156,23156
+social_rec,shared_3p,ft_worker,Sutter,1524,1524
+social_rec,shared_3p,ft_worker,Yolo,2626,2626
+social_rec,shared_3p,ft_worker,Yuba,1216,1216
+social_rec,shared_3p,nonworker,El Dorado,1404,1404
+social_rec,shared_3p,nonworker,Placer,3778,3778
+social_rec,shared_3p,nonworker,Sacramento,18787,18787
+social_rec,shared_3p,nonworker,Sutter,939,939
+social_rec,shared_3p,nonworker,Yolo,2085,2085
+social_rec,shared_3p,nonworker,Yuba,1118,1118
+social_rec,shared_3p,pt_worker,El Dorado,961,961
+social_rec,shared_3p,pt_worker,Placer,2631,2631
+social_rec,shared_3p,pt_worker,Sacramento,9287,9287
+social_rec,shared_3p,pt_worker,Sutter,313,313
+social_rec,shared_3p,pt_worker,Yolo,649,649
+social_rec,shared_3p,pt_worker,Yuba,305,305
+social_rec,shared_3p,retiree,El Dorado,1507,1507
+social_rec,shared_3p,retiree,Placer,3196,3196
+social_rec,shared_3p,retiree,Sacramento,11507,11507
+social_rec,shared_3p,retiree,Sutter,717,717
+social_rec,shared_3p,retiree,Yolo,881,881
+social_rec,shared_3p,retiree,Yuba,477,477
+social_rec,shared_3p,univ_student,El Dorado,305,305
+social_rec,shared_3p,univ_student,Placer,833,833
+social_rec,shared_3p,univ_student,Sacramento,6004,6004
+social_rec,shared_3p,univ_student,Sutter,190,190
+social_rec,shared_3p,univ_student,Yolo,1994,1994
+social_rec,shared_3p,univ_student,Yuba,229,229
+social_rec,tnc,child_0_4,El Dorado,6,6
+social_rec,tnc,child_0_4,Placer,24,24
+social_rec,tnc,child_0_4,Sacramento,131,131
+social_rec,tnc,child_0_4,Sutter,11,11
+social_rec,tnc,child_0_4,Yolo,21,21
+social_rec,tnc,child_0_4,Yuba,3,3
+social_rec,tnc,child_5_15,El Dorado,14,14
+social_rec,tnc,child_5_15,Placer,40,40
+social_rec,tnc,child_5_15,Sacramento,177,177
+social_rec,tnc,child_5_15,Sutter,11,11
+social_rec,tnc,child_5_15,Yolo,24,24
+social_rec,tnc,child_5_15,Yuba,9,9
+social_rec,tnc,driving_student,El Dorado,2,2
+social_rec,tnc,driving_student,Placer,3,3
+social_rec,tnc,driving_student,Sacramento,41,41
+social_rec,tnc,driving_student,Sutter,2,2
+social_rec,tnc,driving_student,Yolo,4,4
+social_rec,tnc,driving_student,Yuba,3,3
+social_rec,tnc,ft_worker,El Dorado,22,22
+social_rec,tnc,ft_worker,Placer,122,122
+social_rec,tnc,ft_worker,Sacramento,900,900
+social_rec,tnc,ft_worker,Sutter,33,33
+social_rec,tnc,ft_worker,Yolo,84,84
+social_rec,tnc,ft_worker,Yuba,16,16
+social_rec,tnc,nonworker,El Dorado,12,12
+social_rec,tnc,nonworker,Placer,48,48
+social_rec,tnc,nonworker,Sacramento,332,332
+social_rec,tnc,nonworker,Sutter,21,21
+social_rec,tnc,nonworker,Yolo,33,33
+social_rec,tnc,nonworker,Yuba,15,15
+social_rec,tnc,pt_worker,El Dorado,15,15
+social_rec,tnc,pt_worker,Placer,46,46
+social_rec,tnc,pt_worker,Sacramento,270,270
+social_rec,tnc,pt_worker,Sutter,10,10
+social_rec,tnc,pt_worker,Yolo,20,20
+social_rec,tnc,pt_worker,Yuba,6,6
+social_rec,tnc,retiree,El Dorado,10,10
+social_rec,tnc,retiree,Placer,44,44
+social_rec,tnc,retiree,Sacramento,205,205
+social_rec,tnc,retiree,Sutter,13,13
+social_rec,tnc,retiree,Yolo,22,22
+social_rec,tnc,univ_student,El Dorado,4,4
+social_rec,tnc,univ_student,Placer,9,9
+social_rec,tnc,univ_student,Sacramento,134,134
+social_rec,tnc,univ_student,Sutter,5,5
+social_rec,tnc,univ_student,Yolo,55,55
+social_rec,walk,child_0_4,El Dorado,225,225
+social_rec,walk,child_0_4,Placer,1034,1034
+social_rec,walk,child_0_4,Sacramento,5096,5096
+social_rec,walk,child_0_4,Sutter,460,460
+social_rec,walk,child_0_4,Yolo,911,911
+social_rec,walk,child_0_4,Yuba,329,329
+social_rec,walk,child_5_15,El Dorado,355,355
+social_rec,walk,child_5_15,Placer,1410,1410
+social_rec,walk,child_5_15,Sacramento,6957,6957
+social_rec,walk,child_5_15,Sutter,640,640
+social_rec,walk,child_5_15,Yolo,1119,1119
+social_rec,walk,child_5_15,Yuba,549,549
+social_rec,walk,driving_student,El Dorado,60,60
+social_rec,walk,driving_student,Placer,219,219
+social_rec,walk,driving_student,Sacramento,1382,1382
+social_rec,walk,driving_student,Sutter,106,106
+social_rec,walk,driving_student,Yolo,234,234
+social_rec,walk,driving_student,Yuba,104,104
+social_rec,walk,ft_worker,El Dorado,1055,1055
+social_rec,walk,ft_worker,Placer,4445,4445
+social_rec,walk,ft_worker,Sacramento,25456,25456
+social_rec,walk,ft_worker,Sutter,1695,1695
+social_rec,walk,ft_worker,Yolo,3682,3682
+social_rec,walk,ft_worker,Yuba,1053,1053
+social_rec,walk,nonworker,El Dorado,428,428
+social_rec,walk,nonworker,Placer,2119,2119
+social_rec,walk,nonworker,Sacramento,12782,12782
+social_rec,walk,nonworker,Sutter,986,986
+social_rec,walk,nonworker,Yolo,1752,1752
+social_rec,walk,nonworker,Yuba,887,887
+social_rec,walk,pt_worker,El Dorado,640,640
+social_rec,walk,pt_worker,Placer,2073,2073
+social_rec,walk,pt_worker,Sacramento,9960,9960
+social_rec,walk,pt_worker,Sutter,542,542
+social_rec,walk,pt_worker,Yolo,1104,1104
+social_rec,walk,pt_worker,Yuba,318,318
+social_rec,walk,retiree,El Dorado,1190,1190
+social_rec,walk,retiree,Placer,4218,4218
+social_rec,walk,retiree,Sacramento,18186,18186
+social_rec,walk,retiree,Sutter,1236,1236
+social_rec,walk,retiree,Yolo,2848,2848
+social_rec,walk,retiree,Yuba,559,559
+social_rec,walk,univ_student,El Dorado,106,106
+social_rec,walk,univ_student,Placer,445,445
+social_rec,walk,univ_student,Sacramento,4376,4376
+social_rec,walk,univ_student,Sutter,147,147
+social_rec,walk,univ_student,Yolo,3880,3880
+social_rec,walk,univ_student,Yuba,132,132
+social_rec,walk_transit,child_0_4,El Dorado,1,1
+social_rec,walk_transit,child_0_4,Placer,31,31
+social_rec,walk_transit,child_0_4,Sacramento,332,332
+social_rec,walk_transit,child_0_4,Sutter,11,11
+social_rec,walk_transit,child_0_4,Yolo,41,41
+social_rec,walk_transit,child_0_4,Yuba,6,6
+social_rec,walk_transit,child_5_15,El Dorado,2,2
+social_rec,walk_transit,child_5_15,Placer,44,44
+social_rec,walk_transit,child_5_15,Sacramento,628,628
+social_rec,walk_transit,child_5_15,Sutter,23,23
+social_rec,walk_transit,child_5_15,Yolo,113,113
+social_rec,walk_transit,child_5_15,Yuba,11,11
+social_rec,walk_transit,driving_student,El Dorado,3,3
+social_rec,walk_transit,driving_student,Placer,5,5
+social_rec,walk_transit,driving_student,Sacramento,81,81
+social_rec,walk_transit,driving_student,Sutter,1,1
+social_rec,walk_transit,driving_student,Yolo,9,9
+social_rec,walk_transit,driving_student,Yuba,1,1
+social_rec,walk_transit,ft_worker,El Dorado,15,15
+social_rec,walk_transit,ft_worker,Placer,152,152
+social_rec,walk_transit,ft_worker,Sacramento,2172,2172
+social_rec,walk_transit,ft_worker,Sutter,66,66
+social_rec,walk_transit,ft_worker,Yolo,204,204
+social_rec,walk_transit,ft_worker,Yuba,32,32
+social_rec,walk_transit,nonworker,El Dorado,7,7
+social_rec,walk_transit,nonworker,Placer,100,100
+social_rec,walk_transit,nonworker,Sacramento,1041,1041
+social_rec,walk_transit,nonworker,Sutter,31,31
+social_rec,walk_transit,nonworker,Yolo,112,112
+social_rec,walk_transit,nonworker,Yuba,39,39
+social_rec,walk_transit,pt_worker,El Dorado,9,9
+social_rec,walk_transit,pt_worker,Placer,52,52
+social_rec,walk_transit,pt_worker,Sacramento,974,974
+social_rec,walk_transit,pt_worker,Sutter,23,23
+social_rec,walk_transit,pt_worker,Yolo,62,62
+social_rec,walk_transit,pt_worker,Yuba,6,6
+social_rec,walk_transit,retiree,El Dorado,86,86
+social_rec,walk_transit,retiree,Placer,460,460
+social_rec,walk_transit,retiree,Sacramento,4047,4047
+social_rec,walk_transit,retiree,Sutter,63,63
+social_rec,walk_transit,retiree,Yolo,469,469
+social_rec,walk_transit,retiree,Yuba,43,43
+social_rec,walk_transit,univ_student,El Dorado,7,7
+social_rec,walk_transit,univ_student,Placer,74,74
+social_rec,walk_transit,univ_student,Sacramento,1556,1556
+social_rec,walk_transit,univ_student,Sutter,12,12
+social_rec,walk_transit,univ_student,Yolo,1183,1183
+social_rec,walk_transit,univ_student,Yuba,26,26
+univ,bike,univ_student,El Dorado,113,113
+univ,bike,univ_student,Placer,480,480
+univ,bike,univ_student,Sacramento,7133,7133
+univ,bike,univ_student,Sutter,80,80
+univ,bike,univ_student,Yolo,9365,9365
+univ,bike,univ_student,Yuba,190,190
+univ,drive_alone,univ_student,El Dorado,1718,1718
+univ,drive_alone,univ_student,Placer,5930,5930
+univ,drive_alone,univ_student,Sacramento,34356,34356
+univ,drive_alone,univ_student,Sutter,978,978
+univ,drive_alone,univ_student,Yolo,12222,12222
+univ,drive_alone,univ_student,Yuba,1219,1219
+univ,school_bus,univ_student,El Dorado,46,46
+univ,school_bus,univ_student,Placer,113,113
+univ,school_bus,univ_student,Sacramento,792,792
+univ,school_bus,univ_student,Sutter,32,32
+univ,school_bus,univ_student,Yolo,537,537
+univ,school_bus,univ_student,Yuba,31,31
+univ,shared_2,univ_student,El Dorado,618,618
+univ,shared_2,univ_student,Placer,2013,2013
+univ,shared_2,univ_student,Sacramento,13188,13188
+univ,shared_2,univ_student,Sutter,419,419
+univ,shared_2,univ_student,Yolo,5278,5278
+univ,shared_2,univ_student,Yuba,531,531
+univ,shared_3p,univ_student,El Dorado,932,932
+univ,shared_3p,univ_student,Placer,2777,2777
+univ,shared_3p,univ_student,Sacramento,18201,18201
+univ,shared_3p,univ_student,Sutter,552,552
+univ,shared_3p,univ_student,Yolo,7154,7154
+univ,shared_3p,univ_student,Yuba,758,758
+univ,tnc,univ_student,Placer,4,4
+univ,tnc,univ_student,Sacramento,36,36
+univ,tnc,univ_student,Yolo,21,21
+univ,walk,univ_student,El Dorado,74,74
+univ,walk,univ_student,Placer,435,435
+univ,walk,univ_student,Sacramento,5521,5521
+univ,walk,univ_student,Sutter,52,52
+univ,walk,univ_student,Yolo,3926,3926
+univ,walk,univ_student,Yuba,212,212
+univ,walk_transit,univ_student,El Dorado,91,91
+univ,walk_transit,univ_student,Placer,637,637
+univ,walk_transit,univ_student,Sacramento,14906,14906
+univ,walk_transit,univ_student,Sutter,137,137
+univ,walk_transit,univ_student,Yolo,10788,10788
+univ,walk_transit,univ_student,Yuba,195,195
+work,bike,driving_student,El Dorado,1,1
+work,bike,driving_student,Placer,7,7
+work,bike,driving_student,Sacramento,10,10
+work,bike,ft_worker,El Dorado,416,416
+work,bike,ft_worker,Placer,1561,1561
+work,bike,ft_worker,Sacramento,16697,16697
+work,bike,ft_worker,Sutter,614,614
+work,bike,ft_worker,Yolo,2065,2065
+work,bike,ft_worker,Yuba,274,274
+work,bike,pt_worker,El Dorado,186,186
+work,bike,pt_worker,Placer,551,551
+work,bike,pt_worker,Sacramento,3729,3729
+work,bike,pt_worker,Sutter,116,116
+work,bike,pt_worker,Yolo,323,323
+work,bike,pt_worker,Yuba,76,76
+work,bike,univ_student,El Dorado,13,13
+work,bike,univ_student,Placer,97,97
+work,bike,univ_student,Sacramento,1266,1266
+work,bike,univ_student,Sutter,23,23
+work,bike,univ_student,Yolo,859,859
+work,bike,univ_student,Yuba,18,18
+work,drive_alone,driving_student,El Dorado,64,64
+work,drive_alone,driving_student,Placer,96,96
+work,drive_alone,driving_student,Sacramento,244,244
+work,drive_alone,driving_student,Sutter,8,8
+work,drive_alone,driving_student,Yolo,30,30
+work,drive_alone,driving_student,Yuba,8,8
+work,drive_alone,ft_worker,El Dorado,33636,33636
+work,drive_alone,ft_worker,Placer,104049,104049
+work,drive_alone,ft_worker,Sacramento,376197,376197
+work,drive_alone,ft_worker,Sutter,22293,22293
+work,drive_alone,ft_worker,Yolo,41110,41110
+work,drive_alone,ft_worker,Yuba,18497,18497
+work,drive_alone,pt_worker,El Dorado,9021,9021
+work,drive_alone,pt_worker,Placer,24431,24431
+work,drive_alone,pt_worker,Sacramento,75036,75036
+work,drive_alone,pt_worker,Sutter,3810,3810
+work,drive_alone,pt_worker,Yolo,6174,6174
+work,drive_alone,pt_worker,Yuba,3204,3204
+work,drive_alone,univ_student,El Dorado,1479,1479
+work,drive_alone,univ_student,Placer,4137,4137
+work,drive_alone,univ_student,Sacramento,23874,23874
+work,drive_alone,univ_student,Sutter,648,648
+work,drive_alone,univ_student,Yolo,8826,8826
+work,drive_alone,univ_student,Yuba,598,598
+work,drive_transit,driving_student,Placer,1,1
+work,drive_transit,driving_student,Sacramento,2,2
+work,drive_transit,ft_worker,El Dorado,149,149
+work,drive_transit,ft_worker,Placer,464,464
+work,drive_transit,ft_worker,Sacramento,2489,2489
+work,drive_transit,ft_worker,Sutter,78,78
+work,drive_transit,ft_worker,Yolo,253,253
+work,drive_transit,ft_worker,Yuba,68,68
+work,drive_transit,pt_worker,El Dorado,16,16
+work,drive_transit,pt_worker,Placer,47,47
+work,drive_transit,pt_worker,Sacramento,311,311
+work,drive_transit,pt_worker,Sutter,15,15
+work,drive_transit,pt_worker,Yolo,23,23
+work,drive_transit,pt_worker,Yuba,1,1
+work,drive_transit,univ_student,El Dorado,15,15
+work,drive_transit,univ_student,Placer,10,10
+work,drive_transit,univ_student,Sacramento,125,125
+work,drive_transit,univ_student,Sutter,2,2
+work,drive_transit,univ_student,Yolo,38,38
+work,drive_transit,univ_student,Yuba,2,2
+work,school_bus,driving_student,Placer,1,1
+work,school_bus,driving_student,Sacramento,2,2
+work,school_bus,driving_student,Yolo,1,1
+work,school_bus,univ_student,Placer,2,2
+work,school_bus,univ_student,Sacramento,17,17
+work,school_bus,univ_student,Yolo,10,10
+work,shared_2,driving_student,El Dorado,1,1
+work,shared_2,driving_student,Placer,22,22
+work,shared_2,driving_student,Sacramento,40,40
+work,shared_2,driving_student,Yuba,2,2
+work,shared_2,ft_worker,El Dorado,4230,4230
+work,shared_2,ft_worker,Placer,13379,13379
+work,shared_2,ft_worker,Sacramento,50145,50145
+work,shared_2,ft_worker,Sutter,3110,3110
+work,shared_2,ft_worker,Yolo,5603,5603
+work,shared_2,ft_worker,Yuba,2349,2349
+work,shared_2,pt_worker,El Dorado,1089,1089
+work,shared_2,pt_worker,Placer,3215,3215
+work,shared_2,pt_worker,Sacramento,10694,10694
+work,shared_2,pt_worker,Sutter,505,505
+work,shared_2,pt_worker,Yolo,863,863
+work,shared_2,pt_worker,Yuba,391,391
+work,shared_2,univ_student,El Dorado,211,211
+work,shared_2,univ_student,Placer,656,656
+work,shared_2,univ_student,Sacramento,3965,3965
+work,shared_2,univ_student,Sutter,103,103
+work,shared_2,univ_student,Yolo,1419,1419
+work,shared_2,univ_student,Yuba,115,115
+work,shared_3p,driving_student,El Dorado,6,6
+work,shared_3p,driving_student,Placer,10,10
+work,shared_3p,driving_student,Sacramento,44,44
+work,shared_3p,driving_student,Yolo,3,3
+work,shared_3p,ft_worker,El Dorado,2916,2916
+work,shared_3p,ft_worker,Placer,9955,9955
+work,shared_3p,ft_worker,Sacramento,39953,39953
+work,shared_3p,ft_worker,Sutter,2712,2712
+work,shared_3p,ft_worker,Yolo,4575,4575
+work,shared_3p,ft_worker,Yuba,2072,2072
+work,shared_3p,pt_worker,El Dorado,779,779
+work,shared_3p,pt_worker,Placer,2237,2237
+work,shared_3p,pt_worker,Sacramento,8351,8351
+work,shared_3p,pt_worker,Sutter,301,301
+work,shared_3p,pt_worker,Yolo,615,615
+work,shared_3p,pt_worker,Yuba,310,310
+work,shared_3p,univ_student,El Dorado,187,187
+work,shared_3p,univ_student,Placer,596,596
+work,shared_3p,univ_student,Sacramento,3517,3517
+work,shared_3p,univ_student,Sutter,99,99
+work,shared_3p,univ_student,Yolo,1277,1277
+work,shared_3p,univ_student,Yuba,93,93
+work,tnc,driving_student,Placer,2,2
+work,tnc,driving_student,Sacramento,4,4
+work,tnc,ft_worker,El Dorado,96,96
+work,tnc,ft_worker,Placer,448,448
+work,tnc,ft_worker,Sacramento,3737,3737
+work,tnc,ft_worker,Sutter,160,160
+work,tnc,ft_worker,Yolo,403,403
+work,tnc,ft_worker,Yuba,68,68
+work,tnc,pt_worker,El Dorado,42,42
+work,tnc,pt_worker,Placer,169,169
+work,tnc,pt_worker,Sacramento,919,919
+work,tnc,pt_worker,Sutter,40,40
+work,tnc,pt_worker,Yolo,84,84
+work,tnc,pt_worker,Yuba,20,20
+work,tnc,univ_student,El Dorado,9,9
+work,tnc,univ_student,Placer,32,32
+work,tnc,univ_student,Sacramento,380,380
+work,tnc,univ_student,Sutter,5,5
+work,tnc,univ_student,Yolo,134,134
+work,tnc,univ_student,Yuba,1,1
+work,walk,driving_student,El Dorado,6,6
+work,walk,driving_student,Placer,14,14
+work,walk,driving_student,Sacramento,24,24
+work,walk,driving_student,Sutter,2,2
+work,walk,driving_student,Yolo,2,2
+work,walk,ft_worker,El Dorado,2661,2661
+work,walk,ft_worker,Placer,8795,8795
+work,walk,ft_worker,Sacramento,57855,57855
+work,walk,ft_worker,Sutter,2949,2949
+work,walk,ft_worker,Yolo,7950,7950
+work,walk,ft_worker,Yuba,1671,1671
+work,walk,pt_worker,El Dorado,672,672
+work,walk,pt_worker,Placer,1997,1997
+work,walk,pt_worker,Sacramento,10557,10557
+work,walk,pt_worker,Sutter,480,480
+work,walk,pt_worker,Yolo,1151,1151
+work,walk,pt_worker,Yuba,281,281
+work,walk,univ_student,El Dorado,91,91
+work,walk,univ_student,Placer,280,280
+work,walk,univ_student,Sacramento,2979,2979
+work,walk,univ_student,Sutter,87,87
+work,walk,univ_student,Yolo,1830,1830
+work,walk,univ_student,Yuba,46,46
+work,walk_transit,driving_student,Placer,1,1
+work,walk_transit,driving_student,Sacramento,2,2
+work,walk_transit,ft_worker,El Dorado,79,79
+work,walk_transit,ft_worker,Placer,461,461
+work,walk_transit,ft_worker,Sacramento,6399,6399
+work,walk_transit,ft_worker,Sutter,216,216
+work,walk_transit,ft_worker,Yolo,677,677
+work,walk_transit,ft_worker,Yuba,87,87
+work,walk_transit,pt_worker,El Dorado,20,20
+work,walk_transit,pt_worker,Placer,81,81
+work,walk_transit,pt_worker,Sacramento,1059,1059
+work,walk_transit,pt_worker,Sutter,28,28
+work,walk_transit,pt_worker,Yolo,95,95
+work,walk_transit,pt_worker,Yuba,7,7
+work,walk_transit,univ_student,El Dorado,3,3
+work,walk_transit,univ_student,Placer,34,34
+work,walk_transit,univ_student,Sacramento,706,706
+work,walk_transit,univ_student,Sutter,8,8
+work,walk_transit,univ_student,Yolo,336,336
+work,walk_transit,univ_student,Yuba,6,6

@@ -1,0 +1,1993 @@
+home_district,work_district,person_type,workers,n_records,avg_dist,avg_dist_sl,avg_time
+Auburn,Auburn,driving_student,25,25,1.534343,1.097309,3.818033
+Auburn,Auburn,ft_worker,814,814,1.577623,0.787748,4.286778
+Auburn,Auburn,pt_worker,511,511,1.41725,0.808238,3.781905
+Auburn,Auburn,univ_student,27,27,1.62298,0.813354,4.408116
+Auburn,Citrus Heights,ft_worker,40,40,20.538625,18.55151,30.897625
+Auburn,Citrus Heights,pt_worker,5,5,20.814,18.848962,30.43
+Auburn,Citrus Heights,univ_student,1,1,20.495,18.40308,32.69
+Auburn,Colfax,ft_worker,2,2,18.26,15.620709,24.5925
+Auburn,Davis,ft_worker,3,3,47.176667,42.719644,67.851667
+Auburn,El Dorado County (uninc.),ft_worker,73,73,23.759795,15.421485,39.551438
+Auburn,El Dorado County (uninc.),pt_worker,16,16,16.058125,9.346602,29.241563
+Auburn,El Dorado County (uninc.),univ_student,3,3,19.223333,12.360879,36.208333
+Auburn,Elk Grove,ft_worker,5,5,47.547,39.118126,65.785
+Auburn,Folsom,ft_worker,76,76,20.979539,17.30272,41.779868
+Auburn,Folsom,pt_worker,11,11,20.523182,17.147077,40.825
+Auburn,Folsom,univ_student,5,5,21.83,17.800615,43.587
+Auburn,Galt,ft_worker,1,1,57.04,45.060255,77.05
+Auburn,Lincoln,ft_worker,59,59,15.417288,12.557881,24.349831
+Auburn,Lincoln,pt_worker,10,10,15.309,12.366812,24.0785
+Auburn,Lincoln,univ_student,1,1,14.76,12.647276,23.51
+Auburn,Loomis,ft_worker,46,46,10.102609,8.873291,15.398913
+Auburn,Loomis,pt_worker,10,10,9.345,8.608645,14.292
+Auburn,Loomis,univ_student,11,11,10.881364,9.732965,16.478636
+Auburn,Marysville,ft_worker,4,4,38.46,32.625607,51.01875
+Auburn,Placer County (uninc.),driving_student,11,11,3.378852,2.773129,7.767066
+Auburn,Placer County (uninc.),ft_worker,894,894,5.580862,4.244146,10.488019
+Auburn,Placer County (uninc.),pt_worker,479,479,4.294122,3.201992,8.663665
+Auburn,Placer County (uninc.),univ_student,29,29,7.262165,5.577871,12.54821
+Auburn,Placerville,ft_worker,21,21,25.549762,18.311267,41.456429
+Auburn,Placerville,pt_worker,2,2,26.3425,18.125379,43.465
+Auburn,Rancho Cordova,ft_worker,57,57,28.762105,24.298475,49.687456
+Auburn,Rancho Cordova,pt_worker,3,3,28.58,24.316105,49.768333
+Auburn,Rancho Cordova,univ_student,3,3,28.881667,24.571422,50.346667
+Auburn,Rocklin,driving_student,1,1,10.67,9.146825,15.555
+Auburn,Rocklin,ft_worker,113,113,14.441681,11.976587,20.572035
+Auburn,Rocklin,pt_worker,19,19,13.165,11.021817,18.542368
+Auburn,Rocklin,univ_student,38,38,13.394868,11.38459,19.229474
+Auburn,Roseville,driving_student,4,4,16.535,14.409921,23.78875
+Auburn,Roseville,ft_worker,260,260,17.217865,14.786087,24.040308
+Auburn,Roseville,pt_worker,45,45,16.737222,14.239641,23.475444
+Auburn,Roseville,univ_student,41,41,16.615976,14.271622,23.241707
+Auburn,Sacramento,ft_worker,181,181,33.571243,30.798787,49.389171
+Auburn,Sacramento,pt_worker,9,9,32.766667,30.611669,47.649444
+Auburn,Sacramento,univ_student,2,2,33.51,31.301836,51.945
+Auburn,Sacramento County (uninc.),ft_worker,170,170,27.521618,24.443044,43.071294
+Auburn,Sacramento County (uninc.),pt_worker,16,16,25.446562,23.124103,38.399062
+Auburn,Sacramento County (uninc.),univ_student,11,11,23.592273,21.075522,36.364091
+Auburn,Sutter County (uninc.),ft_worker,2,2,45.39,38.541434,63.6
+Auburn,Sutter County (uninc.),pt_worker,1,1,41.985,34.771197,58.32
+Auburn,West Sacramento,ft_worker,15,15,39.549333,34.691786,54.108
+Auburn,West Sacramento,univ_student,1,1,39.755,35.331311,54.06
+Auburn,Wheatland,ft_worker,1,1,26.63,20.970276,39.035
+Auburn,Woodland,ft_worker,1,1,50.135,42.994084,71.42
+Auburn,Yolo County (uninc.),ft_worker,4,4,49.39625,42.539305,71.71875
+Auburn,Yuba City,ft_worker,8,8,41.765,34.242011,58.09
+Auburn,Yuba County (uninc.),ft_worker,11,11,36.204545,24.242827,51.712273
+Auburn,Yuba County (uninc.),pt_worker,1,1,32.24,20.114833,45.51
+Auburn,Yuba County (uninc.),univ_student,1,1,38.49,24.781744,54.765
+Citrus Heights,Auburn,ft_worker,171,171,20.109678,18.165982,27.897076
+Citrus Heights,Auburn,pt_worker,23,23,20.226522,18.295466,28.177174
+Citrus Heights,Auburn,univ_student,3,3,19.65,17.655866,27.103333
+Citrus Heights,Citrus Heights,driving_student,89,89,2.097952,1.5111,5.220698
+Citrus Heights,Citrus Heights,ft_worker,3501,3501,2.751236,1.212266,7.355948
+Citrus Heights,Citrus Heights,pt_worker,2364,2364,2.569432,1.286149,6.763073
+Citrus Heights,Citrus Heights,univ_student,496,496,2.482539,1.598965,6.234171
+Citrus Heights,Colfax,ft_worker,1,1,37.42,33.698202,45.805
+Citrus Heights,Colfax,univ_student,1,1,37.58,33.21044,52.095
+Citrus Heights,Davis,ft_worker,118,118,29.374958,26.253208,48.888602
+Citrus Heights,Davis,pt_worker,5,5,28.074,25.389346,45.402
+Citrus Heights,Davis,univ_student,5,5,28.984,25.79513,49.18
+Citrus Heights,El Dorado County (uninc.),driving_student,3,3,19.64,15.777783,31.516667
+Citrus Heights,El Dorado County (uninc.),ft_worker,577,577,20.803163,15.557341,35.633666
+Citrus Heights,El Dorado County (uninc.),pt_worker,97,97,19.386598,14.610305,33.653918
+Citrus Heights,El Dorado County (uninc.),univ_student,30,30,17.933667,13.171303,32.104333
+Citrus Heights,Elk Grove,ft_worker,193,193,25.861917,20.500891,44.725492
+Citrus Heights,Elk Grove,pt_worker,18,18,26.523056,20.770233,44.309722
+Citrus Heights,Elk Grove,univ_student,18,18,24.133056,19.615899,43.7475
+Citrus Heights,Folsom,driving_student,18,18,9.054444,6.91255,21.273333
+Citrus Heights,Folsom,ft_worker,1626,1626,9.468063,7.14564,22.063896
+Citrus Heights,Folsom,pt_worker,608,608,9.211316,6.961925,21.512229
+Citrus Heights,Folsom,univ_student,135,135,9.353963,7.081842,21.919481
+Citrus Heights,Galt,ft_worker,12,12,36.12375,29.303937,56.306667
+Citrus Heights,Galt,pt_worker,1,1,35.035,31.031539,61.115
+Citrus Heights,Isleton,pt_worker,1,1,53.49,40.224222,77.855
+Citrus Heights,Lincoln,driving_student,3,3,15.033333,11.996181,25.028333
+Citrus Heights,Lincoln,ft_worker,228,228,16.060482,12.754056,24.782434
+Citrus Heights,Lincoln,pt_worker,54,54,15.227593,11.9766,23.745833
+Citrus Heights,Lincoln,univ_student,12,12,15.16,11.918696,24.092083
+Citrus Heights,Live Oak,ft_worker,1,1,53.73,44.382303,69.285
+Citrus Heights,Live Oak,pt_worker,1,1,53.275,44.58731,69.43
+Citrus Heights,Loomis,driving_student,3,3,11.251667,8.726781,18.231667
+Citrus Heights,Loomis,ft_worker,227,227,11.244119,9.593917,19.492313
+Citrus Heights,Loomis,pt_worker,54,54,11.212037,9.34499,19.489259
+Citrus Heights,Loomis,univ_student,44,44,10.947614,9.015566,19.483409
+Citrus Heights,Marysville,ft_worker,12,12,41.304167,34.977495,52.530417
+Citrus Heights,Placer County (uninc.),driving_student,14,14,7.368214,5.342084,15.646071
+Citrus Heights,Placer County (uninc.),ft_worker,1222,1222,13.462804,10.533207,22.48842
+Citrus Heights,Placer County (uninc.),pt_worker,362,362,9.460231,7.161875,17.868455
+Citrus Heights,Placer County (uninc.),univ_student,76,76,9.917829,7.503856,18.184868
+Citrus Heights,Placerville,ft_worker,52,52,32.113942,25.705039,45.255481
+Citrus Heights,Placerville,pt_worker,4,4,30.835,25.189309,43.24875
+Citrus Heights,Placerville,univ_student,3,3,30.826667,24.52153,43.175
+Citrus Heights,Rancho Cordova,driving_student,24,24,8.9,7.232367,23.784375
+Citrus Heights,Rancho Cordova,ft_worker,2450,2450,8.873794,7.261839,23.332531
+Citrus Heights,Rancho Cordova,pt_worker,686,686,8.548703,7.031379,22.564949
+Citrus Heights,Rancho Cordova,univ_student,225,225,8.656778,7.090356,22.664733
+Citrus Heights,Rocklin,driving_student,11,11,9.072273,7.238212,16.735909
+Citrus Heights,Rocklin,ft_worker,785,785,9.623949,7.782151,17.655605
+Citrus Heights,Rocklin,pt_worker,251,251,9.40255,7.546726,17.304303
+Citrus Heights,Rocklin,univ_student,120,120,9.353875,7.570091,17.274708
+Citrus Heights,Roseville,driving_student,103,103,5.757429,4.468564,13.140503
+Citrus Heights,Roseville,ft_worker,4729,4729,5.908614,4.631588,13.170251
+Citrus Heights,Roseville,pt_worker,2163,2163,5.483,4.26967,12.420694
+Citrus Heights,Roseville,univ_student,595,595,5.984856,4.743916,13.381698
+Citrus Heights,Sacramento,driving_student,29,29,13.900345,11.514847,26.307241
+Citrus Heights,Sacramento,ft_worker,4983,4983,14.967523,12.634043,28.577241
+Citrus Heights,Sacramento,pt_worker,649,649,14.140393,11.842299,27.069106
+Citrus Heights,Sacramento,univ_student,439,439,13.904863,11.684625,26.970923
+Citrus Heights,Sacramento County (uninc.),driving_student,109,109,6.437548,5.217742,14.268362
+Citrus Heights,Sacramento County (uninc.),ft_worker,6915,6915,8.096548,6.554497,17.359663
+Citrus Heights,Sacramento County (uninc.),pt_worker,2852,2852,6.063743,4.892206,13.428727
+Citrus Heights,Sacramento County (uninc.),univ_student,1411,1411,6.70734,5.457696,14.698355
+Citrus Heights,Sutter County (uninc.),ft_worker,78,78,24.883205,19.306937,39.440641
+Citrus Heights,Sutter County (uninc.),pt_worker,11,11,21.684545,15.992558,36.897727
+Citrus Heights,Sutter County (uninc.),univ_student,2,2,17.6675,11.874738,31.1425
+Citrus Heights,West Sacramento,driving_student,2,2,20.2275,16.76411,36.63
+Citrus Heights,West Sacramento,ft_worker,589,589,19.976791,16.061589,33.096384
+Citrus Heights,West Sacramento,pt_worker,52,52,19.975577,15.928682,33.08125
+Citrus Heights,West Sacramento,univ_student,31,31,20.026452,16.210258,32.898548
+Citrus Heights,Wheatland,ft_worker,8,8,29.096875,23.071151,38.6975
+Citrus Heights,Wheatland,pt_worker,1,1,29.055,22.3595,36.82
+Citrus Heights,Wheatland,univ_student,1,1,29.82,24.407381,43.645
+Citrus Heights,Winters,ft_worker,3,3,44.668333,38.367615,71.338333
+Citrus Heights,Winters,pt_worker,1,1,42.92,37.416411,69.78
+Citrus Heights,Woodland,ft_worker,179,179,29.397877,25.363603,46.107486
+Citrus Heights,Woodland,pt_worker,19,19,28.715526,24.870682,45.439474
+Citrus Heights,Woodland,univ_student,7,7,28.707857,25.405489,46.11
+Citrus Heights,Yolo County (uninc.),driving_student,1,1,37.185,26.161308,57.15
+Citrus Heights,Yolo County (uninc.),ft_worker,115,115,33.996391,30.047162,56.232217
+Citrus Heights,Yolo County (uninc.),pt_worker,14,14,37.834643,33.62637,61.809286
+Citrus Heights,Yuba City,ft_worker,17,17,43.872353,35.830907,57.632647
+Citrus Heights,Yuba City,pt_worker,1,1,45.41,34.517065,61.135
+Citrus Heights,Yuba City,univ_student,1,1,43.44,36.861877,59.63
+Citrus Heights,Yuba County (uninc.),ft_worker,39,39,38.469103,29.763043,52.099744
+Citrus Heights,Yuba County (uninc.),pt_worker,5,5,39.471,30.361397,56.275
+Citrus Heights,Yuba County (uninc.),univ_student,1,1,34.605,24.467299,44.615
+Colfax,Auburn,ft_worker,32,32,17.458125,14.727472,24.423125
+Colfax,Auburn,pt_worker,8,8,17.520625,14.748945,24.695
+Colfax,Auburn,univ_student,1,1,17.185,14.959954,25.17
+Colfax,Citrus Heights,ft_worker,2,2,37.015,33.281158,48.425
+Colfax,Colfax,ft_worker,36,36,3.245394,0.394279,9.466877
+Colfax,Colfax,pt_worker,31,31,3.958328,0.355343,11.404662
+Colfax,El Dorado County (uninc.),ft_worker,9,9,40.006667,27.345179,61.812778
+Colfax,El Dorado County (uninc.),pt_worker,1,1,41.55,27.365132,59.345
+Colfax,Elk Grove,ft_worker,5,5,62.124,52.810051,85.497
+Colfax,Folsom,ft_worker,8,8,37.24875,31.734874,63.05625
+Colfax,Folsom,pt_worker,1,1,36.97,29.416963,62.555
+Colfax,Galt,ft_worker,1,1,74.53,59.918791,99.805
+Colfax,Lincoln,ft_worker,4,4,30.8975,23.349435,43.20625
+Colfax,Loomis,ft_worker,7,7,26.075714,22.380125,35.588571
+Colfax,Loomis,univ_student,1,1,27.495,24.296762,38.035
+Colfax,Placer County (uninc.),driving_student,2,2,9.049346,7.350222,16.391468
+Colfax,Placer County (uninc.),ft_worker,141,141,16.418407,12.481799,25.194992
+Colfax,Placer County (uninc.),pt_worker,82,82,6.328573,4.459448,12.054224
+Colfax,Placer County (uninc.),univ_student,5,5,12.628427,8.222273,18.426164
+Colfax,Placerville,ft_worker,1,1,40.615,25.447047,64.49
+Colfax,Rancho Cordova,ft_worker,3,3,44.793333,38.135715,69.211667
+Colfax,Rocklin,ft_worker,13,13,30.221923,25.254302,40.651154
+Colfax,Rocklin,pt_worker,1,1,29.28,24.321729,39.885
+Colfax,Rocklin,univ_student,2,2,28.9975,25.129399,37.04
+Colfax,Roseville,ft_worker,22,22,32.964773,28.223241,44.4925
+Colfax,Roseville,pt_worker,2,2,32.545,27.698412,44.39
+Colfax,Roseville,univ_student,4,4,32.145,27.974902,43.8125
+Colfax,Sacramento,ft_worker,24,24,49.475833,44.463503,69.1375
+Colfax,Sacramento,pt_worker,1,1,50.82,45.131567,73.195
+Colfax,Sacramento,univ_student,2,2,49.85,45.524673,69.45
+Colfax,Sacramento County (uninc.),ft_worker,18,18,42.72,37.437175,61.621111
+Colfax,Sacramento County (uninc.),pt_worker,2,2,42.955,38.130081,54.8975
+Colfax,Sacramento County (uninc.),univ_student,4,4,42.39,36.768321,63.9625
+Colfax,Sutter County (uninc.),ft_worker,1,1,46.88,32.140971,61.415
+Colfax,West Sacramento,ft_worker,1,1,56.55,47.902592,74.285
+Colfax,Woodland,ft_worker,1,1,65.1,52.617225,85.3
+Colfax,Woodland,univ_student,1,1,62.415,49.954506,84.845
+Colfax,Yolo County (uninc.),ft_worker,1,1,64.6,57.929775,93.7
+Colfax,Yuba City,pt_worker,1,1,57.285,35.696587,72.825
+Davis,Auburn,ft_worker,6,6,47.4275,42.404836,57.833333
+Davis,Auburn,pt_worker,1,1,46.78,42.249421,57.16
+Davis,Citrus Heights,ft_worker,26,26,29.084038,25.57192,40.431538
+Davis,Citrus Heights,pt_worker,4,4,27.995,24.725636,39.44375
+Davis,Citrus Heights,univ_student,15,15,29.044667,25.407099,39.134
+Davis,Davis,driving_student,18,18,2.15936,1.488386,4.972577
+Davis,Davis,ft_worker,2880,2880,2.215426,1.355923,5.422242
+Davis,Davis,pt_worker,1292,1292,2.162733,1.351468,5.293905
+Davis,Davis,univ_student,7577,7577,2.175457,1.528368,5.208996
+Davis,El Dorado County (uninc.),ft_worker,25,25,43.6946,38.90553,55.4952
+Davis,El Dorado County (uninc.),pt_worker,3,3,41.996667,36.684736,53.746667
+Davis,El Dorado County (uninc.),univ_student,7,7,44.325,39.789701,55.835714
+Davis,Elk Grove,ft_worker,112,112,26.928705,19.739487,36.745491
+Davis,Elk Grove,pt_worker,10,10,27.621,19.72723,37.0465
+Davis,Elk Grove,univ_student,35,35,27.578714,20.675379,38.127143
+Davis,Folsom,ft_worker,79,79,35.656519,31.850826,46.657722
+Davis,Folsom,pt_worker,7,7,34.474286,31.110749,45.963571
+Davis,Folsom,univ_student,13,13,35.055385,31.433786,45.981154
+Davis,Galt,ft_worker,4,4,38.635,30.179589,50.33375
+Davis,Lincoln,ft_worker,7,7,43.392857,32.276413,55.308571
+Davis,Lincoln,pt_worker,1,1,48.1,34.54657,58
+Davis,Lincoln,univ_student,3,3,42.978333,32.800564,54.526667
+Davis,Live Oak,ft_worker,1,1,53,50.09676,65.71
+Davis,Loomis,ft_worker,6,6,37.429167,32.831768,47.686667
+Davis,Loomis,pt_worker,2,2,38.7575,34.117034,50.16
+Davis,Loomis,univ_student,2,2,38.3175,33.458047,50.5425
+Davis,Marysville,ft_worker,2,2,49.5775,41.555568,54.565
+Davis,Placer County (uninc.),ft_worker,35,35,41.678429,33.964386,53.596714
+Davis,Placer County (uninc.),pt_worker,3,3,43.9,30.544052,53.896667
+Davis,Placer County (uninc.),univ_student,7,7,41.519286,34.405698,53.407143
+Davis,Placerville,ft_worker,7,7,55.952857,51.3989,66.332857
+Davis,Rancho Cordova,ft_worker,243,243,26.453045,23.946121,36.486193
+Davis,Rancho Cordova,pt_worker,9,9,28.006111,24.800393,38.691111
+Davis,Rancho Cordova,univ_student,26,26,27.4425,24.760907,38.483846
+Davis,Rocklin,ft_worker,20,20,36.7035,30.610754,46.9195
+Davis,Rocklin,pt_worker,2,2,35.775,29.956948,44.89
+Davis,Rocklin,univ_student,1,1,35.205,31.61686,44.875
+Davis,Roseville,ft_worker,112,112,33.485759,28.288712,44.691562
+Davis,Roseville,pt_worker,2,2,34.6625,30.163583,46.81
+Davis,Roseville,univ_student,21,21,34.020714,28.711906,44.732143
+Davis,Sacramento,driving_student,2,2,21.0425,18.514119,31.81
+Davis,Sacramento,ft_worker,2862,2862,16.015447,13.75624,24.688071
+Davis,Sacramento,pt_worker,174,174,16.418247,14.00213,25.400718
+Davis,Sacramento,univ_student,649,649,17.593606,14.646592,26.267989
+Davis,Sacramento County (uninc.),driving_student,1,1,14.33,12.933727,20.74
+Davis,Sacramento County (uninc.),ft_worker,851,851,22.186275,18.310998,31.866839
+Davis,Sacramento County (uninc.),pt_worker,65,65,21.611154,17.349058,31.169692
+Davis,Sacramento County (uninc.),univ_student,272,272,22.46239,18.4554,32.431213
+Davis,Sutter County (uninc.),ft_worker,20,20,34.24225,27.570286,43.272
+Davis,Sutter County (uninc.),pt_worker,3,3,32.878333,23.466201,43.808333
+Davis,Sutter County (uninc.),univ_student,1,1,28.455,19.402962,36.985
+Davis,West Sacramento,driving_student,2,2,9.5175,7.720212,16.0775
+Davis,West Sacramento,ft_worker,765,765,11.796242,9.808011,19.98685
+Davis,West Sacramento,pt_worker,99,99,11.71202,9.919486,19.999747
+Davis,West Sacramento,univ_student,468,468,12.544423,10.368648,20.848376
+Davis,Winters,ft_worker,64,64,14.152187,12.447057,22.866875
+Davis,Winters,pt_worker,17,17,13.632353,12.048884,22.270882
+Davis,Winters,univ_student,230,230,13.382152,11.671468,21.464413
+Davis,Woodland,driving_student,2,2,8.89,6.883595,12.9475
+Davis,Woodland,ft_worker,880,880,10.630614,8.713069,15.705256
+Davis,Woodland,pt_worker,207,207,10.017826,8.358745,14.615
+Davis,Woodland,univ_student,1435,1435,10.217648,8.583441,14.852101
+Davis,Yolo County (uninc.),driving_student,17,17,4.286165,3.141366,8.585324
+Davis,Yolo County (uninc.),ft_worker,1823,1823,4.450166,3.448969,9.158901
+Davis,Yolo County (uninc.),pt_worker,834,834,3.357439,2.596252,7.472371
+Davis,Yolo County (uninc.),univ_student,6498,6498,2.995671,2.293138,6.941693
+Davis,Yuba City,ft_worker,17,17,43.981765,40.427365,55.323824
+Davis,Yuba City,univ_student,1,1,42.795,40.259674,53.46
+Davis,Yuba County (uninc.),ft_worker,6,6,51.075833,41.269701,61.951667
+Davis,Yuba County (uninc.),univ_student,1,1,46.8,37.82579,53.92
+El Dorado County (uninc.),Auburn,driving_student,36,36,10.878889,7.022437,23.264028
+El Dorado County (uninc.),Auburn,ft_worker,544,544,21.95568,13.866402,39.451526
+El Dorado County (uninc.),Auburn,pt_worker,105,105,15.172095,9.161752,29.629048
+El Dorado County (uninc.),Auburn,univ_student,22,22,19.783636,12.495011,36.495227
+El Dorado County (uninc.),Citrus Heights,driving_student,14,14,21.211429,15.958162,37.378571
+El Dorado County (uninc.),Citrus Heights,ft_worker,498,498,22.777841,17.448406,41.424167
+El Dorado County (uninc.),Citrus Heights,pt_worker,78,78,21.54,16.430507,40.284487
+El Dorado County (uninc.),Citrus Heights,univ_student,78,78,22.068846,16.91786,40.171474
+El Dorado County (uninc.),Colfax,ft_worker,7,7,38.551429,26.726452,57.939286
+El Dorado County (uninc.),Colfax,pt_worker,2,2,34.425,20.847138,56.9125
+El Dorado County (uninc.),Davis,ft_worker,81,81,47.480309,41.916745,71.814938
+El Dorado County (uninc.),Davis,pt_worker,4,4,45.64,38.649792,71.02375
+El Dorado County (uninc.),Davis,univ_student,5,5,54.087,48.340004,79.593
+El Dorado County (uninc.),El Dorado County (uninc.),driving_student,1016,1016,7.19916,4.791717,13.167178
+El Dorado County (uninc.),El Dorado County (uninc.),ft_worker,17521,17521,9.052425,5.822353,16.204307
+El Dorado County (uninc.),El Dorado County (uninc.),pt_worker,10189,10189,7.032429,4.249681,13.626022
+El Dorado County (uninc.),El Dorado County (uninc.),univ_student,936,936,8.29374,5.456259,14.833372
+El Dorado County (uninc.),Elk Grove,driving_student,2,2,32.6775,27.094315,51.935
+El Dorado County (uninc.),Elk Grove,ft_worker,384,384,36.11043,29.765299,55.042044
+El Dorado County (uninc.),Elk Grove,pt_worker,26,26,37.76,30.380276,57.545962
+El Dorado County (uninc.),Elk Grove,univ_student,24,24,37.221458,30.710464,56.512083
+El Dorado County (uninc.),Folsom,driving_student,268,268,9.724887,6.950869,18.022407
+El Dorado County (uninc.),Folsom,ft_worker,5716,5716,13.168598,9.869822,22.542198
+El Dorado County (uninc.),Folsom,pt_worker,1896,1896,10.134494,7.273869,18.682583
+El Dorado County (uninc.),Folsom,univ_student,655,655,12.190456,9.247503,21.031698
+El Dorado County (uninc.),Galt,driving_student,1,1,59.775,46.196535,84.435
+El Dorado County (uninc.),Galt,ft_worker,26,26,43.804231,34.48595,60.737308
+El Dorado County (uninc.),Galt,pt_worker,5,5,41.207,31.270043,56.281
+El Dorado County (uninc.),Lincoln,driving_student,3,3,26.258333,17.964077,49.023333
+El Dorado County (uninc.),Lincoln,ft_worker,165,165,30.489727,21.597759,55.166273
+El Dorado County (uninc.),Lincoln,pt_worker,24,24,30.890417,22.897445,55.95
+El Dorado County (uninc.),Lincoln,univ_student,15,15,30.678,21.284547,54.840333
+El Dorado County (uninc.),Loomis,driving_student,5,5,21.606,14.704021,43.111
+El Dorado County (uninc.),Loomis,ft_worker,203,203,22.746626,15.100849,44.476281
+El Dorado County (uninc.),Loomis,pt_worker,20,20,20.48425,14.277615,40.35825
+El Dorado County (uninc.),Loomis,univ_student,56,56,24.807946,16.745933,46.222232
+El Dorado County (uninc.),Marysville,ft_worker,7,7,54.279286,42.562787,81.225714
+El Dorado County (uninc.),Placer County (uninc.),driving_student,36,36,16.976111,10.508711,33.482639
+El Dorado County (uninc.),Placer County (uninc.),ft_worker,1625,1625,25.123111,16.63929,45.999102
+El Dorado County (uninc.),Placer County (uninc.),pt_worker,288,288,19.712986,12.733199,37.837674
+El Dorado County (uninc.),Placer County (uninc.),univ_student,83,83,24.190602,16.285864,45.442169
+El Dorado County (uninc.),Placerville,driving_student,231,231,8.190778,6.057156,13.755886
+El Dorado County (uninc.),Placerville,ft_worker,4702,4702,10.055174,7.354956,15.837545
+El Dorado County (uninc.),Placerville,pt_worker,1672,1672,8.353597,5.842447,13.933529
+El Dorado County (uninc.),Placerville,univ_student,246,246,8.482418,6.107948,14.067023
+El Dorado County (uninc.),Rancho Cordova,driving_student,34,34,19.876176,16.218554,31.603824
+El Dorado County (uninc.),Rancho Cordova,ft_worker,3205,3205,22.404746,18.464955,34.744353
+El Dorado County (uninc.),Rancho Cordova,pt_worker,328,328,20.202607,16.651073,32.448979
+El Dorado County (uninc.),Rancho Cordova,univ_student,240,240,23.53475,19.090219,36.318271
+El Dorado County (uninc.),Rocklin,driving_student,5,5,21.717,14.896486,43.94
+El Dorado County (uninc.),Rocklin,ft_worker,467,467,25.073415,17.147369,48.72136
+El Dorado County (uninc.),Rocklin,pt_worker,58,58,23.922241,16.715356,46.688276
+El Dorado County (uninc.),Rocklin,univ_student,123,123,24.806098,16.597071,48.021057
+El Dorado County (uninc.),Roseville,driving_student,34,34,22.008676,15.977491,44.24
+El Dorado County (uninc.),Roseville,ft_worker,1898,1898,23.160503,16.640964,45.797495
+El Dorado County (uninc.),Roseville,pt_worker,241,241,21.320062,15.345577,43.37
+El Dorado County (uninc.),Roseville,univ_student,273,273,23.375403,16.747989,45.835147
+El Dorado County (uninc.),Sacramento,driving_student,22,22,34.476818,29.097182,52.163864
+El Dorado County (uninc.),Sacramento,ft_worker,4337,4337,34.518381,28.603594,51.367641
+El Dorado County (uninc.),Sacramento,pt_worker,163,163,33.066779,27.402889,50.253834
+El Dorado County (uninc.),Sacramento,univ_student,384,384,36.530911,30.281029,53.544167
+El Dorado County (uninc.),Sacramento County (uninc.),driving_student,70,70,20.7345,16.445555,37.125929
+El Dorado County (uninc.),Sacramento County (uninc.),ft_worker,4236,4236,25.501542,20.424472,41.7915
+El Dorado County (uninc.),Sacramento County (uninc.),pt_worker,547,547,21.133556,16.494619,36.061572
+El Dorado County (uninc.),Sacramento County (uninc.),univ_student,538,538,27.518011,21.940031,45.300967
+El Dorado County (uninc.),Sutter County (uninc.),ft_worker,24,24,46.152917,35.35473,76.913958
+El Dorado County (uninc.),Sutter County (uninc.),pt_worker,6,6,48.8525,37.61403,80.236667
+El Dorado County (uninc.),Sutter County (uninc.),univ_student,1,1,35.88,28.042674,69.365
+El Dorado County (uninc.),West Sacramento,driving_student,4,4,40.32625,33.42567,59.68125
+El Dorado County (uninc.),West Sacramento,ft_worker,605,605,40.748636,34.349643,59.436835
+El Dorado County (uninc.),West Sacramento,pt_worker,26,26,43.154231,35.989032,63.563846
+El Dorado County (uninc.),West Sacramento,univ_student,42,42,38.543333,32.586752,56.173095
+El Dorado County (uninc.),Wheatland,ft_worker,2,2,39.625,31.439551,66.5425
+El Dorado County (uninc.),Wheatland,pt_worker,1,1,37.14,28.899516,60.405
+El Dorado County (uninc.),Winters,univ_student,1,1,71.925,64.462014,102.605
+El Dorado County (uninc.),Woodland,driving_student,1,1,50.725,40.367277,71.775
+El Dorado County (uninc.),Woodland,ft_worker,76,76,54.610789,42.744033,78.504145
+El Dorado County (uninc.),Woodland,pt_worker,2,2,47.605,38.194654,73.59
+El Dorado County (uninc.),Woodland,univ_student,6,6,57.728333,44.484843,82.965833
+El Dorado County (uninc.),Yolo County (uninc.),driving_student,2,2,57.015,44.956153,85.84
+El Dorado County (uninc.),Yolo County (uninc.),ft_worker,76,76,52.421316,45.179601,80.030197
+El Dorado County (uninc.),Yolo County (uninc.),pt_worker,6,6,56.615833,42.585304,84.013333
+El Dorado County (uninc.),Yolo County (uninc.),univ_student,9,9,50.842222,42.568439,78.993889
+El Dorado County (uninc.),Yuba City,ft_worker,23,23,59.385217,46.210231,90.09913
+El Dorado County (uninc.),Yuba City,pt_worker,1,1,80.01,62.199939,120.955
+El Dorado County (uninc.),Yuba County (uninc.),driving_student,1,1,52.36,37.307881,85.49
+El Dorado County (uninc.),Yuba County (uninc.),ft_worker,28,28,55.628571,38.464602,87.899821
+El Dorado County (uninc.),Yuba County (uninc.),pt_worker,2,2,46.065,28.475911,72.855
+Elk Grove,Auburn,ft_worker,40,40,44.413,37.783016,64.386875
+Elk Grove,Auburn,pt_worker,2,2,44.97,38.330267,65.4575
+Elk Grove,Auburn,univ_student,2,2,41.37,36.207505,64.4425
+Elk Grove,Citrus Heights,driving_student,1,1,21.4,17.924612,44.5
+Elk Grove,Citrus Heights,ft_worker,272,272,25.073438,19.758109,44.639522
+Elk Grove,Citrus Heights,pt_worker,10,10,25.4155,19.275376,44.969
+Elk Grove,Citrus Heights,univ_student,21,21,24.485,19.821866,44.505714
+Elk Grove,Davis,ft_worker,445,445,27.592494,19.854647,47.402652
+Elk Grove,Davis,pt_worker,32,32,27.401562,19.887769,47.33
+Elk Grove,Davis,univ_student,20,20,26.82525,18.726239,45.2175
+Elk Grove,El Dorado County (uninc.),driving_student,1,1,26.9,22.301487,42.13
+Elk Grove,El Dorado County (uninc.),ft_worker,579,579,32.148981,26.900702,49.749206
+Elk Grove,El Dorado County (uninc.),pt_worker,24,24,31.97375,26.988382,50.333958
+Elk Grove,El Dorado County (uninc.),univ_student,11,11,33.799545,27.842212,51.6
+Elk Grove,Elk Grove,driving_student,784,784,3.358125,2.420918,7.207866
+Elk Grove,Elk Grove,ft_worker,19268,19268,3.45372,2.266551,7.617702
+Elk Grove,Elk Grove,pt_worker,8200,8200,3.192045,2.130212,7.057537
+Elk Grove,Elk Grove,univ_student,2811,2811,3.502665,2.521195,7.430713
+Elk Grove,Folsom,driving_student,4,4,24.6325,20.912849,40.38
+Elk Grove,Folsom,ft_worker,939,939,25.90066,21.293748,42.88599
+Elk Grove,Folsom,pt_worker,80,80,25.060875,20.915942,42.017313
+Elk Grove,Folsom,univ_student,34,34,25.492941,21.479174,42.749853
+Elk Grove,Galt,driving_student,11,11,12.376364,10.453486,18.233182
+Elk Grove,Galt,ft_worker,669,669,13.469148,11.508588,19.707347
+Elk Grove,Galt,pt_worker,134,134,12.681157,10.953852,18.784515
+Elk Grove,Galt,univ_student,46,46,12.727826,10.777299,18.862391
+Elk Grove,Isleton,ft_worker,14,14,26.819643,19.819611,39.0075
+Elk Grove,Isleton,pt_worker,5,5,26.032,19.119932,38.081
+Elk Grove,Isleton,univ_student,2,2,24.535,17.876746,34.065
+Elk Grove,Lincoln,ft_worker,50,50,41.115,32.680501,61.1621
+Elk Grove,Lincoln,pt_worker,2,2,38.835,30.042504,57.1975
+Elk Grove,Lincoln,univ_student,1,1,43.285,35.66174,66.19
+Elk Grove,Loomis,ft_worker,47,47,35.756277,29.525175,55.691064
+Elk Grove,Loomis,pt_worker,3,3,38.105,30.195419,58.056667
+Elk Grove,Loomis,univ_student,5,5,34.828,28.900222,55.919
+Elk Grove,Marysville,ft_worker,17,17,55.562647,50.852211,66.333824
+Elk Grove,Placer County (uninc.),ft_worker,274,274,39.20208,31.231221,60.361715
+Elk Grove,Placer County (uninc.),pt_worker,9,9,32.472778,26.277414,54.531111
+Elk Grove,Placer County (uninc.),univ_student,5,5,41.171,32.755051,59.968
+Elk Grove,Placerville,ft_worker,68,68,44.253897,38.103036,60.958529
+Elk Grove,Placerville,pt_worker,1,1,45.015,38.781188,60.91
+Elk Grove,Placerville,univ_student,3,3,45.991667,40.168392,63.751667
+Elk Grove,Rancho Cordova,driving_student,35,35,16.332286,12.77433,30.784143
+Elk Grove,Rancho Cordova,ft_worker,3294,3294,17.804353,13.407645,32.881409
+Elk Grove,Rancho Cordova,pt_worker,298,298,16.602299,12.63498,31.439966
+Elk Grove,Rancho Cordova,univ_student,221,221,17.159525,13.125262,32.430385
+Elk Grove,Rocklin,ft_worker,155,155,34.798806,28.109957,53.967323
+Elk Grove,Rocklin,pt_worker,6,6,35.809167,28.748745,54.221667
+Elk Grove,Rocklin,univ_student,9,9,33.677222,27.563003,53.007778
+Elk Grove,Roseville,driving_student,3,3,31.14,26.075999,52.498333
+Elk Grove,Roseville,ft_worker,782,782,31.485352,25.22278,51.541439
+Elk Grove,Roseville,pt_worker,31,31,29.941452,24.054578,50.066613
+Elk Grove,Roseville,univ_student,38,38,30.722895,25.032136,51.089737
+Elk Grove,Sacramento,driving_student,286,286,9.436036,7.771191,18.825454
+Elk Grove,Sacramento,ft_worker,23092,23092,13.123906,10.687587,24.355777
+Elk Grove,Sacramento,pt_worker,3128,3128,9.417842,7.690992,18.68508
+Elk Grove,Sacramento,univ_student,2799,2799,11.04081,8.957742,21.644059
+Elk Grove,Sacramento County (uninc.),driving_student,265,265,9.201466,7.269056,18.745913
+Elk Grove,Sacramento County (uninc.),ft_worker,10897,10897,13.620198,10.756942,26.161972
+Elk Grove,Sacramento County (uninc.),pt_worker,1979,1979,9.842715,7.697709,19.546019
+Elk Grove,Sacramento County (uninc.),univ_student,1561,1561,10.783082,8.570712,21.993909
+Elk Grove,Sutter County (uninc.),ft_worker,59,59,42.243729,35.56178,57.638814
+Elk Grove,Sutter County (uninc.),pt_worker,5,5,42.76,38.061904,57.155
+Elk Grove,West Sacramento,driving_student,19,19,17.519474,12.915348,29.363421
+Elk Grove,West Sacramento,ft_worker,2775,2775,17.737463,13.356157,30.058546
+Elk Grove,West Sacramento,pt_worker,192,192,17.47875,13.042827,29.524609
+Elk Grove,West Sacramento,univ_student,197,197,17.753249,13.312218,29.921066
+Elk Grove,Wheatland,ft_worker,4,4,52.0725,41.586626,66.45375
+Elk Grove,Winters,ft_worker,20,20,42.4115,31.496595,70.1075
+Elk Grove,Winters,pt_worker,1,1,40.82,31.134482,69.615
+Elk Grove,Winters,univ_student,1,1,44.995,30.828864,70.26
+Elk Grove,Woodland,driving_student,4,4,34.74625,26.641869,52.36
+Elk Grove,Woodland,ft_worker,455,455,34.462,26.326257,51.197099
+Elk Grove,Woodland,pt_worker,32,32,34.962344,26.370391,51.954531
+Elk Grove,Woodland,univ_student,10,10,33.545,26.045073,52.291
+Elk Grove,Yolo County (uninc.),driving_student,2,2,21.5425,14.07405,38.59
+Elk Grove,Yolo County (uninc.),ft_worker,412,412,30.216505,21.442352,51.055194
+Elk Grove,Yolo County (uninc.),pt_worker,34,34,29.204706,20.06137,49.276029
+Elk Grove,Yolo County (uninc.),univ_student,24,24,26.816667,18.37437,47.064167
+Elk Grove,Yuba City,ft_worker,25,25,56.0494,51.373699,70.7604
+Elk Grove,Yuba City,pt_worker,1,1,52.555,49.197029,64.09
+Elk Grove,Yuba County (uninc.),ft_worker,36,36,53.475556,46.492573,67.618194
+Elk Grove,Yuba County (uninc.),pt_worker,1,1,54.765,49.399096,64.05
+Folsom,Auburn,driving_student,1,1,17.64,14.770037,28.08
+Folsom,Auburn,ft_worker,168,168,20.944851,16.673444,39.134792
+Folsom,Auburn,pt_worker,19,19,19.753947,16.289075,37.011316
+Folsom,Auburn,univ_student,12,12,20.142083,16.305034,37.256667
+Folsom,Citrus Heights,driving_student,15,15,7.881333,6.795369,18.046333
+Folsom,Citrus Heights,ft_worker,671,671,9.702973,7.746087,21.865253
+Folsom,Citrus Heights,pt_worker,166,166,8.62262,6.99741,19.476114
+Folsom,Citrus Heights,univ_student,125,125,9.62688,7.610385,21.66828
+Folsom,Davis,ft_worker,91,91,36.79456,33.214769,57.555275
+Folsom,Davis,pt_worker,4,4,37.40625,33.947074,58.23125
+Folsom,Davis,univ_student,5,5,36.732,33.180735,57.357
+Folsom,El Dorado County (uninc.),driving_student,58,58,6.662278,4.481372,12.253338
+Folsom,El Dorado County (uninc.),ft_worker,3691,3691,8.811573,6.425496,14.805938
+Folsom,El Dorado County (uninc.),pt_worker,1048,1048,7.429855,5.183819,13.234793
+Folsom,El Dorado County (uninc.),univ_student,275,275,7.603001,5.351129,13.402459
+Folsom,Elk Grove,driving_student,3,3,26.401667,22.362371,41.65
+Folsom,Elk Grove,ft_worker,326,326,26.710537,22.433265,42.16546
+Folsom,Elk Grove,pt_worker,8,8,26.76375,22.265433,42.1975
+Folsom,Elk Grove,univ_student,18,18,26.202778,22.092977,42.175278
+Folsom,Folsom,driving_student,198,198,3.260663,2.27483,7.27613
+Folsom,Folsom,ft_worker,11163,11163,3.245955,1.990996,7.722238
+Folsom,Folsom,pt_worker,4543,4543,3.150445,1.936076,7.523199
+Folsom,Folsom,univ_student,1423,1423,3.011805,2.123121,6.741063
+Folsom,Galt,ft_worker,31,31,35.446452,28.580833,50.230806
+Folsom,Galt,univ_student,2,2,34.9075,27.904888,52.1725
+Folsom,Lincoln,driving_student,1,1,22.84,17.967598,45.945
+Folsom,Lincoln,ft_worker,134,134,21.876642,16.842902,41.582612
+Folsom,Lincoln,pt_worker,10,10,21.478,16.030124,40.9165
+Folsom,Lincoln,univ_student,10,10,22.8565,17.279478,44.479
+Folsom,Loomis,ft_worker,213,213,13.469671,10.749426,29.823239
+Folsom,Loomis,pt_worker,24,24,11.275417,9.221372,25.11875
+Folsom,Loomis,univ_student,41,41,13.140122,10.53716,28.755854
+Folsom,Marysville,ft_worker,3,3,45.061667,38.777746,63.18
+Folsom,Placer County (uninc.),driving_student,6,6,13.450833,9.763567,26.985833
+Folsom,Placer County (uninc.),ft_worker,923,923,17.106696,13.101099,34.407902
+Folsom,Placer County (uninc.),pt_worker,150,150,10.668857,8.049166,23.2411
+Folsom,Placer County (uninc.),univ_student,51,51,12.113251,9.283054,26.311534
+Folsom,Placerville,ft_worker,350,350,21.1596,17.926893,26.4391
+Folsom,Placerville,pt_worker,22,22,21.800455,18.442152,27.413636
+Folsom,Placerville,univ_student,8,8,20.31,17.259903,25.778125
+Folsom,Rancho Cordova,driving_student,22,22,11.539318,9.541222,20.506591
+Folsom,Rancho Cordova,ft_worker,3374,3374,10.982496,9.378222,19.582009
+Folsom,Rancho Cordova,pt_worker,460,460,10.96813,9.334397,19.689772
+Folsom,Rancho Cordova,univ_student,254,254,10.451378,9.055182,18.536555
+Folsom,Rocklin,driving_student,6,6,13.2375,10.025027,29.96
+Folsom,Rocklin,ft_worker,474,474,14.747078,11.054407,32.864684
+Folsom,Rocklin,pt_worker,54,54,12.93037,9.755741,28.483333
+Folsom,Rocklin,univ_student,99,99,13.766667,10.175516,30.992727
+Folsom,Roseville,driving_student,36,36,10.533889,7.897009,24.662083
+Folsom,Roseville,ft_worker,2107,2107,12.394506,9.390241,28.707525
+Folsom,Roseville,pt_worker,367,367,10.575708,7.899233,24.593801
+Folsom,Roseville,univ_student,309,309,11.942961,9.037275,27.809078
+Folsom,Sacramento,driving_student,4,4,21.14,18.475299,34.07625
+Folsom,Sacramento,ft_worker,4246,4246,22.715577,19.027499,36.054835
+Folsom,Sacramento,pt_worker,163,163,22.139417,18.516921,36.510399
+Folsom,Sacramento,univ_student,287,287,21.760749,18.27661,34.99446
+Folsom,Sacramento County (uninc.),driving_student,42,42,10.003929,8.100176,19.938214
+Folsom,Sacramento County (uninc.),ft_worker,5229,5229,12.726323,10.436944,23.993297
+Folsom,Sacramento County (uninc.),pt_worker,897,897,9.550316,7.719809,19.387446
+Folsom,Sacramento County (uninc.),univ_student,613,613,12.317697,9.915674,24.304134
+Folsom,Sutter County (uninc.),ft_worker,22,22,36.641364,29.237113,61.497955
+Folsom,Sutter County (uninc.),pt_worker,2,2,34.725,27.328029,64.1
+Folsom,Sutter County (uninc.),univ_student,1,1,50.925,39.848296,72.04
+Folsom,West Sacramento,driving_student,1,1,22.72,20.795606,39.915
+Folsom,West Sacramento,ft_worker,547,547,27.137258,22.963896,41.407532
+Folsom,West Sacramento,pt_worker,13,13,26.974615,22.847003,41.366154
+Folsom,West Sacramento,univ_student,34,34,27.143676,23.136536,41.684118
+Folsom,Wheatland,ft_worker,7,7,35.978571,29.262827,58.772857
+Folsom,Winters,ft_worker,5,5,50.053,45.052655,77.188
+Folsom,Woodland,ft_worker,81,81,40.858272,33.419407,62.899074
+Folsom,Woodland,pt_worker,2,2,41.2425,33.537015,63.54
+Folsom,Woodland,univ_student,5,5,39.522,33.119389,63.923
+Folsom,Yolo County (uninc.),ft_worker,63,63,40.753254,36.251486,65.454286
+Folsom,Yolo County (uninc.),pt_worker,2,2,39.5725,35.831966,64.1175
+Folsom,Yolo County (uninc.),univ_student,3,3,37.596667,33.031423,59.735
+Folsom,Yuba City,ft_worker,28,28,49.827321,41.426283,74.3525
+Folsom,Yuba County (uninc.),ft_worker,29,29,45.099655,34.921308,70.164138
+Folsom,Yuba County (uninc.),pt_worker,2,2,41.4375,31.964301,68.265
+Galt,Auburn,ft_worker,4,4,55.99375,45.020545,77.11875
+Galt,Citrus Heights,ft_worker,14,14,34.268214,28.659592,57.542143
+Galt,Citrus Heights,pt_worker,3,3,33.253333,27.063469,56.818333
+Galt,Citrus Heights,univ_student,2,2,33.305,28.786408,57.315
+Galt,Davis,driving_student,1,1,39.045,31.865774,66.325
+Galt,Davis,ft_worker,30,30,38.771167,30.657912,64.883667
+Galt,Davis,pt_worker,1,1,35.185,28.798772,59.895
+Galt,Davis,univ_student,1,1,39.505,30.20534,66.59
+Galt,El Dorado County (uninc.),driving_student,1,1,40.08,31.900549,55.74
+Galt,El Dorado County (uninc.),ft_worker,74,74,40.605811,32.188218,55.296622
+Galt,El Dorado County (uninc.),pt_worker,4,4,42.7225,34.49949,58.885
+Galt,El Dorado County (uninc.),univ_student,1,1,42.47,32.839931,56.44
+Galt,Elk Grove,driving_student,28,28,12.102321,10.744868,20.180179
+Galt,Elk Grove,ft_worker,915,915,12.221311,10.873538,20.28988
+Galt,Elk Grove,pt_worker,189,189,11.630053,10.414119,19.48537
+Galt,Elk Grove,univ_student,161,161,12.299658,10.843162,20.360497
+Galt,Folsom,driving_student,1,1,34.36,26.765277,46.335
+Galt,Folsom,ft_worker,122,122,34.765246,27.59524,50.244467
+Galt,Folsom,pt_worker,2,2,33.475,27.364576,48.4275
+Galt,Folsom,univ_student,1,1,36.67,28.720775,51.735
+Galt,Galt,driving_student,58,58,1.902969,1.29097,4.642037
+Galt,Galt,ft_worker,1706,1706,2.13691,1.002752,5.490826
+Galt,Galt,pt_worker,888,888,2.042286,1.052592,5.223038
+Galt,Galt,univ_student,68,68,2.177554,1.136775,5.469392
+Galt,Isleton,ft_worker,2,2,23.89,18.349849,34.635
+Galt,Isleton,pt_worker,1,1,22,17.129373,31.675
+Galt,Lincoln,ft_worker,4,4,52.21,42.691859,74.32625
+Galt,Loomis,ft_worker,3,3,46.838333,37.644091,69.661667
+Galt,Loomis,univ_student,1,1,45.495,36.004923,67.935
+Galt,Placer County (uninc.),ft_worker,22,22,47.230455,37.666681,71.463636
+Galt,Placer County (uninc.),pt_worker,1,1,48.565,36.093432,70.835
+Galt,Placerville,ft_worker,9,9,49.411111,41.642617,66.398889
+Galt,Placerville,pt_worker,1,1,49.335,40.952273,62.725
+Galt,Placerville,univ_student,1,1,48.89,40.576195,63.735
+Galt,Rancho Cordova,driving_student,3,3,26.076667,21.692332,42.31
+Galt,Rancho Cordova,ft_worker,359,359,25.978858,21.524518,43.172869
+Galt,Rancho Cordova,pt_worker,18,18,25.647222,21.061683,42.159444
+Galt,Rancho Cordova,univ_student,25,25,25.5758,21.533621,43.272
+Galt,Rocklin,ft_worker,13,13,46.287308,36.876777,67.785385
+Galt,Roseville,ft_worker,46,46,42.623261,34.160382,65.435326
+Galt,Roseville,pt_worker,5,5,42.106,34.108484,64.598
+Galt,Roseville,univ_student,4,4,42.19,34.116255,63.27125
+Galt,Sacramento,driving_student,3,3,25.063333,20.498701,36.36
+Galt,Sacramento,ft_worker,1606,1606,24.352285,22.070312,40.792674
+Galt,Sacramento,pt_worker,74,74,21.709865,19.902781,36.651622
+Galt,Sacramento,univ_student,213,213,23.069272,20.941119,39.076197
+Galt,Sacramento County (uninc.),driving_student,32,32,4.615032,3.337082,8.515012
+Galt,Sacramento County (uninc.),ft_worker,1341,1341,16.402708,13.860346,27.720505
+Galt,Sacramento County (uninc.),pt_worker,356,356,6.798196,5.406625,12.169163
+Galt,Sacramento County (uninc.),univ_student,140,140,21.824211,19.107722,36.868894
+Galt,Sutter County (uninc.),ft_worker,6,6,50.4775,41.956987,67.563333
+Galt,West Sacramento,ft_worker,225,225,29.239956,24.71752,47.268778
+Galt,West Sacramento,pt_worker,6,6,29.069167,24.636526,48.823333
+Galt,West Sacramento,univ_student,18,18,30.073889,24.927217,46.859722
+Galt,Winters,ft_worker,1,1,51.785,39.826363,86.08
+Galt,Woodland,ft_worker,31,31,47.144839,37.783142,68.747742
+Galt,Woodland,univ_student,2,2,42.83,36.140031,65.755
+Galt,Yolo County (uninc.),ft_worker,32,32,41.746719,32.649898,68.462812
+Galt,Yolo County (uninc.),pt_worker,2,2,39.2925,30.803091,68.165
+Galt,Yolo County (uninc.),univ_student,3,3,39.025,31.594436,68.241667
+Galt,Yuba City,ft_worker,2,2,68.34,63.922754,91.1475
+Galt,Yuba County (uninc.),ft_worker,4,4,67.03,57.906125,87.84125
+Galt,Yuba County (uninc.),pt_worker,1,1,70.415,58.332253,98.3
+Isleton,Citrus Heights,ft_worker,1,1,50.61,38.886884,69.91
+Isleton,El Dorado County (uninc.),ft_worker,1,1,52.96,44.405489,80.055
+Isleton,Elk Grove,ft_worker,13,13,27.87,20.533707,40.316538
+Isleton,Elk Grove,pt_worker,1,1,28.95,20.849096,43.35
+Isleton,Elk Grove,univ_student,2,2,26.125,19.747958,38.495
+Isleton,Galt,ft_worker,5,5,23.576,18.303614,34.074
+Isleton,Galt,pt_worker,1,1,23.48,18.517747,33.94
+Isleton,Galt,univ_student,1,1,21.62,16.803121,31.045
+Isleton,Isleton,driving_student,1,1,1.268171,0.642454,3.804512
+Isleton,Isleton,ft_worker,11,11,0.965362,0.252335,2.896087
+Isleton,Isleton,pt_worker,10,10,0.772407,0.238675,2.317221
+Isleton,Rancho Cordova,ft_worker,2,2,45.795,34.248916,68.3925
+Isleton,Roseville,pt_worker,1,1,59.275,45.864564,83.865
+Isleton,Sacramento,ft_worker,25,25,38.1178,30.217852,54.7548
+Isleton,Sacramento,pt_worker,3,3,34.155,26.918908,50.43
+Isleton,Sacramento,univ_student,2,2,31.6575,25.149536,48.1975
+Isleton,Sacramento County (uninc.),ft_worker,20,20,26.361748,19.034647,40.646457
+Isleton,Sacramento County (uninc.),pt_worker,8,8,9.427266,6.0738,17.008328
+Isleton,Sacramento County (uninc.),univ_student,2,2,30.4325,23.513494,44.13
+Isleton,West Sacramento,ft_worker,9,9,32.905556,28.077663,46.96
+Isleton,West Sacramento,pt_worker,1,1,36.145,29.657561,54.235
+Isleton,Woodland,ft_worker,1,1,51.065,34.555274,74.865
+Lincoln,Auburn,driving_student,4,4,15.79,12.954104,25.45125
+Lincoln,Auburn,ft_worker,365,365,15.030877,11.992712,23.827932
+Lincoln,Auburn,pt_worker,98,98,14.544592,11.452795,23.062959
+Lincoln,Auburn,univ_student,7,7,14.966429,12.25732,23.727143
+Lincoln,Citrus Heights,driving_student,10,10,16.4755,12.576593,27.9665
+Lincoln,Citrus Heights,ft_worker,288,288,16.544149,13.175733,29.127205
+Lincoln,Citrus Heights,pt_worker,43,43,16.754186,13.259833,29.313023
+Lincoln,Citrus Heights,univ_student,29,29,16.434483,13.268873,29.230172
+Lincoln,Colfax,driving_student,1,1,31.165,24.554029,45.755
+Lincoln,Colfax,ft_worker,3,3,30.8,24.00271,43.146667
+Lincoln,Colfax,pt_worker,1,1,30.375,22.749755,44.18
+Lincoln,Davis,driving_student,1,1,43.46,31.28236,62.56
+Lincoln,Davis,ft_worker,44,44,43.783068,32.718836,64.274432
+Lincoln,Davis,pt_worker,3,3,44.365,32.337605,62.51
+Lincoln,Davis,univ_student,1,1,47.63,34.065733,65.745
+Lincoln,El Dorado County (uninc.),ft_worker,212,212,30.406156,21.591448,55.40217
+Lincoln,El Dorado County (uninc.),pt_worker,31,31,28.738548,19.919532,53.11871
+Lincoln,El Dorado County (uninc.),univ_student,4,4,30.5775,20.224246,55.96
+Lincoln,Elk Grove,driving_student,1,1,38.505,31.214784,62.16
+Lincoln,Elk Grove,ft_worker,59,59,41.735678,32.62503,62.832458
+Lincoln,Elk Grove,pt_worker,4,4,44.8325,33.713198,64.74375
+Lincoln,Folsom,driving_student,5,5,21.878,17.054383,43.531
+Lincoln,Folsom,ft_worker,462,462,22.04789,16.451989,44.079069
+Lincoln,Folsom,pt_worker,50,50,21.5686,16.341333,43.4343
+Lincoln,Folsom,univ_student,11,11,23.210455,17.590095,45.905909
+Lincoln,Galt,ft_worker,3,3,54.751667,43.119067,78.126667
+Lincoln,Galt,pt_worker,1,1,50.88,40.681004,72.35
+Lincoln,Lincoln,driving_student,351,351,2.477294,1.571672,5.601134
+Lincoln,Lincoln,ft_worker,3512,3512,3.205134,1.444817,7.913259
+Lincoln,Lincoln,pt_worker,2319,2319,2.95235,1.455749,7.250651
+Lincoln,Lincoln,univ_student,125,125,2.877115,1.724465,6.675892
+Lincoln,Live Oak,ft_worker,4,4,37.19375,32.736264,50.1525
+Lincoln,Live Oak,univ_student,1,1,37.105,31.630512,49.235
+Lincoln,Loomis,driving_student,12,12,10.012917,6.078542,17.818333
+Lincoln,Loomis,ft_worker,355,355,9.795915,6.527287,17.55393
+Lincoln,Loomis,pt_worker,128,128,9.069531,6.363163,16.185234
+Lincoln,Loomis,univ_student,46,46,9.887391,6.759271,17.741957
+Lincoln,Marysville,driving_student,1,1,23.085,21.526851,29.815
+Lincoln,Marysville,ft_worker,65,65,26.443615,23.866558,33.103308
+Lincoln,Marysville,pt_worker,9,9,25.236111,22.871722,31.353333
+Lincoln,Marysville,univ_student,1,1,22.46,21.615131,28.315
+Lincoln,Placer County (uninc.),driving_student,110,110,7.805679,5.908718,13.816747
+Lincoln,Placer County (uninc.),ft_worker,2877,2877,9.489515,7.03589,16.779442
+Lincoln,Placer County (uninc.),pt_worker,1076,1076,7.46487,5.534314,13.712113
+Lincoln,Placer County (uninc.),univ_student,93,93,9.202808,6.761717,16.225441
+Lincoln,Placerville,ft_worker,47,47,39.810426,27.774194,62.680106
+Lincoln,Placerville,pt_worker,2,2,38.2625,26.727343,60.9825
+Lincoln,Rancho Cordova,driving_student,5,5,23.782,19.89371,48.613
+Lincoln,Rancho Cordova,ft_worker,542,542,23.727546,19.892947,49.706882
+Lincoln,Rancho Cordova,pt_worker,43,43,23.610233,19.761933,49.327558
+Lincoln,Rancho Cordova,univ_student,15,15,24.338333,19.98388,50.277
+Lincoln,Rocklin,driving_student,74,74,7.219106,5.215886,12.921477
+Lincoln,Rocklin,ft_worker,1529,1529,6.909251,4.940339,12.66165
+Lincoln,Rocklin,pt_worker,743,743,6.355829,4.563134,11.951956
+Lincoln,Rocklin,univ_student,210,210,8.440546,6.063478,14.888745
+Lincoln,Roseville,driving_student,118,118,9.689153,7.516475,16.965339
+Lincoln,Roseville,ft_worker,3421,3421,9.985456,7.629197,17.813204
+Lincoln,Roseville,pt_worker,909,909,9.862915,7.456706,17.714615
+Lincoln,Roseville,univ_student,290,290,10.210586,7.859152,17.819155
+Lincoln,Sacramento,driving_student,8,8,27.1725,20.629827,44.08125
+Lincoln,Sacramento,ft_worker,1863,1863,29.485199,22.503243,46.864436
+Lincoln,Sacramento,pt_worker,80,80,29.073687,22.361639,46.857687
+Lincoln,Sacramento,univ_student,37,37,29.526892,22.720099,46.562297
+Lincoln,Sacramento County (uninc.),driving_student,15,15,21.382,16.516319,35.277667
+Lincoln,Sacramento County (uninc.),ft_worker,1652,1652,23.618251,18.224945,39.786979
+Lincoln,Sacramento County (uninc.),pt_worker,164,164,22.279726,17.333208,38.144909
+Lincoln,Sacramento County (uninc.),univ_student,70,70,22.110786,17.218995,37.4245
+Lincoln,Sutter County (uninc.),driving_student,2,2,17.1625,15.922475,23.7675
+Lincoln,Sutter County (uninc.),ft_worker,129,129,23.795465,18.982881,33.182868
+Lincoln,Sutter County (uninc.),pt_worker,29,29,20.511552,17.243382,29.241379
+Lincoln,Sutter County (uninc.),univ_student,2,2,17.53,17.133266,26.2575
+Lincoln,West Sacramento,driving_student,2,2,34.095,24.061186,50.5275
+Lincoln,West Sacramento,ft_worker,210,210,34.843333,25.095459,51.222952
+Lincoln,West Sacramento,pt_worker,9,9,35.197222,24.922791,52.294444
+Lincoln,West Sacramento,univ_student,4,4,33.655,23.886268,47.8975
+Lincoln,Wheatland,driving_student,3,3,13.01,11.148868,18.798333
+Lincoln,Wheatland,ft_worker,58,58,13.915603,11.48889,19.939224
+Lincoln,Wheatland,pt_worker,18,18,12.768333,10.936267,18.408889
+Lincoln,Wheatland,univ_student,4,4,13.01875,10.488631,18.93375
+Lincoln,Winters,ft_worker,3,3,59.315,43.050131,80.011667
+Lincoln,Woodland,ft_worker,132,132,39.78428,28.225369,54.33875
+Lincoln,Woodland,pt_worker,9,9,41.723889,29.817409,57.875
+Lincoln,Woodland,univ_student,3,3,39.591667,28.72109,54.74
+Lincoln,Yolo County (uninc.),ft_worker,40,40,48.6565,34.883914,68.1625
+Lincoln,Yolo County (uninc.),pt_worker,3,3,46.378333,34.704719,69.8
+Lincoln,Yolo County (uninc.),univ_student,1,1,45.865,32.491495,71.995
+Lincoln,Yuba City,driving_student,1,1,30.54,26.732676,40.87
+Lincoln,Yuba City,ft_worker,161,161,28.842267,25.25191,38.802484
+Lincoln,Yuba City,pt_worker,9,9,27.430556,24.282304,37.097222
+Lincoln,Yuba County (uninc.),driving_student,3,3,21.96,15.656313,31.455
+Lincoln,Yuba County (uninc.),ft_worker,260,260,24.051192,18.650471,33.580192
+Lincoln,Yuba County (uninc.),pt_worker,59,59,22.077373,16.833472,31.734746
+Lincoln,Yuba County (uninc.),univ_student,3,3,24.285,18.177784,33.58
+Live Oak,Auburn,ft_worker,7,7,50.353571,40.633981,72.444286
+Live Oak,Citrus Heights,ft_worker,4,4,53.095,44.533785,75.12875
+Live Oak,Davis,ft_worker,10,10,52.9375,50.258506,71.7445
+Live Oak,El Dorado County (uninc.),ft_worker,2,2,71.3025,57.411343,108.0925
+Live Oak,Elk Grove,ft_worker,6,6,66.385,60.960863,85.9225
+Live Oak,Folsom,ft_worker,8,8,59.159375,49.898081,92.34
+Live Oak,Lincoln,ft_worker,22,22,37.029545,33.047034,53.538636
+Live Oak,Lincoln,pt_worker,1,1,35.27,31.630815,51.825
+Live Oak,Live Oak,driving_student,22,22,1.233221,0.537109,2.989138
+Live Oak,Live Oak,ft_worker,566,566,1.62534,0.432017,4.412628
+Live Oak,Live Oak,pt_worker,240,240,1.31592,0.531784,3.457031
+Live Oak,Live Oak,univ_student,15,15,1.319845,0.367308,3.326826
+Live Oak,Loomis,ft_worker,5,5,45.676,40.674014,67.506
+Live Oak,Marysville,driving_student,1,1,11.705,9.627239,19.93
+Live Oak,Marysville,ft_worker,234,234,12.138547,9.814649,20.765064
+Live Oak,Marysville,pt_worker,23,23,11.952391,9.850768,20.608261
+Live Oak,Marysville,univ_student,14,14,12.164643,9.891591,20.943571
+Live Oak,Placer County (uninc.),ft_worker,32,32,46.087344,37.772076,65.997031
+Live Oak,Rancho Cordova,ft_worker,8,8,66.02375,51.681424,86.07625
+Live Oak,Rancho Cordova,univ_student,1,1,58.005,49.564993,91.395
+Live Oak,Rocklin,ft_worker,13,13,45.530385,39.56058,64.398462
+Live Oak,Rocklin,univ_student,2,2,46.6625,41.127543,69.0325
+Live Oak,Roseville,ft_worker,44,44,46.669318,39.876212,65.075227
+Live Oak,Roseville,pt_worker,1,1,47.57,37.60798,65.805
+Live Oak,Sacramento,driving_student,3,3,52.553333,49.44181,69.143333
+Live Oak,Sacramento,ft_worker,394,394,52.352652,48.787429,68.683414
+Live Oak,Sacramento,pt_worker,13,13,51.958077,48.872719,68.244615
+Live Oak,Sacramento,univ_student,19,19,53.151842,49.625339,70.163947
+Live Oak,Sacramento County (uninc.),ft_worker,74,74,50.208514,43.655645,65.826419
+Live Oak,Sacramento County (uninc.),pt_worker,2,2,44.91,41.709395,57.61
+Live Oak,Sacramento County (uninc.),univ_student,5,5,52.273,45.482256,70.131
+Live Oak,Sutter County (uninc.),driving_student,8,8,12.0975,8.8658,18.665625
+Live Oak,Sutter County (uninc.),ft_worker,221,221,12.829224,9.606797,18.768135
+Live Oak,Sutter County (uninc.),pt_worker,60,60,7.509665,5.727521,11.894687
+Live Oak,Sutter County (uninc.),univ_student,4,4,8.535,7.5622,12.965
+Live Oak,West Sacramento,driving_student,1,1,55.215,48.065128,71.81
+Live Oak,West Sacramento,ft_worker,90,90,55.077222,48.901881,72.493389
+Live Oak,West Sacramento,pt_worker,9,9,55.163889,48.918586,72.833889
+Live Oak,West Sacramento,univ_student,7,7,54.706429,48.905489,72.171429
+Live Oak,Wheatland,ft_worker,6,6,25.086667,22.045708,36.275
+Live Oak,Wheatland,pt_worker,1,1,26.58,22.730009,38.525
+Live Oak,Woodland,ft_worker,59,59,44.237797,41.10261,59.414153
+Live Oak,Woodland,pt_worker,1,1,44.85,41.354571,60.775
+Live Oak,Woodland,univ_student,3,3,45.168333,42.022075,61.538333
+Live Oak,Yolo County (uninc.),ft_worker,22,22,57.662955,44.184869,77.14
+Live Oak,Yolo County (uninc.),pt_worker,1,1,46.62,32.995762,62.935
+Live Oak,Yuba City,driving_student,5,5,10.584,9.525692,15.572
+Live Oak,Yuba City,ft_worker,914,914,10.575219,9.417334,15.64657
+Live Oak,Yuba City,pt_worker,98,98,10.310918,9.385643,15.452398
+Live Oak,Yuba City,univ_student,51,51,10.531863,9.355783,15.492451
+Live Oak,Yuba County (uninc.),ft_worker,281,281,21.538452,15.201793,34.636263
+Live Oak,Yuba County (uninc.),pt_worker,22,22,20.164318,13.906859,32.46
+Live Oak,Yuba County (uninc.),univ_student,20,20,16.43175,13.071595,27.3995
+Loomis,Auburn,driving_student,1,1,10.925,8.874965,15.335
+Loomis,Auburn,ft_worker,95,95,9.770579,8.594369,14.046158
+Loomis,Auburn,pt_worker,28,28,9.991429,8.86735,14.336429
+Loomis,Auburn,univ_student,6,6,10.608333,9.060209,14.8425
+Loomis,Citrus Heights,driving_student,3,3,11.336667,9.27933,21.811667
+Loomis,Citrus Heights,ft_worker,62,62,11.977823,10.203435,22.794839
+Loomis,Citrus Heights,pt_worker,24,24,11.367083,9.704662,21.489375
+Loomis,Citrus Heights,univ_student,11,11,11.206364,9.318242,21.827273
+Loomis,Davis,ft_worker,12,12,38.675417,34.35648,59.274167
+Loomis,Davis,pt_worker,1,1,37.94,33.565471,59.56
+Loomis,El Dorado County (uninc.),driving_student,2,2,15.36,11.085194,32.5175
+Loomis,El Dorado County (uninc.),ft_worker,69,69,21.958551,15.569908,42.61413
+Loomis,El Dorado County (uninc.),pt_worker,17,17,19.106765,13.162171,36.724412
+Loomis,El Dorado County (uninc.),univ_student,5,5,18.858,12.965424,38.474
+Loomis,Elk Grove,ft_worker,15,15,36.968333,29.907133,55.927667
+Loomis,Elk Grove,pt_worker,1,1,31.785,27.184829,56.295
+Loomis,Folsom,driving_student,4,4,13.015,11.262035,29.31375
+Loomis,Folsom,ft_worker,164,164,13.367774,10.896111,30.369299
+Loomis,Folsom,pt_worker,38,38,12.741053,10.592887,29.108684
+Loomis,Folsom,univ_student,15,15,13.249,10.627627,29.602667
+Loomis,Galt,ft_worker,2,2,49.875,39.473422,68.815
+Loomis,Lincoln,driving_student,3,3,8.613333,6.36978,14.313333
+Loomis,Lincoln,ft_worker,85,85,10.257471,7.090259,17.702412
+Loomis,Lincoln,pt_worker,41,41,9.106098,6.517964,16.101951
+Loomis,Lincoln,univ_student,7,7,9.734286,6.430671,17.664286
+Loomis,Loomis,driving_student,16,16,2.547966,1.5549,6.251024
+Loomis,Loomis,ft_worker,368,368,3.289761,0.734873,9.389685
+Loomis,Loomis,pt_worker,200,200,3.04219,0.83006,8.58043
+Loomis,Loomis,univ_student,78,78,2.571837,1.213453,6.835237
+Loomis,Marysville,ft_worker,4,4,35.225,31.407667,47.91375
+Loomis,Marysville,pt_worker,2,2,34.79,30.832898,46.4875
+Loomis,Placer County (uninc.),driving_student,10,10,10.819,8.436426,17.897
+Loomis,Placer County (uninc.),ft_worker,368,368,11.162317,8.291347,18.208985
+Loomis,Placer County (uninc.),pt_worker,115,115,9.331413,7.016269,16.040177
+Loomis,Placer County (uninc.),univ_student,29,29,11.834503,8.764861,18.822017
+Loomis,Placerville,ft_worker,12,12,33.889167,22.142846,53.434167
+Loomis,Placerville,pt_worker,1,1,32.865,19.994186,48.56
+Loomis,Placerville,univ_student,1,1,32.805,22.021041,52.54
+Loomis,Rancho Cordova,driving_student,1,1,15.395,13.878798,35.935
+Loomis,Rancho Cordova,ft_worker,145,145,19.750586,16.264501,39.428379
+Loomis,Rancho Cordova,pt_worker,12,12,19.765,16.507235,39.10625
+Loomis,Rancho Cordova,univ_student,3,3,19.36,15.317377,38.758333
+Loomis,Rocklin,driving_student,11,11,3.89658,2.507526,8.701135
+Loomis,Rocklin,ft_worker,342,342,4.65629,3.026349,9.803772
+Loomis,Rocklin,pt_worker,188,188,4.148039,2.76358,8.831781
+Loomis,Rocklin,univ_student,97,97,4.154508,2.50525,9.262798
+Loomis,Roseville,driving_student,30,30,6.977,5.491357,13.148167
+Loomis,Roseville,ft_worker,709,709,7.793047,5.717687,14.140762
+Loomis,Roseville,pt_worker,239,239,7.499017,5.435651,13.884833
+Loomis,Roseville,univ_student,146,146,6.959075,5.048732,13.399932
+Loomis,Sacramento,driving_student,5,5,25.928,22.778989,43.974
+Loomis,Sacramento,ft_worker,437,437,24.680664,21.880112,40.597826
+Loomis,Sacramento,pt_worker,35,35,24.563143,21.32996,39.712429
+Loomis,Sacramento,univ_student,10,10,23.2735,20.115338,38.588
+Loomis,Sacramento County (uninc.),driving_student,4,4,15.64625,12.724683,28.17125
+Loomis,Sacramento County (uninc.),ft_worker,367,367,18.503365,15.834872,32.60248
+Loomis,Sacramento County (uninc.),pt_worker,61,61,16.128197,13.946384,28.712705
+Loomis,Sacramento County (uninc.),univ_student,24,24,15.034583,12.735668,27.906875
+Loomis,Sutter County (uninc.),ft_worker,12,12,27.922083,21.857366,41.82625
+Loomis,Sutter County (uninc.),pt_worker,2,2,35.2675,31.717668,52.025
+Loomis,West Sacramento,ft_worker,56,56,29.482321,25.064186,44.308304
+Loomis,West Sacramento,univ_student,1,1,27.76,24.298498,42.455
+Loomis,Wheatland,ft_worker,5,5,21.206,17.854783,31.497
+Loomis,Wheatland,pt_worker,2,2,22.485,18.294818,34.54
+Loomis,Woodland,ft_worker,16,16,39.560625,32.047127,58.093438
+Loomis,Yolo County (uninc.),ft_worker,9,9,39.876667,35.960561,63.058333
+Loomis,Yuba City,ft_worker,14,14,36.666429,32.140843,51.220357
+Loomis,Yuba County (uninc.),ft_worker,16,16,31.079375,23.579542,46.293438
+Marysville,Auburn,ft_worker,13,13,39.758462,32.22703,55.632692
+Marysville,Citrus Heights,ft_worker,5,5,43.489,35.742607,59.544
+Marysville,Davis,ft_worker,8,8,46.8775,42.317017,65.54875
+Marysville,Davis,univ_student,1,1,47.82,42.410808,68.24
+Marysville,El Dorado County (uninc.),ft_worker,6,6,52.285,40.711392,81.045833
+Marysville,Elk Grove,ft_worker,3,3,57.115,51.640679,68.773333
+Marysville,Folsom,ft_worker,15,15,48.962667,41.211702,76.325333
+Marysville,Lincoln,ft_worker,45,45,26.486556,23.698292,36.605
+Marysville,Lincoln,pt_worker,2,2,27.025,24.475984,36.5875
+Marysville,Live Oak,ft_worker,13,13,12.585385,9.144695,20.952308
+Marysville,Live Oak,pt_worker,3,3,11.965,8.974469,19.845
+Marysville,Live Oak,univ_student,2,2,12.1775,9.122012,20.3975
+Marysville,Loomis,ft_worker,8,8,35.064375,30.645761,50.320625
+Marysville,Marysville,driving_student,14,14,1.378787,0.947817,2.953607
+Marysville,Marysville,ft_worker,1077,1077,1.44797,0.78832,3.517708
+Marysville,Marysville,pt_worker,313,313,1.452595,0.795912,3.503019
+Marysville,Marysville,univ_student,57,57,1.649529,1.106583,3.791973
+Marysville,Placer County (uninc.),ft_worker,65,65,34.885462,28.726761,48.265846
+Marysville,Placer County (uninc.),pt_worker,1,1,36.51,29.957978,51.85
+Marysville,Rancho Cordova,ft_worker,12,12,56.14375,42.24199,71.525417
+Marysville,Rocklin,ft_worker,33,33,33.317273,29.064392,44.34803
+Marysville,Rocklin,univ_student,2,2,32.3575,28.478293,42.6125
+Marysville,Roseville,ft_worker,65,65,36.452308,31.099866,49.721077
+Marysville,Roseville,pt_worker,1,1,34.755,30.915365,45.465
+Marysville,Roseville,univ_student,4,4,36.36625,31.158995,49
+Marysville,Sacramento,ft_worker,328,328,42.549924,39.772964,52.562896
+Marysville,Sacramento,pt_worker,2,2,45.5175,40.779604,56.47
+Marysville,Sacramento,univ_student,5,5,46.406,43.098948,57.776
+Marysville,Sacramento County (uninc.),ft_worker,71,71,43.025493,36.524713,54.333803
+Marysville,Sacramento County (uninc.),pt_worker,1,1,47.22,40.543249,63.925
+Marysville,Sacramento County (uninc.),univ_student,4,4,42.61125,36.297195,55.78375
+Marysville,Sutter County (uninc.),driving_student,1,1,3.02,2.663795,6.975
+Marysville,Sutter County (uninc.),ft_worker,154,154,10.982273,8.16802,19.402857
+Marysville,Sutter County (uninc.),pt_worker,32,32,10.008906,7.508274,18.660312
+Marysville,Sutter County (uninc.),univ_student,8,8,10.173125,8.27636,17.956875
+Marysville,West Sacramento,ft_worker,31,31,45.010323,40.298537,55.946613
+Marysville,West Sacramento,pt_worker,1,1,46.095,40.674017,57.925
+Marysville,Wheatland,ft_worker,15,15,14.411,12.852466,18.939667
+Marysville,Wheatland,pt_worker,6,6,14.8725,12.955156,19.693333
+Marysville,Wheatland,univ_student,3,3,14.656667,12.743343,19.54
+Marysville,Woodland,ft_worker,40,40,39.619625,34.320773,56.156
+Marysville,Woodland,pt_worker,1,1,41.085,35.238521,58.66
+Marysville,Woodland,univ_student,1,1,39.24,34.017958,55.385
+Marysville,Yolo County (uninc.),ft_worker,13,13,48.342692,37.782772,68.289231
+Marysville,Yuba City,driving_student,21,21,4.043411,3.001049,9.582267
+Marysville,Yuba City,ft_worker,1319,1319,4.07682,2.943155,9.825148
+Marysville,Yuba City,pt_worker,352,352,3.923511,2.778567,9.546406
+Marysville,Yuba City,univ_student,98,98,4.3496,3.387182,10.287994
+Marysville,Yuba County (uninc.),driving_student,10,10,7.448839,4.811493,12.991681
+Marysville,Yuba County (uninc.),ft_worker,573,573,8.594551,6.143083,13.816966
+Marysville,Yuba County (uninc.),pt_worker,181,181,7.320237,5.160962,11.824046
+Marysville,Yuba County (uninc.),univ_student,105,105,6.684468,4.561455,11.306676
+Placer County (uninc.),Auburn,driving_student,62,62,7.015656,5.519094,12.286766
+Placer County (uninc.),Auburn,ft_worker,2165,2165,8.389047,6.60638,13.94359
+Placer County (uninc.),Auburn,pt_worker,1216,1216,6.875303,5.258814,11.922896
+Placer County (uninc.),Auburn,univ_student,106,106,8.864901,7.16326,14.374826
+Placer County (uninc.),Citrus Heights,driving_student,14,14,10.680357,8.51808,20.807857
+Placer County (uninc.),Citrus Heights,ft_worker,719,719,14.721687,11.992301,26.120385
+Placer County (uninc.),Citrus Heights,pt_worker,244,244,11.401786,9.017751,22.134338
+Placer County (uninc.),Citrus Heights,univ_student,83,83,17.027169,14.090872,29.249337
+Placer County (uninc.),Colfax,driving_student,7,7,6.603222,5.779095,12.230975
+Placer County (uninc.),Colfax,ft_worker,97,97,9.433366,6.559776,15.906917
+Placer County (uninc.),Colfax,pt_worker,113,113,7.050046,4.617056,13.315268
+Placer County (uninc.),Colfax,univ_student,1,1,4.82,4.24883,10.965
+Placer County (uninc.),Davis,ft_worker,73,73,40.082329,33.870311,62.206918
+Placer County (uninc.),Davis,pt_worker,6,6,39.895833,34.224139,64.265
+Placer County (uninc.),Davis,univ_student,5,5,51.195,43.582786,71.319
+Placer County (uninc.),El Dorado County (uninc.),driving_student,7,7,20.011429,13.782404,38.113571
+Placer County (uninc.),El Dorado County (uninc.),ft_worker,968,968,25.501958,16.882525,44.913667
+Placer County (uninc.),El Dorado County (uninc.),pt_worker,218,218,21.619312,13.560283,38.976881
+Placer County (uninc.),El Dorado County (uninc.),univ_student,32,32,24.790625,16.106449,43.610625
+Placer County (uninc.),Elk Grove,ft_worker,142,142,39.342676,31.456493,60.88162
+Placer County (uninc.),Elk Grove,pt_worker,7,7,39.74,29.578842,61.444286
+Placer County (uninc.),Elk Grove,univ_student,1,1,47.975,39.836718,67.245
+Placer County (uninc.),Folsom,driving_student,26,26,11.980385,9.406456,26.6325
+Placer County (uninc.),Folsom,ft_worker,1657,1657,15.326447,12.063255,32.41952
+Placer County (uninc.),Folsom,pt_worker,576,576,11.271751,8.685344,25.657007
+Placer County (uninc.),Folsom,univ_student,101,101,17.327624,13.871032,35.289257
+Placer County (uninc.),Galt,ft_worker,21,21,47.781429,38.839214,72.065238
+Placer County (uninc.),Lincoln,driving_student,30,30,6.725991,4.837156,11.835763
+Placer County (uninc.),Lincoln,ft_worker,969,969,12.528088,9.414781,20.261393
+Placer County (uninc.),Lincoln,pt_worker,548,548,9.130026,6.710417,15.423205
+Placer County (uninc.),Lincoln,univ_student,76,76,11.354274,8.326999,18.949762
+Placer County (uninc.),Live Oak,ft_worker,2,2,52.215,39.769944,72.9475
+Placer County (uninc.),Live Oak,pt_worker,2,2,43.375,37.70003,58.9125
+Placer County (uninc.),Loomis,driving_student,15,15,8.081,6.316264,13.638333
+Placer County (uninc.),Loomis,ft_worker,767,767,10.623491,8.427271,17.377277
+Placer County (uninc.),Loomis,pt_worker,341,341,7.41277,5.705885,13.048269
+Placer County (uninc.),Loomis,univ_student,226,226,10.769896,8.58628,17.357589
+Placer County (uninc.),Marysville,ft_worker,65,65,32.665308,26.712306,42.619692
+Placer County (uninc.),Marysville,pt_worker,9,9,30.39,25.331278,40.127222
+Placer County (uninc.),Marysville,univ_student,2,2,38.455,33.668413,50.2275
+Placer County (uninc.),Placer County (uninc.),driving_student,143,143,7.232184,5.013926,13.340531
+Placer County (uninc.),Placer County (uninc.),ft_worker,11353,11353,9.222224,5.790756,17.360337
+Placer County (uninc.),Placer County (uninc.),pt_worker,6156,6156,6.902162,3.981173,14.139804
+Placer County (uninc.),Placer County (uninc.),univ_student,417,417,9.539751,6.615136,17.254608
+Placer County (uninc.),Placerville,ft_worker,213,213,32.904437,22.015043,52.495
+Placer County (uninc.),Placerville,pt_worker,24,24,35.006042,22.484673,55.979583
+Placer County (uninc.),Rancho Cordova,driving_student,8,8,17.329375,13.887463,37.018125
+Placer County (uninc.),Rancho Cordova,ft_worker,1374,1374,22.273988,18.088032,43.39349
+Placer County (uninc.),Rancho Cordova,pt_worker,192,192,19.097318,15.355503,39.170651
+Placer County (uninc.),Rancho Cordova,univ_student,35,35,24.541143,20.00455,46.511
+Placer County (uninc.),Rocklin,driving_student,34,34,7.900487,5.422642,14.733684
+Placer County (uninc.),Rocklin,ft_worker,1594,1594,12.205572,9.20041,20.102082
+Placer County (uninc.),Rocklin,pt_worker,656,656,10.133559,7.474206,17.5531
+Placer County (uninc.),Rocklin,univ_student,402,402,11.615866,8.895773,18.838934
+Placer County (uninc.),Roseville,driving_student,130,130,9.155112,7.205966,15.912681
+Placer County (uninc.),Roseville,ft_worker,5745,5745,11.969786,9.383849,19.617412
+Placer County (uninc.),Roseville,pt_worker,2033,2033,8.704115,6.638918,15.624401
+Placer County (uninc.),Roseville,univ_student,795,795,13.326464,10.543313,21.115443
+Placer County (uninc.),Sacramento,driving_student,15,15,24.556,19.496668,40.45
+Placer County (uninc.),Sacramento,ft_worker,4267,4267,26.99497,22.70256,44.908174
+Placer County (uninc.),Sacramento,pt_worker,335,335,24.433672,19.932851,41.26609
+Placer County (uninc.),Sacramento,univ_student,154,154,28.981526,24.216491,47.128019
+Placer County (uninc.),Sacramento County (uninc.),driving_student,51,51,13.967173,11.401563,26.4979
+Placer County (uninc.),Sacramento County (uninc.),ft_worker,3793,3793,20.787872,17.119276,36.260475
+Placer County (uninc.),Sacramento County (uninc.),pt_worker,725,725,15.05665,12.183662,28.416415
+Placer County (uninc.),Sacramento County (uninc.),univ_student,313,313,20.339653,16.812248,35.291449
+Placer County (uninc.),Sutter County (uninc.),ft_worker,156,156,29.651699,23.279847,42.900064
+Placer County (uninc.),Sutter County (uninc.),pt_worker,25,25,19.3132,14.536909,29.9634
+Placer County (uninc.),Sutter County (uninc.),univ_student,3,3,25.758333,18.502005,37.781667
+Placer County (uninc.),West Sacramento,driving_student,1,1,21.61,14.306048,36.945
+Placer County (uninc.),West Sacramento,ft_worker,532,532,33.312603,26.989913,50.671034
+Placer County (uninc.),West Sacramento,pt_worker,40,40,34.168625,28.180546,51.718125
+Placer County (uninc.),West Sacramento,univ_student,16,16,33.803125,27.260709,50.389062
+Placer County (uninc.),Wheatland,driving_student,2,2,12.96,8.732969,19.4575
+Placer County (uninc.),Wheatland,ft_worker,54,54,21.999907,16.74191,32.081852
+Placer County (uninc.),Wheatland,pt_worker,26,26,12.679423,9.881015,19.178654
+Placer County (uninc.),Wheatland,univ_student,3,3,21.756667,15.696125,31.665
+Placer County (uninc.),Winters,ft_worker,7,7,54.117857,43.758504,81.180714
+Placer County (uninc.),Winters,univ_student,1,1,47.225,36.9304,72
+Placer County (uninc.),Woodland,ft_worker,224,224,36.051205,28.769716,53.725871
+Placer County (uninc.),Woodland,pt_worker,11,11,34.064545,27.775609,51.443182
+Placer County (uninc.),Woodland,univ_student,7,7,38.541429,32.232765,58.29
+Placer County (uninc.),Yolo County (uninc.),ft_worker,93,93,45.714355,36.940909,68.834785
+Placer County (uninc.),Yolo County (uninc.),pt_worker,5,5,52.282,40.040707,79.72
+Placer County (uninc.),Yolo County (uninc.),univ_student,1,1,65.825,58.489772,93.55
+Placer County (uninc.),Yuba City,ft_worker,146,146,36.853288,29.98504,50.455342
+Placer County (uninc.),Yuba City,pt_worker,12,12,31.23125,25.473918,43.315417
+Placer County (uninc.),Yuba City,univ_student,5,5,39.559,29.95808,53.816
+Placer County (uninc.),Yuba County (uninc.),ft_worker,250,250,31.32338,21.625706,44.82476
+Placer County (uninc.),Yuba County (uninc.),pt_worker,72,72,24.741389,16.582992,36.845417
+Placer County (uninc.),Yuba County (uninc.),univ_student,4,4,30.7425,20.532567,42.60625
+Placerville,Auburn,ft_worker,18,18,25.266944,18.495094,43.4825
+Placerville,Auburn,pt_worker,1,1,25.2,19.378501,44.165
+Placerville,Citrus Heights,ft_worker,6,6,31.849167,26.179251,46.515833
+Placerville,Davis,ft_worker,4,4,57.23875,53.042842,79.75875
+Placerville,El Dorado County (uninc.),driving_student,62,62,6.297619,4.742486,10.211572
+Placerville,El Dorado County (uninc.),ft_worker,741,741,7.588532,5.869139,11.818742
+Placerville,El Dorado County (uninc.),pt_worker,372,372,5.885469,4.340437,9.723054
+Placerville,El Dorado County (uninc.),univ_student,84,84,6.271526,4.614375,10.159053
+Placerville,Elk Grove,ft_worker,9,9,44.302778,37.956097,61.076667
+Placerville,Elk Grove,univ_student,2,2,41.05,35.785189,55.5375
+Placerville,Folsom,driving_student,1,1,19.96,16.9687,26.4
+Placerville,Folsom,ft_worker,107,107,21.956869,19.124729,29.825374
+Placerville,Folsom,pt_worker,9,9,22.481111,19.599843,29.939444
+Placerville,Folsom,univ_student,6,6,22.730833,20.114819,30.346667
+Placerville,Lincoln,ft_worker,2,2,40.585,28.642094,67.77
+Placerville,Lincoln,pt_worker,1,1,36.42,25.775706,58.06
+Placerville,Lincoln,univ_student,1,1,39.115,28.598172,64.485
+Placerville,Loomis,ft_worker,3,3,33.761667,22.085212,56.38
+Placerville,Loomis,univ_student,1,1,32.595,21.959066,54.305
+Placerville,Placer County (uninc.),ft_worker,39,39,28.790897,21.336899,50.102051
+Placerville,Placer County (uninc.),pt_worker,2,2,32.6975,24.464687,55.35
+Placerville,Placer County (uninc.),univ_student,2,2,25.705,19.570922,44.89
+Placerville,Placerville,driving_student,67,67,2.129978,1.318468,4.511292
+Placerville,Placerville,ft_worker,884,884,1.966192,1.094887,4.331659
+Placerville,Placerville,pt_worker,462,462,1.865076,0.926905,4.361806
+Placerville,Placerville,univ_student,52,52,2.232626,1.603887,4.471597
+Placerville,Rancho Cordova,driving_student,1,1,34.11,31.638794,44.865
+Placerville,Rancho Cordova,ft_worker,56,56,30.648125,27.627337,40.778214
+Placerville,Rancho Cordova,pt_worker,7,7,31.322857,28.397823,41.228571
+Placerville,Rancho Cordova,univ_student,6,6,30.068333,26.579444,40.290833
+Placerville,Rocklin,ft_worker,8,8,37.020625,25.271826,62.39625
+Placerville,Rocklin,pt_worker,1,1,36.395,23.144029,60
+Placerville,Rocklin,univ_student,2,2,35.89,25.255584,62.005
+Placerville,Roseville,driving_student,1,1,35.82,28.330396,66.39
+Placerville,Roseville,ft_worker,30,30,33.6695,25.281398,58.648333
+Placerville,Roseville,pt_worker,1,1,29.66,24.644384,55.555
+Placerville,Roseville,univ_student,4,4,35.53875,26.339704,60.69875
+Placerville,Sacramento,ft_worker,87,87,42.439598,37.617854,57.126839
+Placerville,Sacramento,pt_worker,2,2,43.8625,39.265626,57.3625
+Placerville,Sacramento,univ_student,10,10,42.4245,36.917827,57.3525
+Placerville,Sacramento County (uninc.),driving_student,1,1,41.06,35.72633,54.765
+Placerville,Sacramento County (uninc.),ft_worker,94,94,33.249947,29.011745,47.299255
+Placerville,Sacramento County (uninc.),pt_worker,2,2,35.0375,30.509846,54.4225
+Placerville,Sacramento County (uninc.),univ_student,15,15,34.267333,29.496225,48.969333
+Placerville,Sutter County (uninc.),ft_worker,1,1,51.46,39.551999,80.965
+Placerville,West Sacramento,driving_student,1,1,47.795,43.797133,64.46
+Placerville,West Sacramento,ft_worker,26,26,46.803654,42.34046,62.777308
+Placerville,Woodland,ft_worker,3,3,63.648333,52.32355,85.465
+Placerville,Yuba County (uninc.),ft_worker,1,1,62.72,42.612842,99.025
+Rancho Cordova,Auburn,ft_worker,63,63,28.82746,24.741976,47.684444
+Rancho Cordova,Auburn,pt_worker,6,6,28.131667,23.791396,48.469167
+Rancho Cordova,Auburn,univ_student,2,2,25.485,22.307421,41.66
+Rancho Cordova,Citrus Heights,driving_student,9,9,8.706111,7.150046,18.657222
+Rancho Cordova,Citrus Heights,ft_worker,608,608,8.79222,6.951554,19.053133
+Rancho Cordova,Citrus Heights,pt_worker,188,188,8.336915,6.686807,18.022979
+Rancho Cordova,Citrus Heights,univ_student,166,166,8.86509,7.049666,19.150512
+Rancho Cordova,Davis,ft_worker,142,142,28.230458,25.250803,47.310106
+Rancho Cordova,Davis,pt_worker,7,7,27.604286,24.678555,45.882857
+Rancho Cordova,Davis,univ_student,7,7,27.537857,24.619229,45.989286
+Rancho Cordova,El Dorado County (uninc.),driving_student,1,1,12.17,9.998288,21.1
+Rancho Cordova,El Dorado County (uninc.),ft_worker,944,944,18.211928,14.784333,26.52965
+Rancho Cordova,El Dorado County (uninc.),pt_worker,127,127,16.73378,13.578132,25.126181
+Rancho Cordova,El Dorado County (uninc.),univ_student,45,45,16.258111,13.243641,24.103778
+Rancho Cordova,Elk Grove,driving_student,7,7,14.172857,11.434505,24.772857
+Rancho Cordova,Elk Grove,ft_worker,672,672,17.113013,13.65224,29.19067
+Rancho Cordova,Elk Grove,pt_worker,100,100,16.21845,13.103717,27.89685
+Rancho Cordova,Elk Grove,univ_student,76,76,16.837237,13.319364,28.583882
+Rancho Cordova,Folsom,driving_student,15,15,11.133,9.313411,17.736667
+Rancho Cordova,Folsom,ft_worker,1979,1979,10.465803,8.371593,17.878358
+Rancho Cordova,Folsom,pt_worker,526,526,10.005513,8.056879,17.277205
+Rancho Cordova,Folsom,univ_student,189,189,10.179101,8.095525,17.485397
+Rancho Cordova,Galt,ft_worker,48,48,25.286146,21.044015,38.449375
+Rancho Cordova,Galt,pt_worker,9,9,24.972778,21.26904,38.781667
+Rancho Cordova,Galt,univ_student,1,1,22.905,19.52604,33.805
+Rancho Cordova,Lincoln,ft_worker,93,93,25.498548,21.383992,46.960108
+Rancho Cordova,Lincoln,pt_worker,9,9,21.961111,18.81729,40.802778
+Rancho Cordova,Lincoln,univ_student,1,1,21.93,18.071178,40.245
+Rancho Cordova,Loomis,driving_student,1,1,17.57,14.17616,34.735
+Rancho Cordova,Loomis,ft_worker,67,67,20.91597,17.222802,39.961045
+Rancho Cordova,Loomis,pt_worker,8,8,19.895,16.893993,38.61375
+Rancho Cordova,Loomis,univ_student,5,5,20.386,16.763654,39.754
+Rancho Cordova,Marysville,ft_worker,4,4,57.96625,45.87266,77.85
+Rancho Cordova,Placer County (uninc.),driving_student,1,1,33.96,28.715348,53.34
+Rancho Cordova,Placer County (uninc.),ft_worker,338,338,22.168402,17.726146,41.730192
+Rancho Cordova,Placer County (uninc.),pt_worker,34,34,19.014706,14.94702,37.042206
+Rancho Cordova,Placer County (uninc.),univ_student,27,27,20.762778,16.575411,39.057037
+Rancho Cordova,Placerville,driving_student,1,1,29.525,26.237562,36.815
+Rancho Cordova,Placerville,ft_worker,102,102,30.713186,27.139222,37.476471
+Rancho Cordova,Placerville,pt_worker,5,5,29.712,25.985052,37.564
+Rancho Cordova,Placerville,univ_student,4,4,30.80625,27.912921,35.59
+Rancho Cordova,Rancho Cordova,driving_student,89,89,3.207912,2.431466,7.253302
+Rancho Cordova,Rancho Cordova,ft_worker,11408,11408,3.509795,2.21509,8.279299
+Rancho Cordova,Rancho Cordova,pt_worker,4477,4477,3.376696,2.070175,8.029691
+Rancho Cordova,Rancho Cordova,univ_student,1305,1305,3.325735,2.365491,7.465418
+Rancho Cordova,Rocklin,ft_worker,242,242,18.559669,15.597191,38.088368
+Rancho Cordova,Rocklin,pt_worker,30,30,18.8605,15.824016,38.408333
+Rancho Cordova,Rocklin,univ_student,21,21,19.517143,16.168991,39.663571
+Rancho Cordova,Roseville,driving_student,3,3,13.68,12.52309,31.77
+Rancho Cordova,Roseville,ft_worker,1157,1157,15.687895,12.831542,33.707545
+Rancho Cordova,Roseville,pt_worker,161,161,14.893012,12.288416,32.190683
+Rancho Cordova,Roseville,univ_student,152,152,15.244868,12.826014,33.467467
+Rancho Cordova,Sacramento,driving_student,18,18,10.313333,7.663172,18.421389
+Rancho Cordova,Sacramento,ft_worker,6913,6913,14.099314,10.876673,24.765314
+Rancho Cordova,Sacramento,pt_worker,722,722,12.267396,9.434604,22.150429
+Rancho Cordova,Sacramento,univ_student,1165,1165,13.031979,9.949764,23.216335
+Rancho Cordova,Sacramento County (uninc.),driving_student,61,61,6.357589,4.357726,13.239477
+Rancho Cordova,Sacramento County (uninc.),ft_worker,7536,7536,8.36043,5.96818,16.68792
+Rancho Cordova,Sacramento County (uninc.),pt_worker,2103,2103,6.739193,4.764652,13.887211
+Rancho Cordova,Sacramento County (uninc.),univ_student,1415,1415,9.243932,6.42564,18.676651
+Rancho Cordova,Sutter County (uninc.),ft_worker,28,28,42.775714,31.178581,61.953571
+Rancho Cordova,Sutter County (uninc.),pt_worker,2,2,24.71,17.541131,46.3275
+Rancho Cordova,Sutter County (uninc.),univ_student,5,5,29.971,17.594808,47.223
+Rancho Cordova,West Sacramento,driving_student,3,3,14.853333,12.406523,23.646667
+Rancho Cordova,West Sacramento,ft_worker,857,857,18.432503,15.024275,30.707404
+Rancho Cordova,West Sacramento,pt_worker,61,61,17.638852,14.44567,29.358115
+Rancho Cordova,West Sacramento,univ_student,86,86,18.357267,14.914407,30.410988
+Rancho Cordova,Wheatland,ft_worker,3,3,36.241667,30.144178,57.325
+Rancho Cordova,Wheatland,pt_worker,1,1,39.935,33.650098,64
+Rancho Cordova,Winters,ft_worker,6,6,42.140833,37.606511,68.2125
+Rancho Cordova,Woodland,ft_worker,129,129,34.657054,27.470488,52.374341
+Rancho Cordova,Woodland,pt_worker,5,5,36.535,28.918058,56.015
+Rancho Cordova,Woodland,univ_student,8,8,32.491875,25.643681,48.0875
+Rancho Cordova,Yolo County (uninc.),ft_worker,137,137,33.510876,29.036572,55.80781
+Rancho Cordova,Yolo County (uninc.),pt_worker,5,5,29.743,26.899787,50.209
+Rancho Cordova,Yolo County (uninc.),univ_student,14,14,29.366071,26.009907,49.503929
+Rancho Cordova,Yuba City,ft_worker,5,5,53.045,41.892369,69.615
+Rancho Cordova,Yuba County (uninc.),ft_worker,9,9,50.782778,39.062552,76.715556
+Rocklin,Auburn,driving_student,7,7,14.555714,11.496185,20.635714
+Rocklin,Auburn,ft_worker,355,355,14.908887,11.846094,21.777239
+Rocklin,Auburn,pt_worker,47,47,14.616809,11.385103,21.831489
+Rocklin,Auburn,univ_student,16,16,14.470313,11.843277,21.379062
+Rocklin,Citrus Heights,driving_student,26,26,9.365,7.963868,19.523462
+Rocklin,Citrus Heights,ft_worker,569,569,10.365905,8.58361,21.173937
+Rocklin,Citrus Heights,pt_worker,155,155,9.832871,8.060681,20.116419
+Rocklin,Citrus Heights,univ_student,48,48,9.992604,8.342518,20.989479
+Rocklin,Colfax,ft_worker,1,1,30.735,27.025341,42.41
+Rocklin,Colfax,pt_worker,1,1,32.905,25.862994,48.37
+Rocklin,Davis,ft_worker,81,81,37.373951,31.482813,58.513642
+Rocklin,Davis,pt_worker,2,2,38.1875,32.935064,61.2225
+Rocklin,El Dorado County (uninc.),driving_student,3,3,27.443333,20.337992,45.626667
+Rocklin,El Dorado County (uninc.),ft_worker,386,386,23.926062,16.871635,46.921269
+Rocklin,El Dorado County (uninc.),pt_worker,29,29,22.518276,15.640352,43.683793
+Rocklin,El Dorado County (uninc.),univ_student,7,7,22.140714,16.018034,45.117143
+Rocklin,Elk Grove,ft_worker,89,89,35.095112,28.178425,54.161292
+Rocklin,Elk Grove,pt_worker,4,4,36.04375,28.691155,57.0625
+Rocklin,Folsom,driving_student,8,8,15.931875,11.028162,35.0275
+Rocklin,Folsom,ft_worker,907,907,15.694912,11.395202,35.59457
+Rocklin,Folsom,pt_worker,133,133,14.779887,10.676765,33.817632
+Rocklin,Folsom,univ_student,36,36,16.382917,11.934757,36.896667
+Rocklin,Galt,ft_worker,4,4,47.54625,38.310287,67.87625
+Rocklin,Lincoln,driving_student,55,55,6.596612,4.889096,11.467582
+Rocklin,Lincoln,ft_worker,1018,1018,6.849567,4.962316,11.916205
+Rocklin,Lincoln,pt_worker,364,364,6.401664,4.494598,11.579571
+Rocklin,Lincoln,univ_student,58,58,6.51554,4.455587,11.87773
+Rocklin,Loomis,driving_student,32,32,5.704991,3.234786,12.117342
+Rocklin,Loomis,ft_worker,680,680,5.362225,3.265182,11.449295
+Rocklin,Loomis,pt_worker,243,243,4.956883,3.016286,10.717998
+Rocklin,Loomis,univ_student,113,113,5.436706,3.176534,11.618494
+Rocklin,Marysville,ft_worker,40,40,33.407375,29.091976,41.161875
+Rocklin,Placer County (uninc.),driving_student,61,61,7.613162,5.61087,13.95642
+Rocklin,Placer County (uninc.),ft_worker,3132,3132,8.596723,6.121852,15.084271
+Rocklin,Placer County (uninc.),pt_worker,814,814,6.356099,4.532578,11.947008
+Rocklin,Placer County (uninc.),univ_student,127,127,8.062865,5.705921,14.707785
+Rocklin,Placerville,ft_worker,37,37,34.968919,24.751934,59.630405
+Rocklin,Placerville,pt_worker,1,1,29.05,20.588298,51.37
+Rocklin,Rancho Cordova,driving_student,6,6,18.346667,15.826899,41.883333
+Rocklin,Rancho Cordova,ft_worker,1024,1024,17.860469,15.283591,41.340586
+Rocklin,Rancho Cordova,pt_worker,95,95,17.543895,14.936887,40.032842
+Rocklin,Rancho Cordova,univ_student,17,17,18.061471,15.411247,41.160294
+Rocklin,Rocklin,driving_student,159,159,3.131821,1.957819,6.943061
+Rocklin,Rocklin,ft_worker,4660,4660,3.160879,1.54197,7.573697
+Rocklin,Rocklin,pt_worker,2037,2037,2.862863,1.471176,6.803919
+Rocklin,Rocklin,univ_student,428,428,3.246683,2.16429,7.080273
+Rocklin,Roseville,driving_student,383,383,4.33134,3.237041,9.41064
+Rocklin,Roseville,ft_worker,7763,7763,4.939041,3.598648,10.432349
+Rocklin,Roseville,pt_worker,2491,2491,4.857421,3.510593,10.28424
+Rocklin,Roseville,univ_student,694,694,4.442519,3.27878,9.642598
+Rocklin,Sacramento,driving_student,13,13,21.788077,18.55655,37.210769
+Rocklin,Sacramento,ft_worker,3272,3272,23.345393,19.452709,39.442382
+Rocklin,Sacramento,pt_worker,146,146,22.861678,19.042653,38.613185
+Rocklin,Sacramento,univ_student,28,28,22.746607,18.922644,38.486964
+Rocklin,Sacramento County (uninc.),driving_student,65,65,13.874769,11.479977,27.098769
+Rocklin,Sacramento County (uninc.),ft_worker,2830,2830,17.581495,14.335878,32.253848
+Rocklin,Sacramento County (uninc.),pt_worker,323,323,14.830124,12.211141,28.31743
+Rocklin,Sacramento County (uninc.),univ_student,119,119,14.970882,12.502733,28.153025
+Rocklin,Sutter County (uninc.),driving_student,3,3,18.46,14.204549,27.695
+Rocklin,Sutter County (uninc.),ft_worker,106,106,24.469717,19.857011,35.565425
+Rocklin,Sutter County (uninc.),pt_worker,16,16,21.195938,16.980265,32.554688
+Rocklin,Sutter County (uninc.),univ_student,3,3,20.335,16.63408,31.376667
+Rocklin,West Sacramento,driving_student,3,3,25.561667,21.508557,39.73
+Rocklin,West Sacramento,ft_worker,414,414,28.58,22.457608,43.827717
+Rocklin,West Sacramento,pt_worker,11,11,28.937727,22.476673,42.801364
+Rocklin,Wheatland,ft_worker,17,17,20.102941,16.351698,26.447353
+Rocklin,Wheatland,pt_worker,2,2,20.485,15.846339,26.9825
+Rocklin,Winters,ft_worker,3,3,53.476667,43.540438,81.851667
+Rocklin,Woodland,driving_student,1,1,36.375,28.512913,53.775
+Rocklin,Woodland,ft_worker,131,131,36.324924,28.607874,55.11729
+Rocklin,Woodland,pt_worker,3,3,36.683333,28.936393,57.4
+Rocklin,Woodland,univ_student,2,2,34.47,27.290069,53.085
+Rocklin,Yolo County (uninc.),ft_worker,66,66,40.221212,33.07218,63.760379
+Rocklin,Yolo County (uninc.),pt_worker,4,4,46.27625,37.395248,72.44
+Rocklin,Yolo County (uninc.),univ_student,2,2,40.3625,32.731091,64.84
+Rocklin,Yuba City,driving_student,1,1,33.52,28.559019,43.335
+Rocklin,Yuba City,ft_worker,84,84,35.644762,30.114849,46.470476
+Rocklin,Yuba City,pt_worker,1,1,33.87,29.116306,43.41
+Rocklin,Yuba City,univ_student,1,1,36.185,32.316974,48.825
+Rocklin,Yuba County (uninc.),driving_student,2,2,28.025,23.967059,35.9825
+Rocklin,Yuba County (uninc.),ft_worker,128,128,30.44418,23.43769,40.869023
+Rocklin,Yuba County (uninc.),pt_worker,16,16,30.062812,23.033433,41.104062
+Rocklin,Yuba County (uninc.),univ_student,2,2,30.73,23.584607,41.575
+Roseville,Auburn,driving_student,1,1,19.565,15.695372,25.965
+Roseville,Auburn,ft_worker,502,502,19.054343,15.974041,26.132988
+Roseville,Auburn,pt_worker,46,46,19.049022,16.088641,26.253913
+Roseville,Auburn,univ_student,19,19,18.975526,16.342637,26.037895
+Roseville,Citrus Heights,driving_student,48,48,7.899414,5.867691,17.938988
+Roseville,Citrus Heights,ft_worker,1667,1667,7.578612,5.666933,17.270518
+Roseville,Citrus Heights,pt_worker,570,570,6.724429,5.079125,15.548851
+Roseville,Citrus Heights,univ_student,195,195,7.931302,5.9714,18.218074
+Roseville,Colfax,ft_worker,8,8,36.221875,31.125941,46.8175
+Roseville,Davis,driving_student,1,1,36.15,26.834146,51.1
+Roseville,Davis,ft_worker,190,190,34.456316,27.113941,54.505553
+Roseville,Davis,pt_worker,14,14,34.046429,25.844375,53.638214
+Roseville,Davis,univ_student,6,6,33.955,27.921034,55.029167
+Roseville,El Dorado County (uninc.),driving_student,2,2,24.1875,15.777077,48.0275
+Roseville,El Dorado County (uninc.),ft_worker,771,771,24.284741,18.045631,46.522179
+Roseville,El Dorado County (uninc.),pt_worker,63,63,23.315952,17.221889,44.698651
+Roseville,El Dorado County (uninc.),univ_student,23,23,25.399348,18.624837,46.686522
+Roseville,Elk Grove,ft_worker,282,282,32.033759,25.034721,53.003191
+Roseville,Elk Grove,pt_worker,17,17,31.291176,24.100861,52.191471
+Roseville,Elk Grove,univ_student,8,8,30.5,24.072082,52.46
+Roseville,Folsom,driving_student,14,14,12.810714,9.274691,29.660714
+Roseville,Folsom,ft_worker,1839,1839,14.840734,10.771485,33.937162
+Roseville,Folsom,pt_worker,345,345,13.255072,9.491264,30.900609
+Roseville,Folsom,univ_student,110,110,14.339636,10.521317,32.856136
+Roseville,Galt,ft_worker,23,23,42.676087,34.828647,65.142391
+Roseville,Lincoln,driving_student,30,30,9.9035,7.435684,16.603167
+Roseville,Lincoln,ft_worker,1271,1271,10.126125,7.806415,16.726963
+Roseville,Lincoln,pt_worker,422,422,9.727891,7.365599,16.280782
+Roseville,Lincoln,univ_student,75,75,10.129933,7.704054,16.803
+Roseville,Live Oak,ft_worker,2,2,45.1575,38.292328,59.21
+Roseville,Loomis,driving_student,15,15,8.729,6.51042,15.449333
+Roseville,Loomis,ft_worker,669,669,9.450859,6.941151,16.657564
+Roseville,Loomis,pt_worker,165,165,9.685636,7.051769,17.095909
+Roseville,Loomis,univ_student,163,163,9.418067,6.762708,16.593865
+Roseville,Marysville,ft_worker,63,63,33.165079,28.38441,41.957302
+Roseville,Marysville,pt_worker,3,3,31.945,27.918876,40.338333
+Roseville,Marysville,univ_student,1,1,33.855,30.134887,40.31
+Roseville,Placer County (uninc.),driving_student,73,73,7.153907,4.84547,13.474531
+Roseville,Placer County (uninc.),ft_worker,5026,5026,9.407986,6.915466,16.024193
+Roseville,Placer County (uninc.),pt_worker,1592,1592,6.929165,4.853787,12.867928
+Roseville,Placer County (uninc.),univ_student,257,257,8.266944,6.202885,14.652583
+Roseville,Placerville,ft_worker,90,90,36.281611,27.617195,60.293222
+Roseville,Placerville,pt_worker,5,5,37.534,28.390455,62.035
+Roseville,Placerville,univ_student,1,1,29.49,23.798404,52.9
+Roseville,Rancho Cordova,driving_student,13,13,15.549231,12.318261,37.680769
+Roseville,Rancho Cordova,ft_worker,2399,2399,16.104723,12.650617,38.635761
+Roseville,Rancho Cordova,pt_worker,255,255,15.224333,12.061853,36.567039
+Roseville,Rancho Cordova,univ_student,92,92,14.989076,11.955416,36.26712
+Roseville,Rocklin,driving_student,74,74,5.782282,4.222917,11.295959
+Roseville,Rocklin,ft_worker,3460,3460,5.963786,4.397066,11.55828
+Roseville,Rocklin,pt_worker,1255,1255,5.915179,4.373201,11.494859
+Roseville,Rocklin,univ_student,526,526,6.32282,4.61545,12.049694
+Roseville,Roseville,driving_student,486,486,4.039076,2.891853,8.791582
+Roseville,Roseville,ft_worker,20545,20545,4.076685,2.665277,8.981772
+Roseville,Roseville,pt_worker,8133,8133,3.739632,2.422861,8.332298
+Roseville,Roseville,univ_student,1612,1612,4.389371,3.127509,9.438844
+Roseville,Sacramento,driving_student,37,37,18.333784,14.140267,35.026351
+Roseville,Sacramento,ft_worker,8863,8863,19.833464,15.338677,37.053222
+Roseville,Sacramento,pt_worker,612,612,18.727173,14.245778,35.120899
+Roseville,Sacramento,univ_student,323,323,19.18517,14.769181,36.954365
+Roseville,Sacramento County (uninc.),driving_student,104,104,9.608606,7.565837,21.366635
+Roseville,Sacramento County (uninc.),ft_worker,7797,7797,14.016199,10.946344,28.982722
+Roseville,Sacramento County (uninc.),pt_worker,1598,1598,11.425765,8.85579,24.530749
+Roseville,Sacramento County (uninc.),univ_student,670,670,12.191885,9.415649,26.480341
+Roseville,Sutter County (uninc.),driving_student,3,3,19.466667,15.567651,28.891667
+Roseville,Sutter County (uninc.),ft_worker,328,328,18.929634,14.526651,28.572988
+Roseville,Sutter County (uninc.),pt_worker,71,71,14.794507,11.129594,23.774859
+Roseville,Sutter County (uninc.),univ_student,6,6,19.275833,15.57736,29.781667
+Roseville,West Sacramento,driving_student,3,3,26.386667,19.578294,43.325
+Roseville,West Sacramento,ft_worker,1090,1090,24.966092,18.153187,41.46156
+Roseville,West Sacramento,pt_worker,48,48,25.447813,18.08356,41.395521
+Roseville,West Sacramento,univ_student,34,34,24.294706,17.549563,40.184559
+Roseville,Wheatland,driving_student,3,3,20.105,14.579993,28.625
+Roseville,Wheatland,ft_worker,42,42,20.993333,16.678043,28.941429
+Roseville,Wheatland,pt_worker,7,7,21.465714,17.083907,29.982143
+Roseville,Wheatland,univ_student,1,1,21.37,14.509456,31.51
+Roseville,Winters,ft_worker,15,15,49.081,37.842955,71.363667
+Roseville,Woodland,ft_worker,465,465,30.59128,23.495611,46.597774
+Roseville,Woodland,pt_worker,29,29,29.952069,22.413999,45.567586
+Roseville,Woodland,univ_student,12,12,30.885,23.578561,46.939583
+Roseville,Yolo County (uninc.),driving_student,1,1,32.52,25.969121,47.08
+Roseville,Yolo County (uninc.),ft_worker,245,245,39.009224,29.809079,59.731633
+Roseville,Yolo County (uninc.),pt_worker,14,14,38.067143,28.936525,58.416429
+Roseville,Yolo County (uninc.),univ_student,3,3,36.705,25.38447,53.17
+Roseville,Yuba City,ft_worker,174,174,36.264569,29.481529,47.622931
+Roseville,Yuba City,pt_worker,11,11,33.926364,28.082142,45.247273
+Roseville,Yuba City,univ_student,4,4,39.585,32.573163,51.70375
+Roseville,Yuba County (uninc.),ft_worker,226,226,31.436792,24.052142,43.339049
+Roseville,Yuba County (uninc.),pt_worker,40,40,29.2135,22.365231,40.628375
+Roseville,Yuba County (uninc.),univ_student,3,3,30.238333,24.796957,38.63
+Sacramento,Auburn,driving_student,1,1,35.48,31.739421,41.71
+Sacramento,Auburn,ft_worker,178,178,34.533315,31.157102,44.560534
+Sacramento,Auburn,pt_worker,13,13,35.861923,32.402804,47.805
+Sacramento,Auburn,univ_student,9,9,32.805,30.079206,43.197778
+Sacramento,Citrus Heights,driving_student,20,20,15.4325,12.938734,25.8805
+Sacramento,Citrus Heights,ft_worker,1210,1210,15.469579,12.804062,25.99943
+Sacramento,Citrus Heights,pt_worker,181,181,13.521547,11.254961,22.829834
+Sacramento,Citrus Heights,univ_student,153,153,15.044608,12.400065,25.539477
+Sacramento,Colfax,ft_worker,1,1,52.855,48.344741,64.765
+Sacramento,Colfax,pt_worker,1,1,57.35,51.322188,75.325
+Sacramento,Colfax,univ_student,1,1,48.14,44.701069,68.155
+Sacramento,Davis,driving_student,11,11,17.499545,14.062023,31.544545
+Sacramento,Davis,ft_worker,1884,1884,18.041234,14.179642,32.719068
+Sacramento,Davis,pt_worker,194,194,17.748789,14.216188,32.337526
+Sacramento,Davis,univ_student,110,110,17.724318,13.695834,31.710091
+Sacramento,El Dorado County (uninc.),driving_student,2,2,39.6875,30.176128,52.335
+Sacramento,El Dorado County (uninc.),ft_worker,925,925,32.358492,26.86507,45.053941
+Sacramento,El Dorado County (uninc.),pt_worker,69,69,31.357754,26.027399,43.78971
+Sacramento,El Dorado County (uninc.),univ_student,25,25,31.2954,25.61448,46.1862
+Sacramento,Elk Grove,driving_student,110,110,7.168663,5.627446,12.562519
+Sacramento,Elk Grove,ft_worker,6455,6455,9.788132,7.891948,16.238705
+Sacramento,Elk Grove,pt_worker,1769,1769,7.908699,6.300131,13.696146
+Sacramento,Elk Grove,univ_student,1220,1220,7.832906,6.234358,13.797245
+Sacramento,Folsom,driving_student,5,5,21.859,18.132157,33.499
+Sacramento,Folsom,ft_worker,2020,2020,22.584953,18.735473,35.061582
+Sacramento,Folsom,pt_worker,183,183,21.383579,18.049001,33.876284
+Sacramento,Folsom,univ_student,128,128,20.952344,17.588816,31.978516
+Sacramento,Galt,ft_worker,374,374,22.241471,19.890431,30.935749
+Sacramento,Galt,pt_worker,46,46,21.28587,18.966284,29.646848
+Sacramento,Galt,univ_student,25,25,19.69,17.343349,28.229
+Sacramento,Isleton,ft_worker,11,11,34.835,26.954288,48.239091
+Sacramento,Lincoln,driving_student,2,2,29.1825,20.816744,37.81
+Sacramento,Lincoln,ft_worker,269,269,29.696301,22.262677,40.444089
+Sacramento,Lincoln,pt_worker,19,19,28.546053,21.69019,39.25
+Sacramento,Lincoln,univ_student,12,12,30.359167,23.790215,42.171667
+Sacramento,Live Oak,ft_worker,3,3,45.256667,42.810494,54.108333
+Sacramento,Loomis,ft_worker,224,224,25.335781,22.05392,36.019911
+Sacramento,Loomis,pt_worker,15,15,24.238667,21.460994,34.775667
+Sacramento,Loomis,univ_student,21,21,23.799048,20.531817,33.687381
+Sacramento,Marysville,ft_worker,39,39,39.829359,36.755858,43.954359
+Sacramento,Marysville,pt_worker,1,1,39.09,36.261628,42.405
+Sacramento,Marysville,univ_student,1,1,41.24,38.516879,45.63
+Sacramento,Placer County (uninc.),driving_student,4,4,21.9775,17.578891,34.20625
+Sacramento,Placer County (uninc.),ft_worker,1338,1338,27.173752,21.878808,39.313651
+Sacramento,Placer County (uninc.),pt_worker,108,108,22.969907,18.08567,34.099676
+Sacramento,Placer County (uninc.),univ_student,30,30,24.681667,20.206951,35.6965
+Sacramento,Placerville,driving_student,1,1,47.51,41.796937,56.365
+Sacramento,Placerville,ft_worker,126,126,43.199841,37.831442,54.175714
+Sacramento,Placerville,pt_worker,6,6,42.751667,37.893462,55.555833
+Sacramento,Placerville,univ_student,3,3,44.065,38.525039,56.96
+Sacramento,Rancho Cordova,driving_student,36,36,14.894583,10.998418,25.281528
+Sacramento,Rancho Cordova,ft_worker,6801,6801,14.831712,11.068425,24.967541
+Sacramento,Rancho Cordova,pt_worker,936,936,12.734001,9.816356,21.836068
+Sacramento,Rancho Cordova,univ_student,646,646,13.544241,10.312277,22.946803
+Sacramento,Rocklin,driving_student,2,2,19.7625,16.84052,28.63
+Sacramento,Rocklin,ft_worker,779,779,23.710135,19.489726,33.950225
+Sacramento,Rocklin,pt_worker,51,51,22.604706,18.542375,32.339118
+Sacramento,Rocklin,univ_student,48,48,23.042917,19.133657,33.102396
+Sacramento,Roseville,driving_student,28,28,18.7075,15.198319,28.031607
+Sacramento,Roseville,ft_worker,3670,3670,20.00532,16.377282,30.927593
+Sacramento,Roseville,pt_worker,392,392,18.973699,15.598405,29.697934
+Sacramento,Roseville,univ_student,242,242,19.390289,16.206498,30.469876
+Sacramento,Sacramento,driving_student,1219,1219,4.474067,3.280784,9.901984
+Sacramento,Sacramento,ft_worker,125038,125038,4.781492,3.498946,10.649273
+Sacramento,Sacramento,pt_worker,29554,29554,4.073806,2.90087,9.339455
+Sacramento,Sacramento,univ_student,13578,13578,5.018215,3.769886,11.108485
+Sacramento,Sacramento County (uninc.),driving_student,570,570,7.297663,5.592344,14.460713
+Sacramento,Sacramento County (uninc.),ft_worker,34371,34371,8.631962,6.641844,16.330214
+Sacramento,Sacramento County (uninc.),pt_worker,9171,9171,6.606689,5.100439,13.294403
+Sacramento,Sacramento County (uninc.),univ_student,5733,5733,7.47227,5.800078,15.032212
+Sacramento,Sutter County (uninc.),driving_student,4,4,14.67625,9.266522,19.82375
+Sacramento,Sutter County (uninc.),ft_worker,421,421,24.562506,19.939365,32.923575
+Sacramento,Sutter County (uninc.),pt_worker,56,56,21.928036,18.097103,30.314464
+Sacramento,Sutter County (uninc.),univ_student,11,11,20.328636,14.354949,28.406364
+Sacramento,West Sacramento,driving_student,119,119,7.794287,5.205777,15.634125
+Sacramento,West Sacramento,ft_worker,12942,12942,7.866622,5.328555,15.828253
+Sacramento,West Sacramento,pt_worker,2359,2359,7.389506,4.944065,15.26116
+Sacramento,West Sacramento,univ_student,1304,1304,8.243529,5.590972,16.415877
+Sacramento,Wheatland,ft_worker,21,21,35.719286,29.03827,45.610476
+Sacramento,Wheatland,pt_worker,2,2,43.8625,34.47422,58.495
+Sacramento,Wheatland,univ_student,1,1,31.215,24.50335,35.52
+Sacramento,Winters,driving_student,1,1,34.33,22.592106,58.275
+Sacramento,Winters,ft_worker,81,81,32.869321,26.612995,54.739938
+Sacramento,Winters,pt_worker,4,4,32.8875,27.178506,54.9325
+Sacramento,Winters,univ_student,4,4,34.83875,26.644353,57.40625
+Sacramento,Woodland,driving_student,16,16,15.395313,13.510968,23.940313
+Sacramento,Woodland,ft_worker,3006,3006,19.430883,15.742719,29.695451
+Sacramento,Woodland,pt_worker,275,275,18.134182,14.908371,27.659727
+Sacramento,Woodland,univ_student,103,103,19.756796,15.675914,29.879417
+Sacramento,Yolo County (uninc.),driving_student,11,11,21.835455,17.764103,36.083636
+Sacramento,Yolo County (uninc.),ft_worker,1705,1705,22.842768,18.313028,39.289581
+Sacramento,Yolo County (uninc.),pt_worker,223,223,20.782982,16.367437,35.86
+Sacramento,Yolo County (uninc.),univ_student,86,86,20.748953,16.414386,37.586337
+Sacramento,Yuba City,ft_worker,169,169,41.462485,37.703022,50.256746
+Sacramento,Yuba City,pt_worker,4,4,36.0225,33.490606,40.72125
+Sacramento,Yuba City,univ_student,5,5,42.528,38.495779,52.252
+Sacramento,Yuba County (uninc.),ft_worker,168,168,38.309464,33.154512,46.491756
+Sacramento,Yuba County (uninc.),pt_worker,15,15,36.992667,31.501994,46.104
+Sacramento,Yuba County (uninc.),univ_student,2,2,40.595,35.917385,47.9025
+Sacramento County (uninc.),Auburn,driving_student,2,2,26.4775,24.652201,37.79
+Sacramento County (uninc.),Auburn,ft_worker,522,522,25.301418,22.540377,36.157423
+Sacramento County (uninc.),Auburn,pt_worker,58,58,22.965603,20.558324,33.111121
+Sacramento County (uninc.),Auburn,univ_student,18,18,26.970833,24.051796,39.106944
+Sacramento County (uninc.),Citrus Heights,driving_student,170,170,5.040044,3.979213,10.931021
+Sacramento County (uninc.),Citrus Heights,ft_worker,5304,5304,6.079302,4.842806,13.090278
+Sacramento County (uninc.),Citrus Heights,pt_worker,2830,2830,4.861137,3.882259,10.964547
+Sacramento County (uninc.),Citrus Heights,univ_student,983,983,5.912539,4.741389,12.906177
+Sacramento County (uninc.),Colfax,ft_worker,10,10,40.6715,35.683845,54.096
+Sacramento County (uninc.),Colfax,univ_student,1,1,44.455,40.677104,59.495
+Sacramento County (uninc.),Davis,ft_worker,1091,1091,25.293313,21.249537,44.339473
+Sacramento County (uninc.),Davis,pt_worker,78,78,25.647628,21.48167,44.521603
+Sacramento County (uninc.),Davis,univ_student,36,36,24.614306,20.513086,43.069583
+Sacramento County (uninc.),El Dorado County (uninc.),driving_student,20,20,20.72475,16.406016,34.85825
+Sacramento County (uninc.),El Dorado County (uninc.),ft_worker,2951,2951,22.487521,17.819078,35.635671
+Sacramento County (uninc.),El Dorado County (uninc.),pt_worker,446,446,18.998789,14.649819,30.971917
+Sacramento County (uninc.),El Dorado County (uninc.),univ_student,100,100,19.44285,15.076709,32.1132
+Sacramento County (uninc.),Elk Grove,driving_student,170,170,8.001903,5.937795,14.694712
+Sacramento County (uninc.),Elk Grove,ft_worker,6198,6198,11.45312,8.934151,20.428821
+Sacramento County (uninc.),Elk Grove,pt_worker,2023,2023,8.63432,6.650374,15.746574
+Sacramento County (uninc.),Elk Grove,univ_student,792,792,9.466706,7.333265,17.251778
+Sacramento County (uninc.),Folsom,driving_student,95,95,10.250053,7.721866,21.170316
+Sacramento County (uninc.),Folsom,ft_worker,7767,7767,11.943922,9.333593,23.477251
+Sacramento County (uninc.),Folsom,pt_worker,2319,2319,9.477255,7.240619,19.727191
+Sacramento County (uninc.),Folsom,univ_student,479,479,11.057373,8.545125,21.843198
+Sacramento County (uninc.),Galt,driving_student,28,28,8.189519,5.806599,13.444618
+Sacramento County (uninc.),Galt,ft_worker,703,703,14.608831,12.111252,22.53526
+Sacramento County (uninc.),Galt,pt_worker,233,233,9.48907,7.372614,15.085698
+Sacramento County (uninc.),Galt,univ_student,27,27,13.913167,11.53666,20.966967
+Sacramento County (uninc.),Isleton,driving_student,1,1,10.59,7.457564,17.84
+Sacramento County (uninc.),Isleton,ft_worker,26,26,20.893648,14.593617,32.674803
+Sacramento County (uninc.),Isleton,pt_worker,11,11,12.305455,8.622284,22.212727
+Sacramento County (uninc.),Isleton,univ_student,1,1,13.02,8.593797,21.04
+Sacramento County (uninc.),Lincoln,driving_student,4,4,19.25375,15.273968,31.38375
+Sacramento County (uninc.),Lincoln,ft_worker,833,833,19.604826,15.731426,31.322881
+Sacramento County (uninc.),Lincoln,pt_worker,126,126,17.645833,14.158622,29.040675
+Sacramento County (uninc.),Lincoln,univ_student,44,44,20.825227,16.771393,33.758182
+Sacramento County (uninc.),Loomis,driving_student,5,5,16.235,13.697189,27.69
+Sacramento County (uninc.),Loomis,ft_worker,715,715,16.606734,14.096127,27.867168
+Sacramento County (uninc.),Loomis,pt_worker,120,120,14.375625,12.041265,24.836625
+Sacramento County (uninc.),Loomis,univ_student,93,93,13.787849,11.594711,25.076022
+Sacramento County (uninc.),Marysville,ft_worker,48,48,44.438958,37.157294,55.648125
+Sacramento County (uninc.),Marysville,pt_worker,4,4,38.84375,32.518501,46.145
+Sacramento County (uninc.),Placer County (uninc.),driving_student,28,28,10.708722,8.438823,20.480025
+Sacramento County (uninc.),Placer County (uninc.),ft_worker,4054,4054,16.663663,13.335243,28.028273
+Sacramento County (uninc.),Placer County (uninc.),pt_worker,1021,1021,11.041685,8.546497,20.439929
+Sacramento County (uninc.),Placer County (uninc.),univ_student,219,219,12.321283,9.66954,22.730228
+Sacramento County (uninc.),Placerville,driving_student,2,2,32.4275,28.312552,41.9425
+Sacramento County (uninc.),Placerville,ft_worker,348,348,33.081509,28.141239,44.978664
+Sacramento County (uninc.),Placerville,pt_worker,31,31,31.119194,26.49582,43.321935
+Sacramento County (uninc.),Placerville,univ_student,7,7,33.650714,28.835612,45.718571
+Sacramento County (uninc.),Rancho Cordova,driving_student,148,148,8.589745,5.789086,19.697407
+Sacramento County (uninc.),Rancho Cordova,ft_worker,16361,16361,9.448634,6.624055,20.47316
+Sacramento County (uninc.),Rancho Cordova,pt_worker,4093,4093,8.367836,5.842458,18.483509
+Sacramento County (uninc.),Rancho Cordova,univ_student,1324,1324,9.192612,6.469288,19.724701
+Sacramento County (uninc.),Rocklin,driving_student,20,20,14.137,11.441237,25.131
+Sacramento County (uninc.),Rocklin,ft_worker,2333,2333,14.264145,11.593062,25.02356
+Sacramento County (uninc.),Rocklin,pt_worker,545,545,13.250183,10.668672,23.614385
+Sacramento County (uninc.),Rocklin,univ_student,241,241,12.789419,10.384773,23.30751
+Sacramento County (uninc.),Roseville,driving_student,192,192,9.246094,7.434124,18.49237
+Sacramento County (uninc.),Roseville,ft_worker,12267,12267,10.623409,8.558557,20.730582
+Sacramento County (uninc.),Roseville,pt_worker,3797,3797,8.782106,7.003274,17.785921
+Sacramento County (uninc.),Roseville,univ_student,1190,1190,10.016476,8.173727,19.89233
+Sacramento County (uninc.),Sacramento,driving_student,467,467,8.830177,7.045835,18.50839
+Sacramento County (uninc.),Sacramento,ft_worker,60779,60779,9.860809,7.893392,20.449557
+Sacramento County (uninc.),Sacramento,pt_worker,12818,12818,7.534935,5.995672,16.203909
+Sacramento County (uninc.),Sacramento,univ_student,6658,6658,8.74693,6.970004,18.523617
+Sacramento County (uninc.),Sacramento County (uninc.),driving_student,1099,1099,5.309689,4.0138,11.696164
+Sacramento County (uninc.),Sacramento County (uninc.),ft_worker,60660,60660,6.756656,4.931184,14.623976
+Sacramento County (uninc.),Sacramento County (uninc.),pt_worker,25814,25814,4.805222,3.391041,10.942903
+Sacramento County (uninc.),Sacramento County (uninc.),univ_student,8973,8973,6.091542,4.700882,13.513417
+Sacramento County (uninc.),Sutter County (uninc.),ft_worker,372,372,23.127567,17.672708,35.37871
+Sacramento County (uninc.),Sutter County (uninc.),pt_worker,88,88,17.824602,12.762286,28.690341
+Sacramento County (uninc.),Sutter County (uninc.),univ_student,9,9,15.383333,10.406593,26.233889
+Sacramento County (uninc.),West Sacramento,driving_student,34,34,15.456471,12.075908,29.215588
+Sacramento County (uninc.),West Sacramento,ft_worker,5989,5989,15.425472,11.798927,28.428173
+Sacramento County (uninc.),West Sacramento,pt_worker,750,750,14.47252,10.975563,27.237893
+Sacramento County (uninc.),West Sacramento,univ_student,464,464,14.381682,11.000938,26.821338
+Sacramento County (uninc.),Wheatland,ft_worker,40,40,30.94425,25.011526,44.697625
+Sacramento County (uninc.),Wheatland,pt_worker,5,5,27.037,22.462346,40.932
+Sacramento County (uninc.),Wheatland,univ_student,3,3,35.961667,27.694608,50.463333
+Sacramento County (uninc.),Winters,ft_worker,40,40,40.276,34.00057,65.69075
+Sacramento County (uninc.),Winters,pt_worker,3,3,36.596667,30.241762,58.59
+Sacramento County (uninc.),Winters,univ_student,3,3,40.521667,35.212667,68.321667
+Sacramento County (uninc.),Woodland,driving_student,4,4,29.78125,24.533741,47.28125
+Sacramento County (uninc.),Woodland,ft_worker,1752,1752,26.538473,22.363022,41.708921
+Sacramento County (uninc.),Woodland,pt_worker,131,131,25.156947,21.245704,39.372252
+Sacramento County (uninc.),Woodland,univ_student,42,42,26.849643,22.342308,42.118333
+Sacramento County (uninc.),Yolo County (uninc.),driving_student,2,2,18.1425,14.039029,32.355
+Sacramento County (uninc.),Yolo County (uninc.),ft_worker,971,971,30.240927,25.202643,51.786056
+Sacramento County (uninc.),Yolo County (uninc.),pt_worker,83,83,29.765422,24.560227,50.922771
+Sacramento County (uninc.),Yolo County (uninc.),univ_student,37,37,27.173514,23.260525,47.083108
+Sacramento County (uninc.),Yuba City,ft_worker,138,138,44.163188,36.36663,57.600688
+Sacramento County (uninc.),Yuba City,pt_worker,6,6,46.731667,39.454398,61.346667
+Sacramento County (uninc.),Yuba City,univ_student,2,2,44.695,34.874453,57.245
+Sacramento County (uninc.),Yuba County (uninc.),ft_worker,203,203,40.485148,31.899882,56.171429
+Sacramento County (uninc.),Yuba County (uninc.),pt_worker,20,20,40.39775,32.125276,57.28825
+Sacramento County (uninc.),Yuba County (uninc.),univ_student,4,4,40.98875,32.899719,58.5475
+Sutter County (uninc.),Auburn,ft_worker,24,24,40.74625,32.84103,58.748333
+Sutter County (uninc.),Auburn,pt_worker,2,2,29.595,23.686611,43.2825
+Sutter County (uninc.),Citrus Heights,ft_worker,30,30,38.217833,28.524834,56.7805
+Sutter County (uninc.),Citrus Heights,pt_worker,4,4,21.40375,16.509697,38.655
+Sutter County (uninc.),Citrus Heights,univ_student,1,1,18.57,12.956614,34.3
+Sutter County (uninc.),Davis,ft_worker,59,59,39.526525,34.055156,54.199915
+Sutter County (uninc.),Davis,pt_worker,4,4,35.89375,25.070674,48.43375
+Sutter County (uninc.),Davis,univ_student,6,6,39.895833,33.552118,54.69
+Sutter County (uninc.),El Dorado County (uninc.),ft_worker,5,5,49.417,37.365521,79.678
+Sutter County (uninc.),El Dorado County (uninc.),univ_student,1,1,43.415,32.896065,71.77
+Sutter County (uninc.),Elk Grove,ft_worker,33,33,49.170455,42.780296,66.433636
+Sutter County (uninc.),Elk Grove,pt_worker,2,2,31.7975,23.809676,44.87
+Sutter County (uninc.),Folsom,ft_worker,25,25,49.9482,38.079169,78.5948
+Sutter County (uninc.),Folsom,pt_worker,2,2,33.0525,24.648476,61.0225
+Sutter County (uninc.),Folsom,univ_student,1,1,28.79,21.488001,58.97
+Sutter County (uninc.),Lincoln,ft_worker,94,94,26.726223,21.371915,38.04516
+Sutter County (uninc.),Lincoln,pt_worker,11,11,18.088182,13.751925,25.763636
+Sutter County (uninc.),Lincoln,univ_student,1,1,37.995,32.291522,54.27
+Sutter County (uninc.),Live Oak,driving_student,1,1,3.62,1.007991,6.95
+Sutter County (uninc.),Live Oak,ft_worker,83,83,8.234071,6.165469,13.064431
+Sutter County (uninc.),Live Oak,pt_worker,39,39,6.721741,5.463093,11.150318
+Sutter County (uninc.),Loomis,ft_worker,17,17,35.327059,28.177866,51.731765
+Sutter County (uninc.),Marysville,driving_student,4,4,7.96375,6.467564,15.70125
+Sutter County (uninc.),Marysville,ft_worker,475,475,8.325684,6.191617,15.474611
+Sutter County (uninc.),Marysville,pt_worker,107,107,8.654112,6.375664,15.751308
+Sutter County (uninc.),Marysville,univ_student,24,24,9.528333,7.714428,17.260625
+Sutter County (uninc.),Placer County (uninc.),ft_worker,187,187,32.128877,24.619299,46.241979
+Sutter County (uninc.),Placer County (uninc.),pt_worker,14,14,23.961429,17.184986,34.933214
+Sutter County (uninc.),Placerville,ft_worker,1,1,45.02,36.773207,78.715
+Sutter County (uninc.),Rancho Cordova,ft_worker,43,43,45.950116,33.598506,65.040349
+Sutter County (uninc.),Rancho Cordova,pt_worker,2,2,37.8225,24.713226,56.8775
+Sutter County (uninc.),Rancho Cordova,univ_student,5,5,47.317,34.028914,65.993
+Sutter County (uninc.),Rocklin,driving_student,1,1,20.24,15.761795,26.35
+Sutter County (uninc.),Rocklin,ft_worker,76,76,31.79375,24.663577,44.366645
+Sutter County (uninc.),Rocklin,pt_worker,8,8,22.46,17.498414,32.351875
+Sutter County (uninc.),Rocklin,univ_student,5,5,28.048,22.149989,40.853
+Sutter County (uninc.),Roseville,driving_student,2,2,27.3725,19.844533,39.1675
+Sutter County (uninc.),Roseville,ft_worker,230,230,31.297565,23.936287,44.940935
+Sutter County (uninc.),Roseville,pt_worker,38,38,23.763026,18.047107,35.834342
+Sutter County (uninc.),Roseville,univ_student,12,12,31.507083,25.297981,46.1025
+Sutter County (uninc.),Sacramento,driving_student,2,2,31.4125,30.623093,45.0575
+Sutter County (uninc.),Sacramento,ft_worker,1052,1052,38.135029,32.874204,52.703764
+Sutter County (uninc.),Sacramento,pt_worker,89,89,30.14691,25.218451,43.010281
+Sutter County (uninc.),Sacramento,univ_student,33,33,31.713939,26.310163,45.889545
+Sutter County (uninc.),Sacramento County (uninc.),driving_student,1,1,11.45,6.546807,19.36
+Sutter County (uninc.),Sacramento County (uninc.),ft_worker,371,371,32.345323,25.949132,46.36655
+Sutter County (uninc.),Sacramento County (uninc.),pt_worker,44,44,19.341023,14.919116,31.0875
+Sutter County (uninc.),Sacramento County (uninc.),univ_student,22,22,33.456136,25.840624,50.832955
+Sutter County (uninc.),Sutter County (uninc.),driving_student,12,12,5.325806,3.591342,9.709613
+Sutter County (uninc.),Sutter County (uninc.),ft_worker,1118,1118,7.463948,3.549552,15.09661
+Sutter County (uninc.),Sutter County (uninc.),pt_worker,433,433,5.743373,2.608881,12.309365
+Sutter County (uninc.),Sutter County (uninc.),univ_student,32,32,7.202745,4.180839,12.089162
+Sutter County (uninc.),West Sacramento,ft_worker,184,184,41.70606,34.862436,57.206603
+Sutter County (uninc.),West Sacramento,pt_worker,19,19,40.627105,32.5036,55.988947
+Sutter County (uninc.),West Sacramento,univ_student,11,11,45.449545,37.974086,61.014091
+Sutter County (uninc.),Wheatland,ft_worker,26,26,17.818654,13.284259,26.336538
+Sutter County (uninc.),Wheatland,pt_worker,7,7,10.620714,8.443495,16.957143
+Sutter County (uninc.),Wheatland,univ_student,2,2,20.1125,15.39869,29.415
+Sutter County (uninc.),Winters,ft_worker,2,2,52.0175,39.342881,65.35
+Sutter County (uninc.),Woodland,ft_worker,256,256,33.477578,27.673145,44.974004
+Sutter County (uninc.),Woodland,pt_worker,31,31,27.035161,19.774513,38.018387
+Sutter County (uninc.),Woodland,univ_student,9,9,32.882778,27.73643,43.554444
+Sutter County (uninc.),Yolo County (uninc.),ft_worker,94,94,43.016064,32.314587,57.279628
+Sutter County (uninc.),Yolo County (uninc.),pt_worker,7,7,40.272143,24.374685,55.796429
+Sutter County (uninc.),Yolo County (uninc.),univ_student,11,11,41.442273,35.906849,54.665909
+Sutter County (uninc.),Yuba City,driving_student,22,22,5.9438,4.134492,9.911379
+Sutter County (uninc.),Yuba City,ft_worker,2369,2369,6.005508,4.4939,10.16953
+Sutter County (uninc.),Yuba City,pt_worker,681,681,5.210362,3.882801,9.092495
+Sutter County (uninc.),Yuba City,univ_student,106,106,6.427995,4.810594,10.791237
+Sutter County (uninc.),Yuba County (uninc.),ft_worker,543,543,16.402689,11.551931,27.492873
+Sutter County (uninc.),Yuba County (uninc.),pt_worker,124,124,15.289516,10.660844,25.009234
+Sutter County (uninc.),Yuba County (uninc.),univ_student,49,49,14.567245,9.898084,24.567449
+West Sacramento,Auburn,ft_worker,14,14,38.178929,33.835059,48.2275
+West Sacramento,Citrus Heights,ft_worker,85,85,19.810235,15.799576,31.571118
+West Sacramento,Citrus Heights,pt_worker,6,6,19.391667,15.733041,30.010833
+West Sacramento,Citrus Heights,univ_student,12,12,18.636667,15.150299,31.290833
+West Sacramento,Davis,driving_student,2,2,12.015,9.456414,25.085
+West Sacramento,Davis,ft_worker,339,339,13.447552,10.559872,27.708628
+West Sacramento,Davis,pt_worker,35,35,13.07,10.543188,27.091714
+West Sacramento,Davis,univ_student,44,44,13.066477,9.808398,27.535114
+West Sacramento,El Dorado County (uninc.),ft_worker,88,88,35.338636,29.965039,46.540852
+West Sacramento,El Dorado County (uninc.),pt_worker,8,8,36.34,31.612563,49.22
+West Sacramento,El Dorado County (uninc.),univ_student,6,6,33.485833,29.193128,44.615
+West Sacramento,Elk Grove,driving_student,7,7,17.281429,12.891341,25.378571
+West Sacramento,Elk Grove,ft_worker,365,365,16.746014,12.69485,25.223479
+West Sacramento,Elk Grove,pt_worker,39,39,16.38,12.018044,24.615513
+West Sacramento,Elk Grove,univ_student,42,42,16.32381,12.256037,24.812143
+West Sacramento,Folsom,driving_student,3,3,23.868333,19.815799,33.136667
+West Sacramento,Folsom,ft_worker,185,185,25.708946,21.676177,36.227081
+West Sacramento,Folsom,pt_worker,13,13,25.433846,21.557412,36.365769
+West Sacramento,Folsom,univ_student,11,11,24.925909,21.120538,34.204091
+West Sacramento,Galt,driving_student,1,1,24.88,22.862519,34.36
+West Sacramento,Galt,ft_worker,28,28,30.060714,24.161737,40.52875
+West Sacramento,Isleton,ft_worker,2,2,31.92,27.166863,42.035
+West Sacramento,Isleton,pt_worker,1,1,29.74,23.737095,38.565
+West Sacramento,Lincoln,ft_worker,20,20,35.284,25.339986,46.4515
+West Sacramento,Lincoln,pt_worker,2,2,33.3025,24.468823,43.22
+West Sacramento,Lincoln,univ_student,2,2,32.72,23.732582,46.0725
+West Sacramento,Loomis,ft_worker,21,21,29.468333,25.171151,41.084762
+West Sacramento,Loomis,pt_worker,2,2,31.11,26.364647,41.4375
+West Sacramento,Loomis,univ_student,2,2,28.035,23.966834,35.985
+West Sacramento,Marysville,ft_worker,4,4,42.6,39.358478,49.27125
+West Sacramento,Placer County (uninc.),ft_worker,87,87,32.738851,25.565424,45.820517
+West Sacramento,Placer County (uninc.),pt_worker,4,4,31.44375,25.278024,45.25375
+West Sacramento,Placer County (uninc.),univ_student,4,4,32.20375,26.720745,45.35125
+West Sacramento,Placerville,ft_worker,14,14,46.286429,41.23598,56.321786
+West Sacramento,Rancho Cordova,driving_student,7,7,16.387857,13.544184,25.747857
+West Sacramento,Rancho Cordova,ft_worker,684,684,16.89174,13.885691,26.514444
+West Sacramento,Rancho Cordova,pt_worker,61,61,16.852623,13.861864,26.533607
+West Sacramento,Rancho Cordova,univ_student,82,82,17.028354,13.985325,26.733963
+West Sacramento,Rocklin,ft_worker,66,66,28.228182,22.365672,39.877652
+West Sacramento,Rocklin,pt_worker,5,5,27.914,22.923943,39.135
+West Sacramento,Rocklin,univ_student,4,4,29.22875,24.44293,37.96
+West Sacramento,Roseville,driving_student,1,1,26.485,19.987785,33.545
+West Sacramento,Roseville,ft_worker,317,317,24.494369,19.541651,36.307161
+West Sacramento,Roseville,pt_worker,18,18,24.071667,18.986354,36.818056
+West Sacramento,Roseville,univ_student,29,29,23.738103,19.672512,36.033276
+West Sacramento,Sacramento,driving_student,167,167,5.937742,4.226357,13.104316
+West Sacramento,Sacramento,ft_worker,13739,13739,5.026705,3.523189,12.144149
+West Sacramento,Sacramento,pt_worker,1829,1829,5.473181,3.766361,12.878248
+West Sacramento,Sacramento,univ_student,1636,1636,6.449427,4.497931,14.284849
+West Sacramento,Sacramento County (uninc.),driving_student,42,42,11.681429,9.204145,20.190952
+West Sacramento,Sacramento County (uninc.),ft_worker,2427,2427,12.769798,9.492478,22.327705
+West Sacramento,Sacramento County (uninc.),pt_worker,333,333,12.15024,8.93931,21.864024
+West Sacramento,Sacramento County (uninc.),univ_student,390,390,12.413987,9.206136,22.427103
+West Sacramento,Sutter County (uninc.),ft_worker,25,25,25.7248,19.730599,35.2328
+West Sacramento,Sutter County (uninc.),pt_worker,2,2,19.64,13.604654,28.695
+West Sacramento,Sutter County (uninc.),univ_student,2,2,25.9475,23.946671,34.405
+West Sacramento,West Sacramento,driving_student,92,92,2.838843,1.706834,7.116219
+West Sacramento,West Sacramento,ft_worker,5200,5200,3.096259,1.690829,8.012493
+West Sacramento,West Sacramento,pt_worker,1404,1404,3.058963,1.568941,7.949867
+West Sacramento,West Sacramento,univ_student,547,547,3.201536,1.967945,8.244526
+West Sacramento,Wheatland,ft_worker,2,2,39.0075,30.975307,48.79
+West Sacramento,Wheatland,univ_student,1,1,36.765,29.332777,45.955
+West Sacramento,Winters,ft_worker,11,11,28.016818,23.884229,49.619545
+West Sacramento,Winters,univ_student,2,2,28.215,24.476073,50.3125
+West Sacramento,Woodland,driving_student,3,3,18.735,13.132432,29.906667
+West Sacramento,Woodland,ft_worker,359,359,19.294735,14.398494,30.350822
+West Sacramento,Woodland,pt_worker,15,15,20.112333,14.596924,32.35
+West Sacramento,Woodland,univ_student,25,25,19.4178,14.352679,31.009
+West Sacramento,Yolo County (uninc.),ft_worker,303,303,17.867475,14.290524,34.853795
+West Sacramento,Yolo County (uninc.),pt_worker,36,36,17.535,13.791799,35.21125
+West Sacramento,Yolo County (uninc.),univ_student,39,39,15.445513,11.709536,32.257051
+West Sacramento,Yuba City,ft_worker,24,24,43.91125,39.596425,53.961042
+West Sacramento,Yuba County (uninc.),ft_worker,20,20,43.98725,37.658872,53.7825
+West Sacramento,Yuba County (uninc.),pt_worker,1,1,39.985,33.921692,51.235
+West Sacramento,Yuba County (uninc.),univ_student,1,1,34.695,30.618695,42.885
+Wheatland,Auburn,ft_worker,22,22,25.847273,20.609195,38.989545
+Wheatland,Auburn,pt_worker,1,1,25.27,21.10048,37.57
+Wheatland,Auburn,univ_student,1,1,25.505,20.071577,38.315
+Wheatland,Citrus Heights,ft_worker,14,14,29.281786,24.071303,44.488929
+Wheatland,Citrus Heights,pt_worker,1,1,28.17,23.758819,43.06
+Wheatland,Citrus Heights,univ_student,2,2,28.7825,23.898171,43.23
+Wheatland,Davis,ft_worker,6,6,48.17,35.955754,63.375833
+Wheatland,Davis,univ_student,1,1,43.77,34.561568,60.135
+Wheatland,El Dorado County (uninc.),ft_worker,14,14,43.9575,34.375652,73.2575
+Wheatland,El Dorado County (uninc.),pt_worker,1,1,41.66,33.918977,72.39
+Wheatland,Elk Grove,ft_worker,3,3,50.453333,41.200779,65.663333
+Wheatland,Folsom,ft_worker,22,22,34.834091,28.087925,59.856364
+Wheatland,Folsom,univ_student,2,2,37.73,31.021307,63.8475
+Wheatland,Galt,ft_worker,1,1,62.07,51.74408,80.75
+Wheatland,Lincoln,driving_student,4,4,15.05,12.495558,23.3675
+Wheatland,Lincoln,ft_worker,93,93,12.647742,11.093101,19.876935
+Wheatland,Lincoln,pt_worker,18,18,13.937778,11.902888,21.5925
+Wheatland,Lincoln,univ_student,3,3,14.125,11.497536,22.113333
+Wheatland,Live Oak,ft_worker,4,4,24.455,21.731124,33.79
+Wheatland,Live Oak,pt_worker,1,1,23.515,21.476989,32.765
+Wheatland,Loomis,ft_worker,20,20,21.4535,18.270633,34.3345
+Wheatland,Loomis,pt_worker,2,2,23.405,17.678295,35.7025
+Wheatland,Loomis,univ_student,3,3,23.413333,19.028983,38.583333
+Wheatland,Marysville,ft_worker,58,58,13.58319,12.471327,16.60181
+Wheatland,Marysville,pt_worker,18,18,13.345,12.505048,16.2125
+Wheatland,Marysville,univ_student,4,4,13.43375,12.352535,16.4125
+Wheatland,Placer County (uninc.),ft_worker,170,170,21.313412,16.79364,32.181353
+Wheatland,Placer County (uninc.),pt_worker,15,15,17.145667,13.223491,26.862667
+Wheatland,Placer County (uninc.),univ_student,5,5,21.106,17.667228,31.843
+Wheatland,Placerville,ft_worker,1,1,51.285,39.312623,79.77
+Wheatland,Rancho Cordova,ft_worker,37,37,36.417027,30.405214,64.902973
+Wheatland,Rancho Cordova,univ_student,1,1,35.175,29.917983,62.445
+Wheatland,Rocklin,ft_worker,65,65,19.911615,16.502995,28.666538
+Wheatland,Rocklin,pt_worker,6,6,19.224167,15.95961,27.159167
+Wheatland,Rocklin,univ_student,8,8,22.055625,18.259027,32.71125
+Wheatland,Roseville,ft_worker,186,186,22.40328,18.456249,32.739677
+Wheatland,Roseville,pt_worker,16,16,22.3625,18.37276,32.742188
+Wheatland,Roseville,univ_student,8,8,21.66875,18.135511,31.060625
+Wheatland,Sacramento,ft_worker,189,189,35.920079,29.501016,49.187249
+Wheatland,Sacramento,pt_worker,4,4,35.69,28.749673,48.84
+Wheatland,Sacramento,univ_student,5,5,35.711,28.665806,48.432
+Wheatland,Sacramento County (uninc.),ft_worker,130,130,33.371385,26.421981,49.174231
+Wheatland,Sacramento County (uninc.),pt_worker,7,7,30.213571,24.482545,47.578571
+Wheatland,Sacramento County (uninc.),univ_student,5,5,31.779,25.517462,49.972
+Wheatland,Sutter County (uninc.),ft_worker,37,37,18.893243,14.649552,26.822432
+Wheatland,Sutter County (uninc.),pt_worker,7,7,16.812143,11.298628,25.265
+Wheatland,Sutter County (uninc.),univ_student,2,2,19.635,16.633157,29.34
+Wheatland,West Sacramento,ft_worker,23,23,38.067826,30.985427,50.70413
+Wheatland,West Sacramento,univ_student,3,3,37.225,30.742009,49.608333
+Wheatland,Wheatland,driving_student,3,3,1.337807,0.83793,3.725349
+Wheatland,Wheatland,ft_worker,210,210,2.408776,0.344281,7.132296
+Wheatland,Wheatland,pt_worker,128,128,1.530752,0.644895,4.293587
+Wheatland,Wheatland,univ_student,11,11,1.011004,0.639461,2.820901
+Wheatland,Woodland,ft_worker,24,24,41.567083,29.451972,53.74125
+Wheatland,Yolo County (uninc.),ft_worker,10,10,51.814,37.093123,67.536
+Wheatland,Yolo County (uninc.),univ_student,2,2,49.3,37.182634,65.8375
+Wheatland,Yuba City,driving_student,1,1,15.48,14.006004,21.675
+Wheatland,Yuba City,ft_worker,138,138,15.996594,13.929346,22.295906
+Wheatland,Yuba City,pt_worker,19,19,15.479474,13.627305,21.412632
+Wheatland,Yuba City,univ_student,10,10,16.4415,14.195206,23.0505
+Wheatland,Yuba County (uninc.),driving_student,4,4,9.05625,6.673818,14.7325
+Wheatland,Yuba County (uninc.),ft_worker,218,218,10.907484,7.921205,17.110899
+Wheatland,Yuba County (uninc.),pt_worker,96,96,10.25961,7.569317,16.212599
+Wheatland,Yuba County (uninc.),univ_student,19,19,10.728947,9.013783,15.084474
+Winters,Auburn,ft_worker,1,1,62.8,55.275073,81.46
+Winters,Citrus Heights,ft_worker,5,5,42.363,37.009815,60.097
+Winters,Davis,driving_student,1,1,16.24,14.25935,28.55
+Winters,Davis,ft_worker,173,173,14.33948,12.909266,24.13448
+Winters,Davis,pt_worker,16,16,14.61,13.211028,24.290938
+Winters,Davis,univ_student,70,70,13.958786,12.61955,23.459786
+Winters,El Dorado County (uninc.),ft_worker,4,4,56.99875,51.68741,76.00375
+Winters,El Dorado County (uninc.),univ_student,1,1,54.98,49.408422,72.455
+Winters,Elk Grove,ft_worker,11,11,41.031364,31.092677,58.234545
+Winters,Elk Grove,pt_worker,2,2,42.82,32.952385,61.0425
+Winters,Elk Grove,univ_student,1,1,41.335,31.414038,60.015
+Winters,Folsom,ft_worker,8,8,50.64875,45.525889,69.7475
+Winters,Folsom,univ_student,1,1,50.505,45.744166,69.89
+Winters,Isleton,ft_worker,1,1,58.825,31.600117,84.555
+Winters,Lincoln,ft_worker,3,3,57.64,43.679367,74.356667
+Winters,Placer County (uninc.),ft_worker,2,2,51.2675,38.960544,66.6875
+Winters,Rancho Cordova,ft_worker,29,29,41.452069,37.591159,59.041552
+Winters,Rancho Cordova,univ_student,1,1,43.59,39.718136,63.12
+Winters,Rocklin,ft_worker,5,5,51.593,42.266202,69.108
+Winters,Rocklin,pt_worker,1,1,50.155,41.678254,67.51
+Winters,Roseville,ft_worker,14,14,49.403214,41.265205,67.9775
+Winters,Sacramento,ft_worker,343,343,31.184417,27.243231,47.354913
+Winters,Sacramento,pt_worker,4,4,29.455,25.468175,44.42625
+Winters,Sacramento,univ_student,14,14,31.66,27.340295,48.218214
+Winters,Sacramento County (uninc.),ft_worker,86,86,36.6925,30.87569,52.927442
+Winters,Sacramento County (uninc.),pt_worker,1,1,37.825,31.943539,57.555
+Winters,Sacramento County (uninc.),univ_student,4,4,37.44625,33.005426,56.185
+Winters,Sutter County (uninc.),ft_worker,4,4,47.2175,31.775426,58.7025
+Winters,West Sacramento,ft_worker,95,95,26.874632,23.404698,42.885105
+Winters,West Sacramento,univ_student,7,7,26.830714,23.377233,42.461429
+Winters,Wheatland,ft_worker,1,1,61.265,44.494567,73.45
+Winters,Winters,driving_student,22,22,0.97624,0.53482,2.924049
+Winters,Winters,ft_worker,506,506,2.01563,0.602369,6.062605
+Winters,Winters,pt_worker,152,152,1.968193,0.612743,5.918533
+Winters,Winters,univ_student,63,63,1.816294,0.655154,5.468771
+Winters,Woodland,ft_worker,192,192,21.516771,15.481907,28.108099
+Winters,Woodland,pt_worker,10,10,21.155,15.149958,27.68
+Winters,Woodland,univ_student,25,25,20.7376,15.087482,27.3878
+Winters,Yolo County (uninc.),driving_student,9,9,1.726772,1.221103,4.933277
+Winters,Yolo County (uninc.),ft_worker,457,457,10.751003,8.46655,18.381368
+Winters,Yolo County (uninc.),pt_worker,92,92,6.187874,4.535131,11.019703
+Winters,Yolo County (uninc.),univ_student,137,137,11.685411,10.336418,20.956179
+Winters,Yuba City,ft_worker,2,2,58.24,46.026195,67.255
+Woodland,Auburn,ft_worker,10,10,48.3905,39.964806,59.5245
+Woodland,Citrus Heights,ft_worker,68,68,30.61875,25.839376,43.02875
+Woodland,Citrus Heights,pt_worker,1,1,28.905,24.446291,40.645
+Woodland,Citrus Heights,univ_student,9,9,31.127222,26.609216,44.57
+Woodland,Davis,driving_student,6,6,9.305,7.477453,13.916667
+Woodland,Davis,ft_worker,1161,1161,10.139548,8.258064,15.186671
+Woodland,Davis,pt_worker,180,180,9.363528,7.718396,13.950583
+Woodland,Davis,univ_student,459,459,10.622887,8.537592,15.833366
+Woodland,El Dorado County (uninc.),ft_worker,19,19,50.173684,39.669734,65.62
+Woodland,El Dorado County (uninc.),pt_worker,1,1,55.12,45.7436,69.81
+Woodland,El Dorado County (uninc.),univ_student,1,1,46.735,37.73392,60.64
+Woodland,Elk Grove,ft_worker,118,118,34.002458,25.667939,47.128432
+Woodland,Elk Grove,pt_worker,4,4,33.515,26.627672,47.9625
+Woodland,Elk Grove,univ_student,8,8,35.43375,27.20256,49.388125
+Woodland,Folsom,ft_worker,65,65,40.795231,32.63859,57.404231
+Woodland,Folsom,pt_worker,2,2,41.5725,32.52628,56.745
+Woodland,Folsom,univ_student,2,2,41.3575,34.207652,58.67
+Woodland,Galt,ft_worker,3,3,46.965,39.019676,62.463333
+Woodland,Lincoln,ft_worker,36,36,40.4625,29.212027,52.327222
+Woodland,Lincoln,univ_student,1,1,41.835,30.495319,56.945
+Woodland,Live Oak,ft_worker,4,4,46.12625,42.343009,59.12125
+Woodland,Loomis,ft_worker,13,13,40.745,32.591928,53.296538
+Woodland,Marysville,ft_worker,10,10,39.826,34.382434,52.9455
+Woodland,Placer County (uninc.),ft_worker,96,96,37.164844,28.888751,51.135312
+Woodland,Placer County (uninc.),pt_worker,2,2,36.74,28.047762,48.98
+Woodland,Placer County (uninc.),univ_student,2,2,27.77,23.139927,42.48
+Woodland,Placerville,ft_worker,6,6,61.39,50.120104,74.983333
+Woodland,Rancho Cordova,driving_student,1,1,37.055,28.97789,53.345
+Woodland,Rancho Cordova,ft_worker,226,226,34.028296,26.596106,48.073407
+Woodland,Rancho Cordova,pt_worker,4,4,32.5525,25.302557,45.50125
+Woodland,Rancho Cordova,univ_student,10,10,35.113,27.459409,48.6525
+Woodland,Rocklin,ft_worker,43,43,36.537442,28.977865,49.897558
+Woodland,Rocklin,pt_worker,2,2,36.1775,29.314076,49.1825
+Woodland,Rocklin,univ_student,1,1,34.35,26.382854,49.79
+Woodland,Roseville,ft_worker,280,280,33.574518,26.812857,46.231214
+Woodland,Roseville,pt_worker,7,7,31.98,25.282041,44.216429
+Woodland,Roseville,univ_student,13,13,34.5,27.875339,47.541154
+Woodland,Sacramento,driving_student,6,6,20.1925,16.87826,31.396667
+Woodland,Sacramento,ft_worker,3467,3467,20.26649,16.244328,30.731793
+Woodland,Sacramento,pt_worker,124,124,19.175202,15.357311,28.67871
+Woodland,Sacramento,univ_student,218,218,19.698211,16.079264,29.53633
+Woodland,Sacramento County (uninc.),driving_student,4,4,20.1425,16.217436,29.10625
+Woodland,Sacramento County (uninc.),ft_worker,1715,1715,20.113464,16.534326,30.238079
+Woodland,Sacramento County (uninc.),pt_worker,80,80,18.250375,14.952429,27.918813
+Woodland,Sacramento County (uninc.),univ_student,96,96,21.715729,18.062138,32.881146
+Woodland,Sutter County (uninc.),ft_worker,63,63,26.486508,19.617781,34.891746
+Woodland,Sutter County (uninc.),pt_worker,5,5,23.779,12.388409,32.148
+Woodland,Sutter County (uninc.),univ_student,2,2,24.0325,16.394676,32.715
+Woodland,West Sacramento,driving_student,1,1,17.45,11.255316,26.465
+Woodland,West Sacramento,ft_worker,753,753,19.41081,13.41217,30.365883
+Woodland,West Sacramento,pt_worker,25,25,19.3214,13.59869,30.4472
+Woodland,West Sacramento,univ_student,67,67,19.079627,13.571203,29.601642
+Woodland,Wheatland,ft_worker,3,3,41.756667,30.310207,50.6
+Woodland,Winters,driving_student,1,1,19.54,13.740158,27.735
+Woodland,Winters,ft_worker,100,100,19.83745,14.551989,27.05235
+Woodland,Winters,pt_worker,4,4,19.87125,15.223231,27.17125
+Woodland,Winters,univ_student,23,23,19.720652,14.403386,27.036739
+Woodland,Woodland,driving_student,181,181,1.992353,1.515913,4.818332
+Woodland,Woodland,ft_worker,11444,11444,2.308036,1.566566,5.55859
+Woodland,Woodland,pt_worker,3180,3180,2.099123,1.4665,5.094652
+Woodland,Woodland,univ_student,2001,2001,2.346935,1.713534,5.500897
+Woodland,Yolo County (uninc.),driving_student,12,12,6.998021,4.7741,11.805201
+Woodland,Yolo County (uninc.),ft_worker,1903,1903,13.059442,10.656704,19.940281
+Woodland,Yolo County (uninc.),pt_worker,365,365,10.137558,8.034034,16.12244
+Woodland,Yolo County (uninc.),univ_student,559,559,10.806185,8.638151,15.533495
+Woodland,Yuba City,driving_student,1,1,36.35,31.291574,44.81
+Woodland,Yuba City,ft_worker,73,73,36.890137,33.406585,46.647671
+Woodland,Yuba City,pt_worker,2,2,37.18,33.362055,47.0775
+Woodland,Yuba City,univ_student,1,1,37.995,32.189487,47.96
+Woodland,Yuba County (uninc.),ft_worker,26,26,45.815577,33.542605,56.631538
+Woodland,Yuba County (uninc.),univ_student,1,1,52.445,38.646074,68.545
+Yolo County (uninc.),Auburn,ft_worker,3,3,51.808333,41.430433,66.991667
+Yolo County (uninc.),Citrus Heights,ft_worker,12,12,35.26375,28.625555,50.395
+Yolo County (uninc.),Citrus Heights,pt_worker,1,1,31.165,24.506306,49.05
+Yolo County (uninc.),Citrus Heights,univ_student,2,2,32.7375,29.76591,49.3225
+Yolo County (uninc.),Davis,ft_worker,329,329,12.846555,9.840826,19.9459
+Yolo County (uninc.),Davis,pt_worker,116,116,7.392571,5.724933,12.869443
+Yolo County (uninc.),Davis,univ_student,754,754,5.717481,4.162013,10.404344
+Yolo County (uninc.),El Dorado County (uninc.),ft_worker,13,13,49.911154,40.890912,66.241538
+Yolo County (uninc.),Elk Grove,ft_worker,64,64,28.026172,19.722074,39.920938
+Yolo County (uninc.),Elk Grove,pt_worker,12,12,19.436667,11.403649,28.768333
+Yolo County (uninc.),Elk Grove,univ_student,9,9,23.282222,16.486687,33.207222
+Yolo County (uninc.),Folsom,ft_worker,20,20,43.36925,35.857134,62.327
+Yolo County (uninc.),Folsom,pt_worker,2,2,36.77,30.677262,49.97
+Yolo County (uninc.),Folsom,univ_student,4,4,56.15625,43.650537,77.41
+Yolo County (uninc.),Galt,ft_worker,3,3,26.708333,17.547332,35.938333
+Yolo County (uninc.),Galt,pt_worker,1,1,21.37,15.178166,29.405
+Yolo County (uninc.),Lincoln,ft_worker,4,4,47.11,26.556933,58.35625
+Yolo County (uninc.),Lincoln,pt_worker,1,1,41.86,23.042345,52.13
+Yolo County (uninc.),Lincoln,univ_student,1,1,52.925,38.742792,71.12
+Yolo County (uninc.),Live Oak,pt_worker,1,1,40.48,29.333057,55.665
+Yolo County (uninc.),Loomis,ft_worker,5,5,43.134,36.218392,57.121
+Yolo County (uninc.),Loomis,pt_worker,1,1,37.48,32.82106,47.155
+Yolo County (uninc.),Marysville,ft_worker,3,3,44.841667,35.310394,56.571667
+Yolo County (uninc.),Placer County (uninc.),ft_worker,15,15,44.228667,34.924753,62.828667
+Yolo County (uninc.),Placer County (uninc.),pt_worker,4,4,43.7425,31.46412,58.0675
+Yolo County (uninc.),Rancho Cordova,ft_worker,99,99,32.926162,26.61337,48.28702
+Yolo County (uninc.),Rancho Cordova,pt_worker,5,5,44.425,33.172828,61.345
+Yolo County (uninc.),Rancho Cordova,univ_student,8,8,37.0725,31.174467,50.66625
+Yolo County (uninc.),Rocklin,ft_worker,11,11,41.025455,32.146662,57.935455
+Yolo County (uninc.),Rocklin,pt_worker,1,1,36.865,29.476757,56.62
+Yolo County (uninc.),Rocklin,univ_student,1,1,41.685,33.595403,54.35
+Yolo County (uninc.),Roseville,ft_worker,56,56,39.461429,30.979852,55.606339
+Yolo County (uninc.),Roseville,pt_worker,4,4,38.14875,30.814684,55.6575
+Yolo County (uninc.),Roseville,univ_student,7,7,44.874286,35.766796,59.562143
+Yolo County (uninc.),Sacramento,driving_student,4,4,24.035,18.506364,38.8225
+Yolo County (uninc.),Sacramento,ft_worker,1058,1058,23.305388,19.013485,35.9438
+Yolo County (uninc.),Sacramento,pt_worker,97,97,18.265773,13.982966,29.175309
+Yolo County (uninc.),Sacramento,univ_student,157,157,23.800764,19.138025,36.180701
+Yolo County (uninc.),Sacramento County (uninc.),driving_student,1,1,29.575,21.934941,45.22
+Yolo County (uninc.),Sacramento County (uninc.),ft_worker,388,388,27.82933,22.126172,41.363518
+Yolo County (uninc.),Sacramento County (uninc.),pt_worker,57,57,21.952456,16.857315,34.223684
+Yolo County (uninc.),Sacramento County (uninc.),univ_student,59,59,32.31678,26.145693,47.052034
+Yolo County (uninc.),Sutter County (uninc.),ft_worker,19,19,35.314474,26.992233,45.868947
+Yolo County (uninc.),Sutter County (uninc.),pt_worker,5,5,27.709,19.521581,37.451
+Yolo County (uninc.),Sutter County (uninc.),univ_student,1,1,34.83,19.47155,43.02
+Yolo County (uninc.),West Sacramento,driving_student,2,2,25.09,21.801497,36.81
+Yolo County (uninc.),West Sacramento,ft_worker,236,236,21.821525,17.032084,33.903856
+Yolo County (uninc.),West Sacramento,pt_worker,35,35,15.235714,11.841255,25.368429
+Yolo County (uninc.),West Sacramento,univ_student,69,69,20.606087,16.000875,31.821304
+Yolo County (uninc.),Winters,driving_student,4,4,1.153431,0.627348,3.043502
+Yolo County (uninc.),Winters,ft_worker,154,154,6.590544,4.588761,10.598253
+Yolo County (uninc.),Winters,pt_worker,37,37,4.399632,2.791101,7.814833
+Yolo County (uninc.),Winters,univ_student,81,81,11.03447,8.933319,17.241359
+Yolo County (uninc.),Woodland,driving_student,18,18,8.606448,7.381307,15.374225
+Yolo County (uninc.),Woodland,ft_worker,985,985,10.616848,8.725031,17.23686
+Yolo County (uninc.),Woodland,pt_worker,324,324,9.16038,7.705046,15.672849
+Yolo County (uninc.),Woodland,univ_student,327,327,12.817512,10.720909,18.926153
+Yolo County (uninc.),Yolo County (uninc.),driving_student,15,15,7.348469,4.900373,14.443866
+Yolo County (uninc.),Yolo County (uninc.),ft_worker,1372,1372,11.042459,6.741272,20.977079
+Yolo County (uninc.),Yolo County (uninc.),pt_worker,595,595,9.064891,5.456319,18.15705
+Yolo County (uninc.),Yolo County (uninc.),univ_student,1007,1007,6.326733,4.054948,11.494561
+Yolo County (uninc.),Yuba City,ft_worker,16,16,36.218438,27.821282,44.98375
+Yolo County (uninc.),Yuba City,pt_worker,1,1,38.52,25.800976,49.355
+Yolo County (uninc.),Yuba County (uninc.),ft_worker,8,8,43.709375,29.55636,56.2875
+Yolo County (uninc.),Yuba County (uninc.),univ_student,1,1,35.235,28.714139,48.04
+Yuba City,Auburn,ft_worker,39,39,41.99641,33.945742,59.972436
+Yuba City,Auburn,pt_worker,1,1,43.805,31.133298,59.905
+Yuba City,Auburn,univ_student,2,2,42.815,35.359227,62.0925
+Yuba City,Citrus Heights,ft_worker,34,34,44.9275,36.067203,65.216029
+Yuba City,Citrus Heights,pt_worker,2,2,45.2825,35.948061,64.5925
+Yuba City,Citrus Heights,univ_student,3,3,44.421667,33.984803,62.636667
+Yuba City,Colfax,ft_worker,2,2,59.5475,36.286575,79.8825
+Yuba City,Davis,ft_worker,88,88,43.225057,40.095518,57.847727
+Yuba City,Davis,univ_student,8,8,43.385625,39.940746,57.938125
+Yuba City,El Dorado County (uninc.),ft_worker,12,12,58.700833,46.300997,91.585417
+Yuba City,El Dorado County (uninc.),pt_worker,2,2,57.945,45.728175,88.8325
+Yuba City,Elk Grove,ft_worker,36,36,55.399028,50.374093,72.849444
+Yuba City,Elk Grove,pt_worker,1,1,56.23,49.684481,74.23
+Yuba City,Folsom,ft_worker,49,49,51.157347,41.376943,81.044592
+Yuba City,Folsom,univ_student,3,3,51.885,42.295986,81.983333
+Yuba City,Galt,ft_worker,1,1,67.295,62.23531,85.235
+Yuba City,Lincoln,ft_worker,161,161,29.073106,24.399434,40.906522
+Yuba City,Lincoln,pt_worker,3,3,27.916667,25.159592,41.255
+Yuba City,Lincoln,univ_student,6,6,29.66,26.470533,43.0375
+Yuba City,Live Oak,driving_student,4,4,12.2875,11.343221,17.49625
+Yuba City,Live Oak,ft_worker,127,127,10.835197,9.658495,15.25689
+Yuba City,Live Oak,pt_worker,36,36,10.974722,9.796582,15.31
+Yuba City,Live Oak,univ_student,5,5,11.533,10.55629,16.077
+Yuba City,Loomis,ft_worker,34,34,37.956029,31.843243,55.575
+Yuba City,Marysville,driving_student,22,22,4.247963,3.147746,9.740304
+Yuba City,Marysville,ft_worker,2140,2140,4.112346,2.974425,9.440906
+Yuba City,Marysville,pt_worker,430,430,4.028428,2.818487,9.304287
+Yuba City,Marysville,univ_student,128,128,4.348109,3.186177,9.828998
+Yuba City,Placer County (uninc.),ft_worker,286,286,37.954353,30.125973,54.088479
+Yuba City,Placer County (uninc.),pt_worker,11,11,35.854091,28.765557,50.486818
+Yuba City,Placer County (uninc.),univ_student,4,4,29.45625,23.863937,40.425
+Yuba City,Placerville,ft_worker,2,2,65.75,52.21671,97.4125
+Yuba City,Rancho Cordova,ft_worker,55,55,55.330545,41.801098,73.595455
+Yuba City,Rancho Cordova,univ_student,5,5,56.019,42.865084,74.021
+Yuba City,Rocklin,ft_worker,110,110,36.292955,29.938199,49.806273
+Yuba City,Rocklin,univ_student,10,10,36.554,30.344469,50.592
+Yuba City,Roseville,ft_worker,337,337,38.494777,31.071556,53.308056
+Yuba City,Roseville,pt_worker,10,10,39.036,32.415272,54.7775
+Yuba City,Roseville,univ_student,20,20,38.201,30.703392,52.4115
+Yuba City,Sacramento,driving_student,8,8,41.979375,38.544005,54.5625
+Yuba City,Sacramento,ft_worker,2808,2808,42.496287,39.049662,56.184752
+Yuba City,Sacramento,pt_worker,170,170,43.401706,39.930378,56.407382
+Yuba City,Sacramento,univ_student,88,88,42.551761,38.978503,56.054943
+Yuba City,Sacramento County (uninc.),ft_worker,449,449,41.301492,35.000639,55.644777
+Yuba City,Sacramento County (uninc.),pt_worker,8,8,41.17375,35.334012,56.214375
+Yuba City,Sacramento County (uninc.),univ_student,21,21,43.746429,36.335423,59.796429
+Yuba City,Sutter County (uninc.),driving_student,18,18,6.310221,4.427778,10.161768
+Yuba City,Sutter County (uninc.),ft_worker,1403,1403,7.812057,5.628759,12.356345
+Yuba City,Sutter County (uninc.),pt_worker,359,359,5.411933,3.945427,9.052447
+Yuba City,Sutter County (uninc.),univ_student,59,59,5.81847,4.058194,9.620513
+Yuba City,West Sacramento,driving_student,2,2,46.69,40.833372,60.315
+Yuba City,West Sacramento,ft_worker,530,530,44.943811,39.300534,59.558689
+Yuba City,West Sacramento,pt_worker,30,30,46.224333,39.902782,60.776167
+Yuba City,West Sacramento,univ_student,17,17,45.163529,39.220573,59.616176
+Yuba City,Wheatland,driving_student,1,1,18.43,14.042324,27.12
+Yuba City,Wheatland,ft_worker,80,80,16.667125,13.902437,24.026375
+Yuba City,Wheatland,pt_worker,6,6,16.680833,14.031459,24.2675
+Yuba City,Wheatland,univ_student,8,8,16.505625,14.341135,23.853125
+Yuba City,Winters,ft_worker,7,7,57.295714,45.276372,69.230714
+Yuba City,Woodland,ft_worker,409,409,35.211932,31.547102,46.721076
+Yuba City,Woodland,pt_worker,5,5,36.13,32.066437,48.346
+Yuba City,Woodland,univ_student,14,14,35.666071,32.291622,47.327143
+Yuba City,Yolo County (uninc.),ft_worker,162,162,45.320833,36.816188,60.042809
+Yuba City,Yolo County (uninc.),pt_worker,11,11,44.095,35.854447,58.127273
+Yuba City,Yolo County (uninc.),univ_student,6,6,44.349167,40.915594,58.3875
+Yuba City,Yuba City,driving_student,242,242,2.474914,1.779406,5.274273
+Yuba City,Yuba City,ft_worker,13012,13012,2.476423,1.598964,5.592127
+Yuba City,Yuba City,pt_worker,3462,3462,2.34726,1.518321,5.316002
+Yuba City,Yuba City,univ_student,637,637,2.492652,1.790824,5.396689
+Yuba City,Yuba County (uninc.),driving_student,15,15,9.849,6.859048,18.052667
+Yuba City,Yuba County (uninc.),ft_worker,1881,1881,11.653806,8.377252,20.546455
+Yuba City,Yuba County (uninc.),pt_worker,358,358,10.02092,7.166176,18.077654
+Yuba City,Yuba County (uninc.),univ_student,310,310,8.662046,6.044778,16.154591
+Yuba County (uninc.),Auburn,ft_worker,116,116,36.294224,26.906183,51.452672
+Yuba County (uninc.),Auburn,pt_worker,2,2,32.0075,23.909472,45.745
+Yuba County (uninc.),Auburn,univ_student,2,2,35.925,27.850404,50.085
+Yuba County (uninc.),Citrus Heights,ft_worker,94,94,39.184043,30.028943,56.422128
+Yuba County (uninc.),Citrus Heights,pt_worker,3,3,36.151667,27.620467,52.883333
+Yuba County (uninc.),Citrus Heights,univ_student,6,6,34.469167,24.764029,49.629167
+Yuba County (uninc.),Colfax,ft_worker,1,1,49.755,31.495398,70.75
+Yuba County (uninc.),Davis,ft_worker,89,89,46.877528,37.158346,61.906685
+Yuba County (uninc.),Davis,pt_worker,1,1,39.33,31.671026,55.825
+Yuba County (uninc.),Davis,univ_student,2,2,41.8275,33.341678,56.6675
+Yuba County (uninc.),El Dorado County (uninc.),ft_worker,57,57,54.37114,40.224406,85.055351
+Yuba County (uninc.),El Dorado County (uninc.),pt_worker,2,2,51.94,34.602792,83.36
+Yuba County (uninc.),El Dorado County (uninc.),univ_student,1,1,61.395,43.255473,89.93
+Yuba County (uninc.),Elk Grove,driving_student,1,1,44.195,39.892754,58.79
+Yuba County (uninc.),Elk Grove,ft_worker,64,64,51.758984,46.515498,65.809062
+Yuba County (uninc.),Elk Grove,pt_worker,2,2,53.4225,43.831182,71.8625
+Yuba County (uninc.),Elk Grove,univ_student,4,4,51.385,46.802637,66.75875
+Yuba County (uninc.),Folsom,ft_worker,136,136,45.104154,34.994243,72.521838
+Yuba County (uninc.),Folsom,pt_worker,6,6,42.001667,31.022563,67.841667
+Yuba County (uninc.),Folsom,univ_student,5,5,45.237,33.292031,72.295
+Yuba County (uninc.),Galt,ft_worker,3,3,76.178333,67.334963,97.296667
+Yuba County (uninc.),Lincoln,driving_student,3,3,18.433333,14.01043,26.896667
+Yuba County (uninc.),Lincoln,ft_worker,494,494,23.500931,18.642282,33.071356
+Yuba County (uninc.),Lincoln,pt_worker,49,49,22.068571,17.1168,30.902347
+Yuba County (uninc.),Lincoln,univ_student,17,17,23.622353,18.940376,32.869706
+Yuba County (uninc.),Live Oak,ft_worker,71,71,20.289225,14.901966,31.483662
+Yuba County (uninc.),Live Oak,pt_worker,11,11,16.856818,12.271786,27.440455
+Yuba County (uninc.),Loomis,driving_student,2,2,33.0875,25.915994,49.0525
+Yuba County (uninc.),Loomis,ft_worker,87,87,32.309368,25.550611,47.325805
+Yuba County (uninc.),Loomis,pt_worker,2,2,31.9125,24.462847,46.6975
+Yuba County (uninc.),Loomis,univ_student,10,10,32.3225,24.627877,47.0255
+Yuba County (uninc.),Marysville,driving_student,30,30,7.348242,6.041536,11.670341
+Yuba County (uninc.),Marysville,ft_worker,2112,2112,7.045574,5.680579,10.972816
+Yuba County (uninc.),Marysville,pt_worker,436,436,6.117313,4.887099,9.626792
+Yuba County (uninc.),Marysville,univ_student,138,138,8.230617,6.945147,12.585489
+Yuba County (uninc.),Placer County (uninc.),driving_student,2,2,22.5425,18.61369,32.99
+Yuba County (uninc.),Placer County (uninc.),ft_worker,876,876,31.800148,23.530315,45.03379
+Yuba County (uninc.),Placer County (uninc.),pt_worker,60,60,29.4035,20.741899,41.640083
+Yuba County (uninc.),Placer County (uninc.),univ_student,19,19,32.616579,22.126425,45.995263
+Yuba County (uninc.),Placerville,ft_worker,11,11,66.376364,47.510262,97.230909
+Yuba County (uninc.),Rancho Cordova,ft_worker,189,189,50.686878,36.712784,68.073413
+Yuba County (uninc.),Rancho Cordova,pt_worker,8,8,49.459375,36.510176,66.104375
+Yuba County (uninc.),Rancho Cordova,univ_student,4,4,42.7975,32.21001,60.2875
+Yuba County (uninc.),Rocklin,driving_student,2,2,28.0925,21.452801,37.7725
+Yuba County (uninc.),Rocklin,ft_worker,346,346,29.753656,23.271297,40.522355
+Yuba County (uninc.),Rocklin,pt_worker,18,18,28.127778,21.345124,37.734444
+Yuba County (uninc.),Rocklin,univ_student,11,11,32.7,24.443977,45.208636
+Yuba County (uninc.),Roseville,driving_student,3,3,36.256667,27.120128,49.998333
+Yuba County (uninc.),Roseville,ft_worker,1011,1011,32.622483,25.201713,45.12412
+Yuba County (uninc.),Roseville,pt_worker,56,56,31.767321,24.293209,44.144554
+Yuba County (uninc.),Roseville,univ_student,30,30,30.767333,23.502469,41.960667
+Yuba County (uninc.),Sacramento,driving_student,3,3,32.44,31.215319,42.323333
+Yuba County (uninc.),Sacramento,ft_worker,2630,2630,38.301709,34.300048,50.020612
+Yuba County (uninc.),Sacramento,pt_worker,85,85,36.040647,32.199657,47.449824
+Yuba County (uninc.),Sacramento,univ_student,71,71,38.184014,33.226826,51.392113
+Yuba County (uninc.),Sacramento County (uninc.),driving_student,1,1,27.61,25.335844,35.625
+Yuba County (uninc.),Sacramento County (uninc.),ft_worker,1229,1229,36.631196,30.255488,48.820102
+Yuba County (uninc.),Sacramento County (uninc.),pt_worker,64,64,34.967734,29.093897,46.782109
+Yuba County (uninc.),Sacramento County (uninc.),univ_student,34,34,41.114118,33.045687,55.6625
+Yuba County (uninc.),Sutter County (uninc.),driving_student,9,9,11.456667,8.31337,20.064444
+Yuba County (uninc.),Sutter County (uninc.),ft_worker,771,771,17.832879,12.201892,27.491174
+Yuba County (uninc.),Sutter County (uninc.),pt_worker,158,158,15.144937,9.844865,23.427215
+Yuba County (uninc.),Sutter County (uninc.),univ_student,32,32,14.493906,9.770244,23.794219
+Yuba County (uninc.),West Sacramento,ft_worker,430,430,39.362674,34.711247,51.398523
+Yuba County (uninc.),West Sacramento,pt_worker,15,15,36.562,33.012451,47.735
+Yuba County (uninc.),West Sacramento,univ_student,10,10,42.7885,37.220543,55.857
+Yuba County (uninc.),Wheatland,driving_student,8,8,10.044375,8.293482,15.19125
+Yuba County (uninc.),Wheatland,ft_worker,242,242,11.209058,8.772843,16.925927
+Yuba County (uninc.),Wheatland,pt_worker,86,86,9.516644,7.72592,14.562957
+Yuba County (uninc.),Wheatland,univ_student,22,22,10.548864,8.501345,15.974318
+Yuba County (uninc.),Winters,ft_worker,9,9,59.798889,42.904313,76.422222
+Yuba County (uninc.),Woodland,driving_student,3,3,42.773333,31.375657,54.831667
+Yuba County (uninc.),Woodland,ft_worker,319,319,41.279248,29.945663,53.633605
+Yuba County (uninc.),Woodland,pt_worker,17,17,37.914118,26.239522,48.242941
+Yuba County (uninc.),Woodland,univ_student,6,6,40.479167,30.230837,53.733333
+Yuba County (uninc.),Yolo County (uninc.),ft_worker,139,139,50.928381,36.622815,67.483165
+Yuba County (uninc.),Yolo County (uninc.),pt_worker,4,4,50.64,40.278309,67.19625
+Yuba County (uninc.),Yolo County (uninc.),univ_student,8,8,49.2025,35.763383,64.703125
+Yuba County (uninc.),Yuba City,driving_student,74,74,9.943446,7.366542,17.089797
+Yuba County (uninc.),Yuba City,ft_worker,4170,4170,9.931723,7.50338,17.513125
+Yuba County (uninc.),Yuba City,pt_worker,848,848,9.041433,6.69679,16.095849
+Yuba County (uninc.),Yuba City,univ_student,315,315,10.55646,8.049375,18.472603
+Yuba County (uninc.),Yuba County (uninc.),driving_student,87,87,5.60943,3.995765,10.381772
+Yuba County (uninc.),Yuba County (uninc.),ft_worker,7043,7043,8.298612,4.903626,15.596464
+Yuba County (uninc.),Yuba County (uninc.),pt_worker,2975,2975,6.424464,3.797569,12.655373
+Yuba County (uninc.),Yuba County (uninc.),univ_student,615,615,7.557102,5.215598,12.974517

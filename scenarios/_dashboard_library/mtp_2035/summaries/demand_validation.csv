@@ -1,0 +1,27 @@
+check,key,expected,actual,diff,pct_diff,status
+trip_by_native_mode_pathtype,mode 1 pathtype 1,980696,980696,0,0,ok
+trip_by_native_mode_pathtype,mode 2 pathtype 1,262495,262495,0,0,ok
+trip_by_native_mode_pathtype,mode 3 pathtype 1,4388933,4388933,0,0,ok
+trip_by_native_mode_pathtype,mode 4 pathtype 1,2375286,2375286,0,0,ok
+trip_by_native_mode_pathtype,mode 5 pathtype 1,2214932,2214932,0,0,ok
+trip_by_native_mode_pathtype,mode 6 pathtype 0,5,5,0,0,ok
+trip_by_native_mode_pathtype,mode 6 pathtype 3,124922,124922,0,0,ok
+trip_by_native_mode_pathtype,mode 6 pathtype 4,51985,51985,0,0,ok
+trip_by_native_mode_pathtype,mode 6 pathtype 5,16534,16534,0,0,ok
+trip_by_native_mode_pathtype,mode 8 pathtype 1,28535,28535,0,0,ok
+trip_by_native_mode_pathtype,mode 9 pathtype 1,36366,36366,0,0,ok
+trip_total,all,10480689,10480689,0,0,ok
+package_trips_by_mode,bike,262495,262495,0,0,ok
+package_trips_by_mode,drive_alone,4388933,4388933,0,0,ok
+package_trips_by_mode,drive_transit+walk_transit,193446,193446,0,0,ok
+package_trips_by_mode,school_bus,28535,28535,0,0,ok
+package_trips_by_mode,shared_2,2375286,2375286,0,0,ok
+package_trips_by_mode,shared_3p,2214932,2214932,0,0,ok
+package_trips_by_mode,tnc,36366,36366,0,0,ok
+package_trips_by_mode,walk,980696,980696,0,0,ok
+households_vs_parcels,El Dorado,65400,65400,0,0,ok
+households_vs_parcels,Placer,174827,174827,0,0,ok
+households_vs_parcels,Sacramento,653872,653872,0,0,ok
+households_vs_parcels,Sutter,37180,37180,0,0,ok
+households_vs_parcels,Yolo,101146,101146,0,0,ok
+households_vs_parcels,Yuba,32423,32423,0,0,ok

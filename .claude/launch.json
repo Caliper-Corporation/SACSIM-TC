@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard-viewer",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "C:/git/ABM_Dashboard/tools/viewer_keeper.py",
+        "--port",
+        "8765",
+        "--mount",
+        "sacog=C:/git/SACOG/scenarios/_dashboard_library",
+        "--listen",
+        "8766",
+        "--open",
+        "/viewer/?library=/lib/sacog/#overview"
+      ],
+      "port": 8766,
+      "autoPort": false
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+source,origin_county,dest_county,vehicles,person_trips,vmt
+airport,El Dorado,El Dorado,8.503009,0,72.046189
+airport,El Dorado,External,1.081359,0,48.37841
+airport,El Dorado,Placer,0.667889,0,13.265159
+airport,El Dorado,Sacramento,795.253187,667.172631,38919.95374
+airport,El Dorado,Sutter,2e-06,0,0.000129
+airport,El Dorado,Yolo,0.558566,0,21.17427
+airport,El Dorado,Yuba,0.000702,0,0.031235
+airport,External,El Dorado,1.079205,0,48.324632
+airport,External,Placer,5.619579,0,195.573137
+airport,External,Sacramento,4739.056346,4105.939245,204514.819704
+airport,External,Sutter,0.653915,0,10.87436
+airport,External,Yolo,59.455716,0,1569.934137
+airport,External,Yuba,7.721024,0,177.120339
+airport,Placer,El Dorado,0.669186,0,13.298443
+airport,Placer,External,5.630795,0,196.16467
+airport,Placer,Placer,42.272813,0,359.391419
+airport,Placer,Sacramento,2227.385516,1929.87189,67680.18126
+airport,Placer,Sutter,0.016611,0,0.605284
+airport,Placer,Yolo,2.180219,0,69.454922
+airport,Placer,Yuba,0.2532,0,5.729078
+airport,Sacramento,El Dorado,796.839742,668.504313,39399.372851
+airport,Sacramento,External,4748.51554,4114.134732,205262.32517
+airport,Sacramento,Placer,2231.824131,1933.723929,67941.825076
+airport,Sacramento,Sacramento,15126.006801,13191.229626,298271.056308
+airport,Sacramento,Sutter,385.725627,336.295673,14989.66318
+airport,Sacramento,Yolo,1114.913747,1019.990054,18109.792327
+airport,Sacramento,Yuba,327.016744,283.959563,12686.177075
+airport,Sutter,El Dorado,2e-06,0,0.000134
+airport,Sutter,External,0.65522,0,10.910282
+airport,Sutter,Placer,0.016579,0,0.609038
+airport,Sutter,Sacramento,384.957249,335.625761,14822.273464
+airport,Sutter,Sutter,1.170818,0,5.175462
+airport,Sutter,Yolo,1.881997,0,71.507908
+airport,Sutter,Yuba,2.864354,0,37.521152
+airport,Yolo,El Dorado,0.55968,0,21.460479
+airport,Yolo,External,59.57439,0,1573.687277
+airport,Yolo,Placer,2.184565,0,69.675967
+airport,Yolo,Sacramento,1112.770871,1017.958201,18162.057296
+airport,Yolo,Sutter,1.885754,0,71.840057
+airport,Yolo,Yolo,67.002087,0,423.108639
+airport,Yolo,Yuba,0.349454,0,15.726747
+airport,Yuba,El Dorado,0.000703,0,0.031439
+airport,Yuba,External,7.736435,0,176.738683
+airport,Yuba,Placer,0.2535,0,5.771659
+airport,Yuba,Sacramento,326.365322,283.393906,12645.438137
+airport,Yuba,Sutter,2.869815,0,37.611212
+airport,Yuba,Yolo,0.348758,0,15.535081
+airport,Yuba,Yuba,8.297987,0,90.816687
+cv,El Dorado,El Dorado,28515.003089,0,234239.655487
+cv,El Dorado,External,1113.183094,0,56388.43871
+cv,El Dorado,Placer,3385.251804,0,88971.3901
+cv,El Dorado,Sacramento,17352.68969,0,383438.641573
+cv,El Dorado,Sutter,85.874197,0,5165.714795
+cv,El Dorado,Yolo,815.039054,0,38185.37665
+cv,El Dorado,Yuba,112.204951,0,6364.261683
+cv,External,El Dorado,1113.183094,0,56408.876287
+cv,External,Placer,5953.067696,0,219633.33653
+cv,External,Sacramento,18271.238001,0,655153.591649
+cv,External,Sutter,1174.475926,0,46548.58551
+cv,External,Yolo,5349.748569,0,168241.290885
+cv,External,Yuba,876.562898,0,40483.717893
+cv,Placer,El Dorado,3385.251804,0,89527.706208
+cv,Placer,External,5953.067696,0,219498.131054
+cv,Placer,Placer,107753.051357,0,714672.968431
+cv,Placer,Sacramento,47296.444454,0,812439.136821
+cv,Placer,Sutter,1743.488606,0,56482.680968
+cv,Placer,Yolo,3552.44556,0,123233.070907
+cv,Placer,Yuba,2471.901587,0,73371.993908
+cv,Sacramento,El Dorado,17352.68969,0,384098.662718
+cv,Sacramento,External,18271.238001,0,654760.155668
+cv,Sacramento,Placer,47296.444454,0,813141.601782
+cv,Sacramento,Sacramento,518503.679877,0,4005080.137387
+cv,Sacramento,Sutter,2915.551498,0,113536.650398
+cv,Sacramento,Yolo,42636.392112,0,670790.543281
+cv,Sacramento,Yuba,2774.442933,0,118156.119806
+cv,Sutter,El Dorado,85.874197,0,5274.597051
+cv,Sutter,External,1174.475926,0,46524.221299
+cv,Sutter,Placer,1743.488606,0,57015.447818
+cv,Sutter,Sacramento,2915.551498,0,113369.109955
+cv,Sutter,Sutter,20634.15661,0,76162.899891
+cv,Sutter,Yolo,950.460154,0,36505.554909
+cv,Sutter,Yuba,6429.6843,0,57503.537167
+cv,Yolo,El Dorado,815.039054,0,38406.01986
+cv,Yolo,External,5349.748569,0,168145.760833
+cv,Yolo,Placer,3552.44556,0,123623.432971
+cv,Yolo,Sacramento,42636.392112,0,676964.082187
+cv,Yolo,Sutter,950.460154,0,36574.757535
+cv,Yolo,Yolo,49177.265513,0,290951.247814
+cv,Yolo,Yuba,611.132633,0,28161.806317
+cv,Yuba,El Dorado,112.204951,0,6397.576694
+cv,Yuba,External,876.562898,0,40430.783944
+cv,Yuba,Placer,2471.901587,0,73529.366853
+cv,Yuba,Sacramento,2774.442933,0,118446.033839
+cv,Yuba,Sutter,6429.6843,0,57259.107856
+cv,Yuba,Yolo,611.132633,0,27982.81111
+cv,Yuba,Yuba,11441.963895,0,79831.598075
+external,El Dorado,External,5107.31813,7030.225268,193353.698646
+external,External,El Dorado,5188.251081,7145.020502,197310.279852
+external,External,External,61773.126,0,3238007.708133
+external,External,Placer,33701.854581,47322.508594,896102.610918
+external,External,Sacramento,98910.398497,138822.546022,3337683.572816
+external,External,Sutter,9284.431083,12492.605123,212284.947396
+external,External,Yolo,42205.998556,54076.899687,1031086.303233
+external,External,Yuba,5398.293487,7283.533576,146038.97648
+external,Placer,External,34246.645103,48104.661959,903194.033913
+external,Sacramento,External,98196.795004,137963.068159,3313671.244793
+external,Sutter,External,9267.253872,12497.906835,208587.470263
+external,Yolo,External,42694.101221,54703.930561,1033541.694439
+external,Yuba,External,5295.489567,7143.205048,142052.755102

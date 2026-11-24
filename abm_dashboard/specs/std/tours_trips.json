@@ -1,0 +1,156 @@
+{
+  "_doc": "Tours & trips tab: purpose x mode x time of day, in DaySim clock time (hour / half hour) and in assignment periods (DESIGN §4). Tour time = departure from home; trip time = departure. Assignment itself splits trips across periods by duration overlap, so departure-based period totals differ slightly from assigned volumes.",
+  "specs": [
+    {
+      "id": "std/tours_by_purpose_mode", "tab": "tours_trips", "title": "Home-based tours by purpose and mode",
+      "source": "tour", "filter": [ ["is_subtour", "=", 0] ], "dims": ["purpose", "mode"],
+      "measures": [
+        { "name": "tours", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "tours", "within": ["purpose"] } ]
+    },
+    {
+      "id": "std/subtours_by_purpose_mode", "tab": "tours_trips", "title": "Work-based subtours by purpose and mode",
+      "source": "tour", "filter": [ ["is_subtour", "=", 1] ], "dims": ["purpose", "mode"],
+      "measures": [ { "name": "tours", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "tours", "within": ["purpose"] } ]
+    },
+    {
+      "id": "std/tours_by_purpose_mode_period", "tab": "tours_trips", "title": "Home-based tours by purpose, mode and start period",
+      "source": "tour", "filter": [ ["is_subtour", "=", 0] ], "dims": ["purpose", "mode", "start_min"],
+      "totals": { "start_min": "day" },
+      "bins": { "start_min": { "periods": "highway", "as": "start_period" } },
+      "measures": [ { "name": "tours", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/tours_by_purpose_start_end_hour", "tab": "tours_trips", "title": "Tours by purpose, start hour and end hour",
+      "source": "tour", "dims": ["purpose", "start_min", "end_min"],
+      "bins": {
+        "start_min": { "as": "start_hour",
+          "edges": [0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1380, 1440],
+          "labels": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] },
+        "end_min": { "as": "end_hour",
+          "edges": [0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1380, 1440],
+          "labels": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] }
+      },
+      "measures": [ { "name": "tours", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "notes": "start = leave home (or leave work for subtours); end = arrive back at tour origin."
+    },
+    {
+      "id": "std/trips_by_purpose_mode", "tab": "tours_trips", "title": "Trips by destination purpose and mode",
+      "source": "trip", "dims": ["purpose_dest", "mode"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips", "within": ["purpose_dest"] } ]
+    },
+    {
+      "id": "std/trips_by_tour_purpose_mode", "tab": "tours_trips", "title": "Trips by tour purpose and trip mode",
+      "source": "trip", "dims": ["tour_purpose", "mode"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips", "within": ["tour_purpose"] } ]
+    },
+    {
+      "id": "std/trips_by_mode", "tab": "tours_trips", "title": "Trips by mode",
+      "source": "trip", "dims": ["mode"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "vehicle_trips", "agg": "sum", "of": "veh_factor", "weight": "weight" },
+        { "name": "person_miles", "agg": "sum", "of": "dist", "weight": "weight" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" },
+        { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips" } ]
+    },
+    {
+      "id": "std/transit_trips_by_submode", "tab": "tours_trips", "title": "Transit trips by access mode and line-haul submode",
+      "source": "trip", "filter": [ ["mode", "in", ["walk_transit", "drive_transit"]] ],
+      "dims": ["mode", "transit_submode"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }
+      ],
+      "notes": "Submode is DaySim's chosen path type (local bus, light rail, premium bus, ...). Empty = no path type recorded."
+    },
+    {
+      "id": "std/trips_by_tour_mode_trip_mode", "tab": "tours_trips", "title": "Trips by tour mode and trip mode",
+      "source": "trip", "dims": ["tour_mode", "mode"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "trips", "within": ["tour_mode"] } ]
+    },
+    {
+      "id": "std/trips_by_purpose_mode_period", "tab": "tours_trips", "title": "Trips by tour purpose, mode and highway assignment period",
+      "source": "trip", "dims": ["tour_purpose", "mode", "depart_min"],
+      "totals": { "depart_min": "day" },
+      "bins": { "depart_min": { "periods": "highway", "as": "depart_period" } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trips_by_mode_transit_period", "tab": "tours_trips", "title": "Trips by mode and transit assignment period",
+      "source": "trip", "dims": ["mode", "depart_min"],
+      "totals": { "depart_min": "day" },
+      "bins": { "depart_min": { "periods": "transit", "as": "depart_period" } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/trips_by_depart_halfhour_mode", "tab": "tours_trips", "title": "Trips by departure half hour and mode",
+      "source": "trip", "dims": ["mode", "depart_min"],
+      "bins": { "depart_min": { "as": "depart_halfhour",
+        "edges": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 810, 840, 870, 900, 930, 960, 990, 1020, 1050, 1080, 1110, 1140, 1170, 1200, 1230, 1260, 1290, 1320, 1350, 1380, 1410, 1440] } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "notes": "depart_halfhour = start of the half hour in minutes after midnight."
+    },
+    {
+      "id": "std/trips_by_purpose_depart_hour", "tab": "tours_trips", "title": "Trips by tour purpose and departure hour",
+      "source": "trip", "dims": ["tour_purpose", "depart_min"],
+      "bins": { "depart_min": { "as": "depart_hour",
+        "edges": [0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1380, 1440],
+        "labels": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    },
+    {
+      "id": "std/vehicle_trips_by_period", "tab": "tours_trips", "title": "Auto vehicle trips by highway period and mode",
+      "source": "trip", "filter": [ ["veh_factor", ">", 0] ], "dims": ["mode", "depart_min"],
+      "totals": { "depart_min": "day" },
+      "bins": { "depart_min": { "periods": "highway", "as": "depart_period" } },
+      "measures": [
+        { "name": "vehicle_trips", "agg": "sum", "of": "veh_factor", "weight": "weight" },
+        { "name": "person_trips", "agg": "sum", "of": "weight" },
+        { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" }
+      ],
+      "notes": "Vehicle trips use the model's occupancy factors (drive alone 1, shared 2 0.5, shared 3+ 0.3, TNC by party size)."
+    },
+    {
+      "id": "std/trip_rate_by_person_type_mode", "tab": "tours_trips", "title": "Trips per person by person type and mode",
+      "dims": ["person_type", "mode"],
+      "parts": [
+        { "source": "trip", "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "person", "dims": ["person_type"], "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ] }
+      ],
+      "derived": [ { "name": "trips_per_person", "op": "ratio", "num": "trips", "den": "persons" } ]
+    },
+    {
+      "id": "std/tour_rate_by_person_type_mode", "tab": "tours_trips", "title": "Home-based tours per person by person type and tour mode",
+      "dims": ["person_type", "mode"],
+      "parts": [
+        { "source": "tour", "filter": [ ["is_subtour", "=", 0] ], "measures": [ { "name": "tours", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "person", "dims": ["person_type"], "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ] }
+      ],
+      "derived": [ { "name": "tours_per_person", "op": "ratio", "num": "tours", "den": "persons" } ],
+      "notes": "Home-based tours only (work-based subtours excluded), so tours per person matches the day-pattern tour rates."
+    },
+    {"id": "std/tour_start_duration", "tab": "tours_trips", "title": "Tours by start time and tour duration (30-minute bins)", "source": "tour", "dims": ["start_min", "duration_min", "purpose", "person_type"], "bins": {"start_min": {"as": "start_bin", "edges": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 810, 840, 870, 900, 930, 960, 990, 1020, 1050, 1080, 1110, 1140, 1170, 1200, 1230, 1260, 1290, 1320, 1350, 1380, 1410, 1440]}, "duration_min": {"as": "duration_bin", "edges": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 810, 840, 870, 900, 930, 960, 990, 1020, 1050, 1080, 1110, 1140, 1170, 1200, 1230, 1260, 1290, 1320, 1350, 1380, 1410, 1440]}}, "measures": [{"name": "tours", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/activity_start_duration", "tab": "tours_trips", "title": "Tours by arrival at the primary destination and time spent there (30-minute bins)", "source": "tour", "dims": ["arrive_dest_min", "dest_duration_min", "purpose", "person_type"], "bins": {"arrive_dest_min": {"as": "start_bin", "edges": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 810, 840, 870, 900, 930, 960, 990, 1020, 1050, 1080, 1110, 1140, 1170, 1200, 1230, 1260, 1290, 1320, 1350, 1380, 1410, 1440]}, "dest_duration_min": {"as": "duration_bin", "edges": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 810, 840, 870, 900, 930, 960, 990, 1020, 1050, 1080, 1110, 1140, 1170, 1200, 1230, 1260, 1290, 1320, 1350, 1380, 1410, 1440]}}, "measures": [{"name": "tours", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}]},
+    {"id": "std/trip_mode_switch", "tab": "tours_trips", "title": "Mode switching on tour: trip mode to the next trip's mode", "source": "trip", "filter": [["next_mode", "is not null"]], "dims": ["mode", "next_mode", "tour_purpose", "tour_mode", "person_type"], "measures": [{"name": "trips", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}], "notes": "One record per pair of consecutive trips on the same tour (outbound then return half, in segment order); the last trip of a tour has no successor."}
+  ]
+}

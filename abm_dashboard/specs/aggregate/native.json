@@ -1,0 +1,21 @@
+{
+  "_doc": "Native-level drill-downs over od_demand for any aggregate-adapter model: one row per configured stream (see adapters/aggregate/<model>.json), and by the model's assignment class.",
+  "specs": [
+    {
+      "id": "aggregate/od_demand_by_stream_period", "totals": { "period": "day" }, "tab": "aux_demand", "title": "Demand by adapter stream and period (native)",
+      "source": "od_demand", "dims": ["source", "stream", "segment", "purpose_native", "mode_native", "period"],
+      "measures": [
+        { "name": "vehicles", "agg": "sum", "of": "vehicles" },
+        { "name": "person_trips", "agg": "sum", "of": "trips" },
+        { "name": "vmt", "agg": "sum", "of": "vmt" }
+      ]
+    },
+    {
+      "id": "aggregate/vehicles_by_class_source_period", "totals": { "period": "day" }, "tab": "aux_demand", "title": "Vehicle trips by assignment class, source and period (native)",
+      "source": "od_demand", "filter": [ ["assign_class", "is not null"] ], "dims": ["assign_class", "source", "period"],
+      "measures": [ { "name": "vehicles", "agg": "sum", "of": "vehicles" }, { "name": "vmt", "agg": "sum", "of": "vmt" } ],
+      "derived": [ { "name": "vehicle_share", "op": "share", "of": "vehicles", "within": ["assign_class", "period"] } ],
+      "notes": "Share of each assignment class's demand by source: the split the assignment cannot report, because its classes mix ABM and auxiliary demand."
+    }
+  ]
+}

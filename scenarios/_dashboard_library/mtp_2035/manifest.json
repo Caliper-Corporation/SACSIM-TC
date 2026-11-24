@@ -1,0 +1,7177 @@
+{
+  "kind": "model",
+  "scenario": {
+    "id": "mtp_2035",
+    "label": "MTP 2035",
+    "year": 2035,
+    "description": ""
+  },
+  "model": {
+    "family": "abm",
+    "name": "SACSIM23",
+    "demand_model": "DaySim",
+    "demand_version": "",
+    "seed": 1234,
+    "simulation": {
+      "method": "fixed-seed Monte Carlo",
+      "seed": 1234,
+      "synchronized_seeds": true,
+      "n_seed_streams": 1000,
+      "household_sample_one_in": 1,
+      "household_sample_rate": 1.0,
+      "household_sample_start": 1,
+      "processors": 24,
+      "source": "config.run2.properties"
+    }
+  },
+  "platform": {
+    "software": "TransCAD",
+    "version": "10.0",
+    "build": 40755
+  },
+  "run": {
+    "started": "2026-10-16T19:02:20",
+    "finished": "2026-10-17T12:12:19",
+    "converged": true,
+    "output_dir": "c:\\git\\sacog\\scenarios\\mtp_2035\\output",
+    "feedback_iterations": 3,
+    "machine": {
+      "name": "VincePC",
+      "cpu": "Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz",
+      "logical_processors": 16,
+      "ram_gb": 63.8,
+      "os": "Windows 11 (build 26200)",
+      "source": "build host"
+    }
+  },
+  "periods": {
+    "demand_time_resolution_min": 30,
+    "_doc": "Minutes after midnight; a period whose end <= start wraps midnight. Highway from the 9 assignment periods; transit from SACSIM23 BLOCK_MAP (am4 05-09, md6 09-15, pm3 15-18, ev2 18-20, ni9 20-05).",
+    "highway": [
+      {
+        "id": "h07",
+        "label": "7-8 AM",
+        "start_min": 420,
+        "end_min": 480
+      },
+      {
+        "id": "h08",
+        "label": "8-9 AM",
+        "start_min": 480,
+        "end_min": 540
+      },
+      {
+        "id": "h09",
+        "label": "9-10 AM",
+        "start_min": 540,
+        "end_min": 600
+      },
+      {
+        "id": "md5",
+        "label": "10 AM-3 PM",
+        "start_min": 600,
+        "end_min": 900
+      },
+      {
+        "id": "h15",
+        "label": "3-4 PM",
+        "start_min": 900,
+        "end_min": 960
+      },
+      {
+        "id": "h16",
+        "label": "4-5 PM",
+        "start_min": 960,
+        "end_min": 1020
+      },
+      {
+        "id": "h17",
+        "label": "5-6 PM",
+        "start_min": 1020,
+        "end_min": 1080
+      },
+      {
+        "id": "ev2",
+        "label": "6-8 PM",
+        "start_min": 1080,
+        "end_min": 1200
+      },
+      {
+        "id": "n11",
+        "label": "8 PM-7 AM",
+        "start_min": 1200,
+        "end_min": 420
+      }
+    ],
+    "transit": [
+      {
+        "id": "am4",
+        "label": "AM peak (5-9 AM)",
+        "start_min": 300,
+        "end_min": 540
+      },
+      {
+        "id": "md6",
+        "label": "Midday (9 AM-3 PM)",
+        "start_min": 540,
+        "end_min": 900
+      },
+      {
+        "id": "pm3",
+        "label": "PM peak (3-6 PM)",
+        "start_min": 900,
+        "end_min": 1080
+      },
+      {
+        "id": "ev2",
+        "label": "Evening (6-8 PM)",
+        "start_min": 1080,
+        "end_min": 1200
+      },
+      {
+        "id": "ni9",
+        "label": "Night (8 PM-5 AM)",
+        "start_min": 1200,
+        "end_min": 300
+      }
+    ]
+  },
+  "geometry_id": "sacsim23_cd15a7388575",
+  "geography": {
+    "levels": [
+      "zone",
+      "district",
+      "county"
+    ],
+    "labels": {
+      "zone": "TAZ",
+      "district": "District",
+      "county": "County",
+      "hex": "SACOG hexagon"
+    },
+    "gaps": [
+      "No super-district level: SACOG's districts (28 cities and unincorporated county areas) are the middle level.",
+      "RADs (Regional Analysis Districts) are kept in the crosswalk but not offered as a level."
+    ]
+  },
+  "producers": {
+    "daysim": {
+      "contract_version": "0.8",
+      "name": "abm_dashboard",
+      "version": "0.1.0",
+      "family": "demand",
+      "built": "2026-11-23T21:12:16",
+      "seconds": 482.4,
+      "skipped_specs": [],
+      "skipped_specs_missing_columns": {
+        "std/work_flows_superdistrict": [
+          "person.home_superdistrict",
+          "person.work_superdistrict"
+        ],
+        "std/od_superdistrict": [
+          "trip.dest_superdistrict",
+          "trip.origin_superdistrict"
+        ],
+        "std/od_superdistrict_person_type": [
+          "trip.dest_superdistrict",
+          "trip.origin_superdistrict"
+        ],
+        "std/od_superdistrict_tour_purpose": [
+          "trip.dest_superdistrict",
+          "trip.origin_superdistrict"
+        ],
+        "std/od_superdistrict_mode": [
+          "trip.dest_superdistrict",
+          "trip.origin_superdistrict"
+        ],
+        "std/od_superdistrict_period": [
+          "trip.dest_superdistrict",
+          "trip.origin_superdistrict"
+        ],
+        "std/work_flows_superdistrict_person_type": [
+          "person.home_superdistrict",
+          "person.work_superdistrict"
+        ],
+        "std/population_by_superdistrict": [
+          "household.home_superdistrict"
+        ],
+        "std/land_use_by_superdistrict": [
+          "land_use.superdistrict"
+        ]
+      }
+    },
+    "transcad_supply": {
+      "family": "supply",
+      "version": "0.1",
+      "contract_version": "0.6",
+      "built": "2026-11-23T21:12:24",
+      "seconds": 7.8,
+      "config": "sacsim23.json",
+      "units": {
+        "distance": "mi",
+        "speed": "mph",
+        "time": "min",
+        "volume": "vehicles",
+        "vol_pce": "passenger car equivalents",
+        "capacity": "vehicles per period"
+      },
+      "name": "abm_dashboard",
+      "skipped_specs": [],
+      "skipped_specs_missing_columns": {}
+    },
+    "aggregate": {
+      "contract_version": "0.6",
+      "name": "abm_dashboard",
+      "version": "0.1.0",
+      "family": "demand",
+      "built": "2026-11-23T21:16:59",
+      "seconds": 274.6,
+      "skipped_specs": [],
+      "skipped_specs_missing_columns": {}
+    }
+  },
+  "contract_version": "0.6",
+  "tables": [
+    {
+      "id": "active_by_person_type",
+      "file": "summaries/active_by_person_type.csv",
+      "spec": "std/active_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by person type",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "person_type",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "miles",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "none"
+        },
+        {
+          "name": "minutes_per_person",
+          "agg": "none"
+        },
+        {
+          "name": "miles_per_person",
+          "agg": "none"
+        }
+      ],
+      "rows": 24
+    },
+    {
+      "id": "active_by_home_district",
+      "file": "summaries/active_by_home_district.csv",
+      "spec": "std/active_by_home_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by home district",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "home_district",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "miles",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "none"
+        },
+        {
+          "name": "minutes_per_person",
+          "agg": "none"
+        },
+        {
+          "name": "miles_per_person",
+          "agg": "none"
+        }
+      ],
+      "rows": 82
+    },
+    {
+      "id": "active_by_home_county",
+      "file": "summaries/active_by_home_county.csv",
+      "spec": "std/active_by_home_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by home county",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "home_county",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "miles",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "none"
+        },
+        {
+          "name": "minutes_per_person",
+          "agg": "none"
+        },
+        {
+          "name": "miles_per_person",
+          "agg": "none"
+        }
+      ],
+      "rows": 18
+    },
+    {
+      "id": "active_by_purpose",
+      "file": "summaries/active_by_purpose.csv",
+      "spec": "std/active_by_purpose",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by tour purpose",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "miles",
+          "agg": "sum"
+        }
+      ],
+      "rows": 24
+    },
+    {
+      "id": "active_depart",
+      "file": "summaries/active_depart.csv",
+      "spec": "std/active_depart",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by departure time (30 minutes)",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "depart_halfhour",
+        "mode",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 1072,
+      "bins": {
+        "depart_halfhour": {
+          "column": "depart_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        }
+      }
+    },
+    {
+      "id": "active_time_tlfd",
+      "file": "summaries/active_time_tlfd.csv",
+      "spec": "std/active_time_tlfd",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trip durations",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "person_type",
+        "time_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 312,
+      "bins": {
+        "time_bin": {
+          "column": "time",
+          "edges": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            40,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "active_dist_tlfd",
+      "file": "summaries/active_dist_tlfd.csv",
+      "spec": "std/active_dist_tlfd",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trip distances",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "person_type",
+        "dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 334,
+      "bins": {
+        "dist_bin": {
+          "column": "dist",
+          "edges": [
+            0,
+            0.25,
+            0.5,
+            0.75,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10,
+            15,
+            20,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "active_dest_hex",
+      "file": "summaries/active_dest_hex.csv",
+      "spec": "std/active_dest_hex",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by destination hexagon",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "dest_hex",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 12244
+    },
+    {
+      "id": "active_origin_hex",
+      "file": "summaries/active_origin_hex.csv",
+      "spec": "std/active_origin_hex",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by origin hexagon",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_hex",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 12283
+    },
+    {
+      "id": "active_dest_district",
+      "file": "summaries/active_dest_district.csv",
+      "spec": "std/active_dest_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by destination district",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "dest_district",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 82
+    },
+    {
+      "id": "active_origin_district",
+      "file": "summaries/active_origin_district.csv",
+      "spec": "std/active_origin_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "active",
+      "title": "Walk, bike and walk-to-transit trips by origin district",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 82
+    },
+    {
+      "id": "presence_by_hex_hour",
+      "file": "summaries/presence_by_hex_hour.csv",
+      "spec": "std/presence_by_hex_hour",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "animation",
+      "title": "People present by half-mile hex and hour",
+      "source": [
+        "episode"
+      ],
+      "dims": [
+        "hex",
+        "slot"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        }
+      ],
+      "rows": 226796,
+      "notes": "Presence at the middle of each hour; people traveling at that moment are not counted."
+    },
+    {
+      "id": "day_sample",
+      "file": "summaries/day_sample.csv",
+      "spec": "std/day_sample",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "animation",
+      "title": "Sampled people's days (about 1 in 500)",
+      "source": [
+        "episode"
+      ],
+      "dims": [
+        "person_id",
+        "person_type",
+        "start_min",
+        "end_min",
+        "location",
+        "activity",
+        "lon",
+        "lat"
+      ],
+      "measures": [
+        {
+          "name": "n",
+          "agg": "sum"
+        }
+      ],
+      "rows": 79072,
+      "notes": "One row per episode of each sampled person; lon/lat are empty while traveling (the viewer moves the dot in a straight line between the two places)."
+    },
+    {
+      "id": "day_sample_100",
+      "file": "summaries/day_sample_100.csv",
+      "spec": "std/day_sample_100",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "animation",
+      "title": "Sampled people's days (about 1 in 100)",
+      "source": [
+        "episode"
+      ],
+      "dims": [
+        "person_id",
+        "person_type",
+        "start_min",
+        "end_min",
+        "location",
+        "activity",
+        "lon",
+        "lat"
+      ],
+      "measures": [
+        {
+          "name": "n",
+          "agg": "sum"
+        }
+      ],
+      "rows": 391843,
+      "notes": "One row per episode of each sampled person; lon/lat are empty while traveling (the viewer moves the dot in a straight line between the two places)."
+    },
+    {
+      "id": "day_pattern_by_person_type",
+      "file": "summaries/day_pattern_by_person_type.csv",
+      "spec": "std/day_pattern_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Day pattern by person type",
+      "source": [
+        "person_day"
+      ],
+      "dims": [
+        "person_type",
+        "pattern"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 22
+    },
+    {
+      "id": "tours_per_person_by_person_type",
+      "file": "summaries/tours_per_person_by_person_type.csv",
+      "spec": "std/tours_per_person_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Tours, trips and stops per person by person type",
+      "source": [
+        "person_day"
+      ],
+      "dims": [
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "subtours",
+          "agg": "sum"
+        },
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "stops",
+          "agg": "sum"
+        },
+        {
+          "name": "intermediate_stops",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "tours_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "subtours_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "stops_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "intermediate_stops_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        }
+      ],
+      "rows": 8,
+      "notes": "tours = home-based tours; subtours = work-based tours; stops = primary destinations of tours and subtours plus intermediate stops; trips counted from the trip records."
+    },
+    {
+      "id": "tours_per_person_by_county",
+      "file": "summaries/tours_per_person_by_county.csv",
+      "spec": "std/tours_per_person_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Tours, trips and stops per person by home county",
+      "source": [
+        "person_day"
+      ],
+      "dims": [
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "stops",
+          "agg": "sum"
+        },
+        {
+          "name": "intermediate_stops",
+          "agg": "sum"
+        },
+        {
+          "name": "tours_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "stops_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "intermediate_stops_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "tour_rate_by_person_type_purpose",
+      "file": "summaries/tour_rate_by_person_type_purpose.csv",
+      "spec": "std/tour_rate_by_person_type_purpose",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Home-based tours per person by person type and purpose",
+      "source": [
+        "person",
+        "tour"
+      ],
+      "dims": [
+        "person_type",
+        "purpose"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        },
+        {
+          "name": "tours_per_person",
+          "agg": "none"
+        }
+      ],
+      "rows": 48
+    },
+    {
+      "id": "tours_by_purpose_stops",
+      "file": "summaries/tours_by_purpose_stops.csv",
+      "spec": "std/tours_by_purpose_stops",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Tours by purpose and number of stops (including the primary destination)",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "stops"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 40,
+      "bins": {
+        "stops": {
+          "column": "n_stops",
+          "edges": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            1000
+          ],
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stops_per_tour_by_purpose",
+      "file": "summaries/stops_per_tour_by_purpose.csv",
+      "spec": "std/stops_per_tour_by_purpose",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Average stops per tour by purpose and direction",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "is_subtour"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_stops",
+          "agg": "wmean",
+          "weight": "tours"
+        },
+        {
+          "name": "avg_intermediate_stops",
+          "agg": "wmean",
+          "weight": "tours"
+        },
+        {
+          "name": "avg_intermediate_stops_out",
+          "agg": "wmean",
+          "weight": "tours"
+        },
+        {
+          "name": "avg_intermediate_stops_in",
+          "agg": "wmean",
+          "weight": "tours"
+        },
+        {
+          "name": "max_stops",
+          "agg": "none"
+        }
+      ],
+      "rows": 16
+    },
+    {
+      "id": "equity_persons",
+      "file": "summaries/equity_persons.csv",
+      "spec": "std/equity_persons",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "equity",
+      "title": "Persons by population group",
+      "source": [
+        "person_group"
+      ],
+      "dims": [
+        "pop_group"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "equity_travel",
+      "file": "summaries/equity_travel.csv",
+      "spec": "std/equity_travel",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "equity",
+      "title": "Trips, travel time and cost by population group, tour purpose and mode",
+      "source": [
+        "trip_group"
+      ],
+      "dims": [
+        "pop_group",
+        "tour_purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "cost",
+          "agg": "sum"
+        },
+        {
+          "name": "miles",
+          "agg": "sum"
+        }
+      ],
+      "rows": 349
+    },
+    {
+      "id": "equity_travel_county",
+      "file": "summaries/equity_travel_county.csv",
+      "spec": "std/equity_travel_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "equity",
+      "title": "Trips, travel time and cost by population group, home county and mode",
+      "source": [
+        "trip_group"
+      ],
+      "dims": [
+        "pop_group",
+        "home_county",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "cost",
+          "agg": "sum"
+        },
+        {
+          "name": "miles",
+          "agg": "sum"
+        }
+      ],
+      "rows": 322
+    },
+    {
+      "id": "auto_ownership_by_county",
+      "file": "summaries/auto_ownership_by_county.csv",
+      "spec": "std/auto_ownership_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Households by vehicles owned, by county",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_county",
+        "vehicles_owned"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 30,
+      "bins": {
+        "vehicles_owned": {
+          "column": "vehicles",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            1000
+          ],
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "auto_ownership_by_district",
+      "file": "summaries/auto_ownership_by_district.csv",
+      "spec": "std/auto_ownership_by_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Households by vehicles owned, by district",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_district",
+        "vehicles_owned"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 140,
+      "bins": {
+        "vehicles_owned": {
+          "column": "vehicles",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            1000
+          ],
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "auto_ownership_by_income",
+      "file": "summaries/auto_ownership_by_income.csv",
+      "spec": "std/auto_ownership_by_income",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Households by vehicles owned, by income",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "income_group",
+        "vehicles_owned"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 35,
+      "bins": {
+        "income_group": {
+          "column": "income",
+          "edges": [
+            -1000000000000.0,
+            25000,
+            50000,
+            75000,
+            100000,
+            150000,
+            200000,
+            1000000000000.0
+          ],
+          "labels": [
+            "<25k",
+            "25-50k",
+            "50-75k",
+            "75-100k",
+            "100-150k",
+            "150-200k",
+            "200k+"
+          ]
+        },
+        "vehicles_owned": {
+          "column": "vehicles",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            1000
+          ],
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "auto_ownership_by_hh_size",
+      "file": "summaries/auto_ownership_by_hh_size.csv",
+      "spec": "std/auto_ownership_by_hh_size",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Households by vehicles owned, by household size",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "hh_size",
+        "vehicles_owned"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 25,
+      "bins": {
+        "hh_size": {
+          "column": "size",
+          "edges": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            1000
+          ],
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5+"
+          ]
+        },
+        "vehicles_owned": {
+          "column": "vehicles",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            1000
+          ],
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "auto_sufficiency_by_county",
+      "file": "summaries/auto_sufficiency_by_county.csv",
+      "spec": "std/auto_sufficiency_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Auto sufficiency by county",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_county",
+        "auto_sufficiency"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 18,
+      "notes": "zero = no vehicles; insufficient = fewer vehicles than workers; sufficient = otherwise."
+    },
+    {
+      "id": "work_location_type_by_person_type",
+      "file": "summaries/work_location_type_by_person_type.csv",
+      "spec": "std/work_location_type_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Usual work location type by person type",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type",
+        "work_location_type"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 12,
+      "notes": "home = usual work location is the home parcel (work at home); none = worker without a usual location."
+    },
+    {
+      "id": "work_tlfd",
+      "file": "summaries/work_tlfd.csv",
+      "spec": "std/work_tlfd",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home-to-work distance distribution",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "worker_type",
+        "work_dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 46,
+      "bins": {
+        "work_dist_bin": {
+          "column": "work_dist",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "school_tlfd",
+      "file": "summaries/school_tlfd.csv",
+      "spec": "std/school_tlfd",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home-to-school distance distribution",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type",
+        "school_dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "students",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 85,
+      "bins": {
+        "school_dist_bin": {
+          "column": "school_dist",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "work_location_by_home_county",
+      "file": "summaries/work_location_by_home_county.csv",
+      "spec": "std/work_location_by_home_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Average home-to-work distance and time by home county",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_dist_sl",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "workers"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "school_location_by_person_type",
+      "file": "summaries/school_location_by_person_type.csv",
+      "spec": "std/school_location_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Average home-to-school distance by person type",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "students",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "students"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "students"
+        }
+      ],
+      "rows": 4
+    },
+    {
+      "id": "work_flows_county",
+      "file": "summaries/work_flows_county.csv",
+      "spec": "std/work_flows_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home county to work county (usual work location)",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_county",
+        "work_county"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_dist_sl",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "workers"
+        }
+      ],
+      "rows": 36
+    },
+    {
+      "id": "work_flows_district",
+      "file": "summaries/work_flows_district.csv",
+      "spec": "std/work_flows_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home district to work district (usual work location)",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_district",
+        "work_district"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_dist_sl",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "workers"
+        }
+      ],
+      "rows": 688
+    },
+    {
+      "id": "work_tlfd_sl",
+      "file": "summaries/work_tlfd_sl.csv",
+      "spec": "std/work_tlfd_sl",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home-to-work straight-line distance distribution",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "worker_type",
+        "work_dist_sl_bin"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 44,
+      "bins": {
+        "work_dist_sl_bin": {
+          "column": "work_dist_sl",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "work_tlfd_time",
+      "file": "summaries/work_tlfd_time.csv",
+      "spec": "std/work_tlfd_time",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home-to-work drive time distribution",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "worker_type",
+        "work_time_bin"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 30,
+      "bins": {
+        "work_time_bin": {
+          "column": "work_time",
+          "edges": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "school_tlfd_sl",
+      "file": "summaries/school_tlfd_sl.csv",
+      "spec": "std/school_tlfd_sl",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home-to-school straight-line distance distribution",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type",
+        "school_dist_sl_bin"
+      ],
+      "measures": [
+        {
+          "name": "students",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 83,
+      "bins": {
+        "school_dist_sl_bin": {
+          "column": "school_dist_sl",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "school_tlfd_time",
+      "file": "summaries/school_tlfd_time.csv",
+      "spec": "std/school_tlfd_time",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home-to-school drive time distribution",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type",
+        "school_time_bin"
+      ],
+      "measures": [
+        {
+          "name": "students",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 59,
+      "bins": {
+        "school_time_bin": {
+          "column": "school_time",
+          "edges": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "school_location_by_home_county",
+      "file": "summaries/school_location_by_home_county.csv",
+      "spec": "std/school_location_by_home_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Average home-to-school distance and time by home county",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "students",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "students"
+        },
+        {
+          "name": "avg_dist_sl",
+          "agg": "wmean",
+          "weight": "students"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "students"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "transit_pass_by_person_type",
+      "file": "summaries/transit_pass_by_person_type.csv",
+      "spec": "std/transit_pass_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Transit pass ownership by person type",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type",
+        "transit_pass"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 15
+    },
+    {
+      "id": "transit_pass_by_county",
+      "file": "summaries/transit_pass_by_county.csv",
+      "spec": "std/transit_pass_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Transit pass ownership by home county",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_county",
+        "transit_pass"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 12
+    },
+    {
+      "id": "paid_parking_by_work_county",
+      "file": "summaries/paid_parking_by_work_county.csv",
+      "spec": "std/paid_parking_by_work_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Paid parking at the usual workplace, by work county",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "work_county",
+        "paid_parking_at_work"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 12
+    },
+    {
+      "id": "works_at_home_by_county",
+      "file": "summaries/works_at_home_by_county.csv",
+      "spec": "std/works_at_home_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Workers whose usual work location is home, by home county",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_county",
+        "work_location_type"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 12
+    },
+    {
+      "id": "od_county_cube",
+      "file": "summaries/od_county_cube.csv",
+      "spec": "std/od_county_cube",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination county, person type, tour purpose, mode and period",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_county",
+        "dest_county",
+        "person_type",
+        "tour_purpose",
+        "mode",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 44898,
+      "bins": {
+        "period": {
+          "column": "depart_min",
+          "periods": "highway",
+          "labels": [
+            "h07",
+            "h08",
+            "h09",
+            "md5",
+            "h15",
+            "h16",
+            "h17",
+            "ev2",
+            "n11"
+          ]
+        }
+      }
+    },
+    {
+      "id": "work_flows_county_person_type",
+      "file": "summaries/work_flows_county_person_type.csv",
+      "spec": "std/work_flows_county_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home county to work county by person type",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_county",
+        "work_county",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_dist_sl",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "workers"
+        }
+      ],
+      "rows": 137
+    },
+    {
+      "id": "od_district",
+      "file": "summaries/od_district.csv",
+      "spec": "std/od_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination district",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 718
+    },
+    {
+      "id": "od_district_person_type",
+      "file": "summaries/od_district_person_type.csv",
+      "spec": "std/od_district_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination district and person type",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 4854
+    },
+    {
+      "id": "od_district_tour_purpose",
+      "file": "summaries/od_district_tour_purpose.csv",
+      "spec": "std/od_district_tour_purpose",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination district and tour purpose",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district",
+        "tour_purpose"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 4830
+    },
+    {
+      "id": "od_district_mode",
+      "file": "summaries/od_district_mode.csv",
+      "spec": "std/od_district_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination district and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 3719
+    },
+    {
+      "id": "od_district_period",
+      "file": "summaries/od_district_period.csv",
+      "spec": "std/od_district_period",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination district and period",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 5759,
+      "bins": {
+        "period": {
+          "column": "depart_min",
+          "periods": "highway",
+          "labels": [
+            "h07",
+            "h08",
+            "h09",
+            "md5",
+            "h15",
+            "h16",
+            "h17",
+            "ev2",
+            "n11"
+          ]
+        }
+      }
+    },
+    {
+      "id": "work_flows_district_person_type",
+      "file": "summaries/work_flows_district_person_type.csv",
+      "spec": "std/work_flows_district_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "long_term",
+      "title": "Home district to work district by person type",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "home_district",
+        "work_district",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_dist_sl",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "workers"
+        }
+      ],
+      "rows": 1992
+    },
+    {
+      "id": "demand_kpis",
+      "file": "summaries/demand_kpis.csv",
+      "spec": "std/demand_kpis",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "overview",
+      "title": "Demand headline totals",
+      "source": [
+        "household",
+        "land_use",
+        "person",
+        "tour",
+        "trip"
+      ],
+      "dims": [],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs",
+          "agg": "sum"
+        },
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "person_miles",
+          "agg": "sum"
+        },
+        {
+          "name": "persons_per_household",
+          "agg": "wmean",
+          "weight": "households"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "vmt_per_capita",
+          "agg": "wmean",
+          "weight": "persons"
+        }
+      ],
+      "rows": 1,
+      "notes": "Resident (DaySim) demand only: excludes external, airport, commercial and through travel."
+    },
+    {
+      "id": "population_by_person_type",
+      "file": "summaries/population_by_person_type.csv",
+      "spec": "std/population_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Persons by person type",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_age",
+          "agg": "wmean",
+          "weight": "persons"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 8
+    },
+    {
+      "id": "population_by_age_gender",
+      "file": "summaries/population_by_age_gender.csv",
+      "spec": "std/population_by_age_gender",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Persons by age and gender",
+      "source": [
+        "person"
+      ],
+      "dims": [
+        "age_group",
+        "gender"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 36,
+      "bins": {
+        "age_group": {
+          "column": "age",
+          "edges": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            55,
+            60,
+            65,
+            70,
+            75,
+            80,
+            85,
+            200
+          ],
+          "labels": [
+            "0-4",
+            "5-9",
+            "10-14",
+            "15-19",
+            "20-24",
+            "25-29",
+            "30-34",
+            "35-39",
+            "40-44",
+            "45-49",
+            "50-54",
+            "55-59",
+            "60-64",
+            "65-69",
+            "70-74",
+            "75-79",
+            "80-84",
+            "85+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "households_by_size_workers",
+      "file": "summaries/households_by_size_workers.csv",
+      "spec": "std/households_by_size_workers",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households by size and workers",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "hh_size",
+        "hh_workers"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 21,
+      "bins": {
+        "hh_size": {
+          "column": "size",
+          "edges": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1000
+          ],
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6+"
+          ]
+        },
+        "hh_workers": {
+          "column": "workers",
+          "edges": [
+            0,
+            1,
+            2,
+            3,
+            1000
+          ],
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3+"
+          ]
+        }
+      }
+    },
+    {
+      "id": "households_by_income",
+      "file": "summaries/households_by_income.csv",
+      "spec": "std/households_by_income",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households by income",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "income_group"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_size",
+          "agg": "wmean",
+          "weight": "households"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 7,
+      "bins": {
+        "income_group": {
+          "column": "income",
+          "edges": [
+            -1000000000000.0,
+            25000,
+            50000,
+            75000,
+            100000,
+            150000,
+            200000,
+            1000000000000.0
+          ],
+          "labels": [
+            "<25k",
+            "25-50k",
+            "50-75k",
+            "75-100k",
+            "100-150k",
+            "150-200k",
+            "200k+"
+          ]
+        }
+      },
+      "notes": "Income in the model's native dollars (SACSIM23: no adjustment to 2000 dollars)."
+    },
+    {
+      "id": "population_by_county",
+      "file": "summaries/population_by_county.csv",
+      "spec": "std/population_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households and persons by county",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "persons_per_household",
+          "agg": "wmean",
+          "weight": "households"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "population_by_district",
+      "file": "summaries/population_by_district.csv",
+      "spec": "std/population_by_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households and persons by district",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_district"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 28
+    },
+    {
+      "id": "population_by_zone",
+      "file": "summaries/population_by_zone.csv",
+      "spec": "std/population_by_zone",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households and persons by TAZ",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_zone"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 2144
+    },
+    {
+      "id": "land_use_by_county",
+      "file": "summaries/land_use_by_county.csv",
+      "spec": "std/land_use_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households, jobs and enrollment by county (land use input)",
+      "source": [
+        "land_use"
+      ],
+      "dims": [
+        "county"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_total",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_edu",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_food",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_gov",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_ind",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_med",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_office",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_retail",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_service",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_other",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_k8",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_9_12",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_univ",
+          "agg": "sum"
+        },
+        {
+          "name": "n_parcels",
+          "agg": "sum"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "land_use_by_district",
+      "file": "summaries/land_use_by_district.csv",
+      "spec": "std/land_use_by_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households, jobs and enrollment by district",
+      "source": [
+        "land_use"
+      ],
+      "dims": [
+        "district"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_total",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_edu",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_food",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_gov",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_ind",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_med",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_office",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_retail",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_service",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_other",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_k8",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_9_12",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_univ",
+          "agg": "sum"
+        }
+      ],
+      "rows": 28
+    },
+    {
+      "id": "land_use_by_zone",
+      "file": "summaries/land_use_by_zone.csv",
+      "spec": "std/land_use_by_zone",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households, jobs and enrollment by TAZ",
+      "source": [
+        "land_use"
+      ],
+      "dims": [
+        "zone"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_total",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_k8",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_9_12",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_univ",
+          "agg": "sum"
+        }
+      ],
+      "rows": 2285
+    },
+    {
+      "id": "jobs_workers_by_county",
+      "file": "summaries/jobs_workers_by_county.csv",
+      "spec": "std/jobs_workers_by_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Jobs vs modeled workers by county",
+      "source": [
+        "land_use",
+        "person"
+      ],
+      "dims": [
+        "county"
+      ],
+      "measures": [
+        {
+          "name": "jobs",
+          "agg": "sum"
+        },
+        {
+          "name": "workers_at_workplace",
+          "agg": "sum"
+        },
+        {
+          "name": "resident_workers",
+          "agg": "sum"
+        },
+        {
+          "name": "workplace_workers_per_job",
+          "agg": "wmean",
+          "weight": "jobs"
+        }
+      ],
+      "rows": 6,
+      "notes": "workers_at_workplace counts modeled usual work locations (including work at home) by workplace county."
+    },
+    {
+      "id": "population_by_hex",
+      "file": "summaries/population_by_hex.csv",
+      "spec": "std/population_by_hex",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households and persons by hex",
+      "source": [
+        "household"
+      ],
+      "dims": [
+        "home_hex"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 9192
+    },
+    {
+      "id": "land_use_by_hex",
+      "file": "summaries/land_use_by_hex.csv",
+      "spec": "std/land_use_by_hex",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "land_use_population",
+      "title": "Households, jobs and enrollment by hex",
+      "source": [
+        "land_use"
+      ],
+      "dims": [
+        "hex"
+      ],
+      "measures": [
+        {
+          "name": "households",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_total",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_edu",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_food",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_gov",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_ind",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_med",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_office",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_retail",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_service",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs_other",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_k8",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_9_12",
+          "agg": "sum"
+        },
+        {
+          "name": "enroll_univ",
+          "agg": "sum"
+        }
+      ],
+      "rows": 19244
+    },
+    {
+      "id": "trips_by_purpose_mode_segment",
+      "file": "summaries/trips_by_purpose_mode_segment.csv",
+      "spec": "std/trips_by_purpose_mode_segment",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by destination purpose, mode, person type and home county",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "purpose_dest",
+        "mode",
+        "person_type",
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 2388
+    },
+    {
+      "id": "tours_by_purpose_mode_segment",
+      "file": "summaries/tours_by_purpose_mode_segment.csv",
+      "spec": "std/tours_by_purpose_mode_segment",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Tours by purpose, mode, person type and home county",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "mode",
+        "person_type",
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 1855
+    },
+    {
+      "id": "trips_by_depart_halfhour_segment",
+      "file": "summaries/trips_by_depart_halfhour_segment.csv",
+      "spec": "std/trips_by_depart_halfhour_segment",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by departure half hour, mode, tour purpose and person type",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "tour_purpose",
+        "person_type",
+        "depart_halfhour"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 13358,
+      "bins": {
+        "depart_halfhour": {
+          "column": "depart_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_tlfd_segment_person_type",
+      "file": "summaries/trip_tlfd_segment_person_type.csv",
+      "spec": "std/trip_tlfd_segment_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip length distribution by mode, tour purpose and person type",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "tour_purpose",
+        "person_type",
+        "dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 6013,
+      "bins": {
+        "dist_bin": {
+          "column": "dist",
+          "edges": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_tlfd_segment_county",
+      "file": "summaries/trip_tlfd_segment_county.csv",
+      "spec": "std/trip_tlfd_segment_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip length distribution by mode, tour purpose and home county",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "tour_purpose",
+        "home_county",
+        "dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 6622,
+      "bins": {
+        "dist_bin": {
+          "column": "dist",
+          "edges": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "time_use_minutes",
+      "file": "summaries/time_use_minutes.csv",
+      "spec": "std/time_use_minutes",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "Person-minutes by activity, location and companionship",
+      "source": [
+        "episode",
+        "person_day"
+      ],
+      "dims": [
+        "person_type",
+        "home_county",
+        "location",
+        "activity",
+        "companion"
+      ],
+      "measures": [
+        {
+          "name": "person_minutes",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        }
+      ],
+      "rows": 958,
+      "notes": "Share of the day = person_minutes / (persons x 1440) within a group."
+    },
+    {
+      "id": "time_use_by_slot_person_type",
+      "file": "summaries/time_use_by_slot_person_type.csv",
+      "spec": "std/time_use_by_slot_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "People in each activity through the day, by person type",
+      "source": [
+        "episode"
+      ],
+      "dims": [
+        "person_type",
+        "slot",
+        "activity",
+        "companion"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        }
+      ],
+      "rows": 13141
+    },
+    {
+      "id": "time_use_by_slot_county",
+      "file": "summaries/time_use_by_slot_county.csv",
+      "spec": "std/time_use_by_slot_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "day_patterns",
+      "title": "People in each activity through the day, by home county",
+      "source": [
+        "episode"
+      ],
+      "dims": [
+        "home_county",
+        "slot",
+        "activity",
+        "companion"
+      ],
+      "measures": [
+        {
+          "name": "persons",
+          "agg": "sum"
+        }
+      ],
+      "rows": 12577
+    },
+    {
+      "id": "tours_by_purpose_mode",
+      "file": "summaries/tours_by_purpose_mode.csv",
+      "spec": "std/tours_by_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Home-based tours by purpose and mode",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "tours"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 57
+    },
+    {
+      "id": "subtours_by_purpose_mode",
+      "file": "summaries/subtours_by_purpose_mode.csv",
+      "spec": "std/subtours_by_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Work-based subtours by purpose and mode",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 47
+    },
+    {
+      "id": "tours_by_purpose_mode_period",
+      "file": "summaries/tours_by_purpose_mode_period.csv",
+      "spec": "std/tours_by_purpose_mode_period",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Home-based tours by purpose, mode and start period",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "mode",
+        "start_period"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 570,
+      "bins": {
+        "start_period": {
+          "column": "start_min",
+          "periods": "highway",
+          "labels": [
+            "h07",
+            "h08",
+            "h09",
+            "md5",
+            "h15",
+            "h16",
+            "h17",
+            "ev2",
+            "n11"
+          ]
+        }
+      },
+      "totals": {
+        "start_period": "day"
+      }
+    },
+    {
+      "id": "tours_by_purpose_start_end_hour",
+      "file": "summaries/tours_by_purpose_start_end_hour.csv",
+      "spec": "std/tours_by_purpose_start_end_hour",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Tours by purpose, start hour and end hour",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose",
+        "start_hour",
+        "end_hour"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 2191,
+      "bins": {
+        "start_hour": {
+          "column": "start_min",
+          "edges": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300,
+            360,
+            420,
+            480,
+            540,
+            600,
+            660,
+            720,
+            780,
+            840,
+            900,
+            960,
+            1020,
+            1080,
+            1140,
+            1200,
+            1260,
+            1320,
+            1380,
+            1440
+          ],
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        "end_hour": {
+          "column": "end_min",
+          "edges": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300,
+            360,
+            420,
+            480,
+            540,
+            600,
+            660,
+            720,
+            780,
+            840,
+            900,
+            960,
+            1020,
+            1080,
+            1140,
+            1200,
+            1260,
+            1320,
+            1380,
+            1440
+          ],
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      },
+      "notes": "start = leave home (or leave work for subtours); end = arrive back at tour origin."
+    },
+    {
+      "id": "trips_by_purpose_mode",
+      "file": "summaries/trips_by_purpose_mode.csv",
+      "spec": "std/trips_by_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by destination purpose and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "purpose_dest",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 76
+    },
+    {
+      "id": "trips_by_tour_purpose_mode",
+      "file": "summaries/trips_by_tour_purpose_mode.csv",
+      "spec": "std/trips_by_tour_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by tour purpose and trip mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 59
+    },
+    {
+      "id": "trips_by_mode",
+      "file": "summaries/trips_by_mode.csv",
+      "spec": "std/trips_by_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "person_miles",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 9
+    },
+    {
+      "id": "transit_trips_by_submode",
+      "file": "summaries/transit_trips_by_submode.csv",
+      "spec": "std/transit_trips_by_submode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Transit trips by access mode and line-haul submode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "transit_submode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 7,
+      "notes": "Submode is DaySim's chosen path type (local bus, light rail, premium bus, ...). Empty = no path type recorded."
+    },
+    {
+      "id": "trips_by_tour_mode_trip_mode",
+      "file": "summaries/trips_by_tour_mode_trip_mode.csv",
+      "spec": "std/trips_by_tour_mode_trip_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by tour mode and trip mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_mode",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 38
+    },
+    {
+      "id": "trips_by_purpose_mode_period",
+      "file": "summaries/trips_by_purpose_mode_period.csv",
+      "spec": "std/trips_by_purpose_mode_period",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by tour purpose, mode and highway assignment period",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "mode",
+        "depart_period"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 583,
+      "bins": {
+        "depart_period": {
+          "column": "depart_min",
+          "periods": "highway",
+          "labels": [
+            "h07",
+            "h08",
+            "h09",
+            "md5",
+            "h15",
+            "h16",
+            "h17",
+            "ev2",
+            "n11"
+          ]
+        }
+      },
+      "totals": {
+        "depart_period": "day"
+      }
+    },
+    {
+      "id": "trips_by_mode_transit_period",
+      "file": "summaries/trips_by_mode_transit_period.csv",
+      "spec": "std/trips_by_mode_transit_period",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by mode and transit assignment period",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "depart_period"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 54,
+      "bins": {
+        "depart_period": {
+          "column": "depart_min",
+          "periods": "transit",
+          "labels": [
+            "am4",
+            "md6",
+            "pm3",
+            "ev2",
+            "ni9"
+          ]
+        }
+      },
+      "totals": {
+        "depart_period": "day"
+      }
+    },
+    {
+      "id": "trips_by_depart_halfhour_mode",
+      "file": "summaries/trips_by_depart_halfhour_mode.csv",
+      "spec": "std/trips_by_depart_halfhour_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by departure half hour and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "depart_halfhour"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 416,
+      "bins": {
+        "depart_halfhour": {
+          "column": "depart_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        }
+      },
+      "notes": "depart_halfhour = start of the half hour in minutes after midnight."
+    },
+    {
+      "id": "trips_by_purpose_depart_hour",
+      "file": "summaries/trips_by_purpose_depart_hour.csv",
+      "spec": "std/trips_by_purpose_depart_hour",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by tour purpose and departure hour",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "depart_hour"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 192,
+      "bins": {
+        "depart_hour": {
+          "column": "depart_min",
+          "edges": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300,
+            360,
+            420,
+            480,
+            540,
+            600,
+            660,
+            720,
+            780,
+            840,
+            900,
+            960,
+            1020,
+            1080,
+            1140,
+            1200,
+            1260,
+            1320,
+            1380,
+            1440
+          ],
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      }
+    },
+    {
+      "id": "vehicle_trips_by_period",
+      "file": "summaries/vehicle_trips_by_period.csv",
+      "spec": "std/vehicle_trips_by_period",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Auto vehicle trips by highway period and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "depart_period"
+      ],
+      "measures": [
+        {
+          "name": "vehicle_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        }
+      ],
+      "rows": 40,
+      "bins": {
+        "depart_period": {
+          "column": "depart_min",
+          "periods": "highway",
+          "labels": [
+            "h07",
+            "h08",
+            "h09",
+            "md5",
+            "h15",
+            "h16",
+            "h17",
+            "ev2",
+            "n11"
+          ]
+        }
+      },
+      "totals": {
+        "depart_period": "day"
+      },
+      "notes": "Vehicle trips use the model's occupancy factors (drive alone 1, shared 2 0.5, shared 3+ 0.3, TNC by party size)."
+    },
+    {
+      "id": "trip_rate_by_person_type_mode",
+      "file": "summaries/trip_rate_by_person_type_mode.csv",
+      "spec": "std/trip_rate_by_person_type_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips per person by person type and mode",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "person_type",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        },
+        {
+          "name": "trips_per_person",
+          "agg": "none"
+        }
+      ],
+      "rows": 62
+    },
+    {
+      "id": "tour_rate_by_person_type_mode",
+      "file": "summaries/tour_rate_by_person_type_mode.csv",
+      "spec": "std/tour_rate_by_person_type_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Home-based tours per person by person type and tour mode",
+      "source": [
+        "person",
+        "tour"
+      ],
+      "dims": [
+        "person_type",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "none"
+        },
+        {
+          "name": "tours_per_person",
+          "agg": "none"
+        }
+      ],
+      "rows": 62,
+      "notes": "Home-based tours only (work-based subtours excluded), so tours per person matches the day-pattern tour rates."
+    },
+    {
+      "id": "tour_start_duration",
+      "file": "summaries/tour_start_duration.csv",
+      "spec": "std/tour_start_duration",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Tours by start time and tour duration (30-minute bins)",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "start_bin",
+        "duration_bin",
+        "purpose",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 36212,
+      "bins": {
+        "start_bin": {
+          "column": "start_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        },
+        "duration_bin": {
+          "column": "duration_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        }
+      }
+    },
+    {
+      "id": "activity_start_duration",
+      "file": "summaries/activity_start_duration.csv",
+      "spec": "std/activity_start_duration",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Tours by arrival at the primary destination and time spent there (30-minute bins)",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "start_bin",
+        "duration_bin",
+        "purpose",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 15499,
+      "bins": {
+        "start_bin": {
+          "column": "arrive_dest_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        },
+        "duration_bin": {
+          "column": "dest_duration_min",
+          "edges": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510,
+            540,
+            570,
+            600,
+            630,
+            660,
+            690,
+            720,
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_mode_switch",
+      "file": "summaries/trip_mode_switch.csv",
+      "spec": "std/trip_mode_switch",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Mode switching on tour: trip mode to the next trip's mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "next_mode",
+        "tour_purpose",
+        "tour_mode",
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 4205,
+      "notes": "One record per pair of consecutive trips on the same tour (outbound then return half, in segment order); the last trip of a tour has no successor."
+    },
+    {
+      "id": "trip_tlfd_by_purpose",
+      "file": "summaries/trip_tlfd_by_purpose.csv",
+      "spec": "std/trip_tlfd_by_purpose",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip length distribution by tour purpose",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 196,
+      "bins": {
+        "dist_bin": {
+          "column": "dist",
+          "edges": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_tlfd_by_mode",
+      "file": "summaries/trip_tlfd_by_mode.csv",
+      "spec": "std/trip_tlfd_by_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip length distribution by mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "dist_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 198,
+      "bins": {
+        "dist_bin": {
+          "column": "dist",
+          "edges": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            25,
+            30,
+            35,
+            40,
+            50,
+            75,
+            100,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_time_by_mode",
+      "file": "summaries/trip_time_by_mode.csv",
+      "spec": "std/trip_time_by_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip travel time distribution by mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "time_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 113,
+      "bins": {
+        "time_bin": {
+          "column": "time",
+          "edges": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            40,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_length_by_purpose_mode",
+      "file": "summaries/trip_length_by_purpose_mode.csv",
+      "spec": "std/trip_length_by_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Average trip length and time by tour purpose and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "person_miles",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "avg_time",
+          "agg": "wmean",
+          "weight": "trips"
+        },
+        {
+          "name": "max_dist",
+          "agg": "none"
+        }
+      ],
+      "rows": 59
+    },
+    {
+      "id": "trips_od_county",
+      "file": "summaries/trips_od_county.csv",
+      "spec": "std/trips_od_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination county",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_county",
+        "dest_county"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 36
+    },
+    {
+      "id": "trips_od_county_mode",
+      "file": "summaries/trips_od_county_mode.csv",
+      "spec": "std/trips_od_county_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin county, destination county and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_county",
+        "dest_county",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 275
+    },
+    {
+      "id": "trips_od_district",
+      "file": "summaries/trips_od_district.csv",
+      "spec": "std/trips_od_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin and destination district",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_dist",
+          "agg": "wmean",
+          "weight": "trips"
+        }
+      ],
+      "rows": 718
+    },
+    {
+      "id": "trips_od_district_transit",
+      "file": "summaries/trips_od_district_transit.csv",
+      "spec": "std/trips_od_district_transit",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Transit trips by origin and destination district",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_district",
+        "dest_district"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 408
+    },
+    {
+      "id": "trip_ends_by_zone",
+      "file": "summaries/trip_ends_by_zone.csv",
+      "spec": "std/trip_ends_by_zone",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip origins by TAZ and mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_zone",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 17559,
+      "notes": "Every DaySim trip ends where the next one starts, so origins by zone equal destinations by zone over a full day (up to unclosed tours)."
+    },
+    {
+      "id": "trip_tlfd_time_by_mode",
+      "file": "summaries/trip_tlfd_time_by_mode.csv",
+      "spec": "std/trip_tlfd_time_by_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip travel time distribution by mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "time_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 166,
+      "bins": {
+        "time_bin": {
+          "column": "time",
+          "edges": [
+            0,
+            2.5,
+            5,
+            7.5,
+            10,
+            12.5,
+            15,
+            17.5,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_tlfd_time_by_purpose",
+      "file": "summaries/trip_tlfd_time_by_purpose.csv",
+      "spec": "std/trip_tlfd_time_by_purpose",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip travel time distribution by tour purpose",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "time_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 152,
+      "bins": {
+        "time_bin": {
+          "column": "time",
+          "edges": [
+            0,
+            2.5,
+            5,
+            7.5,
+            10,
+            12.5,
+            15,
+            17.5,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_tlfd_time_segment_person_type",
+      "file": "summaries/trip_tlfd_time_segment_person_type.csv",
+      "spec": "std/trip_tlfd_time_segment_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip travel time distribution by mode, tour purpose and person type",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "tour_purpose",
+        "person_type",
+        "time_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 5338,
+      "bins": {
+        "time_bin": {
+          "column": "time",
+          "edges": [
+            0,
+            2.5,
+            5,
+            7.5,
+            10,
+            12.5,
+            15,
+            17.5,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trip_tlfd_time_segment_county",
+      "file": "summaries/trip_tlfd_time_segment_county.csv",
+      "spec": "std/trip_tlfd_time_segment_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trip travel time distribution by mode, tour purpose and home county",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode",
+        "tour_purpose",
+        "home_county",
+        "time_bin"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 5789,
+      "bins": {
+        "time_bin": {
+          "column": "time",
+          "edges": [
+            0,
+            2.5,
+            5,
+            7.5,
+            10,
+            12.5,
+            15,
+            17.5,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            60,
+            75,
+            90,
+            120,
+            1000000000.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "trips_od_county_hour",
+      "file": "summaries/trips_od_county_hour.csv",
+      "spec": "std/trips_od_county_hour",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by origin county, destination county, tour purpose, mode and departure hour",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "origin_county",
+        "dest_county",
+        "tour_purpose",
+        "mode",
+        "depart_hour"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 24335,
+      "bins": {
+        "depart_hour": {
+          "column": "depart_min",
+          "edges": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300,
+            360,
+            420,
+            480,
+            540,
+            600,
+            660,
+            720,
+            780,
+            840,
+            900,
+            960,
+            1020,
+            1080,
+            1140,
+            1200,
+            1260,
+            1320,
+            1380,
+            1440
+          ]
+        }
+      }
+    },
+    {
+      "id": "trips_home_dest_county_hour",
+      "file": "summaries/trips_home_dest_county_hour.csv",
+      "spec": "std/trips_home_dest_county_hour",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "trip_length_od",
+      "title": "Trips by home county, destination county, tour purpose, mode and departure hour",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "home_county",
+        "dest_county",
+        "tour_purpose",
+        "mode",
+        "depart_hour"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 23610,
+      "bins": {
+        "depart_hour": {
+          "column": "depart_min",
+          "edges": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300,
+            360,
+            420,
+            480,
+            540,
+            600,
+            660,
+            720,
+            780,
+            840,
+            900,
+            960,
+            1020,
+            1080,
+            1140,
+            1200,
+            1260,
+            1320,
+            1380,
+            1440
+          ]
+        }
+      }
+    },
+    {
+      "id": "vmt_resident_by_home_county",
+      "file": "summaries/vmt_resident_by_home_county.csv",
+      "spec": "std/vmt_resident_by_home_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "SB 743 residential VMT per capita by home county",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "home_county"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "hb_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "residents",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_capita",
+          "agg": "wmean",
+          "weight": "residents"
+        },
+        {
+          "name": "hb_vmt_per_capita",
+          "agg": "wmean",
+          "weight": "residents"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "vmt_resident_by_home_district",
+      "file": "summaries/vmt_resident_by_home_district.csv",
+      "spec": "std/vmt_resident_by_home_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "SB 743 residential VMT per capita by home district",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "home_district"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "hb_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "residents",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_capita",
+          "agg": "wmean",
+          "weight": "residents"
+        },
+        {
+          "name": "hb_vmt_per_capita",
+          "agg": "wmean",
+          "weight": "residents"
+        }
+      ],
+      "rows": 28
+    },
+    {
+      "id": "vmt_resident_by_home_zone",
+      "file": "summaries/vmt_resident_by_home_zone.csv",
+      "spec": "std/vmt_resident_by_home_zone",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "SB 743 residential VMT per capita by home TAZ",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "home_zone"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "hb_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "residents",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_capita",
+          "agg": "wmean",
+          "weight": "residents"
+        },
+        {
+          "name": "hb_vmt_per_capita",
+          "agg": "wmean",
+          "weight": "residents"
+        }
+      ],
+      "rows": 2144,
+      "notes": "TAZ-level values are noisy for small zones; check n_records (sampled persons) before mapping."
+    },
+    {
+      "id": "vmt_work_by_work_county",
+      "file": "summaries/vmt_work_by_work_county.csv",
+      "spec": "std/vmt_work_by_work_county",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "SB 743 work VMT per worker and per job by work county",
+      "source": [
+        "land_use",
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "work_county"
+      ],
+      "measures": [
+        {
+          "name": "work_tour_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_worker",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "vmt_per_job",
+          "agg": "wmean",
+          "weight": "jobs"
+        }
+      ],
+      "rows": 6
+    },
+    {
+      "id": "vmt_work_by_work_district",
+      "file": "summaries/vmt_work_by_work_district.csv",
+      "spec": "std/vmt_work_by_work_district",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "SB 743 work VMT per worker and per job by work district",
+      "source": [
+        "land_use",
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "work_district"
+      ],
+      "measures": [
+        {
+          "name": "work_tour_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_worker",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "vmt_per_job",
+          "agg": "wmean",
+          "weight": "jobs"
+        }
+      ],
+      "rows": 28
+    },
+    {
+      "id": "vmt_work_by_work_zone",
+      "file": "summaries/vmt_work_by_work_zone.csv",
+      "spec": "std/vmt_work_by_work_zone",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "SB 743 work VMT per worker and per job by work TAZ",
+      "source": [
+        "land_use",
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "work_zone"
+      ],
+      "measures": [
+        {
+          "name": "work_tour_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "workers",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "jobs",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_worker",
+          "agg": "wmean",
+          "weight": "workers"
+        },
+        {
+          "name": "vmt_per_job",
+          "agg": "wmean",
+          "weight": "jobs"
+        }
+      ],
+      "rows": 2285,
+      "notes": "TAZ-level values are noisy for small zones; check n_records before mapping."
+    },
+    {
+      "id": "vmt_by_purpose_mode",
+      "file": "summaries/vmt_by_purpose_mode.csv",
+      "spec": "std/vmt_by_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "Resident VMT by tour purpose and auto mode",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "tour_purpose",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 32
+    },
+    {
+      "id": "vmt_by_person_type",
+      "file": "summaries/vmt_by_person_type.csv",
+      "spec": "std/vmt_by_person_type",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "Resident VMT per person by person type",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [
+        "person_type"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "persons",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_per_person",
+          "agg": "wmean",
+          "weight": "persons"
+        }
+      ],
+      "rows": 8
+    },
+    {
+      "id": "vmt_resident_factors",
+      "file": "summaries/vmt_resident_factors.csv",
+      "spec": "std/vmt_resident_factors",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "Resident VMT factors",
+      "source": [
+        "person",
+        "trip"
+      ],
+      "dims": [],
+      "measures": [
+        {
+          "name": "residents",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "person_miles",
+          "agg": "sum"
+        },
+        {
+          "name": "auto_person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "auto_person_miles",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "dt_vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "trips_per_resident",
+          "agg": "wmean",
+          "weight": "residents"
+        },
+        {
+          "name": "pmt_per_resident",
+          "agg": "wmean",
+          "weight": "residents"
+        },
+        {
+          "name": "trip_length",
+          "agg": "wmean",
+          "weight": "person_trips"
+        },
+        {
+          "name": "auto_pmt_share",
+          "agg": "wmean",
+          "weight": "person_miles"
+        }
+      ],
+      "rows": 1
+    },
+    {
+      "id": "trips_by_native_mode_pathtype",
+      "file": "summaries/trips_by_native_mode_pathtype.csv",
+      "spec": "daysim/trips_by_native_mode_pathtype",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Trips by DaySim mode and path type (native codes)",
+      "source": [
+        "trip"
+      ],
+      "dims": [
+        "mode_native",
+        "pathtype_native"
+      ],
+      "measures": [
+        {
+          "name": "trips",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 11,
+      "notes": "Same breakdown as the model's persontripslog.txt."
+    },
+    {
+      "id": "tours_by_native_purpose_mode",
+      "file": "summaries/tours_by_native_purpose_mode.csv",
+      "spec": "daysim/tours_by_native_purpose_mode",
+      "producer": "daysim",
+      "family": "demand",
+      "tab": "tours_trips",
+      "title": "Tours by DaySim purpose and mode (native codes)",
+      "source": [
+        "tour"
+      ],
+      "dims": [
+        "purpose_native",
+        "mode_native",
+        "pathtype_native"
+      ],
+      "measures": [
+        {
+          "name": "tours",
+          "agg": "sum"
+        },
+        {
+          "name": "n_records",
+          "agg": "sum"
+        }
+      ],
+      "rows": 67
+    },
+    {
+      "id": "demand_validation",
+      "file": "summaries/demand_validation.csv",
+      "spec": null,
+      "producer": "daysim",
+      "family": "diagnostics",
+      "tab": "diagnostics",
+      "title": "Demand outputs vs model logs",
+      "source": [
+        "persontripslog.txt",
+        "trip",
+        "summaries"
+      ],
+      "dims": [
+        "check",
+        "key"
+      ],
+      "measures": [
+        {
+          "name": "expected",
+          "agg": "none"
+        },
+        {
+          "name": "actual",
+          "agg": "none"
+        },
+        {
+          "name": "diff",
+          "agg": "none"
+        },
+        {
+          "name": "pct_diff",
+          "agg": "none"
+        },
+        {
+          "name": "status",
+          "agg": "none"
+        }
+      ],
+      "rows": 26,
+      "notes": "Adapter validation: weighted trips by native mode/pathtype vs the model's persontripslog (last iteration); synthetic households vs parcel households."
+    },
+    {
+      "id": "network_by_fclass",
+      "file": "summaries/network_by_fclass.csv",
+      "spec": "supply/network_by_fclass",
+      "dims": [
+        "period",
+        "fclass",
+        "fclass_native"
+      ],
+      "measures": [
+        "n_link_dirs",
+        "lane_miles",
+        "vmt",
+        "vmt_da",
+        "vmt_sr2",
+        "vmt_sr3",
+        "vmt_truck_2ax",
+        "vmt_truck_3ax",
+        "vht",
+        "vhd",
+        "vht_da",
+        "vht_sr2",
+        "vht_sr3",
+        "vht_truck_2ax",
+        "vht_truck_3ax",
+        "vhd_da",
+        "vhd_sr2",
+        "vhd_sr3",
+        "vhd_truck_2ax",
+        "vhd_truck_3ax",
+        "vmt_auto",
+        "vht_auto",
+        "vhd_auto",
+        "vmt_truck",
+        "vht_truck",
+        "vhd_truck"
+      ],
+      "family": "supply",
+      "tab": "vmt",
+      "title": "Network VMT, VHT and delay by facility type (all links)",
+      "rows": 200,
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_h07",
+      "file": "network/links_h07.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, 7-8 AM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "h07",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_h08",
+      "file": "network/links_h08.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, 8-9 AM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "h08",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_h09",
+      "file": "network/links_h09.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, 9-10 AM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "h09",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_md5",
+      "file": "network/links_md5.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, Midday 10 AM-3 PM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "md5",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_h15",
+      "file": "network/links_h15.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, 3-4 PM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "h15",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_h16",
+      "file": "network/links_h16.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, 4-5 PM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "h16",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_h17",
+      "file": "network/links_h17.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, 5-6 PM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "h17",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_ev2",
+      "file": "network/links_ev2.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, Evening 6-8 PM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "ev2",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_n11",
+      "file": "network/links_n11.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "wmean",
+          "weight": "capacity"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, Night 8 PM-7 AM",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "n11",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "links_day",
+      "file": "network/links_day.csv",
+      "dims": [
+        "link_id",
+        "dir"
+      ],
+      "measures": [
+        "vol_total",
+        "vol_da",
+        "vol_sr2",
+        "vol_sr3",
+        "vol_truck_2ax",
+        "vol_truck_3ax",
+        "vol_pce",
+        "capacity",
+        {
+          "name": "vc",
+          "agg": "none"
+        },
+        {
+          "name": "ff_speed",
+          "agg": "none"
+        },
+        {
+          "name": "cong_speed",
+          "agg": "wmean",
+          "weight": "vht"
+        },
+        "vmt",
+        "vht",
+        "vhd",
+        "lanes"
+      ],
+      "family": "supply",
+      "tab": "highway",
+      "title": "Link results, Daily",
+      "rows": 21689,
+      "geometry_id": "sacsim23_cd15a7388575",
+      "period": "day",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "transit_lines",
+      "file": "transit/lines.csv",
+      "dims": [
+        "line_id",
+        "line_name",
+        "line_group",
+        "operator",
+        "operator_native",
+        "mode",
+        "mode_native",
+        "period"
+      ],
+      "measures": [
+        "boardings",
+        "passenger_miles",
+        "passenger_hours",
+        {
+          "name": "headway_min",
+          "agg": "none"
+        },
+        "observed_boardings"
+      ],
+      "family": "supply",
+      "tab": "transit",
+      "title": "Transit lines",
+      "rows": 1835,
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "transit_stops",
+      "file": "transit/stops.csv",
+      "dims": [
+        "stop_id",
+        "name",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "x",
+          "agg": "none"
+        },
+        {
+          "name": "y",
+          "agg": "none"
+        },
+        "ons",
+        "offs",
+        "walk_access_ons",
+        "transfer_ons",
+        "egress_offs",
+        {
+          "name": "n_lines",
+          "agg": "none"
+        },
+        "observed_ons"
+      ],
+      "family": "supply",
+      "tab": "transit",
+      "title": "Transit stops",
+      "rows": 13310,
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "transit_pnr_lots",
+      "file": "transit/pnr_lots.csv",
+      "dims": [
+        "lot",
+        "node"
+      ],
+      "measures": [
+        "vehicles",
+        {
+          "name": "peak_load",
+          "agg": "none"
+        },
+        "tours",
+        {
+          "name": "x",
+          "agg": "none"
+        },
+        {
+          "name": "y",
+          "agg": "none"
+        }
+      ],
+      "family": "supply",
+      "tab": "transit",
+      "title": "Park-and-ride lot loads",
+      "rows": 66,
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "diagnostics_convergence",
+      "file": "diagnostics/convergence.csv",
+      "dims": [
+        "stage",
+        "period",
+        "feedback_iteration",
+        "iteration",
+        "segment",
+        "metric"
+      ],
+      "measures": [
+        {
+          "name": "value",
+          "agg": "none"
+        }
+      ],
+      "family": "diagnostics",
+      "tab": "diagnostics",
+      "title": "Convergence by stage, period and iteration",
+      "rows": 3396,
+      "notes": "No 'day' rows: convergence is per assignment period and has no daily value. Assignment rows cover the last feedback iteration only.",
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "diagnostics_run_steps",
+      "file": "diagnostics/run_steps.csv",
+      "dims": [
+        "iteration",
+        "step",
+        "started",
+        "finished"
+      ],
+      "measures": [
+        {
+          "name": "result",
+          "agg": "none"
+        },
+        {
+          "name": "start_elapsed_s",
+          "agg": "none"
+        },
+        "duration_s"
+      ],
+      "family": "diagnostics",
+      "tab": "diagnostics",
+      "title": "Model run steps and run times",
+      "rows": 35,
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "diagnostics_messages",
+      "file": "diagnostics/messages.csv",
+      "dims": [
+        "level",
+        "source",
+        "procedure",
+        "message",
+        "steps",
+        "examples"
+      ],
+      "measures": [
+        "count",
+        "sections",
+        "truncated_sections"
+      ],
+      "family": "diagnostics",
+      "tab": "diagnostics",
+      "title": "Run log messages",
+      "rows": 5,
+      "producer": "transcad_supply"
+    },
+    {
+      "id": "demand_by_source",
+      "file": "summaries/demand_by_source.csv",
+      "spec": "std/demand_by_source",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily vehicle trips, person trips and VMT by source",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_share",
+          "agg": "none"
+        },
+        {
+          "name": "vmt_share",
+          "agg": "none"
+        },
+        {
+          "name": "avg_trip_miles",
+          "agg": "wmean",
+          "weight": "vehicles"
+        }
+      ],
+      "rows": 4,
+      "notes": "abm rows are DaySim vehicle trips (autotrips matrices); DaySim person trips are in the trip tables (std/trips_by_mode). person_trips = 0 means not modeled at this level (abm, commercial vehicles, through trips), not zero travel."
+    },
+    {
+      "id": "demand_by_source_period",
+      "file": "summaries/demand_by_source_period.csv",
+      "spec": "std/demand_by_source_period",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Vehicle trips and VMT by source and assignment period",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_share",
+          "agg": "none"
+        },
+        {
+          "name": "vmt_share",
+          "agg": "none"
+        }
+      ],
+      "rows": 40,
+      "totals": {
+        "period": "day"
+      }
+    },
+    {
+      "id": "aux_demand_by_source_purpose_period",
+      "file": "summaries/aux_demand_by_source_purpose_period.csv",
+      "spec": "std/aux_demand_by_source_purpose_period",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Auxiliary demand by source, purpose and period",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "purpose",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        }
+      ],
+      "rows": 70,
+      "totals": {
+        "period": "day"
+      }
+    },
+    {
+      "id": "aux_demand_by_source_segment_mode",
+      "file": "summaries/aux_demand_by_source_segment_mode.csv",
+      "spec": "std/aux_demand_by_source_segment_mode",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily auxiliary demand by source, segment and mode",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "segment",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "avg_trip_miles",
+          "agg": "wmean",
+          "weight": "vehicles"
+        }
+      ],
+      "rows": 21
+    },
+    {
+      "id": "aux_person_trips_by_source_mode",
+      "file": "summaries/aux_person_trips_by_source_mode.csv",
+      "spec": "std/aux_person_trips_by_source_mode",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily auxiliary person trips by source and mode",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "mode"
+      ],
+      "measures": [
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "share",
+          "agg": "none"
+        }
+      ],
+      "rows": 9,
+      "notes": "Airport ground access by access mode and external IX/XI by occupancy. Commercial vehicles and through trips are vehicle-only."
+    },
+    {
+      "id": "demand_by_source_od_type",
+      "file": "summaries/demand_by_source_od_type.csv",
+      "spec": "std/demand_by_source_od_type",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily demand by source and internal/external type (II, IX, XI, XX)",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "od_type"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        }
+      ],
+      "rows": 10
+    },
+    {
+      "id": "external_by_gateway",
+      "file": "summaries/external_by_gateway.csv",
+      "spec": "std/external_by_gateway",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily vehicle trips through each external gateway by source",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "gateway"
+      ],
+      "measures": [
+        {
+          "name": "inbound_vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "outbound_vehicles",
+          "agg": "sum"
+        }
+      ],
+      "rows": 70,
+      "notes": "Inbound = trips whose origin is the gateway; outbound = trips whose destination is the gateway. Through trips count at both of their gateways."
+    },
+    {
+      "id": "aux_od_county",
+      "file": "summaries/aux_od_county.csv",
+      "spec": "std/aux_od_county",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily auxiliary vehicle trips, county to county, by source",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "origin_county",
+        "dest_county"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        }
+      ],
+      "rows": 109
+    },
+    {
+      "id": "aux_od_district",
+      "file": "summaries/aux_od_district.csv",
+      "spec": "std/aux_od_district",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily auxiliary vehicle trips, district to district, by source",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "origin_district",
+        "dest_district"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        }
+      ],
+      "rows": 1617
+    },
+    {
+      "id": "aux_trip_ends_by_zone",
+      "file": "summaries/aux_trip_ends_by_zone.csv",
+      "spec": "std/aux_trip_ends_by_zone",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Daily auxiliary vehicle trip ends by zone and source",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "zone"
+      ],
+      "measures": [
+        {
+          "name": "origins",
+          "agg": "sum"
+        },
+        {
+          "name": "destinations",
+          "agg": "sum"
+        }
+      ],
+      "rows": 6833
+    },
+    {
+      "id": "vmt_by_source_period",
+      "file": "summaries/vmt_by_source_period.csv",
+      "spec": "std/vmt_by_source_period",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "Skim VMT by source and period",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_share",
+          "agg": "none"
+        },
+        {
+          "name": "avg_trip_miles",
+          "agg": "wmean",
+          "weight": "vehicles"
+        }
+      ],
+      "rows": 40,
+      "totals": {
+        "period": "day"
+      }
+    },
+    {
+      "id": "vmt_by_source_origin_county",
+      "file": "summaries/vmt_by_source_origin_county.csv",
+      "spec": "std/vmt_by_source_origin_county",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "vmt",
+      "title": "Daily skim VMT by source and origin county",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "origin_county"
+      ],
+      "measures": [
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt_share",
+          "agg": "none"
+        }
+      ],
+      "rows": 27
+    },
+    {
+      "id": "od_demand_by_stream_period",
+      "file": "summaries/od_demand_by_stream_period.csv",
+      "spec": "aggregate/od_demand_by_stream_period",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Demand by adapter stream and period (native)",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "source",
+        "stream",
+        "segment",
+        "purpose_native",
+        "mode_native",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "person_trips",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        }
+      ],
+      "rows": 400,
+      "totals": {
+        "period": "day"
+      }
+    },
+    {
+      "id": "vehicles_by_class_source_period",
+      "file": "summaries/vehicles_by_class_source_period.csv",
+      "spec": "aggregate/vehicles_by_class_source_period",
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Vehicle trips by assignment class, source and period (native)",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "assign_class",
+        "source",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "vehicles",
+          "agg": "sum"
+        },
+        {
+          "name": "vmt",
+          "agg": "sum"
+        },
+        {
+          "name": "vehicle_share",
+          "agg": "none"
+        }
+      ],
+      "rows": 120,
+      "totals": {
+        "period": "day"
+      },
+      "notes": "Share of each assignment class's demand by source: the split the assignment cannot report, because its classes mix ABM and auxiliary demand."
+    },
+    {
+      "id": "aux_demand_reconciliation",
+      "file": "summaries/aux_demand_reconciliation.csv",
+      "spec": null,
+      "producer": "aggregate",
+      "family": "demand",
+      "tab": "aux_demand",
+      "title": "Auxiliary demand reconciliation against model matrices and logs",
+      "source": [
+        "od_demand"
+      ],
+      "dims": [
+        "check",
+        "key"
+      ],
+      "measures": [
+        {
+          "name": "expected",
+          "agg": "none"
+        },
+        {
+          "name": "actual",
+          "agg": "none"
+        },
+        {
+          "name": "diff",
+          "agg": "none"
+        },
+        {
+          "name": "pct_diff",
+          "agg": "none"
+        },
+        {
+          "name": "max_cell_diff",
+          "agg": "none"
+        },
+        {
+          "name": "status",
+          "agg": "none"
+        }
+      ],
+      "rows": 181,
+      "notes": "matrix_cells checks compare od_demand streams with veh.aux.<per> (auxiliary only) and veh.<per> (all demand handed to assignment) cell by cell; text_log checks compare with vehtripslog.txt and ixximat.txt; network_vmt_by_class compares daily skim VMT by assignment class with assigned VMT (network_by_fclass vmt_<group>, all links) within 5 %; skipped rows mean the supply table was not in the package when this producer ran."
+    }
+  ]
+}

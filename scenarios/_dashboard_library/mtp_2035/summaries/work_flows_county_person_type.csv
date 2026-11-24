@@ -1,0 +1,138 @@
+home_county,work_county,person_type,workers,n_records,avg_dist,avg_dist_sl,avg_time
+El Dorado,El Dorado,driving_student,1376,1376,7.078181,4.832819,12.711364
+El Dorado,El Dorado,ft_worker,23848,23848,8.941974,5.950745,15.55563
+El Dorado,El Dorado,pt_worker,12695,12695,6.984773,4.341193,13.215008
+El Dorado,El Dorado,univ_student,1318,1318,7.960941,5.372248,13.983617
+El Dorado,Placer,driving_student,120,120,17.352375,11.704843,34.964625
+El Dorado,Placer,ft_worker,5009,5009,24.240657,16.618075,45.862118
+El Dorado,Placer,pt_worker,744,744,20.442218,13.865023,40.000887
+El Dorado,Placer,univ_student,582,582,24.161796,16.740322,46.358428
+El Dorado,Sacramento,driving_student,414,414,14.514939,11.144261,25.334759
+El Dorado,Sacramento,ft_worker,18761,18761,23.593177,19.043535,37.262486
+El Dorado,Sacramento,pt_worker,3063,3063,15.095887,11.584912,26.014989
+El Dorado,Sacramento,univ_student,1958,1958,23.70658,19.045159,37.669897
+El Dorado,Sutter,ft_worker,48,48,52.603958,40.643767,83.31625
+El Dorado,Sutter,pt_worker,7,7,53.303571,41.126302,86.053571
+El Dorado,Sutter,univ_student,1,1,35.88,28.042674,69.365
+El Dorado,Yolo,driving_student,8,8,46.731875,38.472424,68.33
+El Dorado,Yolo,ft_worker,871,871,43.938077,37.117084,64.33128
+El Dorado,Yolo,pt_worker,38,38,45.775658,37.426714,68.105658
+El Dorado,Yolo,univ_student,63,63,43.890952,36.902073,64.580635
+El Dorado,Yuba,driving_student,1,1,52.36,37.307881,85.49
+El Dorado,Yuba,ft_worker,38,38,54.724342,38.958955,85.839079
+El Dorado,Yuba,pt_worker,3,3,43.09,28.617113,68.705
+Placer,El Dorado,driving_student,14,14,21.536071,15.086811,40.340357
+Placer,El Dorado,ft_worker,2909,2909,26.512004,18.51604,47.756014
+Placer,El Dorado,pt_worker,410,410,23.336768,15.426186,42.293951
+Placer,El Dorado,univ_student,76,76,24.592566,16.901711,44.939803
+Placer,Placer,driving_student,2581,2581,5.484277,3.993709,10.620686
+Placer,Placer,ft_worker,88252,88252,7.180928,5.076718,13.333808
+Placer,Placer,pt_worker,35956,35956,5.766119,3.896109,11.402089
+Placer,Placer,univ_student,7405,7405,7.543872,5.621398,13.600055
+Placer,Sacramento,driving_student,509,509,13.84698,11.029987,27.58772
+Placer,Sacramento,ft_worker,50190,50190,19.428214,15.539291,36.2966
+Placer,Sacramento,pt_worker,6936,6936,14.630006,11.530555,29.214822
+Placer,Sacramento,univ_student,2586,2586,16.755587,13.363254,32.351528
+Placer,Sutter,driving_student,10,10,21.2165,17.645325,30.15
+Placer,Sutter,ft_worker,1329,1329,28.209229,22.900925,39.319582
+Placer,Sutter,pt_worker,180,180,20.847083,16.649539,30.854361
+Placer,Sutter,univ_student,25,25,28.7368,23.08678,40.5054
+Placer,Yolo,driving_student,13,13,30.319231,22.945193,46.283077
+Placer,Yolo,ft_worker,4177,4177,32.310321,24.96846,49.802077
+Placer,Yolo,pt_worker,212,212,33.180377,25.472214,50.939788
+Placer,Yolo,univ_student,101,101,32.83797,25.508262,50.162327
+Placer,Yuba,driving_student,14,14,19.305714,15.077316,26.952143
+Placer,Yuba,ft_worker,1309,1309,28.18563,21.764765,38.678762
+Placer,Yuba,pt_worker,266,266,23.41156,17.63642,33.360038
+Placer,Yuba,univ_student,25,25,26.3372,20.225786,35.8516
+Sacramento,El Dorado,driving_student,90,90,12.891579,9.828727,21.145706
+Sacramento,El Dorado,ft_worker,10797,10797,19.662996,15.744245,29.889501
+Sacramento,El Dorado,pt_worker,1885,1885,13.493182,10.320726,21.945837
+Sacramento,El Dorado,univ_student,516,516,14.407336,11.146515,23.154072
+Sacramento,Placer,driving_student,480,480,10.322311,8.219923,19.985974
+Sacramento,Placer,ft_worker,41975,41975,14.939878,12.052126,26.401045
+Sacramento,Placer,pt_worker,10105,10105,10.130726,8.058876,19.497529
+Sacramento,Placer,univ_student,3815,3815,12.242707,9.905085,23.363962
+Sacramento,Sacramento,driving_student,6402,6402,6.228388,4.768675,12.923195
+Sacramento,Sacramento,ft_worker,472549,472549,8.223977,6.331824,16.459804
+Sacramento,Sacramento,pt_worker,128910,128910,5.758379,4.289866,12.322455
+Sacramento,Sacramento,univ_student,58595,58595,7.397795,5.755754,15.183606
+Sacramento,Sutter,driving_student,4,4,14.67625,9.266522,19.82375
+Sacramento,Sutter,ft_worker,1374,1374,31.236936,25.687551,42.959753
+Sacramento,Sutter,pt_worker,177,177,22.279407,17.465962,33.110085
+Sacramento,Sutter,univ_student,36,36,26.2125,19.506257,37.622083
+Sacramento,Yolo,driving_student,231,231,13.076602,9.84768,23.571302
+Sacramento,Yolo,ft_worker,36959,36959,16.576771,12.913781,28.817216
+Sacramento,Yolo,pt_worker,4591,4591,13.205933,9.998958,23.983401
+Sacramento,Yolo,univ_student,2670,2670,13.909939,10.525711,24.98872
+Sacramento,Yuba,ft_worker,694,694,40.916628,33.910019,53.753516
+Sacramento,Yuba,pt_worker,58,58,38.872759,31.760479,52.879914
+Sacramento,Yuba,univ_student,13,13,37.685385,30.647106,50.061154
+Sutter,El Dorado,ft_worker,22,22,57.755455,45.384949,90.324545
+Sutter,El Dorado,pt_worker,2,2,57.945,45.728175,88.8325
+Sutter,El Dorado,univ_student,1,1,43.415,32.896065,71.77
+Sutter,Placer,driving_student,3,3,24.995,18.48362,34.895
+Sutter,Placer,ft_worker,1720,1720,35.335689,28.337166,49.966895
+Sutter,Placer,pt_worker,100,100,26.71445,20.814363,38.8398
+Sutter,Placer,univ_student,62,62,34.84871,28.570681,49.162742
+Sutter,Sacramento,driving_student,14,14,40.555,37.462176,53.814643
+Sutter,Sacramento,ft_worker,5480,5480,42.167782,37.49627,56.783734
+Sutter,Sacramento,pt_worker,339,339,36.710295,32.520489,49.913599
+Sutter,Sacramento,univ_student,207,207,41.681353,36.219787,57.118865
+Sutter,Sutter,driving_student,334,334,3.403555,2.458453,6.478242
+Sutter,Sutter,ft_worker,19813,19813,4.100122,2.827979,7.825094
+Sutter,Sutter,pt_worker,5408,5408,3.427948,2.293543,6.882303
+Sutter,Sutter,univ_student,909,909,3.841246,2.848826,7.159833
+Sutter,Yolo,driving_student,3,3,49.531667,43.243957,64.146667
+Sutter,Yolo,ft_worker,1972,1972,41.509876,35.733778,55.361907
+Sutter,Yolo,pt_worker,118,118,39.62589,31.931491,53.477119
+Sutter,Yolo,univ_student,92,92,42.281141,37.129212,56.220761
+Sutter,Yuba,driving_student,43,43,7.050702,5.155255,13.835621
+Sutter,Yuba,ft_worker,5666,5666,9.605099,6.970489,17.39266
+Sutter,Yuba,pt_worker,1078,1078,8.405504,6.011246,15.538143
+Sutter,Yuba,univ_student,555,555,8.748607,6.30145,16.171081
+Yolo,El Dorado,ft_worker,176,176,42.274574,36.019516,54.532074
+Yolo,El Dorado,pt_worker,12,12,39.319167,34.058193,52.0675
+Yolo,El Dorado,univ_student,15,15,40.860333,36.055268,52.775667
+Yolo,Placer,driving_student,1,1,26.485,19.987785,33.545
+Yolo,Placer,ft_worker,1308,1308,33.083467,26.399054,45.684021
+Yolo,Placer,pt_worker,65,65,32.862308,25.905969,45.437769
+Yolo,Placer,univ_student,101,101,32.578663,26.727962,44.725
+Yolo,Sacramento,driving_student,246,246,9.086597,6.913715,16.955755
+Yolo,Sacramento,ft_worker,29481,29481,12.96938,10.290631,21.838435
+Yolo,Sacramento,pt_worker,2948,2948,9.973872,7.529763,18.329386
+Yolo,Sacramento,univ_student,3786,3786,13.89728,10.97664,23.018746
+Yolo,Sutter,driving_student,1,1,36.35,31.291574,44.81
+Yolo,Sutter,ft_worker,268,268,34.643582,28.930846,44.20916
+Yolo,Sutter,pt_worker,19,19,28.879737,19.948211,38.736053
+Yolo,Sutter,univ_student,8,8,30.504375,24.000796,39.458125
+Yolo,Yolo,driving_student,408,408,3.432755,2.489625,7.245187
+Yolo,Yolo,ft_worker,32484,32484,6.089789,4.465389,11.321799
+Yolo,Yolo,pt_worker,9070,9070,4.25543,3.009903,8.700676
+Yolo,Yolo,univ_student,22514,22514,4.484457,3.44502,8.574277
+Yolo,Yuba,ft_worker,85,85,44.634941,35.259184,55.274059
+Yolo,Yuba,pt_worker,1,1,39.985,33.921692,51.235
+Yolo,Yuba,univ_student,5,5,41.188,33.027495,51.869
+Yuba,El Dorado,ft_worker,89,89,54.041517,40.227462,84.374663
+Yuba,El Dorado,pt_worker,3,3,48.513333,34.374854,79.703333
+Yuba,El Dorado,univ_student,1,1,61.395,43.255473,89.93
+Yuba,Placer,driving_student,16,16,24.482187,19.08368,35.236562
+Yuba,Placer,ft_worker,3716,3716,29.278115,22.744215,41.175209
+Yuba,Placer,pt_worker,249,249,25.85255,19.651495,36.573173
+Yuba,Placer,univ_student,123,123,28.477358,21.878553,40.083374
+Yuba,Sacramento,driving_student,5,5,33.825,31.774911,44.277
+Yuba,Sacramento,ft_worker,5175,5175,38.910937,33.518086,51.788162
+Yuba,Sacramento,pt_worker,183,183,36.530355,31.038025,49.256202
+Yuba,Sacramento,univ_student,148,148,39.37027,33.007498,53.982669
+Yuba,Sutter,driving_student,106,106,8.889968,6.600342,15.802855
+Yuba,Sutter,ft_worker,6677,6677,10.01072,7.423211,17.505613
+Yuba,Sutter,pt_worker,1431,1431,8.677866,6.271199,15.573784
+Yuba,Sutter,univ_student,467,467,9.689027,7.365777,17.26369
+Yuba,Yolo,driving_student,3,3,42.773333,31.375657,54.831667
+Yuba,Yolo,ft_worker,1141,1141,42.548006,33.935391,55.821626
+Yuba,Yolo,pt_worker,39,39,39.026667,31.024498,50.701282
+Yuba,Yolo,univ_student,34,34,43.798235,34.822426,58.123235
+Yuba,Yuba,driving_student,156,156,5.915721,4.396275,10.360434
+Yuba,Yuba,ft_worker,11548,11548,7.482835,4.826888,13.447975
+Yuba,Yuba,pt_worker,4239,4239,6.107169,3.866065,11.524416
+Yuba,Yuba,univ_student,974,974,7.314257,5.298785,12.23081

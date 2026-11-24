@@ -1,0 +1,142 @@
+{
+  "_doc": "VMT tab, demand side (DESIGN §4). SB 743-style metrics from the resident ABM: vehicle miles = trip distance x the model's vehicle-trip factor, summed over expanded trips. Network VMT/VHT/VHD (daynet_vmt) belongs to the supply workstream. Definitions to confirm with SACOG: (1) residential VMT per capita = all VMT on residents' tours (every DaySim tour is home-anchored), attributed to the home zone; hb_vmt counts only trips with home at one end; (2) work VMT per worker = VMT on home-based work tours, attributed to the work-tour destination zone, divided by modeled workers whose usual work zone is there (work-at-home included); per job uses parcel jobs instead. Excludes external, airport, commercial and through travel. No hex grid yet, so the smallest geography is TAZ.",
+  "specs": [
+    {
+      "id": "std/vmt_resident_by_home_county", "tab": "vmt", "title": "SB 743 residential VMT per capita by home county",
+      "dims": ["home_county"],
+      "parts": [
+        { "source": "trip", "measures": [ { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "trip", "filter": [ ["home_based", "=", 1] ],
+          "measures": [ { "name": "hb_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "measures": [ { "name": "residents", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] }
+      ],
+      "derived": [
+        { "name": "vmt_per_capita", "op": "ratio", "num": "vmt", "den": "residents" },
+        { "name": "hb_vmt_per_capita", "op": "ratio", "num": "hb_vmt", "den": "residents" }
+      ]
+    },
+    {
+      "id": "std/vmt_resident_by_home_district", "tab": "vmt", "title": "SB 743 residential VMT per capita by home district",
+      "dims": ["home_district"],
+      "parts": [
+        { "source": "trip", "measures": [ { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "trip", "filter": [ ["home_based", "=", 1] ],
+          "measures": [ { "name": "hb_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "measures": [ { "name": "residents", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] }
+      ],
+      "derived": [
+        { "name": "vmt_per_capita", "op": "ratio", "num": "vmt", "den": "residents" },
+        { "name": "hb_vmt_per_capita", "op": "ratio", "num": "hb_vmt", "den": "residents" }
+      ]
+    },
+    {
+      "id": "std/vmt_resident_by_home_zone", "tab": "vmt", "title": "SB 743 residential VMT per capita by home TAZ",
+      "dims": ["home_zone"],
+      "parts": [
+        { "source": "trip", "measures": [ { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "trip", "filter": [ ["home_based", "=", 1] ],
+          "measures": [ { "name": "hb_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "measures": [ { "name": "residents", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] }
+      ],
+      "derived": [
+        { "name": "vmt_per_capita", "op": "ratio", "num": "vmt", "den": "residents" },
+        { "name": "hb_vmt_per_capita", "op": "ratio", "num": "hb_vmt", "den": "residents" }
+      ],
+      "notes": "TAZ-level values are noisy for small zones; check n_records (sampled persons) before mapping."
+    },
+    {
+      "id": "std/vmt_work_by_work_county", "tab": "vmt", "title": "SB 743 work VMT per worker and per job by work county",
+      "dims": ["work_county"],
+      "parts": [
+        { "source": "trip", "dim_columns": { "work_county": "tour_dest_county" },
+          "filter": [ ["tour_purpose", "=", "work"], ["is_subtour", "=", 0] ],
+          "measures": [ { "name": "work_tour_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "filter": [ ["work_zone", "is not null"] ],
+          "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "land_use", "dim_columns": { "work_county": "county" },
+          "measures": [ { "name": "jobs", "agg": "sum", "of": "jobs_total" } ] }
+      ],
+      "derived": [
+        { "name": "vmt_per_worker", "op": "ratio", "num": "work_tour_vmt", "den": "workers" },
+        { "name": "vmt_per_job", "op": "ratio", "num": "work_tour_vmt", "den": "jobs" }
+      ]
+    },
+    {
+      "id": "std/vmt_work_by_work_district", "tab": "vmt", "title": "SB 743 work VMT per worker and per job by work district",
+      "dims": ["work_district"],
+      "parts": [
+        { "source": "trip", "dim_columns": { "work_district": "tour_dest_district" },
+          "filter": [ ["tour_purpose", "=", "work"], ["is_subtour", "=", 0] ],
+          "measures": [ { "name": "work_tour_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "filter": [ ["work_zone", "is not null"] ],
+          "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "land_use", "dim_columns": { "work_district": "district" },
+          "measures": [ { "name": "jobs", "agg": "sum", "of": "jobs_total" } ] }
+      ],
+      "derived": [
+        { "name": "vmt_per_worker", "op": "ratio", "num": "work_tour_vmt", "den": "workers" },
+        { "name": "vmt_per_job", "op": "ratio", "num": "work_tour_vmt", "den": "jobs" }
+      ]
+    },
+    {
+      "id": "std/vmt_work_by_work_zone", "tab": "vmt", "title": "SB 743 work VMT per worker and per job by work TAZ",
+      "dims": ["work_zone"],
+      "parts": [
+        { "source": "trip", "dim_columns": { "work_zone": "tour_dest_zone" },
+          "filter": [ ["tour_purpose", "=", "work"], ["is_subtour", "=", 0] ],
+          "measures": [ { "name": "work_tour_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "filter": [ ["work_zone", "is not null"] ],
+          "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "land_use", "dim_columns": { "work_zone": "zone" },
+          "measures": [ { "name": "jobs", "agg": "sum", "of": "jobs_total" } ] }
+      ],
+      "derived": [
+        { "name": "vmt_per_worker", "op": "ratio", "num": "work_tour_vmt", "den": "workers" },
+        { "name": "vmt_per_job", "op": "ratio", "num": "work_tour_vmt", "den": "jobs" }
+      ],
+      "notes": "TAZ-level values are noisy for small zones; check n_records before mapping."
+    },
+    {
+      "id": "std/vmt_by_purpose_mode", "tab": "vmt", "title": "Resident VMT by tour purpose and auto mode",
+      "source": "trip", "filter": [ ["veh_factor", ">", 0] ], "dims": ["tour_purpose", "mode"],
+      "measures": [
+        { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" },
+        { "name": "vehicle_trips", "agg": "sum", "of": "veh_factor", "weight": "weight" },
+        { "name": "person_trips", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" }
+      ]
+    },
+    {
+      "id": "std/vmt_by_person_type", "tab": "vmt", "title": "Resident VMT per person by person type",
+      "dims": ["person_type"],
+      "parts": [
+        { "source": "trip", "measures": [ { "name": "vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] },
+        { "source": "person", "measures": [ { "name": "persons", "agg": "sum", "of": "weight" } ] }
+      ],
+      "derived": [ { "name": "vmt_per_person", "op": "ratio", "num": "vmt", "den": "persons" } ]
+    },
+    {
+      "id": "std/vmt_resident_factors", "tab": "vmt", "title": "Resident VMT factors",
+      "_doc": "Inputs to the VMT change table and waterfall (viewer, VMT tab): resident VMT = population x VMT per capita; VMT per capita = PMT per capita x auto mode share / auto occupancy; PMT per capita = trip length x trip rate. Shares and occupancy are on MILES (auto person miles / all person miles; auto person miles / vehicle miles) so the identity is exact. Auto = any trip with a vehicle factor (drive alone, shared ride, TNC). The viewer takes the vehicle miles from the demand handed to assignment (vmt_by_source_period, source abm), so that resident, commercial and non-resident VMT add up; dt_vmt here is DaySim's own distance, kept for comparison.",
+      "dims": [],
+      "parts": [
+        { "source": "person", "measures": [ { "name": "residents", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ] },
+        { "source": "trip", "measures": [
+            { "name": "person_trips", "agg": "sum", "of": "weight" },
+            { "name": "person_miles", "agg": "sum", "of": "dist", "weight": "weight" } ] },
+        { "source": "trip", "filter": [ ["veh_factor", ">", 0] ],
+          "measures": [
+            { "name": "auto_person_trips", "agg": "sum", "of": "weight" },
+            { "name": "auto_person_miles", "agg": "sum", "of": "dist", "weight": "weight" },
+            { "name": "vehicle_trips", "agg": "sum", "of": "veh_factor", "weight": "weight" },
+            { "name": "dt_vmt", "agg": "sum", "of": "veh_dist", "weight": "weight" } ] }
+      ],
+      "derived": [
+        { "name": "trips_per_resident", "op": "ratio", "num": "person_trips", "den": "residents" },
+        { "name": "pmt_per_resident", "op": "ratio", "num": "person_miles", "den": "residents" },
+        { "name": "trip_length", "op": "ratio", "num": "person_miles", "den": "person_trips" },
+        { "name": "auto_pmt_share", "op": "ratio", "num": "auto_person_miles", "den": "person_miles" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "_doc": "Long-term choices tab: auto ownership; usual work and school location (DESIGN §4). Distances are the model's auto skim distance (miles) from home to the usual location.",
+  "specs": [
+    {
+      "id": "std/auto_ownership_by_county", "tab": "long_term", "title": "Households by vehicles owned, by county",
+      "source": "household", "dims": ["home_county", "vehicles"],
+      "bins": { "vehicles": { "as": "vehicles_owned", "edges": [0, 1, 2, 3, 4, 1000], "labels": ["0", "1", "2", "3", "4+"] } },
+      "measures": [ { "name": "households", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "households", "within": ["home_county"] } ]
+    },
+    {
+      "id": "std/auto_ownership_by_district", "tab": "long_term", "title": "Households by vehicles owned, by district",
+      "source": "household", "dims": ["home_district", "vehicles"],
+      "bins": { "vehicles": { "as": "vehicles_owned", "edges": [0, 1, 2, 3, 4, 1000], "labels": ["0", "1", "2", "3", "4+"] } },
+      "measures": [ { "name": "households", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "households", "within": ["home_district"] } ]
+    },
+    {
+      "id": "std/auto_ownership_by_income", "tab": "long_term", "title": "Households by vehicles owned, by income",
+      "source": "household", "dims": ["income", "vehicles"],
+      "bins": {
+        "income": { "as": "income_group", "edges": [-1e12, 25000, 50000, 75000, 100000, 150000, 200000, 1e12],
+                    "labels": ["<25k", "25-50k", "50-75k", "75-100k", "100-150k", "150-200k", "200k+"] },
+        "vehicles": { "as": "vehicles_owned", "edges": [0, 1, 2, 3, 4, 1000], "labels": ["0", "1", "2", "3", "4+"] }
+      },
+      "measures": [ { "name": "households", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "households", "within": ["income"] } ]
+    },
+    {
+      "id": "std/auto_ownership_by_hh_size", "tab": "long_term", "title": "Households by vehicles owned, by household size",
+      "source": "household", "dims": ["size", "vehicles"],
+      "bins": {
+        "size": { "as": "hh_size", "edges": [1, 2, 3, 4, 5, 1000], "labels": ["1", "2", "3", "4", "5+"] },
+        "vehicles": { "as": "vehicles_owned", "edges": [0, 1, 2, 3, 4, 1000], "labels": ["0", "1", "2", "3", "4+"] }
+      },
+      "measures": [ { "name": "households", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "households", "within": ["size"] } ]
+    },
+    {
+      "id": "std/auto_sufficiency_by_county", "tab": "long_term", "title": "Auto sufficiency by county",
+      "source": "household", "dims": ["home_county", "auto_sufficiency"],
+      "measures": [ { "name": "households", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "households", "within": ["home_county"] } ],
+      "notes": "zero = no vehicles; insufficient = fewer vehicles than workers; sufficient = otherwise."
+    },
+    {
+      "id": "std/work_location_type_by_person_type", "tab": "long_term", "title": "Usual work location type by person type",
+      "source": "person", "filter": [ ["worker_type", "!=", "none"] ],
+      "dims": ["person_type", "work_location_type"],
+      "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "derived": [ { "name": "share", "op": "share", "of": "workers", "within": ["person_type"] } ],
+      "notes": "home = usual work location is the home parcel (work at home); none = worker without a usual location."
+    },
+    {
+      "id": "std/work_tlfd", "tab": "long_term", "title": "Home-to-work distance distribution",
+      "source": "person", "filter": [ ["work_location_type", "=", "workplace"] ],
+      "dims": ["worker_type"],
+      "bins": { "work_dist": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1e9] },
+      "measures": [
+        { "name": "workers", "agg": "hist", "of": "work_dist", "weight": "weight" },
+        { "name": "n_records", "agg": "count" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "workers", "within": ["worker_type"] } ]
+    },
+    {
+      "id": "std/school_tlfd", "tab": "long_term", "title": "Home-to-school distance distribution",
+      "source": "person", "filter": [ ["school_zone", "is not null"] ],
+      "dims": ["person_type"],
+      "bins": { "school_dist": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1e9] },
+      "measures": [
+        { "name": "students", "agg": "hist", "of": "school_dist", "weight": "weight" },
+        { "name": "n_records", "agg": "count" }
+      ],
+      "derived": [ { "name": "share", "op": "share", "of": "students", "within": ["person_type"] } ]
+    },
+    {"id": "std/work_location_by_home_county", "tab": "long_term", "title": "Average home-to-work distance and time by home county", "source": "person", "filter": [["work_location_type", "=", "workplace"]], "dims": ["home_county"], "measures": [{"name": "workers", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}, {"name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight"}, {"name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight"}, {"name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight"}]},
+    {
+      "id": "std/school_location_by_person_type", "tab": "long_term", "title": "Average home-to-school distance by person type",
+      "source": "person", "filter": [ ["school_zone", "is not null"] ],
+      "dims": ["person_type"],
+      "measures": [
+        { "name": "students", "agg": "sum", "of": "weight" },
+        { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "school_dist", "weight": "weight" },
+        { "name": "avg_time", "agg": "wmean", "of": "school_time", "weight": "weight" }
+      ]
+    },
+    {"id": "std/work_flows_county", "tab": "long_term", "title": "Home county to work county (usual work location)", "source": "person", "filter": [["work_zone", "is not null"]], "dims": ["home_county", "work_county"], "measures": [{"name": "workers", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}, {"name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight"}, {"name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight"}, {"name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight"}]},
+    {"id": "std/work_flows_district", "tab": "long_term", "title": "Home district to work district (usual work location)", "source": "person", "filter": [["work_zone", "is not null"]], "dims": ["home_district", "work_district"], "measures": [{"name": "workers", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}, {"name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight"}, {"name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight"}, {"name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight"}]},
+    {"id": "std/work_tlfd_sl", "tab": "long_term", "title": "Home-to-work straight-line distance distribution", "source": "person", "filter": [["work_location_type", "=", "workplace"]], "dims": ["worker_type"], "bins": {"work_dist_sl": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1000000000.0]}, "measures": [{"name": "workers", "agg": "hist", "of": "work_dist_sl", "weight": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "workers", "within": ["worker_type"]}]},
+    {"id": "std/work_tlfd_time", "tab": "long_term", "title": "Home-to-work drive time distribution", "source": "person", "filter": [["work_location_type", "=", "workplace"]], "dims": ["worker_type"], "bins": {"work_time": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 1000000000.0]}, "measures": [{"name": "workers", "agg": "hist", "of": "work_time", "weight": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "workers", "within": ["worker_type"]}]},
+    {"id": "std/school_tlfd_sl", "tab": "long_term", "title": "Home-to-school straight-line distance distribution", "source": "person", "filter": [["school_zone", "is not null"]], "dims": ["person_type"], "bins": {"school_dist_sl": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 75, 100, 1000000000.0]}, "measures": [{"name": "students", "agg": "hist", "of": "school_dist_sl", "weight": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "students", "within": ["person_type"]}]},
+    {"id": "std/school_tlfd_time", "tab": "long_term", "title": "Home-to-school drive time distribution", "source": "person", "filter": [["school_zone", "is not null"]], "dims": ["person_type"], "bins": {"school_time": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 1000000000.0]}, "measures": [{"name": "students", "agg": "hist", "of": "school_time", "weight": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "students", "within": ["person_type"]}]},
+    {"id": "std/school_location_by_home_county", "tab": "long_term", "title": "Average home-to-school distance and time by home county", "source": "person", "filter": [["school_zone", "is not null"]], "dims": ["home_county"], "measures": [{"name": "students", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}, {"name": "avg_dist", "agg": "wmean", "of": "school_dist", "weight": "weight"}, {"name": "avg_dist_sl", "agg": "wmean", "of": "school_dist_sl", "weight": "weight"}, {"name": "avg_time", "agg": "wmean", "of": "school_time", "weight": "weight"}]},
+    {"id": "std/work_flows_superdistrict", "tab": "long_term", "title": "Home super-district to work super-district (usual work location)", "source": "person", "filter": [["work_zone", "is not null"]], "dims": ["home_superdistrict", "work_superdistrict"], "measures": [{"name": "workers", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}, {"name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight"}, {"name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight"}, {"name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight"}]},
+    {"id": "std/transit_pass_by_person_type", "tab": "long_term", "title": "Transit pass ownership by person type", "source": "person", "filter": [["transit_pass", "is not null"]], "dims": ["person_type", "transit_pass"], "measures": [{"name": "persons", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "persons", "within": ["person_type"]}]},
+    {"id": "std/transit_pass_by_county", "tab": "long_term", "title": "Transit pass ownership by home county", "source": "person", "filter": [["transit_pass", "is not null"]], "dims": ["home_county", "transit_pass"], "measures": [{"name": "persons", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "persons", "within": ["home_county"]}]},
+    {"id": "std/paid_parking_by_work_county", "tab": "long_term", "title": "Paid parking at the usual workplace, by work county", "source": "person", "filter": [["work_location_type", "=", "workplace"], ["paid_parking_at_work", "is not null"]], "dims": ["work_county", "paid_parking_at_work"], "measures": [{"name": "workers", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "workers", "within": ["work_county"]}]},
+    {"id": "std/works_at_home_by_county", "tab": "long_term", "title": "Workers whose usual work location is home, by home county", "source": "person", "filter": [["work_location_type", "in", ["home", "workplace"]]], "dims": ["home_county", "work_location_type"], "measures": [{"name": "workers", "agg": "sum", "of": "weight"}, {"name": "n_records", "agg": "count"}], "derived": [{"name": "share", "op": "share", "of": "workers", "within": ["home_county"]}]}
+  ]
+}

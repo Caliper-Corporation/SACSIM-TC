@@ -1,0 +1,613 @@
+{
+ "_doc": "Active transportation page: walk, bike and walk-to-transit trips of residents (DaySim). Walk-to-transit times and distances are the whole transit trip; the model does not report the walk legs separately.",
+ "specs": [
+  {
+   "id": "std/active_by_person_type",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by person type",
+   "dims": [
+    "person_type",
+    "mode"
+   ],
+   "parts": [
+    {
+     "source": "trip",
+     "filter": [
+      [
+       "mode",
+       "in",
+       [
+        "walk",
+        "bike",
+        "walk_transit"
+       ]
+      ]
+     ],
+     "measures": [
+      {
+       "name": "trips",
+       "agg": "sum",
+       "of": "weight"
+      },
+      {
+       "name": "n_records",
+       "agg": "count"
+      },
+      {
+       "name": "minutes",
+       "agg": "sum",
+       "of": "time",
+       "weight": "weight"
+      },
+      {
+       "name": "miles",
+       "agg": "sum",
+       "of": "dist",
+       "weight": "weight"
+      }
+     ]
+    },
+    {
+     "source": "person",
+     "dims": [
+      "person_type"
+     ],
+     "measures": [
+      {
+       "name": "persons",
+       "agg": "sum",
+       "of": "weight"
+      }
+     ]
+    }
+   ],
+   "derived": [
+    {
+     "name": "trips_per_person",
+     "op": "ratio",
+     "num": "trips",
+     "den": "persons"
+    },
+    {
+     "name": "minutes_per_person",
+     "op": "ratio",
+     "num": "minutes",
+     "den": "persons"
+    },
+    {
+     "name": "miles_per_person",
+     "op": "ratio",
+     "num": "miles",
+     "den": "persons"
+    }
+   ]
+  },
+  {
+   "id": "std/active_by_home_district",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by home district",
+   "dims": [
+    "home_district",
+    "mode"
+   ],
+   "parts": [
+    {
+     "source": "trip",
+     "filter": [
+      [
+       "mode",
+       "in",
+       [
+        "walk",
+        "bike",
+        "walk_transit"
+       ]
+      ]
+     ],
+     "measures": [
+      {
+       "name": "trips",
+       "agg": "sum",
+       "of": "weight"
+      },
+      {
+       "name": "n_records",
+       "agg": "count"
+      },
+      {
+       "name": "minutes",
+       "agg": "sum",
+       "of": "time",
+       "weight": "weight"
+      },
+      {
+       "name": "miles",
+       "agg": "sum",
+       "of": "dist",
+       "weight": "weight"
+      }
+     ]
+    },
+    {
+     "source": "person",
+     "dims": [
+      "home_district"
+     ],
+     "measures": [
+      {
+       "name": "persons",
+       "agg": "sum",
+       "of": "weight"
+      }
+     ]
+    }
+   ],
+   "derived": [
+    {
+     "name": "trips_per_person",
+     "op": "ratio",
+     "num": "trips",
+     "den": "persons"
+    },
+    {
+     "name": "minutes_per_person",
+     "op": "ratio",
+     "num": "minutes",
+     "den": "persons"
+    },
+    {
+     "name": "miles_per_person",
+     "op": "ratio",
+     "num": "miles",
+     "den": "persons"
+    }
+   ]
+  },
+  {
+   "id": "std/active_by_home_county",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by home county",
+   "dims": [
+    "home_county",
+    "mode"
+   ],
+   "parts": [
+    {
+     "source": "trip",
+     "filter": [
+      [
+       "mode",
+       "in",
+       [
+        "walk",
+        "bike",
+        "walk_transit"
+       ]
+      ]
+     ],
+     "measures": [
+      {
+       "name": "trips",
+       "agg": "sum",
+       "of": "weight"
+      },
+      {
+       "name": "n_records",
+       "agg": "count"
+      },
+      {
+       "name": "minutes",
+       "agg": "sum",
+       "of": "time",
+       "weight": "weight"
+      },
+      {
+       "name": "miles",
+       "agg": "sum",
+       "of": "dist",
+       "weight": "weight"
+      }
+     ]
+    },
+    {
+     "source": "person",
+     "dims": [
+      "home_county"
+     ],
+     "measures": [
+      {
+       "name": "persons",
+       "agg": "sum",
+       "of": "weight"
+      }
+     ]
+    }
+   ],
+   "derived": [
+    {
+     "name": "trips_per_person",
+     "op": "ratio",
+     "num": "trips",
+     "den": "persons"
+    },
+    {
+     "name": "minutes_per_person",
+     "op": "ratio",
+     "num": "minutes",
+     "den": "persons"
+    },
+    {
+     "name": "miles_per_person",
+     "op": "ratio",
+     "num": "miles",
+     "den": "persons"
+    }
+   ]
+  },
+  {
+   "id": "std/active_by_purpose",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by tour purpose",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "tour_purpose",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    },
+    {
+     "name": "minutes",
+     "agg": "sum",
+     "of": "time",
+     "weight": "weight"
+    },
+    {
+     "name": "miles",
+     "agg": "sum",
+     "of": "dist",
+     "weight": "weight"
+    }
+   ]
+  },
+  {
+   "id": "std/active_depart",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by departure time (30 minutes)",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "depart_min",
+    "mode",
+    "person_type"
+   ],
+   "bins": {
+    "depart_min": {
+     "as": "depart_halfhour",
+     "edges": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600,
+      630,
+      660,
+      690,
+      720,
+      750,
+      780,
+      810,
+      840,
+      870,
+      900,
+      930,
+      960,
+      990,
+      1020,
+      1050,
+      1080,
+      1110,
+      1140,
+      1170,
+      1200,
+      1230,
+      1260,
+      1290,
+      1320,
+      1350,
+      1380,
+      1410,
+      1440
+     ]
+    }
+   },
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/active_time_tlfd",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trip durations",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "mode",
+    "person_type"
+   ],
+   "bins": {
+    "time": [
+     0,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     40,
+     50,
+     60,
+     75,
+     90,
+     120,
+     1000000000.0
+    ]
+   },
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "hist",
+     "of": "time",
+     "weight": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/active_dist_tlfd",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trip distances",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "mode",
+    "person_type"
+   ],
+   "bins": {
+    "dist": [
+     0,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.5,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     10,
+     15,
+     20,
+     1000000000.0
+    ]
+   },
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "hist",
+     "of": "dist",
+     "weight": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/active_dest_hex",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by destination hexagon",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "dest_hex",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/active_origin_hex",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by origin hexagon",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "origin_hex",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/active_dest_district",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by destination district",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "dest_district",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  },
+  {
+   "id": "std/active_origin_district",
+   "tab": "active",
+   "title": "Walk, bike and walk-to-transit trips by origin district",
+   "source": "trip",
+   "filter": [
+    [
+     "mode",
+     "in",
+     [
+      "walk",
+      "bike",
+      "walk_transit"
+     ]
+    ]
+   ],
+   "dims": [
+    "origin_district",
+    "mode"
+   ],
+   "measures": [
+    {
+     "name": "trips",
+     "agg": "sum",
+     "of": "weight"
+    },
+    {
+     "name": "n_records",
+     "agg": "count"
+    }
+   ]
+  }
+ ]
+}

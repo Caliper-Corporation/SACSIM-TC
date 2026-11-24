@@ -1,0 +1,107 @@
+{
+  "_doc": "Origin-destination flows for the desire-line map, chord diagram and matrix (Commuting, Trip lengths and OD). County level: one table filterable by person type, tour purpose, mode and assignment period in any combination. District and super-district levels: one table per filter, so each stays small. Trips exclude change-mode (park-and-ride) legs' artificial ends only through the model's own trip list.",
+  "specs": [
+    {
+      "id": "std/od_county_cube", "tab": "trip_length_od", "title": "Trips by origin and destination county, person type, tour purpose, mode and period",
+      "source": "trip", "dims": ["origin_county", "dest_county", "person_type", "tour_purpose", "mode", "depart_min"],
+      "bins": { "depart_min": { "periods": "highway", "as": "period" } },
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" },
+        { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" }
+      ]
+    },
+    {
+      "id": "std/od_superdistrict", "tab": "trip_length_od", "title": "Trips by origin and destination super-district",
+      "source": "trip", "dims": ["origin_superdistrict", "dest_superdistrict"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" },
+        { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" }
+      ]
+    },
+    {
+      "id": "std/od_superdistrict_person_type", "tab": "trip_length_od", "title": "Trips by origin and destination super-district and person type",
+      "source": "trip", "dims": ["origin_superdistrict", "dest_superdistrict", "person_type"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_superdistrict_tour_purpose", "tab": "trip_length_od", "title": "Trips by origin and destination super-district and tour purpose",
+      "source": "trip", "dims": ["origin_superdistrict", "dest_superdistrict", "tour_purpose"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_superdistrict_mode", "tab": "trip_length_od", "title": "Trips by origin and destination super-district and mode",
+      "source": "trip", "dims": ["origin_superdistrict", "dest_superdistrict", "mode"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_superdistrict_period", "tab": "trip_length_od", "title": "Trips by origin and destination super-district and period",
+      "source": "trip", "dims": ["origin_superdistrict", "dest_superdistrict", "depart_min"],
+      "bins": { "depart_min": { "periods": "highway", "as": "period" } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/work_flows_county_person_type", "tab": "long_term", "title": "Home county to work county by person type",
+      "source": "person", "filter": [ ["work_zone", "is not null"] ], "dims": ["home_county", "work_county", "person_type"],
+      "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight" },
+                    { "name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight" },
+                    { "name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/work_flows_superdistrict_person_type", "tab": "long_term", "title": "Home super-district to work super-district by person type",
+      "source": "person", "filter": [ ["work_zone", "is not null"] ], "dims": ["home_superdistrict", "work_superdistrict", "person_type"],
+      "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight" },
+                    { "name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight" },
+                    { "name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_district", "tab": "trip_length_od", "title": "Trips by origin and destination district",
+      "source": "trip", "dims": ["origin_district", "dest_district"],
+      "measures": [
+        { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+        { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" },
+        { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" }
+      ]
+    },
+    {
+      "id": "std/od_district_person_type", "tab": "trip_length_od", "title": "Trips by origin and destination district and person type",
+      "source": "trip", "dims": ["origin_district", "dest_district", "person_type"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_district_tour_purpose", "tab": "trip_length_od", "title": "Trips by origin and destination district and tour purpose",
+      "source": "trip", "dims": ["origin_district", "dest_district", "tour_purpose"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_district_mode", "tab": "trip_length_od", "title": "Trips by origin and destination district and mode",
+      "source": "trip", "dims": ["origin_district", "dest_district", "mode"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/od_district_period", "tab": "trip_length_od", "title": "Trips by origin and destination district and period",
+      "source": "trip", "dims": ["origin_district", "dest_district", "depart_min"],
+      "bins": { "depart_min": { "periods": "highway", "as": "period" } },
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "dist", "weight": "weight" }, { "name": "avg_time", "agg": "wmean", "of": "time", "weight": "weight" } ]
+    },
+    {
+      "id": "std/work_flows_district_person_type", "tab": "long_term", "title": "Home district to work district by person type",
+      "source": "person", "filter": [ ["work_zone", "is not null"] ], "dims": ["home_district", "work_district", "person_type"],
+      "measures": [ { "name": "workers", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" },
+                    { "name": "avg_dist", "agg": "wmean", "of": "work_dist", "weight": "weight" },
+                    { "name": "avg_dist_sl", "agg": "wmean", "of": "work_dist_sl", "weight": "weight" },
+                    { "name": "avg_time", "agg": "wmean", "of": "work_time", "weight": "weight" } ]
+    }
+  ]
+}
