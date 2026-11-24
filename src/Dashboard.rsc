@@ -26,9 +26,18 @@
 
 // Post Process, second macro. Rebuilds this scenario's dashboard package and
 // reloads the dashboard window if it is open. Args.DashboardBuild = 0 skips it.
+// A model without the dashboard program (a copy that left out abm_dashboard\)
+// skips it too, with a line in the log: the model outputs are complete by now
+// and must not be reported as a failed run. A build that starts and fails
+// still raises, naming its log.
 Macro "Dashboard" (Args, Result)
     if Args.DashboardBuild = 0 then Return(1)
     opts = RunMacro("Dashboard Options", Args)
+    if opts.Program = null or GetFileInfo(opts.Program) = null then do
+        AppendToLogFile(1, "Dashboard: not rebuilt, the dashboard program is not installed (" +
+                           (if opts.Program = null then "Args.DashboardProgram is empty" else opts.Program) + ").")
+        Return(1)
+    end
     summaries = CreateObject("CC.Directory", Args.SummaryFolder)
     summaries.Create()
     RunMacro("ABM Dashboard Build", opts)
