@@ -856,6 +856,32 @@ section("Reports and Logs", [
     ("VehTripsLog", "File", "%SummaryFolder%" + BS + "vehtripslog.txt", "Appended"),
 ])
 
+# The model-output dashboard (src\Dashboard.rsc). The library is shared by
+# every scenario, one package per scenario folder name. The producer is the
+# compiled dashboard.exe in abm_dashboard\ (built by ABM_Dashboard's
+# toolsuild_exe.py; no Python needed), with its project config and the
+# agency data a build reads.
+section("Dashboard", [
+    ("DashboardBuild", "int", "1",
+     "1 rebuilds this scenario's dashboard package at the end of Post Process "
+     "(a few minutes); 0 skips it"),
+    ("DashboardLibrary", "Folder", "%ScenariosFolder%" + BS + "_dashboard_library",
+     "The dashboard library: one data package per scenario, plus the viewer "
+     "(index.html, _viewer). Shown in a window beside the flowchart"),
+    ("DashboardProgram", "File",
+     "%Base Folder%" + BS + "abm_dashboard" + BS + "dashboard.exe",
+     "The dashboard producer, compiled (dashboard.exe); a dashboard.py is run with py"),
+    ("DashboardProject", "File",
+     "%Base Folder%" + BS + "abm_dashboard" + BS + "projects" + BS
+     + "sacsim23" + BS + "project.json",
+     "The producer's SACSIM23 project config"),
+    ("DashboardSupplyConfig", "File",
+     "%Base Folder%" + BS + "abm_dashboard" + BS + "adapters" + BS
+     + "transcad" + BS + "sacsim23.json",
+     "The link-geometry export config (read by GISDK, the one step that "
+     "needs TransCAD)"),
+])
+
 
 # --------------------------------------------------------------------------
 

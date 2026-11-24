@@ -12,16 +12,19 @@ Macro "Model.Attributes" (Args, Result)
         {"ReportAfterStep", 1},
         {"ShowTaskMonitor", 1},
         {"HideBanner", 0},
-        {"BannerPicture", "src\\flow_chart\\bmp\\sacsim23_banner.bmp"},
-        {"BannerWidth", 250},
-        {"BannerHeight", 119},
-        {"ResizePicture", 1},
-        {"BackgroundColor", {255, 255, 255}},
         {"Shape", "Rectangle"},
         {"ExpandStages", "Side by Side"},
         {"MinItemSpacing", 20},
         {"MaxProgressBars", 4},
-        {"Output Folder Parameter", "OutputFolder"}
+        {"Output Folder Parameter", "OutputFolder"},
+        {"WallPaper", "SACOG2d.jpg"},
+        {"WallPaperPosition", "CenterRight"},
+        {"WindowWidth", 800},
+        {"WindowHeight", 800},
+        {"BannerWidth", 680},
+        {"BannerHeight", 120},
+        {"BackgroundColor",{255,255,255}},
+        {"BannerPicture", "SACSIM2.jpg"}
     }
 EndMacro
 
@@ -29,17 +32,13 @@ EndMacro
 // stock TransCAD icon right. SACSIM navy {33,45,105} with white bold text.
 Macro "Model.Step" (Args, Result)
     Attributes = {
-        {"FillColor", {33, 45, 105}},
-        {"FillColor2", {33, 45, 105}},
-        {"FrameColor", {33, 45, 105}},
-        {"Height", 40},
-        {"Width", 250},
-        {"PicturePosition", "CenterRight"},
-        {"TextColor", {255, 255, 255}},
-        {"TextFont", "Verdana|10|700|ffffff|0"},
-        {"TextStyle", "Left"},
-        {"PenWidth", 0},
-        {"Shape", "Rectangle"}
+        {"FrameColor", {255, 255, 255}},
+        {"Height", 30},
+        {"Width", 260},
+        {"TextFont", "Calibri|12|400|000000|0"},
+        {"FrameColor",{0,0,128}},
+        {"FillColor",{255,255,255}},
+        {"FillColor2",{127,217,255}}
     }
 EndMacro
 
@@ -68,6 +67,29 @@ Body:
     srcFile = rootFolder + "src\\_Sacsim23Compile.lst"
     RunMacro("CompileGISDKCode", {Source: srcFile, UIDB: ui_DB, Silent: 0, ErrorMessage: "Error compiling code"})
 
+    // The dashboard auto-opens once per model load: this marker folder asks
+    // the next Model.OnModelReady to open it (src\Dashboard.rsc,
+    // "Dashboard Model Ready"), which then removes the marker.
+    marker = CreateObject("CC.Directory", GetTempPath() + "abm_dashboard_open_pending")
+    marker.Create()
+
     if lower(GetMapUnits()) <> "miles" then
         MessageBox("Set the system units to miles before running SACSIM23. Every distance in the deck is in miles.", {Caption: "Warning", Icon: "Warning", Buttons: "yes"})
+EndMacro
+
+// Runs when the model opens, when the scenario changes, and after other major
+// model interactions. Opens the dashboard beside the flowchart when the
+// library has output for the scenario. The step code is not reachable from
+// OnModelLoad, so this is the load-time entry point; RunCodeEx skips the
+// active-scenario check. Never lets a dashboard problem block the model.
+Macro "Model.OnModelReady" (Args, Result)
+Body:
+    on error, notfound do
+        goto done
+    end
+    mr = CreateObject("Model.Runtime")
+    mr.RunCodeEx("Dashboard Model Ready", mr.GetValues())
+    done:
+    on error, notfound default
+    Return()
 EndMacro

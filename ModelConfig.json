@@ -15,6 +15,9 @@
         ],
         "Plugins": [
             "src\\flow_chart\\sacsim23_plugin_macros.rsc"
+        ],
+        "Menus": [
+            "src\\flow_chart\\sacsim23_menus.rsc"
         ]
     }
 }
