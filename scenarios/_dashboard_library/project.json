@@ -1,0 +1,119 @@
+{
+  "project_id": "sacsim23",
+  "name": "SACSIM23",
+  "default_reference": "base_2020",
+  "geography_levels": [
+    "zone",
+    "district",
+    "county"
+  ],
+  "labels": {
+    "zone": "TAZ",
+    "district": "District",
+    "county": "County",
+    "hex": "SACOG hexagon"
+  },
+  "contract_version": "0.3.1",
+  "branding": {
+    "colors": {
+      "primary": "#00a3e4",
+      "primary_ink": "#17252b",
+      "accent": "#000080"
+    },
+    "logo": "_assets/logo.jpg",
+    "from_flowchart": "sacsim23.model",
+    "colors_from": {
+      "primary": "logo (dominant light blue of SACOG.jpg)",
+      "accent": "flowchart Model.Step FrameColor"
+    }
+  },
+  "geometry": {
+    "hex": {
+      "id": "sacsim23_hex",
+      "key": "id",
+      "label": "SACOG hexagon",
+      "source": "agency hexagon grid (SACOG_Regional_Hexagon.geojson)"
+    },
+    "district": {
+      "id": "sacsim23_district",
+      "key": "id",
+      "label_field": "name",
+      "source": "model zone polygons dissolved (TAZ21.geojson)"
+    },
+    "county": {
+      "id": "sacsim23_county",
+      "key": "id",
+      "label_field": "name",
+      "source": "model zone polygons dissolved (TAZ21.geojson)"
+    },
+    "zone": {
+      "id": "sacsim23_zone",
+      "key": "id",
+      "source": "model zone polygons (TAZ21.geojson)"
+    }
+  },
+  "boundaries": {
+    "county": {
+      "id": "county_census2023",
+      "label": "County boundaries",
+      "source": "US Census Bureau cartographic boundary file 2023 (1:500k)"
+    }
+  },
+  "code_labels": {
+    "pop_group": {
+      "low_income": "Low income",
+      "older_adults": "Older adults (65+)",
+      "single_parent": "Single-parent households",
+      "any": "Any of these groups",
+      "none": "None of these groups",
+      "all": "Everyone"
+    },
+    "mode_native": {
+      "1": "Walk",
+      "2": "Bike",
+      "3": "Drive alone",
+      "4": "Shared ride 2",
+      "5": "Shared ride 3+",
+      "6": "Walk to transit",
+      "7": "Drive to transit",
+      "8": "School bus",
+      "9": "TNC / ride-hail",
+      "10": "Other"
+    },
+    "pathtype_native": {
+      "0": "None (transit, unassigned)",
+      "1": "Full network",
+      "2": "No-toll network",
+      "3": "Transit: local bus only",
+      "4": "Transit: must use light rail",
+      "5": "Transit: must use commuter / premium"
+    }
+  },
+  "population_groups": {
+    "groups": [
+      {
+        "id": "low_income",
+        "label": "Low income",
+        "doc": "Household income below 200% of the federal poverty guideline for its size (2000 dollars)"
+      },
+      {
+        "id": "older_adults",
+        "label": "Older adults (65+)",
+        "doc": "Persons aged 65 and over"
+      },
+      {
+        "id": "single_parent",
+        "label": "Single-parent households",
+        "doc": "Persons in households with one adult (18+) and at least one child under 18"
+      }
+    ],
+    "pending": [
+      "Minority",
+      "Low income, high minority (LIHM)",
+      "Linguistically isolated",
+      "Low educational attainment",
+      "Severely housing cost burdened",
+      "Disabled"
+    ]
+  }
+}

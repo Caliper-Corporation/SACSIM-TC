@@ -1,0 +1,16 @@
+{
+  "_doc": "DaySim-specific drill-down specs on native codes (DATA_CONTRACT v0.2 two-level codes). Only meaningful for DaySim packages; standard views must not depend on them.",
+  "specs": [
+    {
+      "id": "daysim/trips_by_native_mode_pathtype", "tab": "tours_trips", "title": "Trips by DaySim mode and path type (native codes)",
+      "source": "trip", "dims": ["mode_native", "pathtype_native"],
+      "measures": [ { "name": "trips", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ],
+      "notes": "Same breakdown as the model's persontripslog.txt."
+    },
+    {
+      "id": "daysim/tours_by_native_purpose_mode", "tab": "tours_trips", "title": "Tours by DaySim purpose and mode (native codes)",
+      "source": "tour", "dims": ["purpose_native", "mode_native", "pathtype_native"],
+      "measures": [ { "name": "tours", "agg": "sum", "of": "weight" }, { "name": "n_records", "agg": "count" } ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "_doc": "DaySim native -> canonical code mappings (DATA_CONTRACT §3). Keys are native codes as strings. Sources: DaySim Global.Settings enums (Modes, PathTypes, Purposes, PersonTypes), SACSIM23 config.run*.properties, and SACOG DaySimOutputs semantic review (vehicle factors). Verified against base_2020 value distributions on 2026-10-16.",
+  "model": "DaySim",
+
+  "files": {
+    "household": "_household.tsv",
+    "person": "_person.tsv",
+    "household_day": "_household_day.tsv",
+    "person_day": "_person_day.tsv",
+    "tour": "_tour.tsv",
+    "trip": "_trip.tsv"
+  },
+  "delimiter": "\t",
+  "_column_types_doc": "Forced types for columns where auto-detection on a sample could be wrong (expansion factors can be fractional under sampling).",
+  "column_types": {
+    "household": { "hhexpfac": "DOUBLE", "hhincome": "DOUBLE" },
+    "person": { "psexpfac": "DOUBLE", "pwaudist": "DOUBLE", "psaudist": "DOUBLE", "pwautime": "DOUBLE", "psautime": "DOUBLE" },
+    "person_day": { "pdexpfac": "DOUBLE" },
+    "tour": { "toexpfac": "DOUBLE", "tautodist": "DOUBLE", "tautotime": "DOUBLE", "tautocost": "DOUBLE" },
+    "trip": { "trexpfac": "DOUBLE", "travdist": "DOUBLE", "travtime": "DOUBLE", "travcost": "DOUBLE" }
+  },
+  "_missing_doc": "Native value meaning 'none' for zone, parcel, distance and time columns; mapped to NULL.",
+  "missing_value": -1,
+
+  "codes": {
+    "purpose": {
+      "0": "home", "1": "work", "2": "school", "3": "escort", "4": "pers_bus",
+      "5": "shop", "6": "meal", "7": "social_rec", "8": "social_rec", "9": "pers_bus",
+      "10": "change_mode"
+    },
+    "_purpose_doc": "8 (recreation) and 9 (medical) are unused by SACSIM23 but mapped for other DaySim deployments. 10 is the park-and-ride lot (change mode); 'change_mode' is PROPOSED as a canonical purpose. 'univ' is assigned by the univ_purpose rule below, not by code.",
+    "mode": {
+      "0": "other", "1": "walk", "2": "bike", "3": "drive_alone", "4": "shared_2",
+      "5": "shared_3p", "6": "walk_transit", "7": "drive_transit", "8": "school_bus",
+      "9": "tnc", "10": "other"
+    },
+    "transit_submode": {
+      "3": "local_bus", "4": "light_rail", "5": "premium_bus", "6": "commuter_rail", "7": "ferry"
+    },
+    "_transit_submode_doc": "From pathtype on transit (mode 6/7) records. Pathtype 0 on a transit record (13 trips in base_2020) maps to NULL.",
+    "person_type": {
+      "1": "ft_worker", "2": "pt_worker", "3": "retiree", "4": "nonworker",
+      "5": "univ_student", "6": "driving_student", "7": "child_5_15", "8": "child_0_4"
+    },
+    "gender": { "1": "male", "2": "female", "3": "other", "9": "unknown" },
+    "worker_type": { "0": "none", "1": "full_time", "2": "part_time" },
+    "student_type": { "0": "none", "1": "full_time", "2": "part_time" }
+  },
+
+  "_worker_type_rules_doc": "First match wins, before the plain worker_type code map. SACSIM23's synthetic population codes pwtyp as a 0/1 worker flag (pt_worker persons carry pwtyp 1), so the full/part-time split is taken from the person type where it defines one. Students who work keep the pwtyp code meaning (1 = full_time per DaySim), which overstates full-time for SACSIM23.",
+  "worker_type_rules": [
+    { "when": { "pwtyp": 0 }, "value": "none" },
+    { "when": { "pptyp": 1 }, "value": "full_time" },
+    { "when": { "pptyp": 2 }, "value": "part_time" }
+  ],
+
+  "_univ_purpose_doc": "Canonical 'univ' = DaySim school purpose (2) on a tour/trip by a person of these canonical person types.",
+  "univ_purpose": { "native_purpose": 2, "person_types": ["univ_student"] },
+
+  "_trip_mode_overrides_doc": "Applied in order before the plain code map. DaySim writes the transit leg of a park-and-ride tour as trip mode 6; label it drive_transit using the tour mode. The auto leg to the lot (trip mode 3/4, dpurp 10) keeps its auto mode.",
+  "trip_mode_overrides": [
+    { "when": { "mode": 6, "tour_mode": 7 }, "canonical": "drive_transit" }
+  ],
+
+  "_vehicle_factor_doc": "Vehicle trips per person trip, matching SACSIM23 'autotrips by time period' (mode 3/4/5 -> 1.0/0.5/0.3; mode 9 by dorp passenger code 11/12/13 -> 1.0/0.5/0.25; 21/22/23 are the AV equivalents). First matching rule wins; no match -> 0.",
+  "vehicle_factor": [
+    { "when": { "mode": 3 }, "value": 1.0 },
+    { "when": { "mode": 4 }, "value": 0.5 },
+    { "when": { "mode": 5 }, "value": 0.3 },
+    { "when": { "mode": 9, "dorp": [11, 21] }, "value": 1.0 },
+    { "when": { "mode": 9, "dorp": [12, 22] }, "value": 0.5 },
+    { "when": { "mode": 9, "dorp": [13, 23] }, "value": 0.25 }
+  ],
+
+  "_auto_occ_class_doc": "PROPOSED canonical values: driver, passenger, tnc, none. On transit records DaySim reuses dorp for something else, so only auto modes are read.",
+  "auto_occ_class": [
+    { "when": { "mode": [3, 4, 5], "dorp": 1 }, "value": "driver" },
+    { "when": { "mode": [3, 4, 5], "dorp": 2 }, "value": "passenger" },
+    { "when": { "mode": 9 }, "value": "tnc" }
+  ],
+
+  "_day_pattern_doc": "M if any work or school tour; N if any other home-based tour; else H. Columns are person_day native names.",
+  "day_pattern": {
+    "mandatory_tour_columns": ["wktours", "sctours"],
+    "all_tour_column": "hbtours"
+  },
+
+  "_person_day_tour_columns_doc": "person_day native tour-count columns -> canonical n_tours_<purpose> columns (home-based tours).",
+  "person_day_tour_columns": {
+    "work": ["wktours"], "school": ["sctours"], "escort": ["estours"], "pers_bus": ["pbtours", "metours"],
+    "shop": ["shtours"], "meal": ["mltours"], "social_rec": ["sotours", "retours"]
+  },
+
+  "_land_use_doc": "Parcel file named by RawParcelPath in the last config.run*.properties (falls back to the file name in the run folder).",
+  "land_use": {
+    "config_key": "RawParcelPath",
+    "_coordinates_doc": "Parcel coordinates (projected; units_per_mile converts them to miles). The CRS is a project setting (geography.parcel.crs).",
+    "coordinates": { "x": "xcoord_p", "y": "ycoord_p", "units_per_mile": 5280 },
+    "delimiter_key": "RawParcelDelimiter",
+    "columns": {
+      "parcel_id": "parcelid", "zone_id": "taz_p", "households": "hh_p",
+      "enroll_k8": "stugrd_p", "enroll_9_12": "stuhgh_p", "enroll_univ": "stuuni_p",
+      "jobs_total": "emptot_p", "jobs_edu": "empedu_p", "jobs_food": "empfoo_p", "jobs_gov": "empgov_p",
+      "jobs_ind": "empind_p", "jobs_med": "empmed_p", "jobs_office": "empofc_p", "jobs_retail": "empret_p",
+      "jobs_service": "empsvc_p", "jobs_other": "empoth_p"
+    }
+  },
+
+  "_validation_doc": "Model logs used by adapters/daysim/validate.py; paths relative to the DaySim run folder.",
+  "validation": { "persontripslog": "../_summaries/persontripslog.txt" }
+}

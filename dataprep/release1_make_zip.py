@@ -27,14 +27,6 @@ WHAT IS INCLUDED BEYOND THE CLONE
   (ROADMAP D3) -- this release is for testing on machines that already hold a
   licence, and the zip must not be forwarded further.
 - `scenarios/*/input/`, about 2.24 GB, the three scenarios' inputs.
-- `abm_dashboard/`, about 120 MB, the compiled model-output dashboard
-  (dashboard.exe, built by ABM_Dashboard's tools/build_exe.py; no Python
-  needed). A build product, so git-ignored; the release carries it so the
-  Post Process rebuild works on a machine with nothing else installed.
-- `scenarios/_dashboard_library/`, the dashboard library: the viewer, the
-  one-time map and branding setup, and the packages built from this
-  machine's runs, so the dashboard window opens on model load. A run on the
-  new machine rebuilds its own scenario's package over the shipped one.
 
 Run:  python dataprep/release1_make_zip.py [out.zip] [--scenario NAME ...]
       python dataprep/release1_make_zip.py --dry-run
@@ -47,8 +39,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Directories copied whole, relative to the model root.
-WHOLE = ["src", "parameters", "vdf", "dataprep", "validation", "daysim",
-         "abm_dashboard", os.path.join("scenarios", "_dashboard_library")]
+WHOLE = ["src", "parameters", "vdf", "dataprep", "validation", "daysim"]
 
 # Files at the model root.
 ROOT_FILES = ["sacsim23.model", "sacsim23.scenarios", "ModelConfig.json",
@@ -119,8 +110,6 @@ def main(argv):
         full = os.path.join(ROOT, fn)
         if os.path.isfile(full):
             items.append((full, fn))
-    # the dashboard library is not a scenario (it is copied whole above)
-    scens = [s for s in scens if not s.startswith("_")]
     for s in scens:
         # INPUT ONLY. output/ is excluded on purpose -- see the docstring.
         items += list(walk(os.path.join("scenarios", s, "input")))

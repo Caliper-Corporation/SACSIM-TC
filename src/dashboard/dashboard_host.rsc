@@ -68,6 +68,9 @@ Macro "ABM Dashboard Show" (opts)
         if bare = url then same = 1
     end
     if opts.Reload = 1 or same = 0 then do
+        // a second mapping of the same host does not replace the first (seen 2026-11-25:
+        // the window kept serving the first library), so clear it before mapping
+        core.ClearVirtualHostNameToFolderMapping("abm.lib")
         wv.SetVirtualHostNameToFolderMapping("abm.lib", Left(lib, Len(lib) - 1))
         web = wv.GetWebView(url)
     end
