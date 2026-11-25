@@ -312,6 +312,9 @@ Macro "AD CV Distribution" (Args)
     if res = null
         then Throw("AD CV Distribution: the gravity model returned no result.")
 
+    // D-45. Release the gravity object BEFORE deleting its impedance and
+    // friction source, or the delete can throw "currently in use".
+    obj = null
     m = null
     if GetFileInfo(work) <> null then DeleteFile(work)
     Return(1)

@@ -54,7 +54,10 @@ WHOLE = ["src", "parameters", "vdf", "dataprep", "validation", "daysim",
 ROOT_FILES = ["sacsim23.model", "sacsim23.scenarios", "ModelConfig.json",
               "ARGS_REGISTRY.md", "DEFECT_REGISTER.md", "UPGRADES.md",
               "MODEUSE_vs_MAINMODE.md", "errors_left_unfixed.md",
-              ".gitignore"]
+              ".gitignore",
+              # flowchart banner, wallpaper and Banner node picture, named
+              # relative to the model folder in sacsim23.model and the plugin
+              "SACOG.jpg", "SACOG2d.jpg", "SACSIM2.jpg"]
 
 # Anything matching these is never included, wherever it appears.
 SKIP_EXT = {".pyc"}
