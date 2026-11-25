@@ -346,6 +346,11 @@ Macro "EM Worker Distribution" (Args)
                    "result. Both marginals must carry the same grand total, " +
                    "which step 17's balance is what supplies.")
 
+    // D-45. Release the gravity object BEFORE deleting its impedance and
+    // friction source. While `obj` is alive it can hold `work` open, and the
+    // delete then throws "this matrix file is currently in use". It did on the
+    // 2026-11-25 deployment test, every time, and never in the development tree.
+    obj = null
     m = null
     if GetFileInfo(work) <> null then DeleteFile(work)
     Return(1)

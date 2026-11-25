@@ -20,6 +20,48 @@ numbers; those go in `UPGRADES.md`.
 
 ---
 
+## D-45 -- External Model deleted its gravity work matrix while the gravity object still held it open
+
+**Status**: FIXED 2026-11-25 | **Priority**: 1 | **Module**: ExternalModel.rsc
+
+**A CONVERSION DEFECT INTRODUCED BY THIS PROJECT**, not a source defect. It is
+priority 1 because while it was live the model stopped in the first feedback
+iteration on the machine where it appeared.
+
+### What failed
+
+`EM Worker Distribution` builds `_work_workerimp.mtx` (impedance and friction
+cores), hands it to a `Distribution.Gravity` object as both `ImpedanceMatrix`
+and `FFMatrix`, runs the gravity model, and then deletes the work file. The
+delete ran while the gravity object `obj` was still alive, and threw
+
+    Cannot delete matrix file "...\demand\_work_workerimp.mtx", this matrix
+    file is currently in use by the program.
+
+### Where it appeared, and where it did not
+
+On the deployment test of 2026-11-25: the release zip of `47adc35` unzipped to
+a new folder on the development machine, same TransCAD build (10.0.40755), run
+from an empty output tree. It failed on the full run and again on every
+single-step re-run of External Model.
+
+It never failed in the development tree, across every full run of all three
+scenarios through 2026-10-08, on the same code and the same TransCAD build.
+The cause of that difference is not established. It is not a handle leaking
+between runs (TransCAD held no matrix open between the re-runs), and it is not
+the dashboard's new `Model.OnModelReady` hook (disabling it changed nothing).
+
+### The fix
+
+`obj = null` before the delete. With that one line the step returns 1 in the
+deployment folder. It cannot change a number: the gravity result is already
+written to `Args.WorkerGravityDist` when the object is released.
+
+Recorded with D-44 as the second defect that only a run from a fresh folder
+could find.
+
+---
+
 ## D-41 -- Express bus, commuter rail and ferry are unreachable from every parcel. The premium-bus question is SETTLED: the skims are consumed
 
 **Status**: REPRODUCED | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
