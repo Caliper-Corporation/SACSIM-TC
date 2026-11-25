@@ -20,9 +20,9 @@ numbers; those go in `UPGRADES.md`.
 
 ---
 
-## D-45 -- External Model deleted its gravity work matrix while the gravity object still held it open
+## D-45 -- Two gravity steps deleted their work matrix while the gravity object still held it open
 
-**Status**: FIXED 2026-11-25 | **Priority**: 1 | **Module**: ExternalModel.rsc
+**Status**: FIXED 2026-11-25 | **Priority**: 1 | **Module**: ExternalModel.rsc, AuxiliaryDemand.rsc
 
 **A CONVERSION DEFECT INTRODUCED BY THIS PROJECT**, not a source defect. It is
 priority 1 because while it was live the model stopped in the first feedback
@@ -51,11 +51,20 @@ The cause of that difference is not established. It is not a handle leaking
 between runs (TransCAD held no matrix open between the re-runs), and it is not
 the dashboard's new `Model.OnModelReady` hook (disabling it changed nothing).
 
+### The second site
+
+`AD CV Distribution` in `AuxiliaryDemand.rsc` has the same shape: a
+`Distribution.Gravity` reads `_work_cvimp.mtx` and the file is deleted with the
+object alive. The relaunched deployment run passed External Model and stopped
+there, with the same message. These are the only two `Distribution.Gravity`
+objects in the model. Every other delete of a work file either holds no
+object on it or releases the object first (`TD Trips By Period` sets `w = null`).
+
 ### The fix
 
-`obj = null` before the delete. With that one line the step returns 1 in the
-deployment folder. It cannot change a number: the gravity result is already
-written to `Args.WorkerGravityDist` when the object is released.
+`obj = null` before the delete, at both sites. With it External Model returns 1
+in the deployment folder. It cannot change a number: each gravity result is
+already written to its output matrix when the object is released.
 
 Recorded with D-44 as the second defect that only a run from a fresh folder
 could find.
