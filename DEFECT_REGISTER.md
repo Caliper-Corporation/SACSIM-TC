@@ -41,13 +41,21 @@ delete ran while the gravity object `obj` was still alive, and threw
 ### Where it appeared, and where it did not
 
 On the deployment test of 2026-11-25: the release zip of `47adc35` unzipped to
-a new folder on the development machine, same TransCAD build (10.0.40755), run
-from an empty output tree. It failed on the full run and again on every
-single-step re-run of External Model.
+a new folder on the development machine and run from an empty output tree. It
+failed on the full run and again on every single-step re-run of External
+Model.
+
+**That test ran on a TransCAD DEVELOPMENT build, 20.0.50000, not the released
+10.0.40755 the model targets.** The automation runner attaches to whichever
+TransCAD is already running, and the one running was a dev build (Windows
+Error Reporting names `tcw.exe` 20.0.50000 for that process). The model's
+`Requires` clause refuses only OLDER builds, so nothing stopped it.
 
 It never failed in the development tree, across every full run of all three
-scenarios through 2026-10-08, on the same code and the same TransCAD build.
-The cause of that difference is not established. It is not a handle leaking
+scenarios through 2026-10-08, on the same code under the released build. **The
+platform build is therefore the leading explanation**: a change in when
+`Distribution.Gravity` releases its input files. It is not yet confirmed; the
+test is the unfixed code on 10.0.40755 from a fresh folder. It is not a handle leaking
 between runs (TransCAD held no matrix open between the re-runs), and it is not
 the dashboard's new `Model.OnModelReady` hook (disabling it changed nothing).
 
