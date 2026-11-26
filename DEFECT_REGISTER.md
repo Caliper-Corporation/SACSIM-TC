@@ -22,11 +22,12 @@ numbers; those go in `UPGRADES.md`.
 
 ## D-45 -- Two gravity steps deleted their work matrix while the gravity object still held it open
 
-**Status**: FIXED 2026-11-25 | **Priority**: 1 | **Module**: ExternalModel.rsc, AuxiliaryDemand.rsc
+**Status**: FIXED 2026-11-25 | **Priority**: 3 | **Module**: ExternalModel.rsc, AuxiliaryDemand.rsc
 
-**A CONVERSION DEFECT INTRODUCED BY THIS PROJECT**, not a source defect. It is
-priority 1 because while it was live the model stopped in the first feedback
-iteration on the machine where it appeared.
+**A CONVERSION DEFECT INTRODUCED BY THIS PROJECT**, not a source defect.
+**Dormant on the released TransCAD the model targets**, hence priority 3: it
+stops the run only on a TransCAD development build (20.0.50000), so it is
+fixed now so the model does not break on the next release.
 
 ### What failed
 
@@ -52,10 +53,15 @@ Error Reporting names `tcw.exe` 20.0.50000 for that process). The model's
 `Requires` clause refuses only OLDER builds, so nothing stopped it.
 
 It never failed in the development tree, across every full run of all three
-scenarios through 2026-10-08, on the same code under the released build. **The
-platform build is therefore the leading explanation**: a change in when
-`Distribution.Gravity` releases its input files. It is not yet confirmed; the
-test is the unfixed code on 10.0.40755 from a fresh folder. It is not a handle leaking
+scenarios through 2026-10-08, on the same code under the released build.
+
+**Confirmed 2026-11-26: the platform build is the cause.** The UNFIXED External
+Model, in the same deployment folder, on `C:\Program Files\TransCAD 10.0	cw.exe`
+build 40755 (read with `GetProgram()`), returned 1. So on 10.0.40755
+`Distribution.Gravity` releases its input matrices by the end of `Run()`, and
+on 20.0.50000 it holds them until the object is destroyed. That is a platform
+behaviour change worth reporting to the platform developers, whether or not it
+is intended. It is not a handle leaking
 between runs (TransCAD held no matrix open between the re-runs), and it is not
 the dashboard's new `Model.OnModelReady` hook (disabling it changed nothing).
 
