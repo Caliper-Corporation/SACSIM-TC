@@ -56,7 +56,7 @@ It never failed in the development tree, across every full run of all three
 scenarios through 2026-10-08, on the same code under the released build.
 
 **Confirmed 2026-11-26: the platform build is the cause.** The UNFIXED External
-Model, in the same deployment folder, on `C:\Program Files\TransCAD 10.0	cw.exe`
+Model, in the same deployment folder, on `C:\Program Files\TransCAD 10.0\tcw.exe`
 build 40755 (read with `GetProgram()`), returned 1. So on 10.0.40755
 `Distribution.Gravity` releases its input matrices by the end of `Run()`, and
 on 20.0.50000 it holds them until the object is destroyed. That is a platform
