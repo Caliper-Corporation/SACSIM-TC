@@ -20,6 +20,71 @@ numbers; those go in `UPGRADES.md`.
 
 ---
 
+## D-45 -- Two gravity steps deleted their work matrix while the gravity object still held it open
+
+**Status**: FIXED 2026-11-25 | **Priority**: 3 | **Module**: ExternalModel.rsc, AuxiliaryDemand.rsc
+
+**A CONVERSION DEFECT INTRODUCED BY THIS PROJECT**, not a source defect.
+**Dormant on the released TransCAD the model targets**, hence priority 3: it
+stops the run only on a TransCAD development build (20.0.50000), so it is
+fixed now so the model does not break on the next release.
+
+### What failed
+
+`EM Worker Distribution` builds `_work_workerimp.mtx` (impedance and friction
+cores), hands it to a `Distribution.Gravity` object as both `ImpedanceMatrix`
+and `FFMatrix`, runs the gravity model, and then deletes the work file. The
+delete ran while the gravity object `obj` was still alive, and threw
+
+    Cannot delete matrix file "...\demand\_work_workerimp.mtx", this matrix
+    file is currently in use by the program.
+
+### Where it appeared, and where it did not
+
+On the deployment test of 2026-11-25: the release zip of `47adc35` unzipped to
+a new folder on the development machine and run from an empty output tree. It
+failed on the full run and again on every single-step re-run of External
+Model.
+
+**That test ran on a TransCAD DEVELOPMENT build, 20.0.50000, not the released
+10.0.40755 the model targets.** The automation runner attaches to whichever
+TransCAD is already running, and the one running was a dev build (Windows
+Error Reporting names `tcw.exe` 20.0.50000 for that process). The model's
+`Requires` clause refuses only OLDER builds, so nothing stopped it.
+
+It never failed in the development tree, across every full run of all three
+scenarios through 2026-10-08, on the same code under the released build.
+
+**Confirmed 2026-11-26: the platform build is the cause.** The UNFIXED External
+Model, in the same deployment folder, on `C:\Program Files\TransCAD 10.0\tcw.exe`
+build 40755 (read with `GetProgram()`), returned 1. So on 10.0.40755
+`Distribution.Gravity` releases its input matrices by the end of `Run()`, and
+on 20.0.50000 it holds them until the object is destroyed. That is a platform
+behaviour change worth reporting to the platform developers, whether or not it
+is intended. It is not a handle leaking
+between runs (TransCAD held no matrix open between the re-runs), and it is not
+the dashboard's new `Model.OnModelReady` hook (disabling it changed nothing).
+
+### The second site
+
+`AD CV Distribution` in `AuxiliaryDemand.rsc` has the same shape: a
+`Distribution.Gravity` reads `_work_cvimp.mtx` and the file is deleted with the
+object alive. The relaunched deployment run passed External Model and stopped
+there, with the same message. These are the only two `Distribution.Gravity`
+objects in the model. Every other delete of a work file either holds no
+object on it or releases the object first (`TD Trips By Period` sets `w = null`).
+
+### The fix
+
+`obj = null` before the delete, at both sites. With it External Model returns 1
+in the deployment folder. It cannot change a number: each gravity result is
+already written to its output matrix when the object is released.
+
+Recorded with D-44 as the second defect that only a run from a fresh folder
+could find.
+
+---
+
 ## D-41 -- Express bus, commuter rail and ferry are unreachable from every parcel. The premium-bus question is SETTLED: the skims are consumed
 
 **Status**: REPRODUCED | **Priority**: 2 | **Module**: source data, `?_raw_parcel.txt`
