@@ -25,7 +25,7 @@
 // ===========================================================================
 
 // Post Process, second macro. Rebuilds this scenario's dashboard package and
-// reloads the dashboard window if it is open. Args.DashboardBuild = 0 skips it.
+// opens the dashboard window on it (or reloads it). Args.DashboardBuild = 0 skips it.
 // A model without the dashboard program (a copy that left out abm_dashboard\)
 // skips it too, with a line in the log: the model outputs are complete by now
 // and must not be reported as a failed run. A build that starts and fails

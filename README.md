@@ -1,5 +1,9 @@
 # SACSIM23 -- TransCAD conversion
 
+**To install and run the model, start with [SETUP.md](SETUP.md).** It walks
+through copying the model with GitHub Desktop, unzipping the inputs and DaySim,
+running a scenario in TransCAD, and the model-output dashboard.
+
 The TransCAD version of SACOG's SACSIM23 travel model, converted from Cube
 Voyager. The DaySim ABM core is unchanged and is not part of this repo: what
 is here replaces the Cube scripting that surrounds it -- 64 `RUN PGM` blocks

@@ -169,7 +169,7 @@ endMacro
 // ---------------------------------------------------------------- build
 
 // Rebuilds one scenario's data package and reinstalls the viewer, then
-// reloads the window if it is open. Throws on failure, naming the log.
+// opens (or reloads) the window on it. Throws on failure, naming the log.
 //   opts.Program       the producer: dashboard.exe, or dashboard.py (run with py)
 //   opts.Project       the project config (project.json)
 //   opts.SupplyConfig  the TransCAD supply config for the geometry export;
@@ -203,9 +203,9 @@ Macro "ABM Dashboard Build" (opts)
     rc = RunMacro("ABM Dashboard Run", site_cmd, opts.Log + ".site.txt")
     if rc <> 0 then Throw("Dashboard: installing the viewer failed (exit code " + String(rc) + "). See " + opts.Log + ".site.txt")
 
-    // 3. show the fresh package if the window is open
-    if RunMacro("ABM Dashboard Find Window", "DotNet Control", "ABM Dashboard") <> null then
-        RunMacro("ABM Dashboard Show", {Library: lib, Scenario: opts.Scenario, Reload: 1, Quiet: 1})
+    // 3. show the fresh package: reload the window, or open it (a first run had nothing to
+    //    show when the model was loaded, so the window is not open yet)
+    RunMacro("ABM Dashboard Show", {Library: lib, Scenario: opts.Scenario, Reload: 1, Quiet: 1})
     Return(1)
 endMacro
 
