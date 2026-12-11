@@ -102,9 +102,8 @@ The rest of these steps call this folder **the model folder**.
 ### 3. Download and unzip the DaySim engine and the inputs
 
 The repository holds the model but not its data. The data comes as three zip
-files in a shared folder:
-
-**[LINK TO THE SHARED FOLDER]**
+files in a shared OneDrive folder. **For access, contact Vince Bernardin at
+<vince@caliper.com>.**
 
 | Zip file | What it is | Size |
 |---|---|---|
