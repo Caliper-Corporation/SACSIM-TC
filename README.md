@@ -31,8 +31,8 @@ the dashboard, on a Windows computer. You will:
 4. Open the model in TransCAD and run a scenario.
 5. Look at the results in the dashboard.
 
-Allow about 30 minutes for steps 1 to 4, plus the run itself (about 10 hours per
-scenario).
+Allow about 30 minutes for steps 1 to 4, plus the run itself (6 to 10 hours per
+scenario, depending on your machine's configuration).
 
 ### 1. What the computer needs
 
@@ -42,7 +42,7 @@ scenario).
 | **TransCAD** | **TransCAD 10.0, build 40755 or later.** The model checks this when it opens and refuses an older build. TransCAD's window title (or **Help > About**) shows the version and build, for example "TransCAD 10.0.40760". |
 | **Microsoft Visual C++ 2010 Redistributable (x64)** | DaySim needs it. Many computers already have it; if not, download "Microsoft Visual C++ 2010 Service Pack 1 Redistributable Package (x64)" from Microsoft and install it. Without it the DaySim step fails with an error about reading OMX files that names a managed wrapper, not the missing runtime. |
 | **Disk space** | About 3 GB for the model and inputs, plus **about 45 GB for each scenario you run** (the run's outputs). Use a local drive, not a network drive. |
-| **Time** | About 10 hours for a full run of one scenario. The dashboard is rebuilt at the end of the run (about 15 minutes more). |
+| **Time** | 6 to 10 hours for a full run of one scenario, depending on your machine's configuration. The dashboard is rebuilt at the end of the run (about 15 minutes more). |
 | **Microsoft Edge WebView2** | The dashboard window uses it. It is part of Windows 11 and comes with Microsoft Edge on Windows 10, so nothing is usually needed. |
 
 You do **not** need Python, Java or any other software. The dashboard is a
@@ -75,29 +75,28 @@ repositories.
 
 **2c. Clone the model**
 
-1. Pick a folder for models with a **short path and no spaces**, for example
-   `C:\Models`. Create it in File Explorer if it does not exist. (Avoid OneDrive,
-   Documents and Desktop folders: OneDrive tries to sync the 45 GB of outputs, and
-   long paths can trouble some model files.)
+1. Pick where the model will go. Any folder works, but use one with a **short
+   path and no spaces**, for example `C:\Models`. Create it in File Explorer if it
+   does not exist. (Avoid OneDrive, Documents and Desktop folders: OneDrive tries
+   to sync the 45 GB of outputs, and long paths can trouble some model files.)
 2. In GitHub Desktop choose **File > Clone repository...**.
 3. On the **GitHub.com** tab, select **Caliper-Corporation/SACOG**.
-4. Set **Local path** to `C:\Models\SACOG` (your folder from step 1, plus `\SACOG`).
+4. Set **Local path** to your folder from step 1 plus `\SACOG`, for example
+   `C:\Models\SACOG`.
 5. Click **Clone**. It downloads a few hundred megabytes, so it can take a few minutes.
 
-When it finishes you have the model folder, `C:\Models\SACOG`. It contains, among
-other things:
+When it finishes you have the model folder (for example `C:\Models\SACOG`). The
+rest of these steps call it **the model folder**, and the paths below are inside
+it. It contains, among other things:
 
 ```
-C:\Models\SACOG\
-    sacsim23.model          the model (you open this in TransCAD)
-    src\                    the model code
-    abm_dashboard\          the dashboard program
-    scenarios\              scenario folders (the inputs go here in step 3)
-    parameters\
-    ...
+sacsim23.model          the model (you open this in TransCAD)
+src\                    the model code
+abm_dashboard\          the dashboard program
+scenarios\              scenario folders (the inputs go here in step 3)
+parameters\
+...
 ```
-
-The rest of these steps call this folder **the model folder**.
 
 ### 3. Download and unzip the DaySim engine and the inputs
 
@@ -116,25 +115,25 @@ already contains the right folders inside it):
 
 1. In File Explorer, right-click the zip file and choose **Extract All...**.
 2. In the box **Files will be extracted to this folder**, replace what Windows
-   suggests with the model folder, for example `C:\Models\SACOG`.
+   suggests with the model folder (for example `C:\Models\SACOG`).
 3. Click **Extract**. Repeat for the other two zips.
 
-**Check the result.** These must exist exactly:
+**Check the result.** These must exist exactly, inside the model folder:
 
 ```
-C:\Models\SACOG\daysim\software\DaySim.exe
-C:\Models\SACOG\daysim\coefficients\
-C:\Models\SACOG\scenarios\base_2020\input\networks\
-C:\Models\SACOG\scenarios\base_2020\input\tables\
-C:\Models\SACOG\scenarios\base_2020\input\transit\
-C:\Models\SACOG\scenarios\base_2020\input\daysim\
-C:\Models\SACOG\scenarios\mtp_2035\input\networks\
+daysim\software\DaySim.exe
+daysim\coefficients\
+scenarios\base_2020\input\networks\
+scenarios\base_2020\input\tables\
+scenarios\base_2020\input\transit\
+scenarios\base_2020\input\daysim\
+scenarios\mtp_2035\input\networks\
     (and the same for mtp_2035)
 ```
 
 If Windows added an extra folder named after the zip (for example
-`C:\Models\SACOG\SACSIM23_DaySim\daysim\`), the destination still had the zip's
-name on the end. Move the inner folder up so the paths match the list above.
+`SACSIM23_DaySim\daysim\` in the model folder), the destination still had the
+zip's name on the end. Move the inner folder up so the paths match the list above.
 
 The DaySim engine is licensed to SACOG; please do not pass the DaySim zip on
 outside SACOG.
@@ -161,12 +160,13 @@ In TransCAD choose **Edit > Preferences**, and on the **System** tab set
    Only scenarios whose inputs you unzipped in step 3 can run.
 2. Click the **Run** button on the toolbar (the one that runs the model once), or
    right-click an empty part of the flowchart and choose **Run Model**.
-3. Leave TransCAD running. A full run takes about 10 hours: the steps light up in
+3. Leave TransCAD running. A full run takes 6 to 10 hours, depending on your
+   machine's configuration: the steps light up in
    the flowchart as they run, and the feedback loop runs three times. Keep the
    computer from sleeping during the run.
 
 When the run finishes, the scenario's outputs are in
-`C:\Models\SACOG\scenarios\<scenario>\output\`.
+`scenarios\<scenario>\output\` in the model folder.
 
 ### 5. The dashboard
 
@@ -280,9 +280,10 @@ apparatus rather than model code.
 ### Running it unattended
 
 `validation\run_full.rsc` runs one scenario start to finish unattended --
-Initialization, three feedback iterations, then the post-loop chain -- in about
-ten hours. `validation\run_iteration.rsc` runs a single span so a failure can
-be diagnosed in minutes. Neither replaces the other.
+Initialization, three feedback iterations, then the post-loop chain -- in 6 to
+10 hours, depending on the machine's configuration.
+`validation\run_iteration.rsc` runs a single span so a failure can be diagnosed
+in minutes. Neither replaces the other.
 
 `Args.Iteration` does not carry itself: the framework re-seeds it from the
 `.parameters` default on every run, so a bounded re-entry must override it or
