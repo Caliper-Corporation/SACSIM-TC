@@ -185,3 +185,6 @@ scenarios/_dashboard_library/_assets/cache/
 # superseded geometry from earlier area setups, referenced by nothing
 scenarios/_dashboard_library/_geometry/*_from_hex.json
 scenarios/_dashboard_library/_geometry/sacsim23_county_census2023.json
+
+# Claude Code local settings (machine-specific paths)
+.claude/

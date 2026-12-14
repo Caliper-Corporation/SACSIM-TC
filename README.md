@@ -26,7 +26,7 @@ These steps take you from nothing to a running SACSIM23 model in TransCAD, with
 the dashboard, on a Windows computer. You will:
 
 1. Check the computer has what the model needs.
-2. Get access to the model on GitHub and copy it to your computer with GitHub Desktop.
+2. Copy the model from GitHub to your computer with GitHub Desktop.
 3. Download the DaySim engine and the scenario inputs, and unzip them into the model folder.
 4. Open the model in TransCAD and run a scenario.
 5. Look at the results in the dashboard.
@@ -50,42 +50,38 @@ compiled program included with the model.
 
 ### 2. Copy the model to your computer
 
-The model lives in a private GitHub repository (a project folder whose history
-GitHub keeps): **Caliper-Corporation/SACOG**. You copy it to your computer once
-("clone" it), and later you can download updates with one click.
+The model is in a public GitHub repository (a project folder whose history GitHub
+keeps): **<https://github.com/Caliper-Corporation/SACSIM-TC>**. You copy it to
+your computer once ("clone" it), and later you can download updates with one
+click. You do not need a GitHub account.
 
-**2a. Accept the invitation**
-
-1. If you do not have a GitHub account, create one at <https://github.com/signup>
-   (free) and tell Caliper the account name, so we can invite you.
-2. Caliper sends an invitation by email. Open it and click **View invitation**,
-   then **Accept invitation**. (You can also find it at
-   <https://github.com/Caliper-Corporation/SACOG/invitations> while signed in.)
-3. Check that you can see the model at <https://github.com/Caliper-Corporation/SACOG>.
-
-**2b. Install GitHub Desktop**
+**2a. Install GitHub Desktop**
 
 GitHub Desktop is GitHub's free point-and-click program for copying and updating
 repositories.
 
 1. Download it from <https://desktop.github.com> and install it.
-2. Start it and choose **Sign in to GitHub.com**. Sign in with the account you
-   were invited with. When it asks to configure Git, keep the suggested name and
-   email and continue.
+2. Start it. It offers to sign in to GitHub.com; you can skip that (a public
+   repository needs no account). If it asks to configure Git, enter your name
+   and email and continue.
 
-**2c. Clone the model**
+**2b. Clone the model**
 
 1. Pick where the model will go. Any folder works, but use one with a **short
    path and no spaces**, for example `C:\Models`. Create it in File Explorer if it
    does not exist. (Avoid OneDrive, Documents and Desktop folders: OneDrive tries
    to sync the 45 GB of outputs, and long paths can trouble some model files.)
-2. In GitHub Desktop choose **File > Clone repository...**.
-3. On the **GitHub.com** tab, select **Caliper-Corporation/SACOG**.
-4. Set **Local path** to your folder from step 1 plus `\SACOG`, for example
-   `C:\Models\SACOG`.
+2. In GitHub Desktop choose **File > Clone repository...** and open the **URL** tab.
+3. For the repository URL enter `https://github.com/Caliper-Corporation/SACSIM-TC`.
+4. Set **Local path** to your folder from step 1 plus `\SACSIM-TC`, for example
+   `C:\Models\SACSIM-TC`.
 5. Click **Clone**. It downloads a few hundred megabytes, so it can take a few minutes.
 
-When it finishes you have the model folder (for example `C:\Models\SACOG`). The
+(Without GitHub Desktop: on the repository's page, click **Code > Download ZIP**
+and extract it to the same kind of folder. That works, but you then get updates
+by downloading again rather than with one click.)
+
+When it finishes you have the model folder (for example `C:\Models\SACSIM-TC`). The
 rest of these steps call it **the model folder**, and the paths below are inside
 it. It contains, among other things:
 
@@ -115,7 +111,7 @@ already contains the right folders inside it):
 
 1. In File Explorer, right-click the zip file and choose **Extract All...**.
 2. In the box **Files will be extracted to this folder**, replace what Windows
-   suggests with the model folder (for example `C:\Models\SACOG`).
+   suggests with the model folder (for example `C:\Models\SACSIM-TC`).
 3. Click **Extract**. Repeat for the other two zips.
 
 **Check the result.** These must exist exactly, inside the model folder:
@@ -199,7 +195,7 @@ In the dashboard:
 When Caliper publishes changes:
 
 1. Close the model in TransCAD.
-2. In GitHub Desktop, select the **SACOG** repository and click **Fetch origin**,
+2. In GitHub Desktop, select the **SACSIM-TC** repository and click **Fetch origin**,
    then **Pull origin** if it appears.
 3. Open the model again. Your inputs and outputs are not touched by an update.
 
@@ -254,7 +250,7 @@ instead, with one exception, S-37, which is a calibrated parameter and says so.
 | `src\*.rsc` | the fifteen model steps |
 | `src\flow_chart\` | the generated `.parameters`, the plugin macros, the menus, the styles |
 | `src\Dashboard.rsc`, `src\dashboard\` | the dashboard's TransCAD side: the window, the Dashboard menu, the end-of-run rebuild |
-| `abm_dashboard\` | the dashboard program (compiled; built from Caliper's ABM_Dashboard project) |
+| `abm_dashboard\` | the dashboard program (compiled; built from Caliper's ABM_Dashboard project). `THIRD_PARTY_NOTICES.txt` there lists the open-source components it bundles and their licences |
 | `scenarios\_dashboard_library\` | the dashboard's one-time setup (map geometry, settings, traffic counts); each run adds its scenario's results here |
 | `vdf\` | the volume-delay function: `sacsim.vdf` is the built plugin and the deliverable, `sacsim.c` is its source |
 | `dataprep\` | what BUILDS a scenario's inputs out of the delivery, and `make_data_zips.py`, which packages the data zips of step 3 |
