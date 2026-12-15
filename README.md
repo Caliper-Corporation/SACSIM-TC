@@ -1,7 +1,8 @@
 # SACSIM23 -- TransCAD conversion
 
-The TransCAD version of SACOG's SACSIM23 travel model, converted from Cube
-Voyager, with a model-output dashboard that opens inside TransCAD. The DaySim ABM
+A DRAFT TransCAD version of SACOG's SACSIM23 travel model, converted from Cube
+Voyager, with a model-output dashboard that opens inside TransCAD. This is not 
+an official version of SACSIM adopted by SACOG.  The DaySim ABM
 core is unchanged and is not part of this repo: what is here replaces the Cube
 scripting that surrounds it -- 64 `RUN PGM` blocks across network prep, skimming,
 the external / airport / commercial vehicle models, matrix assembly, assignment,
